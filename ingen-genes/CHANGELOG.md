@@ -1,5 +1,15 @@
 # Changelog — InGen Genes
 
+## [2.0.49] — Diplodoco novo no estilo F&A (MC 1.21.1)
+- **Modelo novo em cubos (GeckoLib)**, com ~20,7 blocos de comprimento e 5,6 de altura.
+- **Anatomia:** pescoço longo e baixo, patas da frente mais curtas que as de trás, cauda muito comprida que termina em chicote, focinho largo e quadrado com dentes finos só na frente.
+- **Espinhos de pele** em fila do pescoço até a cauda (relatados em fósseis de diplodocídeos na cauda; no resto do corpo é hipótese).
+- **Dimorfismo (suposição):** o **macho** tem espinhos mais altos e coloridos e o chicote listrado; a **fêmea** é discreta.
+- **Boca curta**, com a bochecha fechada até o pescoço.
+- **Regiões (inventadas):** floresta marrom com verde-azulado; deserto areia com laranja; ártico cinza com roxo.
+- **Animações** ajustadas para encostar no chão.
+- Versão 2.0.49 em todos os arquivos de versão e no `dev.bat`.
+
 ## [2.0.48] — Iguanodonte novo no estilo F&A (MC 1.21.1)
 - **Modelo novo em cubos (GeckoLib)**, com ~10,3 blocos de comprimento e 3,6 de altura.
 - **Anatomia pesquisada:** corpo pesado apoiado nas quatro patas, braços longos e fortes, mão com três dedos de apoio com cascos, dedo mínimo solto e o **espinho no polegar**; cabeça comprida com bico sem dentes.
