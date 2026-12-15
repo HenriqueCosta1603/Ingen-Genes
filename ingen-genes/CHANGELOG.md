@@ -1,5 +1,18 @@
 # Changelog — InGen Genes
 
+## [2.0.38] — Ankylosaurus novo no estilo F&A (MC 1.21.1)
+- **Modelo novo em cubos (GeckoLib)**, baixo e muito largo, com ~8,4 blocos de comprimento e 2 de altura.
+- **Anatomia pesquisada (Arbour e Mallon, 2017):**
+  - placas ósseas **espaçadas, em fileiras**, em vez de um casco fechado, com ossinhos pequenos entre elas;
+  - espinhos nos flancos apontados para os lados e meio anel de osso no pescoço;
+  - cabeça larga com quatro chifres nos cantos, narinas nas laterais e bico;
+  - cauda que termina num cabo rígido com a **clava de osso**, sem arrastar no chão.
+- **Dimorfismo (hipótese):** um estudo de 2022 sugere que a clava servia para brigar com rivais. No jogo, o **macho** tem clava maior, espinhos mais longos e placas coloridas; a **fêmea**, clava menor e tons do corpo. Nenhum anquilossauro tem o sexo confirmado.
+- **Boca curta**, com a bochecha fechada até o pescoço.
+- **Regiões:** floresta marrom com manchas; deserto areia com faixas; ártico cinza com sela escura.
+- **Animações:** a cabeça não entra mais no chão ao comer, beber, farejar, se exibir e dar cabeçada; dormir e descansar foram ajustados.
+- Versão 2.0.38 em todos os arquivos de versão e no `dev.bat`.
+
 ## [2.0.37] — Boca mais curta nos dinos já refeitos (MC 1.21.1)
 - **Bochecha fechada atrás da boca** em 8 espécies: T. rex, Velociraptor, Deinonychus, Gallimimus, Dilophosaurus, Spinosaurus, Triceratops e Brachiosaurus. A fenda da boca não chega mais ao fundo da cabeça: atrás dela há uma parte fechada, que representa o músculo da mandíbula, até o pescoço.
 - A linha escura do lábio também para na bochecha.
