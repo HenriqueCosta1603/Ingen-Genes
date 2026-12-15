@@ -1,5 +1,14 @@
 # Changelog — InGen Genes
 
+## [2.0.48] — Iguanodonte novo no estilo F&A (MC 1.21.1)
+- **Modelo novo em cubos (GeckoLib)**, com ~10,3 blocos de comprimento e 3,6 de altura.
+- **Anatomia pesquisada:** corpo pesado apoiado nas quatro patas, braços longos e fortes, mão com três dedos de apoio com cascos, dedo mínimo solto e o **espinho no polegar**; cabeça comprida com bico sem dentes.
+- **Dimorfismo (suposição):** o **macho** tem espinho mais comprido, rosto e garganta coloridos; a **fêmea** é discreta.
+- **Boca curta**, com a bochecha fechada até o pescoço.
+- **Regiões (inventadas):** floresta verde com amarelo; deserto areia com vermelho; ártico cinza com azul.
+- **Animações:** dormir, descansar, andar, correr, espreitar, brincar e se esfregar foram ajustados para encostar no chão.
+- Versão 2.0.48 em todos os arquivos de versão e no `dev.bat`.
+
 ## [2.0.47] — Oviraptor novo no estilo F&A (MC 1.21.1)
 - **Modelo novo em cubos (GeckoLib)**, com ~1,6 bloco de comprimento e 1,2 de altura.
 - **Anatomia pesquisada:** cabeça curta e alta com bico sem dentes, braços com penas, cauda curta com leque de penas na ponta.
