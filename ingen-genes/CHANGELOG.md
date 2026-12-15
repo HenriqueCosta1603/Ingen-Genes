@@ -1,5 +1,14 @@
 # Changelog — InGen Genes
 
+## [2.0.52] — Crocodilo novo e raças reais nos animais (MC 1.21.1)
+- **Animais reais só têm raças que existem de verdade.** Avestruz e crocodilo não têm mais a raça ártica; os que já estavam no mundo viram a raça mais comum. Os dinossauros continuam com as três.
+- **Avestruz:** savana aberta com pescoço rosado (avestruz-masai) e savana de planalto ou mata com pescoço azulado (avestruz-somali).
+- **Crocodilo novo em cubos (GeckoLib):** corpo baixo, placas em fileira nas costas, cristas na cauda que se juntam numa só, dentes de cima aparecendo com a boca fechada.
+- **Duas raças reais de crocodilo:** crocodilo-do-nilo nos rios (grande, verde-oliva) e crocodilo-da-África-Ocidental nos pântanos (bem menor, marrom).
+- **Macho e fêmea do crocodilo:** mesma cor, como na vida real; o macho é cerca de 30% maior e tem a bochecha mais grossa.
+- **Dormir do crocodilo** refeito: barriga no chão e pernas abertas.
+- Versão 2.0.52 em todos os arquivos de versão e no `dev.bat`.
+
 ## [2.0.51] — Avestruz nova no estilo F&A (MC 1.21.1)
 - Primeiro dos seis **animais reais** refeitos no mesmo estilo dos dinossauros.
 - **Modelo novo em cubos (GeckoLib)**, com 2,5 blocos de altura: corpo de penas soltas, pescoço e pernas pelados, olho enorme, bico curto e largo, dois dedos com a unha grande no de dentro.

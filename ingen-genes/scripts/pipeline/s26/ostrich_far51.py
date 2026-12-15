@@ -3,8 +3,8 @@
 
 First of the six living gene-donor animals. Here nothing is guessed about the sexes: adult males are black with white
 primaries and tail, females and young are grey-brown; males are bigger (2.1-2.7 m against 1.7-1.9 m, in GeneAnimal).
-Races use the real skin colours: forest = pink neck (Masai ostrich), desert = red neck with a white collar (North
-African ostrich), arctic = blue-grey neck (Somali ostrich; only the place is invented). Two toes, the inner one with a big nail.
+Races are real ones only (2.0.52): desert = savanna, pink neck (Masai ostrich); forest = bushland, blue-grey neck
+(Somali ostrich). No arctic race. Two toes, the inner one with a big nail.
 
   py -3 scripts/pipeline/s26/ostrich_far51.py [--one] [--norender] [--fixpose]
 """
@@ -62,15 +62,13 @@ def build(hip_y=30.0):
     return m
 
 
-PALETTES = {v: {} for v in ("forest", "desert", "arctic")}
+PALETTES = {v: {} for v in ("forest", "desert")}
 # body / body shade / plume / skin / down on the neck / front of the legs and bill
 LOOK = {
-    ("forest", True): dict(body=(58, 52, 50), shade=(22, 20, 22), plume=(240, 236, 226), skin=(224, 160, 142), down=(206, 170, 150), red=(208, 92, 76)),
-    ("forest", False): dict(body=(122, 104, 86), shade=(86, 72, 60), plume=(188, 174, 152), skin=(196, 166, 146), down=(170, 150, 130), red=(166, 136, 116)),
-    ("desert", True): dict(body=(64, 53, 46), shade=(26, 22, 22), plume=(244, 238, 222), skin=(216, 112, 88), down=(204, 124, 100), red=(206, 70, 52)),
-    ("desert", False): dict(body=(152, 128, 100), shade=(110, 90, 70), plume=(214, 198, 168), skin=(206, 160, 130), down=(184, 156, 128), red=(176, 132, 106)),
-    ("arctic", True): dict(body=(52, 55, 64), shade=(18, 20, 26), plume=(240, 242, 244), skin=(124, 146, 166), down=(142, 156, 168), red=(206, 104, 106)),
-    ("arctic", False): dict(body=(124, 118, 114), shade=(88, 84, 82), plume=(196, 192, 186), skin=(148, 158, 166), down=(154, 154, 152), red=(150, 138, 134)),
+    ("desert", True): dict(body=(58, 52, 50), shade=(22, 20, 22), plume=(240, 236, 226), skin=(224, 160, 142), down=(206, 170, 150), red=(208, 92, 76)),
+    ("desert", False): dict(body=(122, 104, 86), shade=(86, 72, 60), plume=(188, 174, 152), skin=(196, 166, 146), down=(170, 150, 130), red=(166, 136, 116)),
+    ("forest", True): dict(body=(52, 55, 64), shade=(18, 20, 26), plume=(240, 242, 244), skin=(124, 146, 166), down=(142, 156, 168), red=(206, 104, 106)),
+    ("forest", False): dict(body=(124, 118, 114), shade=(88, 84, 82), plume=(196, 192, 186), skin=(148, 158, 166), down=(154, 154, 152), red=(150, 138, 134)),
 }
 
 
@@ -132,8 +130,6 @@ class OstrichPainter(FarPainter):
         if role in ("neck", "skull"):                             # thin down over bare skin
             col = mix(k["skin"], k["down"], 0.3 + 0.5 * h(i, j, 12))
             if role == "neck" and c.key == "neck1":
-                if self.male and self.variant == "desert" and pz <= 2:
-                    return lit(k["plume"], grain)                 # white collar
                 if pz <= 1:
                     col = mix(col, k["body"], 0.5 if h(i, j) > 0.4 else 0.0)
             if (j + i) % 4 == 0:

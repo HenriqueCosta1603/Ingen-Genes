@@ -23,7 +23,7 @@ for a in [a for a in ("walk", "run", "stalk", "play", "rub") if f"{species}.{a}\
     K.lift(m, species, a)
 K.check_poses(m, species, True)
 W = K.ROOT / "docs" / "audit" / work
-sh = Image.new("RGB", (1600, 1350))
+sh = Image.new("RGB", (1600, 450 * len(T.PALETTES)))
 d = ImageDraw.Draw(sh)
 for i, (v, s) in enumerate([(v, s) for v in T.PALETTES for s in ("male", "female")]):
     im = Image.open(W / f"hero_{s}_{v}.png").convert("RGB").crop(box).resize((800, 450), Image.LANCZOS)

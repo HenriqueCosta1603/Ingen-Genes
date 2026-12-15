@@ -84,9 +84,9 @@ public final class DinoRenderDefs {
         SCALE.put("ostrich", 0.6498F);
         SHADOW.put("ostrich", 0.6F);
         STRETCH.put("ostrich", 1.0F);
-        SCALE.put("crocodile", 0.6419F);
-        SHADOW.put("crocodile", 0.9F);
-        STRETCH.put("crocodile", 1.3F);
+        SCALE.put("crocodile", 0.5123F);
+        SHADOW.put("crocodile", 0.8F);
+        STRETCH.put("crocodile", 1.0F);
         SCALE.put("komodo_dragon", 0.6409F);
         SHADOW.put("komodo_dragon", 0.8F);
         STRETCH.put("komodo_dragon", 0.9566F);

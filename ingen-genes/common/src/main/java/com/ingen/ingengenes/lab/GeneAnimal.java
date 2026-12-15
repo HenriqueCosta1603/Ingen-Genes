@@ -2,12 +2,15 @@ package com.ingen.ingengenes.lab;
 
 import com.ingen.ingengenes.InGenGenes;
 import com.ingen.ingengenes.entity.DinoSpecies;
+import com.ingen.ingengenes.genetics.DinoVariant;
 import com.ingen.ingengenes.genetics.DnaGenome;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.Biomes;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -28,7 +31,7 @@ public enum GeneAnimal {
     //            id               gene                          thero orni sauro ptero kind      food              hp  dmg  speed  w    h    hatch maleBig skittish weight min max biomes
     OSTRICH("ostrich", DnaGenome.GENE_SPEED_RACE, 95, 55, 50, 65, "feather", "herbivore_food", 20, 3, 0.30, 0.9, 2.5, 0.40, 0.06, true, 8, 2, 4,
             List.of(BiomeTags.IS_SAVANNA)),
-    CROCODILE("crocodile", DnaGenome.GENE_SKIN, 80, 80, 80, 75, "skin", "piscivore_food", 30, 6, 0.16, 1.2, 0.6, 0.35, 0.08, false, 6, 1, 2,
+    CROCODILE("crocodile", DnaGenome.GENE_SKIN, 80, 80, 80, 75, "skin", "piscivore_food", 30, 6, 0.16, 1.2, 0.6, 0.35, 0.30, false, 6, 1, 2,
             List.of(BiomeTags.IS_RIVER, tag("swamps"))),
     KOMODO_DRAGON("komodo_dragon", DnaGenome.GENE_AGGRESSION, 70, 60, 60, 55, "blood", "carnivore_food", 26, 5, 0.18, 0.8, 0.6, 0.40, 0.06, false, 5, 1, 2,
             List.of(BiomeTags.IS_JUNGLE, BiomeTags.IS_SAVANNA)),
@@ -88,6 +91,44 @@ public enum GeneAnimal {
         this.spawnMin = spawnMin;
         this.spawnMax = spawnMax;
         this.biomes = biomes;
+    }
+
+    /**
+     * 2.0.52: living animals only have the regional races that exist in real life (dinosaurs keep all three).
+     * <ul>
+     *   <li>Ostrich: DESERT = savanna, pink neck (Masai ostrich); FOREST = bushland, blue-grey neck (Somali ostrich).</li>
+     *   <li>Crocodile: DESERT = savanna rivers, large and olive (Nile crocodile); FOREST = wooded wetlands, small and
+     *       brown (West African crocodile).</li>
+     * </ul>
+     */
+    public boolean hasRace(DinoVariant race) {
+        return switch (this) {
+            case OSTRICH, CROCODILE -> race != DinoVariant.ARCTIC_130003;
+            default -> true; // remade one per version
+        };
+    }
+
+    /** The race itself when it is real, otherwise the most common real one (also repairs animals of old worlds). */
+    public DinoVariant realRace(DinoVariant race) {
+        return hasRace(race) ? race : DinoVariant.DESERT_130002;
+    }
+
+    /** Race of an animal that spawns in this biome. */
+    public DinoVariant raceFor(Holder<Biome> biome) {
+        return switch (this) {
+            // savanna = open grassland; its hilly versions and any other place with trees = bushland
+            case OSTRICH -> biome.is(Biomes.SAVANNA_PLATEAU) || biome.is(Biomes.WINDSWEPT_SAVANNA)
+                    || DinoVariant.fromBiome(biome) == DinoVariant.FOREST_130001
+                    ? DinoVariant.FOREST_130001 : DinoVariant.DESERT_130002;
+            case CROCODILE -> biome.is(tag("swamps")) || biome.is(BiomeTags.IS_JUNGLE) || biome.is(BiomeTags.IS_FOREST)
+                    ? DinoVariant.FOREST_130001 : DinoVariant.DESERT_130002;
+            default -> realRace(DinoVariant.fromBiome(biome));
+        };
+    }
+
+    /** Size of a race relative to the model (the West African crocodile is much smaller than the Nile one). */
+    public double raceScale(DinoVariant race) {
+        return this == CROCODILE && race == DinoVariant.FOREST_130001 ? 0.7D : 1.0D;
     }
 
     /** Common convention tags (c:is_swamp style) are loader specific; we use our own biome tags instead. */

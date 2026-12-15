@@ -55,7 +55,7 @@ import java.util.List;
 /**
  * 2.0.19: living gene-donor animals (ostrich, crocodile, komodo dragon, giant tortoise, owl, gecko).
  * Same look rules as the dinosaurs: sex (male / female texture + size dimorphism) and regional race
- * (forest / desert / arctic texture from the biome where it spawned), synced to clients with SynchedEntityData.
+ * (only races that exist in real life, see {@link GeneAnimal#raceFor}), synced to clients with SynchedEntityData.
  * They breed like vanilla animals (live young that inherit the race of the parent).
  * <p>The goals are only built from {@link #kind()}, which reads the entity type, never a field set after
  * {@code super()} (Mob's constructor calls registerGoals() first).
@@ -137,7 +137,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
     @Override
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType spawnType,
                                         @Nullable SpawnGroupData spawnData) {
-        setLook(level.getRandom().nextBoolean(), DinoVariant.fromBiome(level.getBiome(this.blockPosition())));
+        setLook(level.getRandom().nextBoolean(), kind().raceFor(level.getBiome(this.blockPosition())));
         return super.finalizeSpawn(level, difficulty, spawnType, spawnData);
     }
 
@@ -152,9 +152,9 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         AttributeInstance scale = this.getAttribute(Attributes.SCALE);
         if (scale == null) return;
         double bonus = kind().maleBigger;
-        double value = isMale() ? Math.max(0.0D, bonus) : Math.max(0.0D, -bonus);
+        double value = (1.0D + (isMale() ? Math.max(0.0D, bonus) : Math.max(0.0D, -bonus))) * kind().raceScale(getVariant()) - 1.0D;
         scale.removeModifier(SEX_SCALE_ID);
-        if (value > 0.0D) {
+        if (value != 0.0D) {
             scale.addPermanentModifier(new AttributeModifier(SEX_SCALE_ID, value, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
         }
     }
@@ -165,7 +165,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
 
     public DinoVariant getVariant() {
         DinoVariant[] values = DinoVariant.values();
-        return values[Math.max(0, Math.min(values.length - 1, this.entityData.get(DATA_VARIANT)))];
+        return kind().realRace(values[Math.max(0, Math.min(values.length - 1, this.entityData.get(DATA_VARIANT)))]);
     }
 
     @Override
@@ -235,5 +235,6 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         super.readAdditionalSaveData(tag);
         if (tag.contains("InGenMale")) this.entityData.set(DATA_MALE, tag.getBoolean("InGenMale"));
         if (tag.contains("InGenVariant")) this.entityData.set(DATA_VARIANT, tag.getInt("InGenVariant"));
+        applyDimorphism(); // sizes may have changed since the world was saved
     }
 }
