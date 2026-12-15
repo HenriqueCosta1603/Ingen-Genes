@@ -1,5 +1,13 @@
 # Changelog — InGen Genes
 
+## [2.0.56] — Lagartixa nova (MC 1.21.1)
+- **Modelo novo em cubos (GeckoLib):** cabeça larga e chata, olhos grandes com pupila em fenda, pernas abertas para os lados.
+- **Duas espécies reais, sem ártico:** na selva a lagartixa-tokay, cinza-azulada com manchas laranja, dedos largos e cauda fina listrada; no deserto o gecko-leopardo, 20% menor, amarelo com manchas pretas, dedos finos e cauda gorda.
+- **Macho e fêmea:** o macho é 10% maior, com a cabeça mais larga e a base da cauda mais grossa.
+- **Animações:** põe a língua para fora quando parada; dorme com a barriga no chão e a cauda enrolada. O gecko-leopardo pisca e dorme de olhos fechados; a tokay não tem pálpebras.
+- Com ela, os 6 animais reais estão todos refeitos.
+- Versão 2.0.56 em todos os arquivos de versão e no `dev.bat`.
+
 ## [2.0.55] — Coruja nova (MC 1.21.1)
 - **Modelo novo em cubos (GeckoLib):** jacurutu (corujão-orelhudo), com tufos na cabeça, disco facial, olhos amarelos, garganta branca, peito listrado, asas dobradas e pernas com penas até as garras.
 - **Três raças regionais, todas reais:** floresta marrom, deserto cor de areia e a do norte, esbranquiçada, na taiga. A coruja agora também nasce no deserto.

@@ -50,7 +50,8 @@ FAR_OWNED = {"tyrannosaurus": (1.128, 1.6, 1.15), "velociraptor": (0.3728, 0.55,
              "crocodile": (0.5123, 0.8, 1.0),
              "komodo_dragon": (0.3325, 0.6, 1.0),
              "giant_tortoise": (0.5692, 0.6, 1.0),
-             "owl": (0.2854, 0.25, 1.0)}
+             "owl": (0.2854, 0.25, 1.0),
+             "gecko": (0.1882, 0.15, 1.0)}
 
 
 def _f(v):

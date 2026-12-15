@@ -1,4 +1,4 @@
-# InGen Genes v2.0.55 — CurseForge Publishing Guide
+# InGen Genes v2.0.56 — CurseForge Publishing Guide
 
 ## Overview (English-First CurseForge Listing)
 **InGen Genes** is a prehistoric paleontology and genetics mod for **Minecraft 1.21.1** (NeoForge & Fabric via Architectury).

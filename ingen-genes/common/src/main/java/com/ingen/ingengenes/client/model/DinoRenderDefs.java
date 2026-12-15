@@ -96,9 +96,9 @@ public final class DinoRenderDefs {
         SCALE.put("owl", 0.2854F);
         SHADOW.put("owl", 0.25F);
         STRETCH.put("owl", 1.0F);
-        SCALE.put("gecko", 0.3744F);
-        SHADOW.put("gecko", 0.3F);
-        STRETCH.put("gecko", 0.7692F);
+        SCALE.put("gecko", 0.1882F);
+        SHADOW.put("gecko", 0.15F);
+        STRETCH.put("gecko", 1.0F);
     }
 
     private DinoRenderDefs() {}
