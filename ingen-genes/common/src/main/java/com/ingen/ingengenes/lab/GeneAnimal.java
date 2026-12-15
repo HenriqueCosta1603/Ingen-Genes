@@ -33,7 +33,7 @@ public enum GeneAnimal {
             List.of(BiomeTags.IS_SAVANNA)),
     CROCODILE("crocodile", DnaGenome.GENE_SKIN, 80, 80, 80, 75, "skin", "piscivore_food", 30, 6, 0.16, 1.2, 0.6, 0.35, 0.30, false, 6, 1, 2,
             List.of(BiomeTags.IS_RIVER, tag("swamps"))),
-    KOMODO_DRAGON("komodo_dragon", DnaGenome.GENE_AGGRESSION, 70, 60, 60, 55, "blood", "carnivore_food", 26, 5, 0.18, 0.8, 0.6, 0.40, 0.06, false, 5, 1, 2,
+    KOMODO_DRAGON("komodo_dragon", DnaGenome.GENE_AGGRESSION, 70, 60, 60, 55, "blood", "carnivore_food", 26, 5, 0.18, 0.8, 0.6, 0.40, 0.15, false, 5, 1, 2,
             List.of(BiomeTags.IS_JUNGLE, BiomeTags.IS_SAVANNA)),
     GIANT_TORTOISE("giant_tortoise", DnaGenome.GENE_SIZE, 60, 80, 90, 55, "blood", "herbivore_food", 30, 0, 0.08, 1.1, 0.8, 0.35, 0.05, false, 6, 1, 3,
             List.of(BiomeTags.IS_BEACH, BiomeTags.IS_SAVANNA)),
@@ -99,11 +99,13 @@ public enum GeneAnimal {
      *   <li>Ostrich: DESERT = savanna, pink neck (Masai ostrich); FOREST = bushland, blue-grey neck (Somali ostrich).</li>
      *   <li>Crocodile: DESERT = savanna rivers, large and olive (Nile crocodile); FOREST = wooded wetlands, small and
      *       brown (West African crocodile).</li>
+     *   <li>Komodo dragon: DESERT = savanna, brown (Komodo and Rinca islands); FOREST = jungle, greyish yellow with
+     *       speckled legs (colour morph of Riung, Flores). No subspecies exist.</li>
      * </ul>
      */
     public boolean hasRace(DinoVariant race) {
         return switch (this) {
-            case OSTRICH, CROCODILE -> race != DinoVariant.ARCTIC_130003;
+            case OSTRICH, CROCODILE, KOMODO_DRAGON -> race != DinoVariant.ARCTIC_130003;
             default -> true; // remade one per version
         };
     }

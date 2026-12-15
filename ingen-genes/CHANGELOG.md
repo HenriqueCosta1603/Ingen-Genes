@@ -1,5 +1,13 @@
 # Changelog — InGen Genes
 
+## [2.0.53] — Dragão-de-komodo novo (MC 1.21.1)
+- **Modelo novo em cubos (GeckoLib):** corpo pesado, pescoço com dobras de pele, cabeça comprida e achatada, garras escuras e cauda longa.
+- **Língua amarela e bifurcada** que sai da boca quando ele está parado.
+- **Só aparências reais, sem ártico:** na savana o marrom das ilhas Komodo e Rinca; na selva o amarelo-acinzentado de pernas salpicadas, registrado em Riung, na ilha de Flores. Não existe subespécie.
+- **Macho e fêmea:** macho castanho e 15% maior; fêmea mais escura e esverdeada, com pintinhas amarelas no pescoço.
+- **Dormir** refeito: barriga no chão e pernas abertas.
+- Versão 2.0.53 em todos os arquivos de versão e no `dev.bat`.
+
 ## [2.0.52] — Crocodilo novo e raças reais nos animais (MC 1.21.1)
 - **Animais reais só têm raças que existem de verdade.** Avestruz e crocodilo não têm mais a raça ártica; os que já estavam no mundo viram a raça mais comum. Os dinossauros continuam com as três.
 - **Avestruz:** savana aberta com pescoço rosado (avestruz-masai) e savana de planalto ou mata com pescoço azulado (avestruz-somali).

@@ -71,13 +71,13 @@ def world(m, name, rot, pos):
     R = np.eye(3)
     t = np.zeros(3)
     rp = pos.get("root", [0, 0, 0])
-    t = t + np.array([rp[0], -rp[1], -rp[2]])
+    t = t + np.array([rp[0], -rp[1], rp[2]])       # like GeckoLib: -z is forward
     for n in reversed(chain):
         p = m.parts[n]
         off = np.array([p.pivot[0], -p.pivot[1], -p.pivot[2]])
         if n in pos:
             dp = pos[n]
-            off = off + np.array([dp[0], -dp[1], -dp[2]])
+            off = off + np.array([dp[0], -dp[1], dp[2]])
         t = t + R @ off
         rx, ry, rz = p.rot
         if n in rot:
