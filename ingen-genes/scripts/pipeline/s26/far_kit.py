@@ -117,7 +117,7 @@ def run(species, build, painter, palettes, work, hip, argv):
     pts = np.array([p for n in m.order if on_head(m, n) for c in m.parts[n].cubes for p in m.cube_corners(n, c).values()])
     k = m.scale / 16
     lo, hi = pts.min(0) * k, pts.max(0) * k                  # x, y down, z back
-    head = (f"{(lo[2] + hi[2]) / 2:.3f}", f"{-(lo[1] + hi[1]) / 2:.3f}", f"{np.linalg.norm(hi - lo) / 2:.3f}")
+    head = (f"{(lo[2] + hi[2]) / 2:.3f}", f"{-(lo[1] + hi[1]) / 2:.3f}", f"{np.linalg.norm(hi - lo) / 2 * 1.35:.3f}")
     if "--one" in argv:
         names = [("forest", "male")]
     for v, s in names:
@@ -136,3 +136,24 @@ def run(species, build, painter, palettes, work, hip, argv):
                 d.text(((i % 2) * 800 + 12, (i // 2) * 450 + 10), f"{s} {v}", fill=(0, 0, 0))
             sheet.save(work / f"sheet_{kind}.png")
     return m
+
+
+def integrate(species, work, stretch):
+    """After the render is approved: copy scale/shadow/stretch to DinoRenderDefs.java and to FAR_OWNED in build_geo.py.
+      py -3 -c "import sys; sys.path.insert(0,'scripts/pipeline/s26'); import far_kit; far_kit.integrate(...)"
+    """
+    import re
+    info = json.loads((ROOT / "docs" / "audit" / work / "info.json").read_text(encoding="utf-8"))
+    p = ROOT / "common/src/main/java/com/ingen/ingengenes/client/model/DinoRenderDefs.java"
+    s = p.read_bytes().decode("utf-8")
+    for k, v in (("SCALE", info["scale"]), ("SHADOW", info["shadow"]), ("STRETCH", stretch)):
+        s, n = re.subn(rf'{k}\.put\("{species}", [\d.]+F\)', f'{k}.put("{species}", {v}F)', s)
+        assert n == 1, (k, species, n)
+    p.write_bytes(s.encode("utf-8"))
+    p = PIPE / "build_geo.py"
+    s = p.read_text(encoding="utf-8")
+    a, b = s.index("FAR_OWNED = {"), s.index("}", s.index("FAR_OWNED = {"))
+    if f'"{species}":' not in s[a:b]:
+        s = s[:b] + f',\n             "{species}": ({info["scale"]}, {info["shadow"]}, {stretch})' + s[b:]
+        p.write_text(s, encoding="utf-8")
+    print(species, info["scale"], info["shadow"], stretch)

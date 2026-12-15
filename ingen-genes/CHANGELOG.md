@@ -1,5 +1,19 @@
 # Changelog — InGen Genes
 
+## [2.0.36] — Stegosaurus novo no estilo F&A (MC 1.21.1)
+- **Modelo novo em cubos (GeckoLib)**, no mesmo método e com o meio termo de cubos. Tem ~9 blocos de comprimento e 4,3 de altura no topo das placas.
+- **Anatomia pesquisada:**
+  - costas arqueadas com o ponto mais alto no quadril, porque as pernas de trás são bem mais compridas;
+  - **placas em duas fileiras alternadas**, que crescem até o quadril e diminuem na cauda;
+  - cabeça pequena e baixa, com bico sem dentes e bochecha fechada;
+  - garganta com uma malha de ossinhos (armadura gular);
+  - cauda erguida do chão, com **quatro espinhos apontados para os lados e para trás**.
+- **Dimorfismo na forma, pela primeira vez no mod:** um estudo de 2015 (Saitta) encontrou dois tipos de placa, e sugeriu que as largas e ovais (~45% maiores em área) seriam do macho e as altas e estreitas, da fêmea. A ideia ainda é debatida. No jogo, o **macho** tem placas largas e coloridas, e a **fêmea**, placas altas, estreitas e em tons do corpo.
+- **Boca mais curta:** a fenda da boca termina antes da bochecha e não chega perto do pescoço. Vale para todas as espécies daqui em diante.
+- **Regiões:** floresta oliva com manchas; deserto areia com faixas; ártico cinza com sela escura.
+- **Animações:** a cabeça não entra mais no chão ao comer, beber, farejar, se exibir e dar cabeçada; dormir e descansar foram ajustados.
+- Versão 2.0.36 em todos os arquivos de versão e no `dev.bat`.
+
 ## [2.0.35] — Brachiosaurus novo no estilo F&A (MC 1.21.1)
 - **Modelo novo em cubos (GeckoLib)**, no mesmo método e com o meio termo de cubos. Tem ~22 blocos de comprimento e 12,5 de altura: é o maior do mod.
 - **Anatomia pesquisada:**

@@ -369,7 +369,8 @@ class FarPainter:
                     for j in range(rh):
                         for i in range(rw):
                             col = self.texel(n, c, face, i, j, rw, rh)
-                            px[u0 + ru + i, v0 + rv + j] = (*[int(v) for v in col], 255)
+                            if col is not None:          # None = transparent: part hidden on this sex (2.0.36)
+                                px[u0 + ru + i, v0 + rv + j] = (*[int(v) for v in col], 255)
         return img
 
 

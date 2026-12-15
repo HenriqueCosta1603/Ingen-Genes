@@ -27,6 +27,9 @@ for mat in bpy.data.materials:
                 n.interpolation = "Closest"
             if n.type == "BSDF_PRINCIPLED":
                 n.inputs["Roughness"].default_value = 0.85
+                for t in mat.node_tree.nodes:            # cutout texture: transparent texels are invisible
+                    if t.type == "TEX_IMAGE":
+                        mat.node_tree.links.new(t.outputs["Alpha"], n.inputs["Alpha"])
                 if "Specular IOR Level" in n.inputs:
                     n.inputs["Specular IOR Level"].default_value = 0.1
 mn = Vector((1e9,) * 3)
