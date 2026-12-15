@@ -1,5 +1,15 @@
 # Changelog — InGen Genes
 
+## [2.0.44] — Microraptor novo no estilo F&A, com asas que abrem (MC 1.21.1)
+- **Modelo novo em cubos (GeckoLib)**, com ~1,2 bloco de comprimento (contando as penas da cauda) e 0,45 de altura.
+- **Anatomia pesquisada:** quatro asas, com penas longas nos braços e nas pernas; plumagem preta com brilho azul e cauda estreita com duas penas compridas na ponta (Li et al., 2012).
+- **Animação nova de planar:** as asas ficam dobradas no chão e abrem quando ele está caindo ou planando. Antes ele planava com a pose de andar. A exibição agora também abre as asas e levanta a cauda.
+- **Dimorfismo (suposição):** o **macho** tem brilho mais forte e penas da cauda mais compridas; a **fêmea** é mais fosca.
+- **Boca curta**, com a bochecha fechada até o pescoço.
+- **Regiões (inventadas):** floresta preto-azulada; deserto marrom-escuro com brilho verde; ártico cinza com brilho violeta.
+- **Animações:** dormir, descansar, andar, correr, espreitar, brincar e se esfregar foram ajustados para encostar no chão.
+- Versão 2.0.44 em todos os arquivos de versão e no `dev.bat`.
+
 ## [2.0.43] — Compsognathus novo no estilo F&A (MC 1.21.1)
 - **Modelo novo em cubos (GeckoLib)**, com ~1,3 bloco de comprimento e 0,55 de altura.
 - **Anatomia pesquisada:** bípede pequeno e esguio, pernas e pescoço longos, cabeça baixa e cauda comprida. Nenhum fóssil dele preservou penas; a penugem, a barriga clara, a máscara escura e a cauda com anéis vêm do parente Sinosauropteryx (Smithwick et al., 2017).

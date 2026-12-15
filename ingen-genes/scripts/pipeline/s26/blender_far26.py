@@ -88,7 +88,7 @@ if mode == "head":     # close-up of the head (the head is the -Y end of the mod
     cam.location = center + d * max(2.2, 6.5 * (hmx - hmn).length / 5.0) if HEAD_K < 0.3 else center + d * 6.5
 if mode == "at":       # close-up: blender ... <obj> <png> at <y> <z> <radius>   (far_kit.py gives the head box)
     center = Vector((0, float(args[3]), float(args[4])))
-    cam.location = center + Vector((-0.85, -0.45, 0.14)).normalized() * float(args[5]) * 2.9
+    cam.location = center + Vector((-0.85, -0.45, float(args[6]) if len(args) > 6 else 0.14)).normalized() * float(args[5]) * 2.9
 down = min(0.3, 0.15 * float(args[5])) if mode == "at" else 0.3     # small animals: do not aim below them
 cam.rotation_euler = (center + Vector((0, 0, -down)) - cam.location).to_track_quat("-Z", "Y").to_euler()
 sc.render.filepath = out

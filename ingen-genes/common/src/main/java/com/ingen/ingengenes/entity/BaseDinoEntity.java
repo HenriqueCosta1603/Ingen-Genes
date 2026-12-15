@@ -121,6 +121,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
             "oviraptor", "dimorphodon");
     /** 2.0.19: the dimorphodon glides like the microraptor (short wings; no true flight yet). */
     private static final Set<String> GLIDERS = Set.of("microraptor", "dimorphodon");
+    private int glideTicks;
     private static final Set<String> CARNIVORES = Set.of("velociraptor", "deinonychus", "dilophosaurus", "tyrannosaurus",
             "carnotaurus", "compsognathus", "microraptor", "allosaurus");
     private static final Set<String> PISCIVORES = Set.of("spinosaurus", "baryonyx", "dimorphodon");
@@ -498,6 +499,11 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (isDinoSleeping()) {
             this.getNavigation().stop();
         }
+        // 2.0.44: client side, opens the wings while it is really falling (position based: motion is not reliably synced)
+        if (this.level().isClientSide && "microraptor".equals(speciesId())) {
+            boolean falling = !this.onGround() && !this.isInWater() && !this.isPassenger() && this.yo - this.getY() > 0.04D;
+            this.glideTicks = falling ? 5 : Math.max(0, this.glideTicks - 1);
+        }
         // 2.0.11: Microraptor glides on its four feathered wings instead of falling
         if (GLIDERS.contains(speciesId()) && !this.onGround() && this.getDeltaMovement().y < -0.08D) {
             this.setDeltaMovement(this.getDeltaMovement().multiply(1.0D, 0.6D, 1.0D));
@@ -743,6 +749,12 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
 
     public void setDinoSleeping(boolean sleeping) {
         this.entityData.set(DATA_SLEEPING, sleeping);
+    }
+
+    /** 2.0.44: only the microraptor has a "fly" (glide) animation among the walking dinosaurs. */
+    @Override
+    public boolean isDinoFlying() {
+        return this.glideTicks > 0;
     }
 
     @Override

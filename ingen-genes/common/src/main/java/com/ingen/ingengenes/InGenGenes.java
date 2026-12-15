@@ -9,7 +9,7 @@ import org.slf4j.LoggerFactory;
 
 public final class InGenGenes {
     public static final String MOD_ID = "ingen_genes";
-    public static final String MOD_VERSION = "2.0.43";
+    public static final String MOD_VERSION = "2.0.44";
     public static final Logger LOGGER = LoggerFactory.getLogger("InGenGenes");
 
     private InGenGenes() {}
