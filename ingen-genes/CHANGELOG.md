@@ -1,5 +1,12 @@
 # Changelog — InGen Genes
 
+## [2.0.54] — Tartaruga gigante nova (MC 1.21.1)
+- **Modelo novo em cubos (GeckoLib):** pernas grossas de escamas grandes, pescoço enrugado, bico curto sem dentes, casco com placas e anéis de crescimento.
+- **Dois cascos diferentes, de tartarugas reais, sem ártico:** na praia a tartaruga-de-aldabra, cinza-escura com casco alto em cúpula; na savana a tartaruga-de-galápagos "sela", menor e marrom, com o casco levantado em cima do pescoço.
+- **Macho e fêmea:** o macho é 20% maior e tem a cauda mais comprida.
+- **Dormir** refeito: casco apoiado no chão, pernas para fora e pescoço esticado.
+- Versão 2.0.54 em todos os arquivos de versão e no `dev.bat`.
+
 ## [2.0.53] — Dragão-de-komodo novo (MC 1.21.1)
 - **Modelo novo em cubos (GeckoLib):** corpo pesado, pescoço com dobras de pele, cabeça comprida e achatada, garras escuras e cauda longa.
 - **Língua amarela e bifurcada** que sai da boca quando ele está parado.

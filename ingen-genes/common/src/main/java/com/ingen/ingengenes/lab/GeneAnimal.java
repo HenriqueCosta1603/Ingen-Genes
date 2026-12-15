@@ -35,7 +35,7 @@ public enum GeneAnimal {
             List.of(BiomeTags.IS_RIVER, tag("swamps"))),
     KOMODO_DRAGON("komodo_dragon", DnaGenome.GENE_AGGRESSION, 70, 60, 60, 55, "blood", "carnivore_food", 26, 5, 0.18, 0.8, 0.6, 0.40, 0.15, false, 5, 1, 2,
             List.of(BiomeTags.IS_JUNGLE, BiomeTags.IS_SAVANNA)),
-    GIANT_TORTOISE("giant_tortoise", DnaGenome.GENE_SIZE, 60, 80, 90, 55, "blood", "herbivore_food", 30, 0, 0.08, 1.1, 0.8, 0.35, 0.05, false, 6, 1, 3,
+    GIANT_TORTOISE("giant_tortoise", DnaGenome.GENE_SIZE, 60, 80, 90, 55, "blood", "herbivore_food", 30, 0, 0.08, 1.1, 0.8, 0.35, 0.20, false, 6, 1, 3,
             List.of(BiomeTags.IS_BEACH, BiomeTags.IS_SAVANNA)),
     OWL("owl", DnaGenome.GENE_NIGHT_VISION, 88, 50, 45, 60, "feather", "carnivore_food", 8, 2, 0.20, 0.4, 0.5, 0.45, -0.10, true, 6, 1, 2,
             List.of(BiomeTags.IS_TAIGA, BiomeTags.IS_FOREST)),
@@ -101,11 +101,13 @@ public enum GeneAnimal {
      *       brown (West African crocodile).</li>
      *   <li>Komodo dragon: DESERT = savanna, brown (Komodo and Rinca islands); FOREST = jungle, greyish yellow with
      *       speckled legs (colour morph of Riung, Flores). No subspecies exist.</li>
+     *   <li>Giant tortoise: FOREST = coast, dark grey dome (Aldabra); DESERT = dry savanna, smaller, raised brown
+     *       shell (Galapagos saddleback).</li>
      * </ul>
      */
     public boolean hasRace(DinoVariant race) {
         return switch (this) {
-            case OSTRICH, CROCODILE, KOMODO_DRAGON -> race != DinoVariant.ARCTIC_130003;
+            case OSTRICH, CROCODILE, KOMODO_DRAGON, GIANT_TORTOISE -> race != DinoVariant.ARCTIC_130003;
             default -> true; // remade one per version
         };
     }
@@ -124,13 +126,16 @@ public enum GeneAnimal {
                     ? DinoVariant.FOREST_130001 : DinoVariant.DESERT_130002;
             case CROCODILE -> biome.is(tag("swamps")) || biome.is(BiomeTags.IS_JUNGLE) || biome.is(BiomeTags.IS_FOREST)
                     ? DinoVariant.FOREST_130001 : DinoVariant.DESERT_130002;
+            case GIANT_TORTOISE -> biome.is(BiomeTags.IS_BEACH) ? DinoVariant.FOREST_130001
+                    : realRace(DinoVariant.fromBiome(biome));
             default -> realRace(DinoVariant.fromBiome(biome));
         };
     }
 
-    /** Size of a race relative to the model (the West African crocodile is much smaller than the Nile one). */
+    /** Size of a race relative to the model (West African crocodiles and saddleback tortoises are smaller). */
     public double raceScale(DinoVariant race) {
-        return this == CROCODILE && race == DinoVariant.FOREST_130001 ? 0.7D : 1.0D;
+        if (this == CROCODILE && race == DinoVariant.FOREST_130001) return 0.7D;
+        return this == GIANT_TORTOISE && race == DinoVariant.DESERT_130002 ? 0.85D : 1.0D;
     }
 
     /** Common convention tags (c:is_swamp style) are loader specific; we use our own biome tags instead. */
