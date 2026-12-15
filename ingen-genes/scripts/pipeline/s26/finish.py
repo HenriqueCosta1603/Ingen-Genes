@@ -18,7 +18,8 @@ box = tuple(int(v) for v in sys.argv[5].split(",")) if len(sys.argv) > 5 else (3
 subprocess.run([sys.executable, str(HERE / f"{mod}.py"), "--fixpose"], check=True)
 T = importlib.import_module(mod)
 m, _ = K.fit_ground(T.build, float(hip))
-for a in ("walk", "run", "stalk", "play", "rub"):
+have = (K.ASSETS / "animations" / "entity" / f"{species}.animation.json").read_text(encoding="utf-8")
+for a in [a for a in ("walk", "run", "stalk", "play", "rub") if f"{species}.{a}\"" in have]:
     K.lift(m, species, a)
 K.check_poses(m, species, True)
 W = K.ROOT / "docs" / "audit" / work

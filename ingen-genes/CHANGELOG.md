@@ -1,5 +1,13 @@
 # Changelog — InGen Genes
 
+## [2.0.51] — Avestruz nova no estilo F&A (MC 1.21.1)
+- Primeiro dos seis **animais reais** refeitos no mesmo estilo dos dinossauros.
+- **Modelo novo em cubos (GeckoLib)**, com 2,5 blocos de altura: corpo de penas soltas, pescoço e pernas pelados, olho enorme, bico curto e largo, dois dedos com a unha grande no de dentro.
+- **Macho e fêmea como na vida real:** macho preto com plumas brancas na asa e na cauda; fêmea marrom-acinzentada e um pouco menor.
+- **Regiões com as cores de pele reais:** floresta com pescoço rosado (avestruz-masai), deserto com pescoço vermelho e colar branco (norte da África), ártico com pescoço azulado (somali; só o lugar é inventado).
+- **Dormir** refeito: senta sobre as pernas dobradas e deita o pescoço. Andar e correr encostam no chão.
+- Versão 2.0.51 em todos os arquivos de versão e no `dev.bat`.
+
 ## [2.0.50] — Dimorphodon novo no estilo F&A (MC 1.21.1)
 - **Modelo novo em cubos (GeckoLib)**, com ~1,5 bloco de comprimento e 0,65 de altura.
 - **Anatomia pesquisada:** cabeça grande e alta, presas na frente do focinho, pernas fortes, garras grandes nas mãos, cauda longa e rígida, dedo da asa dobrado para cima e para trás ao andar de quatro.

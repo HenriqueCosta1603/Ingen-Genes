@@ -119,7 +119,7 @@ def run(species, build, painter, palettes, work, hip, argv, fit=False, head_zoom
     lo, hi = pts.min(0) * k, pts.max(0) * k                  # x, y down, z back
     head = (f"{(lo[2] + hi[2]) / 2:.3f}", f"{-(lo[1] + hi[1]) / 2:.3f}", f"{np.linalg.norm(hi - lo) / 2 * head_zoom:.3f}")
     (_, b0, c0), (_, b1, c1) = m.bounds()                    # fit=True: frame the whole animal (tall crests)
-    whole = ("at", f"{-(c0 + c1) / 2 * k:.3f}", f"{(b0 + b1) / 2 * k:.3f}", f"{np.hypot(b1 - b0, c1 - c0) / 2 * k * 1.35:.3f}")
+    whole = ("at", f"{-(c0 + c1) / 2 * k:.3f}", f"{(b0 + b1) / 2 * k:.3f}", f"{np.hypot(b1 - b0, c1 - c0) / 2 * k * (1.35 if fit in (True, False) else fit):.3f}")     # fit=number: own zoom (tall animals)
     if "--one" in argv:
         names = [("forest", "male")]
     for v, s in names:
