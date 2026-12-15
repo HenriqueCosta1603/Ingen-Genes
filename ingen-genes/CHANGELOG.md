@@ -1,5 +1,14 @@
 # Changelog — InGen Genes
 
+## [2.0.42] — Pachycephalosaurus novo no estilo F&A (MC 1.21.1)
+- **Modelo novo em cubos (GeckoLib)**, com ~4,5 blocos de comprimento e 2,3 de altura no topo do domo.
+- **Anatomia pesquisada:** bípede de corpo robusto, pescoço curto e grosso, braços pequenos, pernas longas e cauda firme. Domo grosso na cabeça, nódulos de osso na parte de trás, espinhos curtos no focinho e bico pequeno. Quase só crânios são conhecidos, então o corpo segue os parentes.
+- **Dimorfismo (suposição):** o **macho** tem domo mais alto e colorido e nódulos traseiros maiores; a **fêmea**, domo baixo em tons do corpo.
+- **Boca curta**, com a bochecha fechada até o pescoço.
+- **Regiões:** floresta marrom com manchas; deserto areia com faixas; ártico cinza com sela escura.
+- **Animações:** dormir, descansar, espreitar, brincar e se esfregar foram ajustados para encostar no chão.
+- Versão 2.0.42 em todos os arquivos de versão e no `dev.bat`.
+
 ## [2.0.41] — Parasaurolophus novo no estilo F&A (MC 1.21.1)
 - **Modelo novo em cubos (GeckoLib)**, com ~9,3 blocos de comprimento e 3,9 de altura na ponta da crista.
 - **Anatomia pesquisada:** corpo pesado apoiado nas quatro patas, pernas de trás robustas e as da frente mais curtas, cauda alta e firme, bico de pato e crista em tubo que sai do focinho e curva para trás. Pele de escamas pequenas e iguais.

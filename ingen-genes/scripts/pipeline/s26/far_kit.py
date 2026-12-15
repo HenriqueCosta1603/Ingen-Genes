@@ -89,7 +89,7 @@ def blender(*args):
         raise SystemExit(r.stdout[-1500:] + r.stderr[-1500:])
 
 
-def run(species, build, painter, palettes, work, hip, argv, fit=False):
+def run(species, build, painter, palettes, work, hip, argv, fit=False, head_zoom=1.35):
     m, hip = fit_ground(build, hip)
     (_, _, z0), (_, y1, z1) = m.bounds()
     info = dict(scale=round(float(m.scale), 4), shadow=m.shadow, length_blocks=round(float(z1 - z0) * m.scale / 16, 2),
@@ -117,7 +117,7 @@ def run(species, build, painter, palettes, work, hip, argv, fit=False):
     pts = np.array([p for n in m.order if on_head(m, n) for c in m.parts[n].cubes for p in m.cube_corners(n, c).values()])
     k = m.scale / 16
     lo, hi = pts.min(0) * k, pts.max(0) * k                  # x, y down, z back
-    head = (f"{(lo[2] + hi[2]) / 2:.3f}", f"{-(lo[1] + hi[1]) / 2:.3f}", f"{np.linalg.norm(hi - lo) / 2 * 1.35:.3f}")
+    head = (f"{(lo[2] + hi[2]) / 2:.3f}", f"{-(lo[1] + hi[1]) / 2:.3f}", f"{np.linalg.norm(hi - lo) / 2 * head_zoom:.3f}")
     (_, b0, c0), (_, b1, c1) = m.bounds()                    # fit=True: frame the whole animal (tall crests)
     whole = ("at", f"{-(c0 + c1) / 2 * k:.3f}", f"{(b0 + b1) / 2 * k:.3f}", f"{np.hypot(b1 - b0, c1 - c0) / 2 * k * 1.35:.3f}")
     if "--one" in argv:
