@@ -1,5 +1,14 @@
 # Changelog — InGen Genes
 
+## [2.0.46] — Baryonyx novo no estilo F&A (MC 1.21.1)
+- **Modelo novo em cubos (GeckoLib)**, com ~8,4 blocos de comprimento e 3 de altura.
+- **Anatomia pesquisada:** focinho longo e estreito de crocodilo, com a ponta mais larga; narinas recuadas; dentes cônicos pequenos; crista pequena na frente dos olhos; braços fortes com a garra enorme do polegar. Costas um pouco altas, mas **sem vela** (a vela é do Espinossauro).
+- **Dimorfismo (suposição):** o **macho** tem crista mais alta e garganta colorida; a **fêmea** é discreta.
+- **Boca** termina na frente do olho, com a bochecha fechada até o pescoço.
+- **Regiões (inventadas):** floresta marrom com azul; deserto avermelhado com verde-água; ártico azul-ardósia com vermelho.
+- **Animações:** dormir, descansar, andar, correr, espreitar, brincar e se esfregar foram ajustados para encostar no chão.
+- Versão 2.0.46 em todos os arquivos de versão e no `dev.bat`.
+
 ## [2.0.45] — Alossauro novo no estilo F&A (MC 1.21.1)
 - **Modelo novo em cubos (GeckoLib)**, com ~8 blocos de comprimento e 3,5 de altura.
 - **Anatomia pesquisada:** um par de cristas em frente e acima dos olhos, ligadas a duas quilhas baixas no focinho; braços fortes com três dedos e garras; cauda longa.
