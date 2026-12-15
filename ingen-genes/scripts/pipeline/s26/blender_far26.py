@@ -89,7 +89,8 @@ if mode == "head":     # close-up of the head (the head is the -Y end of the mod
 if mode == "at":       # close-up: blender ... <obj> <png> at <y> <z> <radius>   (far_kit.py gives the head box)
     center = Vector((0, float(args[3]), float(args[4])))
     cam.location = center + Vector((-0.85, -0.45, 0.14)).normalized() * float(args[5]) * 2.9
-cam.rotation_euler = (center + Vector((0, 0, -0.3)) - cam.location).to_track_quat("-Z", "Y").to_euler()
+down = min(0.3, 0.15 * float(args[5])) if mode == "at" else 0.3     # small animals: do not aim below them
+cam.rotation_euler = (center + Vector((0, 0, -down)) - cam.location).to_track_quat("-Z", "Y").to_euler()
 sc.render.filepath = out
 bpy.ops.render.render(write_still=True)
 print("HERO_DONE")

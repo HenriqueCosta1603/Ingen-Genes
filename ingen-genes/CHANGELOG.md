@@ -1,5 +1,14 @@
 # Changelog — InGen Genes
 
+## [2.0.43] — Compsognathus novo no estilo F&A (MC 1.21.1)
+- **Modelo novo em cubos (GeckoLib)**, com ~1,3 bloco de comprimento e 0,55 de altura.
+- **Anatomia pesquisada:** bípede pequeno e esguio, pernas e pescoço longos, cabeça baixa e cauda comprida. Nenhum fóssil dele preservou penas; a penugem, a barriga clara, a máscara escura e a cauda com anéis vêm do parente Sinosauropteryx (Smithwick et al., 2017).
+- **Dimorfismo (suposição):** o **macho** tem topete, tufo na ponta da cauda e cores fortes; a **fêmea** é mais discreta, sem topete.
+- **Boca curta**, com a bochecha fechada até o pescoço.
+- **Regiões:** floresta ruiva com manchas; deserto areia com faixas; ártico cinza com barriga branca.
+- **Animações:** dormir, espreitar, brincar e se esfregar foram ajustados para encostar no chão.
+- Versão 2.0.43 em todos os arquivos de versão e no `dev.bat`.
+
 ## [2.0.42] — Pachycephalosaurus novo no estilo F&A (MC 1.21.1)
 - **Modelo novo em cubos (GeckoLib)**, com ~4,5 blocos de comprimento e 2,3 de altura no topo do domo.
 - **Anatomia pesquisada:** bípede de corpo robusto, pescoço curto e grosso, braços pequenos, pernas longas e cauda firme. Domo grosso na cabeça, nódulos de osso na parte de trás, espinhos curtos no focinho e bico pequeno. Quase só crânios são conhecidos, então o corpo segue os parentes.
