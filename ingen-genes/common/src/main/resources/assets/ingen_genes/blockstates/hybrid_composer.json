@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "ingen_genes:block/hybrid_composer"
+    },
+    "facing=east": {
+      "model": "ingen_genes:block/hybrid_composer",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "ingen_genes:block/hybrid_composer",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "ingen_genes:block/hybrid_composer",
+      "y": 270
+    }
+  }
+}

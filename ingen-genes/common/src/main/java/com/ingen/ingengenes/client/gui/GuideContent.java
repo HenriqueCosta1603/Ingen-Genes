@@ -1,0 +1,122 @@
+package com.ingen.ingengenes.client.gui;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** Page list of the field guide. All text lives in the lang files (guide.ingen_genes.*). */
+public final class GuideContent {
+    /** 2.0.13: CATALOG = fossil catalogue page of one species (locked until catalogued), PARTS = part -> genes table. */
+    public enum Kind { COVER, CONTENTS, TEXT, SPECIES, CREDITS, CATALOG, PARTS }
+
+    /** @param id lang key stem; for SPECIES pages it is also the species id (texture + entity name). */
+    public record Page(Kind kind, String id) {
+        public String titleKey() {
+            return kind == Kind.SPECIES || kind == Kind.CATALOG ? "entity.ingen_genes." + id : "guide.ingen_genes." + id + ".title";
+        }
+
+        /** Title component as if this page were of {@code as} kind (catalogue pages reuse the species name). */
+        public net.minecraft.network.chat.Component titleKeyFor(Kind as) {
+            return net.minecraft.network.chat.Component.translatable(as == Kind.SPECIES ? "entity.ingen_genes." + id : titleKey());
+        }
+
+        public String bodyKey() {
+            return kind == Kind.SPECIES ? "guide.ingen_genes.species." + id + ".desc"
+                    : "guide.ingen_genes." + id + ".body";
+        }
+
+        public String infoKey() {
+            return "guide.ingen_genes.species." + id + ".info";
+        }
+    }
+
+    /** @param titleKey chapter name, @param page first page of the chapter (0-based) */
+    public record Chapter(String titleKey, int page) {}
+
+    public static final String[] SPECIES = {
+            "velociraptor", "deinonychus", "gallimimus", "dilophosaurus", "tyrannosaurus", "spinosaurus",
+            "triceratops", "brachiosaurus", "stegosaurus", "ankylosaurus", "pteranodon",
+            // 2.0.11
+            "carnotaurus", "parasaurolophus", "pachycephalosaurus", "compsognathus", "microraptor",
+            // 2.0.19
+            "allosaurus", "baryonyx", "oviraptor", "iguanodon", "diplodocus", "dimorphodon"
+    };
+
+    public static final List<Page> PAGES = new ArrayList<>();
+    public static final List<Chapter> CHAPTERS = new ArrayList<>();
+
+    static {
+        PAGES.add(new Page(Kind.COVER, "cover"));
+        PAGES.add(new Page(Kind.CONTENTS, "contents"));
+
+        chapter("guide.ingen_genes.chapter.genome", new Page(Kind.TEXT, "genome"), new Page(Kind.TEXT, "loci"));
+        chapter("guide.ingen_genes.chapter.field", new Page(Kind.TEXT, "ores"), new Page(Kind.TEXT, "extractor"));
+        chapter("guide.ingen_genes.chapter.lab",
+                new Page(Kind.TEXT, "lab_overview"), new Page(Kind.TEXT, "lab_regions"),
+                new Page(Kind.TEXT, "lab_fossils"), new Page(Kind.TEXT, "lab_amber"),
+                new Page(Kind.TEXT, "lab_cleaning"), new Page(Kind.TEXT, "lab_grinding"),
+                new Page(Kind.TEXT, "lab_extraction"), new Page(Kind.TEXT, "lab_sequencing"),
+                new Page(Kind.TEXT, "lab_integrity"), new Page(Kind.TEXT, "lab_storage"));
+        // 2.0.12: living animals fill the gaps of old DNA
+        chapter("guide.ingen_genes.chapter.animals", new Page(Kind.TEXT, "animals_collect"), new Page(Kind.TEXT, "animals_splice"),
+                new Page(Kind.TEXT, "animals_table"));
+        // 2.0.19: living gene-donor animals, completing and purifying genes
+        chapter("guide.ingen_genes.chapter.gene_animals", new Page(Kind.TEXT, "gene_animals"), new Page(Kind.TEXT, "gene_animals_where"),
+                new Page(Kind.TEXT, "gene_complete"), new Page(Kind.TEXT, "gene_purify"));
+        // 2.0.20: genetic engineering machines
+        chapter("guide.ingen_genes.chapter.genetic_machines", new Page(Kind.TEXT, "gm_chain"), new Page(Kind.TEXT, "gm_synthesizer"),
+                new Page(Kind.TEXT, "gm_workbench"), new Page(Kind.TEXT, "gm_workbench2"), new Page(Kind.TEXT, "gm_analyzer"),
+                new Page(Kind.TEXT, "gm_race"), new Page(Kind.TEXT, "gm_hybrid"), new Page(Kind.TEXT, "gm_mutation"),
+                new Page(Kind.TEXT, "gm_cloning"), new Page(Kind.TEXT, "gm_bank"));
+        // 2.0.12: embryo calcifier and incubators
+        chapter("guide.ingen_genes.chapter.incubation", new Page(Kind.TEXT, "calcifier"), new Page(Kind.TEXT, "incubators"),
+                new Page(Kind.TEXT, "temperature"));
+        // 2.0.25: race markers M1 / M2 / M3 of gene 130
+        chapter("guide.ingen_genes.chapter.variants", new Page(Kind.TEXT, "variants"), new Page(Kind.TEXT, "race_markers"),
+                new Page(Kind.TEXT, "race_regions"), new Page(Kind.TEXT, "race_heredity"), new Page(Kind.TEXT, "dimorphism"),
+                new Page(Kind.TEXT, "growth"), new Page(Kind.TEXT, "behaviour"),
+                new Page(Kind.TEXT, "scale"), new Page(Kind.TEXT, "scale2"));
+        // 2.0.12: breeding, heredity, mutations, family records
+        chapter("guide.ingen_genes.chapter.breeding", new Page(Kind.TEXT, "breeding"), new Page(Kind.TEXT, "heredity"),
+                new Page(Kind.TEXT, "mutations"), new Page(Kind.TEXT, "lineage"));
+        // 2.0.21: mutation severity and genetic stress
+        chapter("guide.ingen_genes.chapter.stress", new Page(Kind.TEXT, "stress_severity"), new Page(Kind.TEXT, "stress_aberrations"),
+                new Page(Kind.TEXT, "stress_sources"), new Page(Kind.TEXT, "stress_hatch"));
+        // 2.0.22: DNA purity
+        chapter("guide.ingen_genes.chapter.purity", new Page(Kind.TEXT, "purity_what"), new Page(Kind.TEXT, "purity_sources"),
+                new Page(Kind.TEXT, "purity_lab"), new Page(Kind.TEXT, "purity_effects"));
+        // 2.0.23: behaviour and toys
+        chapter("guide.ingen_genes.chapter.behaviour", new Page(Kind.TEXT, "behaviour_needs"), new Page(Kind.TEXT, "behaviour_day"),
+                new Page(Kind.TEXT, "behaviour_social"), new Page(Kind.TEXT, "behaviour_hunt"), new Page(Kind.TEXT, "behaviour_toys"));
+        chapter("guide.ingen_genes.chapter.advanced", new Page(Kind.TEXT, "atavism"), new Page(Kind.TEXT, "hybrids"));
+        // 2.0.13: fossil catalogue (one page per species, unlocked by the Cataloguing Table)
+        CHAPTERS.add(new Chapter("guide.ingen_genes.chapter.catalog", PAGES.size()));
+        PAGES.add(new Page(Kind.TEXT, "catalog_intro"));
+        PAGES.add(new Page(Kind.TEXT, "catalog_origin"));
+        PAGES.add(new Page(Kind.PARTS, "catalog_parts"));
+        for (String species : SPECIES) {
+            PAGES.add(new Page(Kind.CATALOG, species));
+        }
+
+        CHAPTERS.add(new Chapter("guide.ingen_genes.chapter.species", PAGES.size()));
+        for (String species : SPECIES) {
+            PAGES.add(new Page(Kind.SPECIES, species));
+        }
+        PAGES.add(new Page(Kind.CREDITS, "credits"));
+        if (PAGES.size() % 2 != 0) {
+            PAGES.add(new Page(Kind.CREDITS, "blank"));
+        }
+    }
+
+    private GuideContent() {}
+
+    private static void chapter(String titleKey, Page... pages) {
+        CHAPTERS.add(new Chapter(titleKey, PAGES.size()));
+        for (Page p : pages) {
+            PAGES.add(p);
+        }
+    }
+
+    public static int spreadCount() {
+        return PAGES.size() / 2;
+    }
+}

@@ -1,0 +1,87 @@
+package com.ingen.ingengenes.entity.ai;
+
+import com.ingen.ingengenes.entity.BaseDinoEntity;
+import com.ingen.ingengenes.entity.GeneAnimalEntity;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.animal.Dolphin;
+import net.minecraft.world.entity.animal.WaterAnimal;
+import net.minecraft.world.entity.animal.horse.AbstractHorse;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.state.BlockState;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
+import java.util.function.BiPredicate;
+
+/** 2.0.23: shared "what can I see / smell" helpers for the dinosaur goals. */
+public final class DinoSenses {
+    private DinoSenses() {}
+
+    /** Other living, adult-or-not members of the same species around the dinosaur. */
+    public static List<BaseDinoEntity> mates(BaseDinoEntity dino, double radius) {
+        return dino.level().getEntitiesOfClass(BaseDinoEntity.class, dino.getBoundingBox().inflate(radius),
+                o -> o != dino && o.isAlive() && o.getType() == dino.getType());
+    }
+
+    private static double area(LivingEntity e) {
+        return e.getBbWidth() * e.getBbHeight();
+    }
+
+    /**
+     * Can this hungry predator hunt that animal? Never players (that is the aggression gene's job), pets, horses with
+     * an owner, named or leashed animals, or the gene-donor animals. Fishers only take fish and squid in the water.
+     * Prey must be smaller than the hunter (packs take bigger prey); a starving predator also takes dinosaurs of
+     * another species at most half its size.
+     */
+    public static boolean isPrey(BaseDinoEntity hunter, LivingEntity e) {
+        if (e == hunter || !e.isAlive() || e instanceof Player || e instanceof GeneAnimalEntity) return false;
+        if (e.hasCustomName() || (e instanceof net.minecraft.world.entity.Mob m && m.isLeashed())) return false;
+        if (e instanceof TamableAnimal t && t.isTame()) return false;
+        if (e instanceof AbstractHorse h && h.isTamed()) return false;
+        DinoTemperament temp = hunter.temperament();
+        if (temp.hunt() == DinoTemperament.Hunt.FISHER) {
+            return e instanceof WaterAnimal && !(e instanceof Dolphin) && e.isInWater()
+                    && area(e) <= Math.max(0.5D, area(hunter) * 0.6D);
+        }
+        double factor = temp.hunt() == DinoTemperament.Hunt.PACK ? 3.0D : 0.8D;
+        double limit = Math.max(0.3D, area(hunter) * factor);
+        if (e instanceof BaseDinoEntity other) {
+            return hunter.starving() && other.getType() != hunter.getType() && area(other) <= area(hunter) * 0.5D;
+        }
+        return e instanceof Animal && !(e instanceof WaterAnimal) && area(e) <= limit;
+    }
+
+    /** Nearest block (by straight distance) within a box around the dinosaur that passes the test. */
+    @Nullable
+    public static BlockPos findBlock(BaseDinoEntity dino, int horizontal, int below, int above,
+                                     BiPredicate<BlockPos, BlockState> test) {
+        BlockPos origin = dino.blockPosition();
+        BlockPos best = null;
+        double bestDist = Double.MAX_VALUE;
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        for (int dy = -below; dy <= above; dy++) {
+            for (int dx = -horizontal; dx <= horizontal; dx++) {
+                for (int dz = -horizontal; dz <= horizontal; dz++) {
+                    cursor.set(origin.getX() + dx, origin.getY() + dy, origin.getZ() + dz);
+                    double d = dx * dx + dz * dz + dy * dy;
+                    if (d >= bestDist) continue;
+                    BlockState state = dino.level().getBlockState(cursor);
+                    if (test.test(cursor, state)) {
+                        best = cursor.immutable();
+                        bestDist = d;
+                    }
+                }
+            }
+        }
+        return best;
+    }
+
+    /** Distance (squared) at which the dinosaur counts as "at" something: grows with the body. */
+    public static double reachSqr(BaseDinoEntity dino, double extra) {
+        double r = dino.getBbWidth() * 0.5D + 1.2D + extra;
+        return r * r;
+    }
+}

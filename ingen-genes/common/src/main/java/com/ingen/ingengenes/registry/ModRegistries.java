@@ -1,0 +1,285 @@
+package com.ingen.ingengenes.registry;
+
+import com.ingen.ingengenes.InGenGenes;
+import com.ingen.ingengenes.block.DnaExtractorBlock;
+import com.ingen.ingengenes.block.entity.DnaExtractorBlockEntity;
+import com.ingen.ingengenes.entity.BaseDinoEntity;
+import com.ingen.ingengenes.entity.DinoSpecies;
+import com.ingen.ingengenes.entity.GeneAnimalEntity;
+import com.ingen.ingengenes.lab.GeneAnimal;
+import com.ingen.ingengenes.entity.PteranodonEntity;
+import com.ingen.ingengenes.block.RegionalOreBlock;
+import com.ingen.ingengenes.genetics.DinoEggData;
+import com.ingen.ingengenes.genetics.DinoVariant;
+import com.ingen.ingengenes.genetics.DnaGenome;
+import com.ingen.ingengenes.item.DinoEggItem;
+import com.ingen.ingengenes.item.FieldGuideItem;
+import com.ingen.ingengenes.item.SampleItem;
+import com.ingen.ingengenes.lab.SourceType;
+import dev.architectury.core.item.ArchitecturySpawnEggItem;
+import dev.architectury.registry.CreativeTabRegistry;
+import dev.architectury.registry.registries.DeferredRegister;
+import dev.architectury.registry.registries.RegistrySupplier;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+
+public final class ModRegistries {
+    public static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(InGenGenes.MOD_ID, Registries.BLOCK);
+    public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(InGenGenes.MOD_ID, Registries.ITEM);
+    public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(InGenGenes.MOD_ID, Registries.BLOCK_ENTITY_TYPE);
+    public static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(InGenGenes.MOD_ID, Registries.ENTITY_TYPE);
+    public static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(InGenGenes.MOD_ID, Registries.CREATIVE_MODE_TAB);
+
+    // Blocks & Ores
+    public static final RegistrySupplier<Block> DNA_EXTRACTOR = BLOCKS.register("dna_extractor",
+            () -> new DnaExtractorBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion()));
+    public static final RegistrySupplier<Block> AMBER_ORE = BLOCKS.register("amber_ore",
+            () -> new RegionalOreBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.DEEPSLATE_GOLD_ORE)));
+    public static final RegistrySupplier<Block> FOSSIL_ORE = BLOCKS.register("fossil_ore",
+            () -> new RegionalOreBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).strength(2.5f)));
+
+    // BlockItems & Genetics Items
+    public static final RegistrySupplier<Item> DNA_EXTRACTOR_ITEM = ITEMS.register("dna_extractor",
+            () -> new com.ingen.ingengenes.item.DescribedBlockItem(DNA_EXTRACTOR.get(), new Item.Properties()));
+    public static final RegistrySupplier<Item> AMBER_ORE_ITEM = ITEMS.register("amber_ore",
+            () -> new BlockItem(AMBER_ORE.get(), new Item.Properties()));
+    public static final RegistrySupplier<Item> FOSSIL_ORE_ITEM = ITEMS.register("fossil_ore",
+            () -> new BlockItem(FOSSIL_ORE.get(), new Item.Properties()));
+
+    public static final RegistrySupplier<Item> MOSQUITO_AMBER = ITEMS.register("mosquito_amber",
+            () -> new SampleItem(new Item.Properties(), SourceType.AMBER_MOSQUITO, true));
+    public static final RegistrySupplier<Item> REGIONAL_FOSSIL = ITEMS.register("regional_fossil",
+            () -> new SampleItem(new Item.Properties(), SourceType.ROCK, true));
+    public static final RegistrySupplier<Item> DNA_VIAL = ITEMS.register("dna_vial",
+            () -> new Item(new Item.Properties().stacksTo(1)));
+    public static final RegistrySupplier<Item> DONOR_SYRINGE = ITEMS.register("donor_syringe",
+            () -> new com.ingen.ingengenes.item.DonorSyringeItem(new Item.Properties().stacksTo(16)));
+    public static final RegistrySupplier<Item> FIELD_GUIDEBOOK = ITEMS.register("ingen_field_guide",
+            () -> new FieldGuideItem(new Item.Properties().stacksTo(1)));
+
+    // BlockEntities
+    public static final RegistrySupplier<BlockEntityType<DnaExtractorBlockEntity>> DNA_EXTRACTOR_BE =
+            BLOCK_ENTITIES.register("dna_extractor",
+                    () -> BlockEntityType.Builder.of(DnaExtractorBlockEntity::new, DNA_EXTRACTOR.get()).build(null));
+
+    // Entities (15 species + Pteranodon extending FlyingAnimal); sizes in DinoSpecies
+    public static final RegistrySupplier<EntityType<BaseDinoEntity>> VELOCIRAPTOR = registerDino("velociraptor");
+    public static final RegistrySupplier<EntityType<BaseDinoEntity>> DEINONYCHUS = registerDino("deinonychus");
+    public static final RegistrySupplier<EntityType<BaseDinoEntity>> GALLIMIMUS = registerDino("gallimimus");
+    public static final RegistrySupplier<EntityType<BaseDinoEntity>> DILOPHOSAURUS = registerDino("dilophosaurus");
+    public static final RegistrySupplier<EntityType<BaseDinoEntity>> TYRANNOSAURUS = registerDino("tyrannosaurus");
+    public static final RegistrySupplier<EntityType<BaseDinoEntity>> SPINOSAURUS = registerDino("spinosaurus");
+    public static final RegistrySupplier<EntityType<BaseDinoEntity>> TRICERATOPS = registerDino("triceratops");
+    public static final RegistrySupplier<EntityType<BaseDinoEntity>> BRACHIOSAURUS = registerDino("brachiosaurus");
+    public static final RegistrySupplier<EntityType<BaseDinoEntity>> STEGOSAURUS = registerDino("stegosaurus");
+    public static final RegistrySupplier<EntityType<BaseDinoEntity>> ANKYLOSAURUS = registerDino("ankylosaurus");
+    // 2.0.11 species
+    public static final RegistrySupplier<EntityType<BaseDinoEntity>> CARNOTAURUS = registerDino("carnotaurus");
+    public static final RegistrySupplier<EntityType<BaseDinoEntity>> PARASAUROLOPHUS = registerDino("parasaurolophus");
+    public static final RegistrySupplier<EntityType<BaseDinoEntity>> PACHYCEPHALOSAURUS = registerDino("pachycephalosaurus");
+    public static final RegistrySupplier<EntityType<BaseDinoEntity>> COMPSOGNATHUS = registerDino("compsognathus");
+    public static final RegistrySupplier<EntityType<BaseDinoEntity>> MICRORAPTOR = registerDino("microraptor");
+    // 2.0.19 species
+    public static final RegistrySupplier<EntityType<BaseDinoEntity>> ALLOSAURUS = registerDino("allosaurus");
+    public static final RegistrySupplier<EntityType<BaseDinoEntity>> BARYONYX = registerDino("baryonyx");
+    public static final RegistrySupplier<EntityType<BaseDinoEntity>> OVIRAPTOR = registerDino("oviraptor");
+    public static final RegistrySupplier<EntityType<BaseDinoEntity>> IGUANODON = registerDino("iguanodon");
+    public static final RegistrySupplier<EntityType<BaseDinoEntity>> DIPLODOCUS = registerDino("diplodocus");
+    public static final RegistrySupplier<EntityType<BaseDinoEntity>> DIMORPHODON = registerDino("dimorphodon");
+    /** 2.0.19: the 2.0.19 dinosaurs, for the loaders (attributes + renderers). */
+    public static final java.util.List<RegistrySupplier<EntityType<BaseDinoEntity>>> DINOS_2_0_19 =
+            java.util.List.of(ALLOSAURUS, BARYONYX, OVIRAPTOR, IGUANODON, DIPLODOCUS, DIMORPHODON);
+
+    // 2.0.19: living gene-donor animals (one entity type per GeneAnimal, same order)
+    public static final java.util.Map<GeneAnimal, RegistrySupplier<EntityType<GeneAnimalEntity>>> GENE_ANIMALS = new java.util.LinkedHashMap<>();
+    static {
+        for (GeneAnimal animal : GeneAnimal.values()) {
+            GENE_ANIMALS.put(animal, ENTITIES.register(animal.id,
+                    () -> EntityType.Builder.<GeneAnimalEntity>of(GeneAnimalEntity::new, MobCategory.CREATURE)
+                            .sized(animal.width, animal.height)
+                            .eyeHeight(animal.height * 0.85F)
+                            .clientTrackingRange(8)
+                            .build(ResourceLocation.fromNamespaceAndPath(InGenGenes.MOD_ID, animal.id).toString())));
+        }
+    }
+
+    public static final RegistrySupplier<EntityType<PteranodonEntity>> PTERANODON = ENTITIES.register("pteranodon",
+            () -> EntityType.Builder.of(PteranodonEntity::new, MobCategory.CREATURE)
+                    .sized(DinoSpecies.get("pteranodon").width(), DinoSpecies.get("pteranodon").height())
+                    .eyeHeight(DinoSpecies.get("pteranodon").eyeHeight())
+                    .build(ResourceLocation.fromNamespaceAndPath(InGenGenes.MOD_ID, "pteranodon").toString()));
+
+    // Spawn eggs (one per species) -------------------------------------------------------------
+    public static final RegistrySupplier<Item> VELOCIRAPTOR_EGG = egg("velociraptor", VELOCIRAPTOR, 0x544638, 0xB05428);
+    public static final RegistrySupplier<Item> DEINONYCHUS_EGG = egg("deinonychus", DEINONYCHUS, 0x5C382C, 0xDA7028);
+    public static final RegistrySupplier<Item> DILOPHOSAURUS_EGG = egg("dilophosaurus", DILOPHOSAURUS, 0x486C54, 0xE86234);
+    public static final RegistrySupplier<Item> GALLIMIMUS_EGG = egg("gallimimus", GALLIMIMUS, 0x967854, 0xC45A52);
+    public static final RegistrySupplier<Item> TYRANNOSAURUS_EGG = egg("tyrannosaurus", TYRANNOSAURUS, 0x565C3C, 0x964A32);
+    public static final RegistrySupplier<Item> SPINOSAURUS_EGG = egg("spinosaurus", SPINOSAURUS, 0x2E5E68, 0xC4543A);
+    public static final RegistrySupplier<Item> TRICERATOPS_EGG = egg("triceratops", TRICERATOPS, 0x76685C, 0xAA4E3A);
+    public static final RegistrySupplier<Item> BRACHIOSAURUS_EGG = egg("brachiosaurus", BRACHIOSAURUS, 0x68746E, 0xBAB08C);
+    public static final RegistrySupplier<Item> STEGOSAURUS_EGG = egg("stegosaurus", STEGOSAURUS, 0x705A3E, 0xDA7C2C);
+    public static final RegistrySupplier<Item> ANKYLOSAURUS_EGG = egg("ankylosaurus", ANKYLOSAURUS, 0x625446, 0xD6C8A8);
+    public static final RegistrySupplier<Item> PTERANODON_EGG = egg("pteranodon", PTERANODON, 0x968066, 0xCA4032);
+    public static final RegistrySupplier<Item> CARNOTAURUS_EGG = egg("carnotaurus", CARNOTAURUS, 0x784838, 0xC43C28);
+    public static final RegistrySupplier<Item> PARASAUROLOPHUS_EGG = egg("parasaurolophus", PARASAUROLOPHUS, 0x606844, 0xC87832);
+    public static final RegistrySupplier<Item> PACHYCEPHALOSAURUS_EGG = egg("pachycephalosaurus", PACHYCEPHALOSAURUS, 0x7C644A, 0xE2D6BA);
+    public static final RegistrySupplier<Item> COMPSOGNATHUS_EGG = egg("compsognathus", COMPSOGNATHUS, 0x706846, 0xAA783C);
+    public static final RegistrySupplier<Item> MICRORAPTOR_EGG = egg("microraptor", MICRORAPTOR, 0x1E202C, 0x466EAA);
+    public static final RegistrySupplier<Item> ALLOSAURUS_EGG = egg("allosaurus", ALLOSAURUS, 0x6E543E, 0xBE462E);
+    public static final RegistrySupplier<Item> BARYONYX_EGG = egg("baryonyx", BARYONYX, 0x486058, 0xC86E3C);
+    public static final RegistrySupplier<Item> OVIRAPTOR_EGG = egg("oviraptor", OVIRAPTOR, 0x604C3E, 0x4678AA);
+    public static final RegistrySupplier<Item> IGUANODON_EGG = egg("iguanodon", IGUANODON, 0x626C4C, 0xB6783C);
+    public static final RegistrySupplier<Item> DIPLODOCUS_EGG = egg("diplodocus", DIPLODOCUS, 0x6C6860, 0xAA8C64);
+    public static final RegistrySupplier<Item> DIMORPHODON_EGG = egg("dimorphodon", DIMORPHODON, 0x3C3834, 0xD2AA28);
+    // 2.0.19: gene-donor animals
+    public static final RegistrySupplier<Item> OSTRICH_EGG = egg("ostrich", GENE_ANIMALS.get(GeneAnimal.OSTRICH), 0x282422, 0xECE8E2);
+    public static final RegistrySupplier<Item> CROCODILE_EGG = egg("crocodile", GENE_ANIMALS.get(GeneAnimal.CROCODILE), 0x46502E, 0xCEC696);
+    public static final RegistrySupplier<Item> KOMODO_DRAGON_EGG = egg("komodo_dragon", GENE_ANIMALS.get(GeneAnimal.KOMODO_DRAGON), 0x605646, 0xC8963C);
+    public static final RegistrySupplier<Item> GIANT_TORTOISE_EGG = egg("giant_tortoise", GENE_ANIMALS.get(GeneAnimal.GIANT_TORTOISE), 0x4E463A, 0xAA9E80);
+    public static final RegistrySupplier<Item> OWL_EGG = egg("owl", GENE_ANIMALS.get(GeneAnimal.OWL), 0x785C3E, 0xECAA28);
+    public static final RegistrySupplier<Item> GECKO_EGG = egg("gecko", GENE_ANIMALS.get(GeneAnimal.GECKO), 0x6E82A0, 0xE6783C);
+
+    // Creative tab catalog ----------------------------------------------------------------------
+    static {
+        InGenCatalog.add(InGenCatalog.Category.ORES, AMBER_ORE_ITEM);
+        InGenCatalog.add(InGenCatalog.Category.ORES, FOSSIL_ORE_ITEM);
+        InGenCatalog.add(InGenCatalog.Category.FOSSILS, REGIONAL_FOSSIL);
+        InGenCatalog.add(InGenCatalog.Category.FOSSILS, MOSQUITO_AMBER);
+        InGenCatalog.add(InGenCatalog.Category.GENETICS, DNA_VIAL);
+        InGenCatalog.add(InGenCatalog.Category.GENETICS, DONOR_SYRINGE);
+        InGenCatalog.add(InGenCatalog.Category.GENETICS, FIELD_GUIDEBOOK);
+        InGenCatalog.add(InGenCatalog.Category.DINOSAURS, VELOCIRAPTOR_EGG);
+        InGenCatalog.add(InGenCatalog.Category.DINOSAURS, DEINONYCHUS_EGG);
+        InGenCatalog.add(InGenCatalog.Category.DINOSAURS, DILOPHOSAURUS_EGG);
+        InGenCatalog.add(InGenCatalog.Category.DINOSAURS, GALLIMIMUS_EGG);
+        InGenCatalog.add(InGenCatalog.Category.DINOSAURS, TYRANNOSAURUS_EGG);
+        InGenCatalog.add(InGenCatalog.Category.DINOSAURS, SPINOSAURUS_EGG);
+        InGenCatalog.add(InGenCatalog.Category.DINOSAURS, TRICERATOPS_EGG);
+        InGenCatalog.add(InGenCatalog.Category.DINOSAURS, BRACHIOSAURUS_EGG);
+        InGenCatalog.add(InGenCatalog.Category.DINOSAURS, STEGOSAURUS_EGG);
+        InGenCatalog.add(InGenCatalog.Category.DINOSAURS, ANKYLOSAURUS_EGG);
+        InGenCatalog.add(InGenCatalog.Category.DINOSAURS, PTERANODON_EGG);
+        InGenCatalog.add(InGenCatalog.Category.DINOSAURS, CARNOTAURUS_EGG);
+        InGenCatalog.add(InGenCatalog.Category.DINOSAURS, PARASAUROLOPHUS_EGG);
+        InGenCatalog.add(InGenCatalog.Category.DINOSAURS, PACHYCEPHALOSAURUS_EGG);
+        InGenCatalog.add(InGenCatalog.Category.DINOSAURS, COMPSOGNATHUS_EGG);
+        InGenCatalog.add(InGenCatalog.Category.DINOSAURS, MICRORAPTOR_EGG);
+        InGenCatalog.add(InGenCatalog.Category.DINOSAURS, ALLOSAURUS_EGG);
+        InGenCatalog.add(InGenCatalog.Category.DINOSAURS, BARYONYX_EGG);
+        InGenCatalog.add(InGenCatalog.Category.DINOSAURS, OVIRAPTOR_EGG);
+        InGenCatalog.add(InGenCatalog.Category.DINOSAURS, IGUANODON_EGG);
+        InGenCatalog.add(InGenCatalog.Category.DINOSAURS, DIPLODOCUS_EGG);
+        InGenCatalog.add(InGenCatalog.Category.DINOSAURS, DIMORPHODON_EGG);
+        InGenCatalog.add(InGenCatalog.Category.GENETICS, OSTRICH_EGG);
+        InGenCatalog.add(InGenCatalog.Category.GENETICS, CROCODILE_EGG);
+        InGenCatalog.add(InGenCatalog.Category.GENETICS, KOMODO_DRAGON_EGG);
+        InGenCatalog.add(InGenCatalog.Category.GENETICS, GIANT_TORTOISE_EGG);
+        InGenCatalog.add(InGenCatalog.Category.GENETICS, OWL_EGG);
+        InGenCatalog.add(InGenCatalog.Category.GENETICS, GECKO_EGG);
+        // 2.0.12: one fertile lab egg per species (wild genome of the forest race), for creative testing
+        for (DinoSpecies spec : DinoSpecies.all()) {
+            InGenCatalog.addStack(InGenCatalog.Category.DINOSAURS, () -> DinoEggItem.create(new DinoEggData(spec.id(),
+                    DnaGenome.createDefault(DinoVariant.FOREST_130001, new java.util.Random(spec.id().hashCode())).getSequence(),
+                    "", "", "", "", 0, "", 0)));
+        }
+    }
+
+    public static final RegistrySupplier<CreativeModeTab> INGEN_TAB = TABS.register("ingen_tab",
+            () -> CreativeTabRegistry.create(builder -> builder
+                    .title(Component.translatable("itemGroup.ingen_genes.main"))
+                    .icon(() -> new ItemStack(MOSQUITO_AMBER.get()))
+                    .displayItems((parameters, output) -> InGenCatalog.fill(output))));
+
+    // 2.0.10: one sub-tab per category, next to the main tab (which keeps showing everything)
+    public static final RegistrySupplier<CreativeModeTab> TAB_MACHINES = categoryTab("machines",
+            () -> new ItemStack(LabRegistries.CLEANING_TABLE_ITEM.get()), InGenCatalog.Category.MACHINES);
+    public static final RegistrySupplier<CreativeModeTab> TAB_FOSSILS = categoryTab("fossils",
+            () -> new ItemStack(LabRegistries.FOSSIL_BONE.get()), InGenCatalog.Category.ORES, InGenCatalog.Category.FOSSILS);
+    public static final RegistrySupplier<CreativeModeTab> TAB_GENETICS = categoryTab("genetics",
+            () -> new ItemStack(LabRegistries.DNA_SAMPLE.get()), InGenCatalog.Category.GENETICS);
+    public static final RegistrySupplier<CreativeModeTab> TAB_STORAGE = categoryTab("storage",
+            () -> new ItemStack(LabRegistries.DNA_FRIDGE_ITEM.get()), InGenCatalog.Category.STORAGE);
+    public static final RegistrySupplier<CreativeModeTab> TAB_DINOSAURS = categoryTab("dinosaurs",
+            () -> new ItemStack(VELOCIRAPTOR_EGG.get()), InGenCatalog.Category.DINOSAURS);
+
+    private static RegistrySupplier<CreativeModeTab> categoryTab(String id, java.util.function.Supplier<ItemStack> icon,
+                                                                 InGenCatalog.Category... categories) {
+        return TABS.register("ingen_tab_" + id, () -> CreativeTabRegistry.create(builder -> builder
+                .title(Component.translatable("itemGroup.ingen_genes." + id))
+                .icon(icon)
+                .displayItems((parameters, output) -> InGenCatalog.fill(output, categories))));
+    }
+
+    private static RegistrySupplier<Item> egg(String species, RegistrySupplier<? extends EntityType<? extends Mob>> type,
+                                              int background, int highlight) {
+        RegistrySupplier<Item> supplier = ITEMS.register(species + "_spawn_egg",
+                () -> new ArchitecturySpawnEggItem(type, background, highlight, new Item.Properties()));
+        return supplier;
+    }
+
+    /** 2.0.12: hitbox and eye height come from the real adult size (DinoSpecies, 1 block = 1 m). */
+    private static RegistrySupplier<EntityType<BaseDinoEntity>> registerDino(String name) {
+        DinoSpecies spec = DinoSpecies.get(name);
+        return ENTITIES.register(name,
+                () -> EntityType.Builder.<BaseDinoEntity>of((type, level) -> new BaseDinoEntity(type, level, name), MobCategory.CREATURE)
+                        .sized(spec.width(), spec.height())
+                        .eyeHeight(spec.eyeHeight())
+                        .build(ResourceLocation.fromNamespaceAndPath(InGenGenes.MOD_ID, name).toString()));
+    }
+
+    public static void registerAll() {
+        LabRegistries.COMPONENTS.register();
+        IncubationRegistries.registerComponents();
+        BLOCKS.register();
+        LabRegistries.registerBlocks();
+        GeneLabRegistries.registerBlocks(); // 2.0.20
+        IncubationRegistries.registerBlocks();
+        com.ingen.ingengenes.toy.ToyRegistries.registerBlocks(); // 2.0.23
+        ENTITIES.register();
+        com.ingen.ingengenes.toy.ToyRegistries.registerEntities();
+        ITEMS.register();
+        LabRegistries.registerItems();
+        GeneLabRegistries.registerItems();
+        IncubationRegistries.registerItems();
+        com.ingen.ingengenes.toy.ToyRegistries.registerItems();
+        BLOCK_ENTITIES.register();
+        LabRegistries.registerRest();
+        GeneLabRegistries.registerRest();
+        IncubationRegistries.registerRest();
+        com.ingen.ingengenes.toy.ToyRegistries.registerRest();
+        TABS.register();
+        registerGeneAnimalSpawns();
+    }
+
+    /**
+     * 2.0.19: natural spawns of the gene-donor animals (Architectury: NeoForge biome modifier / Fabric biome API
+     * under the hood) and their placement rule (on solid ground, in daylight).
+     */
+    private static void registerGeneAnimalSpawns() {
+        for (GeneAnimal animal : GeneAnimal.values()) {
+            RegistrySupplier<EntityType<GeneAnimalEntity>> type = GENE_ANIMALS.get(animal);
+            dev.architectury.registry.level.entity.SpawnPlacementsRegistry.register(type,
+                    net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND,
+                    net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                    GeneAnimalEntity::checkSpawnRules);
+            dev.architectury.registry.level.biome.BiomeModifications.addProperties(
+                    ctx -> animal.biomes.stream().anyMatch(ctx::hasTag),
+                    (ctx, props) -> props.getSpawnProperties().addSpawn(MobCategory.CREATURE,
+                            new net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData(type.get(),
+                                    animal.spawnWeight, animal.spawnMin, animal.spawnMax)));
+        }
+    }
+}

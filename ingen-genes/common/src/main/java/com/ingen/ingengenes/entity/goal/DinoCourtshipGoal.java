@@ -1,0 +1,100 @@
+package com.ingen.ingengenes.entity.goal;
+
+import com.ingen.ingengenes.entity.BaseDinoEntity;
+import com.ingen.ingengenes.entity.DinoSpecies;
+import com.ingen.ingengenes.entity.anim.DinoAnimations;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.ai.targeting.TargetingConditions;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.EnumSet;
+import java.util.List;
+
+/**
+ * 2.0.12: courtship. A dinosaur in love looks for an adult of the same species and the other sex that is also in
+ * love, walks up to it, and the pair display to each other (the male calls / bobs, notes float up) for about
+ * five seconds. Then the female lays an egg ({@link BaseDinoEntity#spawnChildFromBreeding}).
+ * Unlike the vanilla breed goal, the meeting distance grows with the body, so two brachiosaurs can still meet.
+ */
+public class DinoCourtshipGoal extends Goal {
+    private static final TargetingConditions PARTNER = TargetingConditions.forNonCombat().range(16.0D).ignoreLineOfSight();
+    private static final int DISPLAY_TICKS = 100;
+
+    private final BaseDinoEntity dino;
+    @Nullable
+    private BaseDinoEntity partner;
+    private int display;
+
+    public DinoCourtshipGoal(BaseDinoEntity dino) {
+        this.dino = dino;
+        this.setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+    }
+
+    @Override
+    public boolean canUse() {
+        if (!dino.isInLove() || dino.isDinoSleeping()) return false;
+        this.partner = findPartner();
+        return partner != null;
+    }
+
+    @Override
+    public boolean canContinueToUse() {
+        return partner != null && partner.isAlive() && partner.isInLove() && dino.isInLove() && display < DISPLAY_TICKS + 40;
+    }
+
+    @Override
+    public void stop() {
+        partner = null;
+        display = 0;
+    }
+
+    @Override
+    public boolean requiresUpdateEveryTick() {
+        return true;
+    }
+
+    private double meetDistance() {
+        double w = dino.getBbWidth();
+        return (w + 2.0D) * (w + 2.0D);
+    }
+
+    @Override
+    public void tick() {
+        if (partner == null) return;
+        dino.getLookControl().setLookAt(partner, 10.0F, dino.getMaxHeadXRot());
+        if (dino.distanceToSqr(partner) > meetDistance()) {
+            dino.getNavigation().moveTo(partner, DinoSpecies.STROLL_MULT * 1.5D);
+            return;
+        }
+        dino.getNavigation().stop();
+        display++;
+        if (dino.level() instanceof ServerLevel server) {
+            if (dino.isMale() && display % 30 == 1) {
+                dino.triggerAnim(DinoAnimations.ACTION, DinoAnimations.ATTACK); // head-bob / call display
+                server.sendParticles(ParticleTypes.NOTE, dino.getX(), dino.getY() + dino.getBbHeight() + 0.3D, dino.getZ(),
+                        1, 0.2D, 0.1D, 0.2D, 1.0D);
+            }
+            // only one of the pair lays the egg: the female finishes the courtship
+            if (display >= DISPLAY_TICKS && !dino.isMale()) {
+                dino.spawnChildFromBreeding(server, partner);
+            }
+        }
+    }
+
+    @Nullable
+    private BaseDinoEntity findPartner() {
+        List<? extends BaseDinoEntity> near = dino.level().getNearbyEntities(BaseDinoEntity.class, PARTNER, dino,
+                dino.getBoundingBox().inflate(16.0D));
+        double best = Double.MAX_VALUE;
+        BaseDinoEntity found = null;
+        for (BaseDinoEntity other : near) {
+            if (dino.canMate(other) && other.canMate(dino) && dino.distanceToSqr(other) < best) {
+                found = other;
+                best = dino.distanceToSqr(other);
+            }
+        }
+        return found;
+    }
+}

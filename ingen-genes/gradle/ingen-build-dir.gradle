@@ -1,0 +1,10 @@
+// Init script usado pelo dev.bat: manda as pastas build/ para fora do projeto
+// (padrao: %USERPROFILE%\.ingen-build\<subprojeto>). Assim OneDrive, antivirus
+// ou o Explorer nao travam a pasta build e o "Unable to delete directory" some.
+// Para mudar o destino, defina a variavel de ambiente INGEN_BUILD_DIR.
+def base = System.getenv('INGEN_BUILD_DIR') ?: new File(System.getProperty('user.home'), '.ingen-build').path
+
+gradle.beforeProject { p ->
+    def name = (p == p.rootProject) ? '_root' : p.name
+    p.layout.buildDirectory.set(new File(base, name))
+}

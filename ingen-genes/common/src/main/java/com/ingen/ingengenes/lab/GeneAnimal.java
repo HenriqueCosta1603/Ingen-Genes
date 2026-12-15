@@ -1,0 +1,142 @@
+package com.ingen.ingengenes.lab;
+
+import com.ingen.ingengenes.InGenGenes;
+import com.ingen.ingengenes.entity.DinoSpecies;
+import com.ingen.ingengenes.genetics.DnaGenome;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.BiomeTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.level.biome.Biome;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
+import java.util.Random;
+
+/**
+ * 2.0.19: living animals added by InGen whose DNA is a clean source of ONE gene. The Donor Syringe takes a Gene
+ * Fragment from them (12 letters = one locus); the Gene Splicer uses the fragment to complete that gene in a
+ * dinosaur strand that has gaps there.
+ * <ul>
+ *   <li>{@link #gene}: the gene the fragment carries (100 size ... 150 regeneration).</li>
+ *   <li>{@link #compat}: chance (0-100) that a filler letter of the fragment fits the dinosaur's group; the rest
+ *       become foreign letters (mutations in the egg). The gene codon itself is always faithful.</li>
+ *   <li>Real numbers: 1 block = 1 m, like {@link DinoSpecies}.</li>
+ * </ul>
+ */
+public enum GeneAnimal {
+    //            id               gene                          thero orni sauro ptero kind      food              hp  dmg  speed  w    h    hatch maleBig skittish weight min max biomes
+    OSTRICH("ostrich", DnaGenome.GENE_SPEED_RACE, 95, 55, 50, 65, "feather", "herbivore_food", 20, 3, 0.30, 0.9, 2.5, 0.40, 0.06, true, 8, 2, 4,
+            List.of(BiomeTags.IS_SAVANNA)),
+    CROCODILE("crocodile", DnaGenome.GENE_SKIN, 80, 80, 80, 75, "skin", "piscivore_food", 30, 6, 0.16, 1.2, 0.6, 0.35, 0.08, false, 6, 1, 2,
+            List.of(BiomeTags.IS_RIVER, tag("swamps"))),
+    KOMODO_DRAGON("komodo_dragon", DnaGenome.GENE_AGGRESSION, 70, 60, 60, 55, "blood", "carnivore_food", 26, 5, 0.18, 0.8, 0.6, 0.40, 0.06, false, 5, 1, 2,
+            List.of(BiomeTags.IS_JUNGLE, BiomeTags.IS_SAVANNA)),
+    GIANT_TORTOISE("giant_tortoise", DnaGenome.GENE_SIZE, 60, 80, 90, 55, "blood", "herbivore_food", 30, 0, 0.08, 1.1, 0.8, 0.35, 0.05, false, 6, 1, 3,
+            List.of(BiomeTags.IS_BEACH, BiomeTags.IS_SAVANNA)),
+    OWL("owl", DnaGenome.GENE_NIGHT_VISION, 88, 50, 45, 60, "feather", "carnivore_food", 8, 2, 0.20, 0.4, 0.5, 0.45, -0.10, true, 6, 1, 2,
+            List.of(BiomeTags.IS_TAIGA, BiomeTags.IS_FOREST)),
+    GECKO("gecko", DnaGenome.GENE_REGENERATION, 55, 55, 55, 50, "skin", "carnivore_food", 4, 0, 0.25, 0.3, 0.15, 0.50, 0.04, true, 8, 2, 4,
+            List.of(BiomeTags.IS_JUNGLE, tag("deserts")));
+
+    public final String id;
+    public final int gene;
+    private final int theropod;
+    private final int ornithischian;
+    private final int sauropod;
+    private final int pterosaur;
+    /** feather, skin, blood (lang key sample_kind.ingen_genes.*). */
+    public final String sampleKind;
+    /** Item tag (ingen_genes namespace) the animal eats and breeds with. */
+    public final String foodTag;
+    public final double health;
+    public final double damage;
+    public final double speed;
+    public final float width;
+    public final float height;
+    /** Size of a baby relative to the adult (renderer). */
+    public final float babyScale;
+    /** Sexual dimorphism: extra scale of the male (negative = the female is bigger, like owls). */
+    public final double maleBigger;
+    /** Runs away when hurt instead of biting back. */
+    public final boolean skittish;
+    public final int spawnWeight;
+    public final int spawnMin;
+    public final int spawnMax;
+    public final List<TagKey<Biome>> biomes;
+
+    GeneAnimal(String id, int gene, int theropod, int ornithischian, int sauropod, int pterosaur, String sampleKind,
+               String foodTag, double health, double damage, double speed, double width, double height, double babyScale,
+               double maleBigger, boolean skittish, int spawnWeight, int spawnMin, int spawnMax, List<TagKey<Biome>> biomes) {
+        this.id = id;
+        this.gene = gene;
+        this.theropod = theropod;
+        this.ornithischian = ornithischian;
+        this.sauropod = sauropod;
+        this.pterosaur = pterosaur;
+        this.sampleKind = sampleKind;
+        this.foodTag = foodTag;
+        this.health = health;
+        this.damage = damage;
+        this.speed = speed;
+        this.width = (float) width;
+        this.height = (float) height;
+        this.babyScale = (float) babyScale;
+        this.maleBigger = maleBigger;
+        this.skittish = skittish;
+        this.spawnWeight = spawnWeight;
+        this.spawnMin = spawnMin;
+        this.spawnMax = spawnMax;
+        this.biomes = biomes;
+    }
+
+    /** Common convention tags (c:is_swamp style) are loader specific; we use our own biome tags instead. */
+    private static TagKey<Biome> tag(String path) {
+        return TagKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath(InGenGenes.MOD_ID, path));
+    }
+
+    public int compat(DinoSpecies.Clade clade) {
+        return switch (clade) {
+            case THEROPOD -> theropod;
+            case ORNITHISCHIAN -> ornithischian;
+            case SAUROPOD -> sauropod;
+            case PTEROSAUR -> pterosaur;
+        };
+    }
+
+    /** Entity id, "ingen_genes:ostrich". Used as the gene origin in {@link SampleData#origins}. */
+    public String entityId() {
+        return InGenGenes.MOD_ID + ":" + id;
+    }
+
+    public String nameKey() {
+        return "entity." + InGenGenes.MOD_ID + "." + id;
+    }
+
+    /** Index 0-5 of the locus this animal's gene lives in. */
+    public int locus() {
+        return (gene - DnaGenome.GENE_SIZE) / 10;
+    }
+
+    /**
+     * The 12 letters of the animal's gene locus, the same for every animal of the kind: a strong first codon (the
+     * gene value, 52-63 of 63) and three filler codons.
+     */
+    public String locusLetters() {
+        Random rng = new Random(id.hashCode() * 131L + 19L);
+        StringBuilder sb = new StringBuilder(DnaGenome.LOCUS_LENGTH);
+        sb.append(DnaGenome.encodeCodon(52 + rng.nextInt(12)));
+        for (int c = 1; c < 4; c++) sb.append(DnaGenome.encodeCodon(16 + rng.nextInt(32)));
+        return sb.toString();
+    }
+
+    @Nullable
+    public static GeneAnimal byId(String id) {
+        if (id == null) return null;
+        String path = id.startsWith(InGenGenes.MOD_ID + ":") ? id.substring(InGenGenes.MOD_ID.length() + 1) : id;
+        for (GeneAnimal a : values()) {
+            if (a.id.equals(path)) return a;
+        }
+        return null;
+    }
+}

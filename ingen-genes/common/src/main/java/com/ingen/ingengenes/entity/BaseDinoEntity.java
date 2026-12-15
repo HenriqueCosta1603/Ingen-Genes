@@ -1,0 +1,977 @@
+package com.ingen.ingengenes.entity;
+
+import com.ingen.ingengenes.InGenGenes;
+import com.ingen.ingengenes.entity.anim.DinoAnimations;
+import com.ingen.ingengenes.entity.ai.DinoCuriosityGoal;
+import com.ingen.ingengenes.entity.ai.DinoDisputeGoal;
+import com.ingen.ingengenes.entity.ai.DinoDrinkGoal;
+import com.ingen.ingengenes.entity.ai.DinoEatGoal;
+import com.ingen.ingengenes.entity.ai.DinoFleeGoal;
+import com.ingen.ingengenes.entity.ai.DinoHerdGoal;
+import com.ingen.ingengenes.entity.ai.DinoHuntGoal;
+import com.ingen.ingengenes.entity.ai.DinoParentGoal;
+import com.ingen.ingengenes.entity.ai.DinoPlayGoal;
+import com.ingen.ingengenes.entity.ai.DinoPreyTargetGoal;
+import com.ingen.ingengenes.entity.ai.DinoRestGoal;
+import com.ingen.ingengenes.entity.ai.DinoSenses;
+import com.ingen.ingengenes.entity.ai.DinoTemperament;
+import com.ingen.ingengenes.entity.goal.DinoCourtshipGoal;
+import com.ingen.ingengenes.entity.goal.DinoSleepGoal;
+import com.ingen.ingengenes.genetics.DinoEggData;
+import com.ingen.ingengenes.genetics.DinoMutation;
+import com.ingen.ingengenes.genetics.DinoVariant;
+import com.ingen.ingengenes.genetics.RaceMarkers;
+import com.ingen.ingengenes.genetics.DnaGenome;
+import com.ingen.ingengenes.genetics.GeneticInheritance;
+import com.ingen.ingengenes.item.DinoEggItem;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.TagKey;
+import net.minecraft.util.Mth;
+import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.AgeableMob;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ExperienceOrb;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.world.entity.ai.goal.PanicGoal;
+import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.TemptGoal;
+import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
+import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
+import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.phys.AABB;
+import org.jetbrains.annotations.Nullable;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.util.GeckoLibUtil;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+import java.util.Set;
+
+public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, DinoAnimations.Textured {
+    private static final EntityDataAccessor<String> DATA_DNA =
+            SynchedEntityData.defineId(BaseDinoEntity.class, EntityDataSerializers.STRING);
+    private static final EntityDataAccessor<Boolean> DATA_MALE =
+            SynchedEntityData.defineId(BaseDinoEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> DATA_VARIANT =
+            SynchedEntityData.defineId(BaseDinoEntity.class, EntityDataSerializers.INT);
+    /** 2.0.11: 0 = hatchling, 1 = adult. Saves from 2.0.10 have no tag and load as adults. */
+    private static final EntityDataAccessor<Float> DATA_GROWTH =
+            SynchedEntityData.defineId(BaseDinoEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Boolean> DATA_SLEEPING =
+            SynchedEntityData.defineId(BaseDinoEntity.class, EntityDataSerializers.BOOLEAN);
+    /** 2.0.12: visible mutation id ("" = none). */
+    private static final EntityDataAccessor<String> DATA_MUTATION =
+            SynchedEntityData.defineId(BaseDinoEntity.class, EntityDataSerializers.STRING);
+    /** 2.0.12: parents, synced so the field guide can show them: mother|father|motherDna|fatherDna|generation. */
+    private static final EntityDataAccessor<String> DATA_LINEAGE =
+            SynchedEntityData.defineId(BaseDinoEntity.class, EntityDataSerializers.STRING);
+
+    /** 2.0.21: an aberration is having a tremor fit (client shakes the model). */
+    private static final EntityDataAccessor<Boolean> DATA_TREMOR =
+            SynchedEntityData.defineId(BaseDinoEntity.class, EntityDataSerializers.BOOLEAN);
+
+    /** 2.0.23: looping behaviour pose (DinoAnimations.ACT_*): rest, sniff, eat, drink, rub, stalk, display, alert. */
+    private static final EntityDataAccessor<Integer> DATA_ACTION =
+            SynchedEntityData.defineId(BaseDinoEntity.class, EntityDataSerializers.INT);
+
+    private static final ResourceLocation SEX_SCALE_MODIFIER_ID = rl("sexual_dimorphism_scale");
+    private static final ResourceLocation SEX_HEALTH_MODIFIER_ID = rl("sexual_dimorphism_health");
+    private static final ResourceLocation GENE_SIZE_ID = rl("gene_size");
+    private static final ResourceLocation GENE_SPEED_ID = rl("gene_speed");
+    /** 2.0.20: skin gene (120) gives natural armour, night vision gene (140) a longer sight range. */
+    private static final ResourceLocation GENE_SKIN_ID = rl("gene_skin");
+    private static final ResourceLocation GENE_NIGHT_ID = rl("gene_night_vision");
+    private static final ResourceLocation MUTATION_HEALTH_ID = rl("mutation_health");
+
+    /** Species that run away instead of fighting back when hurt. */
+    private static final Set<String> SKITTISH = Set.of("gallimimus", "brachiosaurus", "compsognathus", "parasaurolophus",
+            "oviraptor", "dimorphodon");
+    /** 2.0.19: the dimorphodon glides like the microraptor (short wings; no true flight yet). */
+    private static final Set<String> GLIDERS = Set.of("microraptor", "dimorphodon");
+    private static final Set<String> CARNIVORES = Set.of("velociraptor", "deinonychus", "dilophosaurus", "tyrannosaurus",
+            "carnotaurus", "compsognathus", "microraptor", "allosaurus");
+    private static final Set<String> PISCIVORES = Set.of("spinosaurus", "baryonyx", "dimorphodon");
+    private static final Set<String> OMNIVORES = Set.of("gallimimus", "oviraptor");
+    private static final TagKey<net.minecraft.world.item.Item> CARNIVORE_FOOD = itemTag("carnivore_food");
+    private static final TagKey<net.minecraft.world.item.Item> HERBIVORE_FOOD = itemTag("herbivore_food");
+    private static final TagKey<net.minecraft.world.item.Item> PISCIVORE_FOOD = itemTag("piscivore_food");
+    /** Aggression gene value from which a predator also hunts players (wild genomes stay below it). */
+    public static final int HUNTS_PLAYERS_FROM = 80;
+    /** Ticks a pair waits before it can court again (5 minutes, same as vanilla animals). */
+    public static final int BREED_COOLDOWN = 6000;
+
+    /** Set after super(); Mob's constructor calls registerGoals() before that, so always read it through speciesId(). */
+    private String speciesId;
+    private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
+    private float growthServer = 1.0F;
+    private int generation = 0;
+    /** 2.0.21: current aberrant fit (0 none, 1 tremor, 2 circling, 3 unstable aggression) and ticks left. */
+    private int fitKind = 0;
+    private int fitTicks = 0;
+    /** 2.0.21: chance per tick that an adult aberration starts a fit (about once every 40 seconds). */
+    public static final int FIT_ONE_IN = 800;
+    /** 2.0.21: chance (0-100) that a pair with an aberrant parent lays no egg at all. */
+    public static final int ABERRANT_INFERTILE = 50;
+
+    // ------------------------------------------------------------------ 2.0.23 needs and social state (server only)
+    public static final int SOCIAL_NONE = 0;
+    public static final int SOCIAL_PLAY = 1;
+    public static final int SOCIAL_DISPUTE = 2;
+    /** 0 = full, 100 = starving. Fills in about 1.5 game days. */
+    private float hunger = 20.0F;
+    /** 0 = quenched, 100 = parched. Fills in about one game day. */
+    private float thirst = 10.0F;
+    /** 0 = busy, 100 = very bored. Fills in about 5 minutes (hatchlings twice as fast). */
+    private float boredom = 0.0F;
+    private int alarmTicks;
+    @Nullable
+    private net.minecraft.world.phys.Vec3 alarmFrom;
+    private int huntCooldown;
+    private int feedTicks;
+    private int restAfterMeal;
+    private int disputeCooldown;
+    /** Game day on which this herd animal is the night sentinel (-1 = not). */
+    private long sentinelDay = -1L;
+    private long sentinelChecked = -1L;
+    @Nullable
+    private BaseDinoEntity socialPartner;
+    private int socialKind;
+    private boolean socialChaser;
+
+    public BaseDinoEntity(EntityType<? extends Animal> entityType, Level level, String speciesId) {
+        super(entityType, level);
+        this.speciesId = speciesId;
+    }
+
+    private static ResourceLocation rl(String path) {
+        return ResourceLocation.fromNamespaceAndPath(InGenGenes.MOD_ID, path);
+    }
+
+    private static TagKey<net.minecraft.world.item.Item> itemTag(String path) {
+        return TagKey.create(Registries.ITEM, rl(path));
+    }
+
+    /** Kept for addons that called it in 2.0.11; same as {@link #attributesFor(String)} for a velociraptor. */
+    public static AttributeSupplier.Builder createDinoAttributes() {
+        return attributesFor("velociraptor");
+    }
+
+    /**
+     * 2.0.12: attributes from the real species numbers ({@link DinoSpecies}): health and damage keep the 2.0.11
+     * balance, speed comes from the real top speed and step height from the real height.
+     */
+    public static AttributeSupplier.Builder attributesFor(String species) {
+        DinoSpecies spec = DinoSpecies.get(species);
+        return Animal.createMobAttributes()
+                .add(Attributes.MAX_HEALTH, spec.health())
+                .add(Attributes.MOVEMENT_SPEED, spec.baseSpeed())
+                .add(Attributes.ATTACK_DAMAGE, spec.damage())
+                .add(Attributes.STEP_HEIGHT, spec.stepHeight())
+                .add(Attributes.FOLLOW_RANGE, 16.0D + spec.heightM() * 2.0D)
+                .add(Attributes.SCALE, 1.0D);
+    }
+
+    public DinoSpecies species() {
+        return DinoSpecies.get(speciesId());
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_DNA, DnaGenome.createDefault(DinoVariant.FOREST_130001, new Random(0L)).getSequence());
+        builder.define(DATA_MALE, true);
+        builder.define(DATA_VARIANT, 0);
+        builder.define(DATA_GROWTH, 1.0F);
+        builder.define(DATA_SLEEPING, false);
+        builder.define(DATA_MUTATION, "");
+        builder.define(DATA_LINEAGE, "");
+        builder.define(DATA_TREMOR, false);
+        builder.define(DATA_ACTION, 0);
+    }
+
+    /**
+     * 2.0.23: realistic behaviour (see DinoTemperament and the ai package). Higher in the list wins:
+     * survival (swim, flee, fight/hunt), sleep, courtship, staying with the parent, eating and drinking, contests,
+     * play, curiosity, keeping with the herd, resting, then wandering and looking around.
+     */
+    @Override
+    protected void registerGoals() {
+        // ConcurrentModificationException-safe pattern: collect into intermediate list before mutating
+        DinoTemperament temp = temperament();
+        boolean flees = temp.defense() == DinoTemperament.Defense.FLEE;
+        List<net.minecraft.world.entity.ai.goal.Goal> safeGoals = new ArrayList<>();
+        safeGoals.add(new FloatGoal(this));
+        if (flees) {
+            safeGoals.add(new PanicGoal(this, DinoSpecies.RUN_MULT));
+            safeGoals.add(new DinoFleeGoal(this));
+        }
+        if (!flees || temp.hunts()) {
+            safeGoals.add(new DinoHuntGoal(this));
+        }
+        safeGoals.add(new DinoSleepGoal(this));
+        safeGoals.add(new DinoCourtshipGoal(this));
+        safeGoals.add(new DinoParentGoal(this));
+        safeGoals.add(new TemptGoal(this, 1.0D, Ingredient.of(foodTag()), false));
+        safeGoals.add(new DinoEatGoal(this));
+        safeGoals.add(new DinoDrinkGoal(this));
+        safeGoals.add(new DinoDisputeGoal(this));
+        safeGoals.add(new DinoPlayGoal(this));
+        safeGoals.add(new DinoCuriosityGoal(this));
+        safeGoals.add(new DinoHerdGoal(this));
+        safeGoals.add(new DinoRestGoal(this));
+        safeGoals.add(new WaterAvoidingRandomStrollGoal(this, DinoSpecies.STROLL_MULT));
+        safeGoals.add(new LookAtPlayerGoal(this, Player.class, 8.0F));
+        safeGoals.add(new RandomLookAroundGoal(this));
+        for (int i = 0; i < safeGoals.size(); i++) {
+            this.goalSelector.addGoal(i, safeGoals.get(i));
+        }
+        if (!flees) {
+            this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
+        }
+        if (CARNIVORES.contains(speciesId())) {
+            // 2.0.12: only very aggressive genomes (bred or mutated) hunt players; wild ones only fight back
+            this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false,
+                    p -> gene(DnaGenome.GENE_AGGRESSION) >= HUNTS_PLAYERS_FROM && growth() >= 1.0F && !isDinoSleeping()));
+        }
+        if (temp.hunts()) {
+            this.targetSelector.addGoal(3, new DinoPreyTargetGoal(this));
+        }
+    }
+
+    @Override
+    public SpawnGroupData finalizeSpawn(
+            ServerLevelAccessor level,
+            DifficultyInstance difficulty,
+            MobSpawnType spawnType,
+            @Nullable SpawnGroupData spawnData
+    ) {
+        DinoVariant variant = DinoVariant.fromBiome(level.getBiome(this.blockPosition()));
+        initGenetics(variant, level.getRandom().nextBoolean(), level.getRandom().nextLong());
+        return super.finalizeSpawn(level, difficulty, spawnType, spawnData);
+    }
+
+    /** Race, sex and a fresh genome; also used for hatchlings made from a spawn egg. */
+    public void initGenetics(DinoVariant variant, boolean isMale, long seed) {
+        DnaGenome genome = DnaGenome.createDefault(variant, new Random(seed));
+        this.entityData.set(DATA_DNA, genome.getSequence());
+        this.entityData.set(DATA_MALE, isMale);
+        this.entityData.set(DATA_VARIANT, variant.ordinal());
+        applyDimorphismModifiers(isMale);
+        applyGenomeTraits();
+    }
+
+    /**
+     * 2.0.12: a hatchling leaving an incubator egg. Genome, race, parents and mutation come from the egg; the sex
+     * was decided by the incubation temperature.
+     */
+    public void hatchFrom(DinoEggData egg, boolean isMale) {
+        DnaGenome genome = egg.genomeOrDefault();
+        this.entityData.set(DATA_DNA, genome.getSequence());
+        this.entityData.set(DATA_MALE, isMale);
+        this.entityData.set(DATA_VARIANT, genome.readVariant().ordinal());
+        this.entityData.set(DATA_MUTATION, DinoMutation.byId(egg.mutation()).id);
+        this.entityData.set(DATA_LINEAGE, String.join("|", egg.mother(), egg.father(), egg.motherDna(), egg.fatherDna(),
+                Integer.toString(egg.generation())));
+        this.generation = egg.generation();
+        applyDimorphismModifiers(isMale);
+        applyMutationHealth();
+        applyGenomeTraits();
+        this.setHealth(this.getMaxHealth());
+        setGrowth(0.0F);
+    }
+
+    private void applyDimorphismModifiers(boolean isMale) {
+        AttributeInstance scaleAttr = this.getAttribute(Attributes.SCALE);
+        if (scaleAttr != null) {
+            scaleAttr.removeModifier(SEX_SCALE_MODIFIER_ID);
+            scaleAttr.addPermanentModifier(new AttributeModifier(SEX_SCALE_MODIFIER_ID, isMale ? 0.04D : 0.08D,
+                    AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+        }
+        AttributeInstance healthAttr = this.getAttribute(Attributes.MAX_HEALTH);
+        if (healthAttr != null) {
+            healthAttr.removeModifier(SEX_HEALTH_MODIFIER_ID);
+            healthAttr.addPermanentModifier(new AttributeModifier(SEX_HEALTH_MODIFIER_ID, isMale ? 0.0D : 0.12D,
+                    AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+            this.setHealth(this.getMaxHealth());
+        }
+    }
+
+    private void applyMutationHealth() {
+        AttributeInstance health = this.getAttribute(Attributes.MAX_HEALTH);
+        if (health == null) return;
+        health.removeModifier(MUTATION_HEALTH_ID);
+        double bonus = getMutation().healthBonus;
+        if (bonus != 0.0D) {
+            health.addPermanentModifier(new AttributeModifier(MUTATION_HEALTH_ID, bonus, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+        }
+    }
+
+    /**
+     * 2.0.12: the genome shows in the body. Gene 100 changes the size (up to +-15%), gene 130 the speed
+     * (up to +-12%); gigantism / dwarfism add on top. Recomputed on load (transient modifiers).
+     */
+    private void applyGenomeTraits() {
+        DinoMutation mutation = getMutation();
+        AttributeInstance scale = this.getAttribute(Attributes.SCALE);
+        if (scale != null) {
+            double size = (gene(DnaGenome.GENE_SIZE) - 50) / 50.0D * 0.15D + mutation.sizeBonus();
+            scale.addOrUpdateTransientModifier(new AttributeModifier(GENE_SIZE_ID, size, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+        }
+        AttributeInstance speed = this.getAttribute(Attributes.MOVEMENT_SPEED);
+        if (speed != null) {
+            double fast = (gene(DnaGenome.GENE_SPEED_RACE) - 50) / 50.0D * 0.12D + mutation.speedBonus;
+            speed.addOrUpdateTransientModifier(new AttributeModifier(GENE_SPEED_ID, fast, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+        }
+        // 2.0.20: same formulas as GeneLab.effect (shown in the Genetic Workbench before editing)
+        AttributeInstance armor = this.getAttribute(Attributes.ARMOR);
+        if (armor != null) {
+            double skin = Math.max(0, Math.round((gene(DnaGenome.GENE_SKIN) - 50) / 50.0F * 4.0F));
+            armor.addOrUpdateTransientModifier(new AttributeModifier(GENE_SKIN_ID, skin, AttributeModifier.Operation.ADD_VALUE));
+        }
+        AttributeInstance follow = this.getAttribute(Attributes.FOLLOW_RANGE);
+        if (follow != null) {
+            double sight = Math.round((gene(DnaGenome.GENE_NIGHT_VISION) - 50) / 50.0F * 25.0F) / 100.0D;
+            follow.addOrUpdateTransientModifier(new AttributeModifier(GENE_NIGHT_ID, sight, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+        }
+        this.refreshDimensions();
+    }
+
+    // ------------------------------------------------------------------ genetics accessors
+    public DnaGenome genome() {
+        try {
+            return new DnaGenome(this.entityData.get(DATA_DNA));
+        } catch (IllegalArgumentException e) {
+            return DnaGenome.createDefault(getVariant(), new Random(getUUID().getLeastSignificantBits()));
+        }
+    }
+
+    /** Value 5-100 of a gene (100 size, 110 aggression, 120 skin, 130 speed/race, 140 night vision, 150 regeneration). */
+    public int gene(int geneId) {
+        return genome().readLocusValue(geneId);
+    }
+
+    public DinoMutation getMutation() {
+        return DinoMutation.byId(this.entityData.get(DATA_MUTATION));
+    }
+
+    /** Parents as synced to the client: [mother, father, motherDna, fatherDna, generation]; empty strings if wild. */
+    public String[] lineage() {
+        String[] parts = this.entityData.get(DATA_LINEAGE).split("\\|", -1);
+        String[] out = {"", "", "", "", "0"};
+        for (int i = 0; i < out.length && i < parts.length; i++) out[i] = parts[i];
+        return out;
+    }
+
+    public int generation() {
+        return generation;
+    }
+
+    /** Short name written into eggs: the name tag, or "#" + the first hex digits of the UUID. */
+    public String lineageName() {
+        if (hasCustomName() && getCustomName() != null) return getCustomName().getString();
+        return "#" + getUUID().toString().substring(0, 4).toUpperCase(java.util.Locale.ROOT);
+    }
+
+    @Override
+    public int tint() {
+        return getMutation().tint;
+    }
+
+    @Override
+    public ResourceLocation getActiveTexture() {
+        DinoVariant[] values = DinoVariant.values();
+        int idx = Math.max(0, Math.min(values.length - 1, this.entityData.get(DATA_VARIANT)));
+        return values[idx].resolveTexture(speciesId(), this.entityData.get(DATA_MALE));
+    }
+
+    public DinoVariant getVariant() {
+        DinoVariant[] values = DinoVariant.values();
+        return values[Math.max(0, Math.min(values.length - 1, this.entityData.get(DATA_VARIANT)))];
+    }
+
+    public boolean isMale() {
+        return this.entityData.get(DATA_MALE);
+    }
+
+    // ------------------------------------------------------------------ growth (2.0.11)
+    @Override
+    public float growth() {
+        return this.entityData.get(DATA_GROWTH);
+    }
+
+    public void setGrowth(float value) {
+        this.growthServer = Mth.clamp(value, 0.0F, 1.0F);
+        this.entityData.set(DATA_GROWTH, this.growthServer);
+        this.refreshDimensions();
+    }
+
+    /** Ticks from hatchling to adult (DinoSpecies): one Minecraft day for a raptor, about six for a brachiosaurus. */
+    public int ticksToAdult() {
+        return species().ticksToAdult();
+    }
+
+    @Override
+    public boolean isBaby() {
+        return growth() < 0.5F;
+    }
+
+    /** Vanilla calls this for spawn-egg offspring; InGen growth replaces the vanilla baby timer. */
+    @Override
+    public void setBaby(boolean baby) {
+        setGrowth(baby ? 0.0F : 1.0F);
+    }
+
+    @Override
+    public float getAgeScale() {
+        return Mth.lerp(growth(), species().hatchlingScale(), 1.0F);
+    }
+
+    /**
+     * 2.0.12: jaws, horns and tails reach past the hitbox in proportion to the real body length
+     * (a T. rex bites about 3 blocks out, a raptor keeps the vanilla reach).
+     */
+    @Override
+    protected AABB getAttackBoundingBox() {
+        double reach = species().attackReach() * getAgeScale() * getScale();
+        return this.getBoundingBox().inflate(Math.max(0.8D, reach), 0.0D, Math.max(0.8D, reach));
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (DATA_GROWTH.equals(key)) {
+            this.refreshDimensions();
+        }
+    }
+
+    @Override
+    public void aiStep() {
+        super.aiStep();
+        if (!this.level().isClientSide && this.growthServer < 1.0F) {
+            this.growthServer = Math.min(1.0F, this.growthServer + 1.0F / ticksToAdult());
+            if (this.tickCount % 40 == 0 || this.growthServer >= 1.0F) {
+                setGrowth(this.growthServer);
+            }
+        }
+        // 2.0.12: regeneration gene (150) at 70+ heals 1 health every 5 seconds
+        if (!this.level().isClientSide && this.tickCount % 100 == 0 && this.isAlive()
+                && this.getHealth() < this.getMaxHealth() && gene(DnaGenome.GENE_REGENERATION) >= 70) {
+            this.heal(1.0F);
+        }
+        if (!this.level().isClientSide && this.isAlive()) {
+            aberrantBehaviour();
+            tickNeeds();
+        }
+        if (isDinoSleeping()) {
+            this.getNavigation().stop();
+        }
+        // 2.0.11: Microraptor glides on its four feathered wings instead of falling
+        if (GLIDERS.contains(speciesId()) && !this.onGround() && this.getDeltaMovement().y < -0.08D) {
+            this.setDeltaMovement(this.getDeltaMovement().multiply(1.0D, 0.6D, 1.0D));
+            this.resetFallDistance();
+        }
+    }
+
+    // ------------------------------------------------------------------ behaviour (2.0.23)
+    public DinoTemperament temperament() {
+        return DinoTemperament.of(speciesId());
+    }
+
+    @Override
+    public int dinoAction() {
+        return this.entityData.get(DATA_ACTION);
+    }
+
+    public void setDinoAction(int action) {
+        if (this.entityData.get(DATA_ACTION) != action) this.entityData.set(DATA_ACTION, action);
+    }
+
+    public float hunger() { return hunger; }
+    public float thirst() { return thirst; }
+    public float boredom() { return boredom; }
+    public boolean hungry() { return hunger >= 60.0F; }
+    public boolean starving() { return hunger >= 90.0F; }
+    public int alarmTicks() { return alarmTicks; }
+    @Nullable
+    public net.minecraft.world.phys.Vec3 alarmFrom() { return alarmFrom; }
+    public int huntCooldown() { return huntCooldown; }
+    public void setHuntCooldown(int ticks) { huntCooldown = ticks; }
+    public int feedTicks() { return feedTicks; }
+    public int restAfterMeal() { return restAfterMeal; }
+    public int disputeCooldown() { return disputeCooldown; }
+    public void setDisputeCooldown(int ticks) { disputeCooldown = ticks; }
+    @Nullable
+    public BaseDinoEntity socialPartner() {
+        if (socialPartner != null && !socialPartner.isAlive()) clearSocial();
+        return socialPartner;
+    }
+    public int socialKind() { return socialKind; }
+    public boolean socialChaser() { return socialChaser; }
+
+    public void setSocial(BaseDinoEntity partner, int kind, boolean chaser) {
+        this.socialPartner = partner;
+        this.socialKind = kind;
+        this.socialChaser = chaser;
+    }
+
+    public void clearSocial() {
+        this.socialPartner = null;
+        this.socialKind = SOCIAL_NONE;
+        this.socialChaser = false;
+    }
+
+    /** Ate something: hunger goes down, it heals a little and soon wants a rest. */
+    public void feed(float amount) {
+        hunger = Math.max(0.0F, hunger - amount);
+        restAfterMeal = 600;
+        if (this.getHealth() < this.getMaxHealth()) this.heal(2.0F);
+    }
+
+    public void quench() {
+        thirst = 0.0F;
+    }
+
+    public void amuse(float amount) {
+        boredom = Math.max(0.0F, boredom - amount);
+    }
+
+    public void playEatSound() {
+        this.playEatingSound();
+    }
+
+    /** Species call, pitched by body size: a roar for big predators, a honk for duck-bills, chirps for the small. */
+    public void callSound() {
+        float pitch = Mth.clamp(1.6F - getBbHeight() * 0.25F, 0.5F, 1.8F);
+        DinoTemperament temp = temperament();
+        net.minecraft.sounds.SoundEvent sound;
+        if ("parasaurolophus".equals(speciesId())) {
+            sound = SoundEvents.NOTE_BLOCK_DIDGERIDOO.value();
+        } else if (temp.hunts() && getBbHeight() >= 2.0F) {
+            sound = SoundEvents.RAVAGER_ROAR;
+        } else if (getBbHeight() < 1.0F) {
+            sound = SoundEvents.PARROT_AMBIENT;
+        } else if (temp.diet() == DinoTemperament.Diet.HERBIVORE) {
+            sound = SoundEvents.CAMEL_AMBIENT;
+        } else {
+            sound = SoundEvents.RAVAGER_AMBIENT;
+        }
+        this.playSound(sound, 1.0F + getBbHeight() * 0.1F, pitch);
+    }
+
+    /** Lost a contest or got a scare: walk off away from that spot. */
+    public void retreatFrom(net.minecraft.world.phys.Vec3 from) {
+        net.minecraft.world.phys.Vec3 away = net.minecraft.world.entity.ai.util.DefaultRandomPos.getPosAway(this, 14, 5, from);
+        if (away != null) this.getNavigation().moveTo(away.x, away.y, away.z, DinoSpecies.STROLL_MULT * 2.0D);
+    }
+
+    /** A herd/pack mate was attacked: skittish species run, the others face the attacker. */
+    public void alarm(net.minecraft.world.phys.Vec3 from, int ticks) {
+        this.alarmFrom = from;
+        this.alarmTicks = Math.max(this.alarmTicks, ticks);
+        if (isDinoSleeping()) setDinoSleeping(false);
+    }
+
+    /** True on the nights this herd animal keeps watch (one in about five herd members, re-rolled each day). */
+    public boolean isSentinel() {
+        if (temperament().social() != DinoTemperament.Social.HERD || growth() < 1.0F) return false;
+        long day = this.level().getDayTime() / 24000L;
+        if (sentinelChecked != day) {
+            sentinelChecked = day;
+            sentinelDay = this.random.nextInt(5) == 0 ? day : -1L;
+        }
+        return sentinelDay == day;
+    }
+
+    /** Needs grow once a second; sleep slows hunger and thirst and stops boredom. */
+    private void tickNeeds() {
+        if (alarmTicks > 0) alarmTicks--;
+        if (huntCooldown > 0) huntCooldown--;
+        if (feedTicks > 0) feedTicks--;
+        if (restAfterMeal > 0) restAfterMeal--;
+        if (disputeCooldown > 0) disputeCooldown--;
+        if (this.tickCount % 20 != 0) return;
+        float rate = isDinoSleeping() ? 0.5F : 1.0F;
+        hunger = Math.min(100.0F, hunger + rate * 20.0F / 360.0F);
+        thirst = Math.min(100.0F, thirst + rate * 20.0F / 240.0F);
+        if (!isDinoSleeping()) {
+            float play = temperament().playfulness() / 50.0F;
+            boredom = Math.min(100.0F, boredom + 20.0F / 60.0F * play * (growth() < 0.5F ? 2.0F : 1.0F));
+        }
+        if (this.getNavigation().isInProgress() && (dinoAction() == DinoAnimations.ACT_REST || dinoAction() == DinoAnimations.ACT_EAT
+                || dinoAction() == DinoAnimations.ACT_DRINK)) {
+            setDinoAction(DinoAnimations.ACT_NONE); // never slide around in a lying / eating pose
+        }
+    }
+
+    /** Called by the hunt goal when the prey died: eat at the carcass, then the drops (DinoEatGoal). */
+    public void onKill(LivingEntity prey) {
+        double ratio = (prey.getBbWidth() * prey.getBbHeight()) / Math.max(0.05D, getBbWidth() * getBbHeight());
+        feed((float) Mth.clamp(ratio * 120.0D, 20.0D, 80.0D));
+        feedTicks = 100;
+    }
+
+    /**
+     * Pack and herd mates react to an attack on one of them; any adult defends a hatchling of its species.
+     * Skittish species flee together, the rest turn on the attacker.
+     */
+    private void alertGroup(@Nullable Entity attacker) {
+        if (!(attacker instanceof LivingEntity living) || attacker instanceof BaseDinoEntity same && same.getType() == this.getType()) return;
+        if (attacker instanceof Player p && (p.isCreative() || p.isSpectator())) return;
+        boolean baby = growth() < 0.5F;
+        if (!temperament().groupLiving() && !baby) return;
+        for (BaseDinoEntity mate : DinoSenses.mates(this, 16.0D)) {
+            if (mate.temperament().defense() == DinoTemperament.Defense.FLEE) {
+                mate.alarm(attacker.position(), 100);
+            } else if (mate.growth() >= 0.5F && mate.getTarget() == null) {
+                if (mate.isDinoSleeping()) mate.setDinoSleeping(false);
+                mate.setTarget(living);
+            }
+        }
+        if (temperament().defense() == DinoTemperament.Defense.FLEE) alarm(attacker.position(), 100);
+        triggerAnim(DinoAnimations.ACTION, DinoAnimations.CALL);
+        callSound();
+    }
+
+    // ------------------------------------------------------------------ aberrations (2.0.21)
+    /** True while the client should shake the model. */
+    public boolean isTrembling() {
+        return this.entityData.get(DATA_TREMOR);
+    }
+
+    /**
+     * 2.0.21: adult aberrations now and then have a fit: they stop and tremble (3 s), run in tight circles (4 s),
+     * roar at nothing, or (if they fight at all) turn on the nearest animal for a few seconds.
+     */
+    private void aberrantBehaviour() {
+        if (!getMutation().isAberration() || growth() < 0.5F || isDinoSleeping()) {
+            if (fitTicks > 0 || isTrembling()) endFit();
+            return;
+        }
+        if (fitTicks <= 0) {
+            if (this.random.nextInt(FIT_ONE_IN) != 0) return;
+            fitKind = 1 + this.random.nextInt(4);
+            fitTicks = switch (fitKind) {
+                case 1 -> 60;
+                case 2 -> 80;
+                case 3 -> 1;
+                default -> 120;
+            };
+            if (fitKind == 1) this.entityData.set(DATA_TREMOR, true);
+            if (fitKind == 3) {
+                this.playSound(SoundEvents.RAVAGER_ROAR, 1.2F, Mth.clamp(1.4F - getScale() * 0.3F, 0.5F, 1.4F));
+            }
+            if (fitKind == 4) {
+                if (SKITTISH.contains(speciesId())) {
+                    fitKind = 2; // skittish species never attack: they circle instead
+                    fitTicks = 80;
+                } else {
+                    List<Animal> near = this.level().getEntitiesOfClass(Animal.class, this.getBoundingBox().inflate(8.0D),
+                            a -> a != this && a.isAlive() && !(a instanceof BaseDinoEntity));
+                    if (!near.isEmpty()) this.setTarget(near.get(this.random.nextInt(near.size())));
+                }
+            }
+        }
+        fitTicks--;
+        if (this.level() instanceof ServerLevel server) {
+            if (fitKind == 1) {
+                this.getNavigation().stop();
+                if (this.tickCount % 5 == 0) {
+                    server.sendParticles(ParticleTypes.SMOKE, getX(), getY() + getBbHeight() * 0.7D, getZ(), 2,
+                            getBbWidth() * 0.3D, 0.1D, getBbWidth() * 0.3D, 0.0D);
+                }
+            } else if (fitKind == 2) {
+                float yaw = this.getYRot() + 24.0F;
+                this.setYRot(yaw);
+                this.yBodyRot = yaw;
+                double r = Math.max(1.5D, getBbWidth() * 1.5D);
+                double rad = Math.toRadians(yaw);
+                this.getMoveControl().setWantedPosition(getX() - Math.sin(rad) * r, getY(), getZ() + Math.cos(rad) * r, 1.3D);
+            } else if (fitKind == 4 && this.tickCount % 10 == 0) {
+                server.sendParticles(ParticleTypes.ANGRY_VILLAGER, getX(), getY() + getBbHeight(), getZ(), 1, 0.2D, 0.1D, 0.2D, 0.0D);
+            }
+        }
+        if (fitTicks <= 0) {
+            if (fitKind == 4 && this.getTarget() instanceof Animal) this.setTarget(null);
+            endFit();
+        }
+    }
+
+    private void endFit() {
+        fitKind = 0;
+        fitTicks = 0;
+        if (isTrembling()) this.entityData.set(DATA_TREMOR, false);
+    }
+
+    // ------------------------------------------------------------------ sleep / combat (2.0.11)
+    @Override
+    public boolean isDinoSleeping() {
+        return this.entityData.get(DATA_SLEEPING);
+    }
+
+    public void setDinoSleeping(boolean sleeping) {
+        this.entityData.set(DATA_SLEEPING, sleeping);
+    }
+
+    @Override
+    public boolean isDinoRunning() {
+        return this.isAggressive();
+    }
+
+    @Override
+    public boolean hurt(DamageSource source, float amount) {
+        if (!this.level().isClientSide) {
+            setDinoSleeping(false);
+            setDinoAction(DinoAnimations.ACT_NONE);
+        }
+        boolean hurt = super.hurt(source, amount);
+        if (hurt && !this.level().isClientSide && this.isAlive()) {
+            alertGroup(source.getEntity());
+        }
+        return hurt;
+    }
+
+    @Override
+    public boolean doHurtTarget(Entity target) {
+        boolean hit = super.doHurtTarget(target);
+        if (hit) {
+            triggerAnim(DinoAnimations.ACTION, DinoAnimations.ATTACK);
+        }
+        return hit;
+    }
+
+    // ------------------------------------------------------------------ GeckoLib
+    @Override
+    public String speciesId() {
+        // 2.0.12 fix: Mob's constructor runs registerGoals() before this class assigns speciesId, and
+        // Set.of(...).contains(null) throws. That exception made every spawn egg (and natural spawn) fail silently.
+        if (speciesId == null) {
+            speciesId = BuiltInRegistries.ENTITY_TYPE.getKey(this.getType()).getPath();
+        }
+        return speciesId;
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        DinoAnimations.register(this, controllers);
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return geoCache;
+    }
+
+    // ------------------------------------------------------------------ save
+    @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putString("InGenDNA", this.entityData.get(DATA_DNA));
+        tag.putBoolean("InGenMale", this.entityData.get(DATA_MALE));
+        tag.putInt("InGenVariant", this.entityData.get(DATA_VARIANT));
+        tag.putInt("InGenRaceMarkers", 1); // 2.0.25: genome has real race markers M2 / M3
+        tag.putFloat("InGenGrowth", this.growthServer);
+        tag.putBoolean("InGenSleeping", isDinoSleeping());
+        tag.putString("InGenMutation", this.entityData.get(DATA_MUTATION));
+        tag.putString("InGenLineage", this.entityData.get(DATA_LINEAGE));
+        tag.putInt("InGenGeneration", generation);
+        tag.putFloat("InGenHunger", hunger);
+        tag.putFloat("InGenThirst", thirst);
+        tag.putFloat("InGenBoredom", boredom);
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        if (tag.contains("InGenDNA")) this.entityData.set(DATA_DNA, tag.getString("InGenDNA"));
+        if (tag.contains("InGenMale")) this.entityData.set(DATA_MALE, tag.getBoolean("InGenMale"));
+        if (tag.contains("InGenVariant")) this.entityData.set(DATA_VARIANT, tag.getInt("InGenVariant"));
+        if (tag.contains("InGenDNA") && !tag.contains("InGenRaceMarkers")) {
+            // 2.0.25: a dinosaur from an older version had random letters where markers M2 / M3 now are
+            this.entityData.set(DATA_DNA, RaceMarkers.upgradeLegacy(this.entityData.get(DATA_DNA), getVariant()));
+        }
+        setGrowth(tag.contains("InGenGrowth") ? tag.getFloat("InGenGrowth") : 1.0F);
+        if (tag.contains("InGenSleeping")) setDinoSleeping(tag.getBoolean("InGenSleeping"));
+        if (tag.contains("InGenMutation")) this.entityData.set(DATA_MUTATION, tag.getString("InGenMutation"));
+        if (tag.contains("InGenLineage")) this.entityData.set(DATA_LINEAGE, tag.getString("InGenLineage"));
+        this.generation = tag.getInt("InGenGeneration");
+        if (tag.contains("InGenHunger")) hunger = tag.getFloat("InGenHunger");
+        if (tag.contains("InGenThirst")) thirst = tag.getFloat("InGenThirst");
+        if (tag.contains("InGenBoredom")) boredom = tag.getFloat("InGenBoredom");
+        applyGenomeTraits();
+    }
+
+    // ------------------------------------------------------------------ food and breeding (2.0.12)
+    private TagKey<net.minecraft.world.item.Item> foodTag() {
+        String id = speciesId();
+        if (CARNIVORES.contains(id)) return CARNIVORE_FOOD;
+        if (PISCIVORES.contains(id)) return PISCIVORE_FOOD;
+        if (OMNIVORES.contains(id)) return CARNIVORE_FOOD; // gallimimus also takes plants, see isFood
+        return HERBIVORE_FOOD;
+    }
+
+    /** Meat for predators, fish for the spinosaurus, plants for herbivores, both for the gallimimus. */
+    @Override
+    public boolean isFood(ItemStack stack) {
+        if (OMNIVORES.contains(speciesId())) return stack.is(CARNIVORE_FOOD) || stack.is(HERBIVORE_FOOD);
+        return stack.is(foodTag());
+    }
+
+    /**
+     * Feeding a hatchling speeds its growth up by 10%. Feeding an adult puts it "in love" (vanilla hearts);
+     * a male and a female in love find each other, court, and the female lays a fertile egg.
+     */
+    @Override
+    public InteractionResult mobInteract(Player player, InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
+        if (isFood(stack) && !isDinoSleeping()) {
+            if (growth() < 1.0F) {
+                if (!this.level().isClientSide) {
+                    this.usePlayerItem(player, hand, stack);
+                    setGrowth(growth() + 0.1F);
+                    feed(40.0F);
+                    this.playEatingSound();
+                    if (this.level() instanceof ServerLevel server) {
+                        server.sendParticles(ParticleTypes.HAPPY_VILLAGER, getX(), getY() + getBbHeight() * 0.8D, getZ(),
+                                5, getBbWidth() * 0.4D, 0.2D, getBbWidth() * 0.4D, 0.0D);
+                    }
+                }
+                return InteractionResult.sidedSuccess(this.level().isClientSide);
+            }
+            if (this.getAge() == 0 && this.canFallInLove()) {
+                if (!this.level().isClientSide) {
+                    this.usePlayerItem(player, hand, stack);
+                    this.setInLove(player);
+                    feed(40.0F);
+                    this.playEatingSound();
+                }
+                return InteractionResult.sidedSuccess(this.level().isClientSide);
+            }
+            // 2.0.23: a hungry adult that cannot breed right now still takes food from the hand
+            if (hunger > 20.0F) {
+                if (!this.level().isClientSide) {
+                    this.usePlayerItem(player, hand, stack);
+                    feed(40.0F);
+                    this.playEatingSound();
+                    this.triggerAnim(DinoAnimations.ACTION, DinoAnimations.PLAY);
+                }
+                return InteractionResult.sidedSuccess(this.level().isClientSide);
+            }
+            return InteractionResult.CONSUME;
+        }
+        return super.mobInteract(player, hand);
+    }
+
+    protected void playEatingSound() {
+        this.playSound(SoundEvents.GENERIC_EAT, 1.0F, 0.8F + this.random.nextFloat() * 0.3F);
+    }
+
+    /** Same species, one male and one female, both adult, awake and in love. */
+    @Override
+    public boolean canMate(Animal other) {
+        return other != this && other instanceof BaseDinoEntity dino && dino.getType() == this.getType()
+                && dino.isMale() != this.isMale() && this.isInLove() && dino.isInLove()
+                && this.growth() >= 1.0F && dino.growth() >= 1.0F && !this.isDinoSleeping() && !dino.isDinoSleeping();
+    }
+
+    /**
+     * 2.0.12: instead of a live baby, the female lays a fertile egg at her feet. The egg carries the inherited
+     * genome ({@link GeneticInheritance}), both parents and their DNA. Both parents rest for {@link #BREED_COOLDOWN}.
+     */
+    @Override
+    public void spawnChildFromBreeding(ServerLevel level, Animal partner) {
+        if (!(partner instanceof BaseDinoEntity other)) return;
+        BaseDinoEntity mother = this.isMale() ? other : this;
+        BaseDinoEntity father = this.isMale() ? this : other;
+        // 2.0.21: aberrations are less fertile: half the time the courtship gives no egg
+        if ((mother.getMutation().isAberration() || father.getMutation().isAberration())
+                && this.random.nextInt(100) < ABERRANT_INFERTILE) {
+            this.setAge(BREED_COOLDOWN);
+            other.setAge(BREED_COOLDOWN);
+            this.resetLove();
+            other.resetLove();
+            level.sendParticles(ParticleTypes.SMOKE, mother.getX(), mother.getY() + mother.getBbHeight(), mother.getZ(),
+                    6, 0.4D, 0.3D, 0.4D, 0.0D);
+            return;
+        }
+        GeneticInheritance.Result child = GeneticInheritance.inherit(mother.genome(), father.genome(),
+                mother.getMutation(), father.getMutation(), level.getRandom());
+        // 2.0.21: inbreeding and the parents' mutations stress the egg
+        int stress = com.ingen.ingengenes.genetics.GeneticStress.ofBreeding(mother.lineageName(), father.lineageName(),
+                mother.lineage(), father.lineage(), mother.getMutation(), father.getMutation());
+        DinoEggData egg = new DinoEggData(speciesId(), child.genome(), mother.lineageName(), father.lineageName(),
+                mother.genome().getSequence(), father.genome().getSequence(), child.mutations(), child.visible().id,
+                Math.max(mother.generation(), father.generation()) + 1, stress);
+        ItemStack stack = DinoEggItem.create(egg);
+        ItemEntity drop = new ItemEntity(level, mother.getX(), mother.getY() + 0.3D, mother.getZ(), stack);
+        drop.setDefaultPickUpDelay();
+        level.addFreshEntity(drop);
+        level.playSound(null, mother.blockPosition(), SoundEvents.SNIFFER_EGG_PLOP, mother.getSoundSource(), 1.0F, 1.0F);
+
+        ServerPlayer cause = this.getLoveCause();
+        if (cause == null) cause = other.getLoveCause();
+        if (cause != null) {
+            cause.awardStat(net.minecraft.stats.Stats.ANIMALS_BRED);
+            net.minecraft.advancements.CriteriaTriggers.BRED_ANIMALS.trigger(cause, this, other, null);
+        }
+        this.setAge(BREED_COOLDOWN);
+        other.setAge(BREED_COOLDOWN);
+        this.resetLove();
+        other.resetLove();
+        level.broadcastEntityEvent(this, (byte) 18);
+        if (level.getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT)) {
+            level.addFreshEntity(new ExperienceOrb(level, this.getX(), this.getY(), this.getZ(), this.getRandom().nextInt(7) + 1));
+        }
+        level.sendParticles(ParticleTypes.HEART, mother.getX(), mother.getY() + mother.getBbHeight(), mother.getZ(),
+                6, 0.4D, 0.3D, 0.4D, 0.0D);
+    }
+
+    /**
+     * A spawn egg used on an adult makes a hatchling of the same race (2.0.11). Since 2.0.12 it inherits from the
+     * clicked adult as if it were both parents (no mutation chance from a spawn egg).
+     */
+    @Nullable
+    @Override
+    public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob partner) {
+        Entity child = this.getType().create(level);
+        if (child instanceof BaseDinoEntity dino) {
+            dino.initGenetics(this.getVariant(), level.getRandom().nextBoolean(), level.getRandom().nextLong());
+            dino.entityData.set(DATA_DNA, this.genome().getSequence());
+            dino.applyGenomeTraits();
+            dino.setGrowth(0.0F);
+            return dino;
+        }
+        return null;
+    }
+}

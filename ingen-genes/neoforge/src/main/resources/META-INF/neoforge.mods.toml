@@ -1,0 +1,42 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="MIT"
+issueTrackerURL="https://legacy.curseforge.com/minecraft/mc-mods/ingen-genes"
+
+[[mods]]
+modId="ingen_genes"
+version="2.0.33"
+displayName="InGen Genes"
+authors="Henrique Costa (Noar1625)"
+logoFile="assets/ingen_genes/icon.png"
+description='''
+A dinosaur genetics and paleontology simulation mod featuring 72-nucleotide ACGT DNA sequences, regional variants, sexual dimorphism, hybrids, aberrations, and vanilla animal atavisms.
+'''
+
+[[dependencies.ingen_genes]]
+modId="neoforge"
+type="required"
+versionRange="[21.1,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.ingen_genes]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1,1.21.2)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.ingen_genes]]
+modId="architectury"
+type="required"
+versionRange="[13.0.0,)"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.ingen_genes]]
+modId="geckolib"
+type="required"
+versionRange="[4.6.6,)"
+ordering="AFTER"
+side="BOTH"

@@ -1,0 +1,79 @@
+package com.ingen.ingengenes.client.model;
+
+import com.ingen.ingengenes.InGenGenes;
+import com.ingen.ingengenes.entity.BaseDinoEntity;
+import com.ingen.ingengenes.entity.anim.DinoAnimations;
+import com.ingen.ingengenes.genetics.DinoVariant;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
+import software.bernie.geckolib.animation.AnimationState;
+import software.bernie.geckolib.constant.DataTickets;
+import software.bernie.geckolib.model.GeoModel;
+import software.bernie.geckolib.model.data.EntityModelData;
+
+/** 2.0.11: one GeckoLib model class for every species; files are picked by species id. */
+public class DinoGeoModel<T extends LivingEntity & DinoAnimations.Animated> extends GeoModel<T> {
+    private final String species;
+    private final ResourceLocation geo;
+    private final ResourceLocation anim;
+
+    public DinoGeoModel(String species) {
+        this.species = species;
+        this.geo = ResourceLocation.fromNamespaceAndPath(InGenGenes.MOD_ID, "geo/entity/" + species + ".geo.json");
+        this.anim = ResourceLocation.fromNamespaceAndPath(InGenGenes.MOD_ID, "animations/entity/" + species + ".animation.json");
+    }
+
+    @Override
+    public ResourceLocation getModelResource(T animatable) {
+        return geo;
+    }
+
+    @Override
+    public ResourceLocation getTextureResource(T animatable) {
+        if (animatable instanceof DinoAnimations.Textured textured) {
+            return textured.getActiveTexture();
+        }
+        boolean male = (animatable.getUUID().hashCode() & 1) == 0;
+        return DinoVariant.FOREST_130001.resolveTexture(species, male);
+    }
+
+    @Override
+    public ResourceLocation getAnimationResource(T animatable) {
+        return anim;
+    }
+
+    @Override
+    public void setCustomAnimations(T animatable, long instanceId, AnimationState<T> state) {
+        super.setCustomAnimations(animatable, instanceId, state);
+        // juveniles: bigger head and shorter neck/tail read as "baby" at any size
+        float young = 1.0F - Mth.clamp(animatable.growth(), 0.0F, 1.0F);
+        // 2.0.21: deformed skull aberration draws a much bigger head
+        float skull = animatable instanceof BaseDinoEntity dino ? dino.getMutation().headScale() : 1.0F;
+        if (young > 0.01F || skull != 1.0F) {
+            float head = (1.0F + 0.45F * young) * skull;
+            getBone("head").ifPresent(b -> {
+                b.setScaleX(head);
+                b.setScaleY(head);
+                b.setScaleZ(head);
+            });
+        }
+        if (animatable.isDinoSleeping()) {
+            return;
+        }
+        EntityModelData data = state.getData(DataTickets.ENTITY_MODEL_DATA);
+        if (data == null) {
+            return;
+        }
+        // EntityModelData already carries yaw/pitch negated into GeckoLib's bone convention.
+        // Every animation keys the head bone, so it is reset each frame and adding here never accumulates.
+        float yaw = Mth.clamp(data.netHeadYaw(), -70.0F, 70.0F) * Mth.DEG_TO_RAD;
+        float pitch = Mth.clamp(data.headPitch(), -45.0F, 45.0F) * Mth.DEG_TO_RAD;
+        getBone("head").ifPresent(b -> {
+            b.setRotX(b.getRotX() + pitch * 0.6F);
+            b.setRotY(b.getRotY() + yaw * 0.55F);
+        });
+        getBone("neck_1").ifPresent(b -> b.setRotY(b.getRotY() + yaw * 0.15F));
+        getBone("neck").ifPresent(b -> b.setRotY(b.getRotY() + yaw * 0.15F));
+    }
+}

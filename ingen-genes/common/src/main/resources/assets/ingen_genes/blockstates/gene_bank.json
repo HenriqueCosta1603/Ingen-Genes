@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "ingen_genes:block/gene_bank"
+    },
+    "facing=east": {
+      "model": "ingen_genes:block/gene_bank",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "ingen_genes:block/gene_bank",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "ingen_genes:block/gene_bank",
+      "y": 270
+    }
+  }
+}

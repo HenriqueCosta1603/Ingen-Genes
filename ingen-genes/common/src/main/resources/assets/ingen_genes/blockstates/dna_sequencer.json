@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "ingen_genes:block/dna_sequencer"
+    },
+    "facing=east": {
+      "model": "ingen_genes:block/dna_sequencer",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "ingen_genes:block/dna_sequencer",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "ingen_genes:block/dna_sequencer",
+      "y": 270
+    }
+  }
+}

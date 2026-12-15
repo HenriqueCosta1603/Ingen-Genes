@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "ingen_genes",
+  "version": "2.0.33",
+  "name": "InGen Genes",
+  "description": "Dinosaur DNA/genetics simulation with 72-nucleotide ACGT sequencing, regional fossil variants, sexual dimorphism, hybrids, and vanilla atavisms.",
+  "authors": [
+    "Henrique Costa (Noar1625)"
+  ],
+  "contact": {
+    "homepage": "https://legacy.curseforge.com/minecraft/mc-mods/ingen-genes"
+  },
+  "license": "MIT",
+  "icon": "assets/ingen_genes/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.ingen.ingengenes.fabric.InGenGenesFabric"
+    ],
+    "client": [
+      "com.ingen.ingengenes.fabric.InGenGenesFabricClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "architectury": ">=13.0.0",
+    "fabric-api": "*",
+    "geckolib": ">=4.6.6"
+  }
+}

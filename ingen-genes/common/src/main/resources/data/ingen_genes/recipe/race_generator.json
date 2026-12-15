@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ISI",
+    "ACA",
+    "IRI"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "S": {
+      "item": "minecraft:sand"
+    },
+    "A": {
+      "item": "minecraft:snowball"
+    },
+    "C": {
+      "item": "ingen_genes:dna_purifier"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "result": {
+    "id": "ingen_genes:race_generator",
+    "count": 1
+  }
+}

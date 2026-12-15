@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "ingen_genes:block/race_generator"
+    },
+    "facing=east": {
+      "model": "ingen_genes:block/race_generator",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "ingen_genes:block/race_generator",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "ingen_genes:block/race_generator",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,186 @@
+package com.ingen.ingengenes.entity.ai;
+
+import com.ingen.ingengenes.entity.BaseDinoEntity;
+import com.ingen.ingengenes.entity.DinoSpecies;
+import com.ingen.ingengenes.entity.anim.DinoAnimations;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ItemParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gameevent.GameEvent;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.EnumSet;
+import java.util.List;
+
+/**
+ * 2.0.23: eating on its own. A hungry dinosaur scavenges food items lying around (meat, fish or plants, by diet, so it
+ * also eats what its prey dropped); plant eaters graze grass and ferns, browse leaves at head height, or eat from a
+ * hay bale. After a kill the predator stays at the carcass for a while (feedTicks). Eating lowers hunger and makes
+ * it want a rest.
+ */
+public class DinoEatGoal extends Goal {
+    private static final int EAT_TICKS = 60;
+
+    private final BaseDinoEntity dino;
+    @Nullable
+    private ItemEntity item;
+    @Nullable
+    private BlockPos plant;
+    private int eating;
+    private int timeout;
+
+    public DinoEatGoal(BaseDinoEntity dino) {
+        this.dino = dino;
+        this.setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+    }
+
+    @Override
+    public boolean canUse() {
+        if (dino.isDinoSleeping() || dino.getTarget() != null) return false;
+        if (dino.feedTicks() > 0) {
+            item = null;
+            plant = null;
+            return true;
+        }
+        if (dino.hunger() < 35.0F || dino.getRandom().nextInt(reducedTickDelay(40)) != 0) return false;
+        item = findFoodItem();
+        plant = null;
+        if (item == null && dino.temperament().eatsPlants()) plant = findPlant();
+        return item != null || plant != null;
+    }
+
+    @Nullable
+    private ItemEntity findFoodItem() {
+        List<ItemEntity> items = dino.level().getEntitiesOfClass(ItemEntity.class, dino.getBoundingBox().inflate(12.0D, 4.0D, 12.0D),
+                e -> e.isAlive() && dino.isFood(e.getItem()));
+        ItemEntity best = null;
+        double bestDist = Double.MAX_VALUE;
+        for (ItemEntity e : items) {
+            double d = dino.distanceToSqr(e);
+            if (d < bestDist) {
+                best = e;
+                bestDist = d;
+            }
+        }
+        return best;
+    }
+
+    /** Grass and ferns on the ground; leaves up to head height; hay bales anywhere close. */
+    @Nullable
+    private BlockPos findPlant() {
+        int head = (int) Math.ceil(dino.getEyeHeight());
+        return DinoSenses.findBlock(dino, 8, 1, Math.max(1, head), (pos, state) -> {
+            if (state.is(Blocks.HAY_BLOCK)) return true;
+            int dy = pos.getY() - dino.blockPosition().getY();
+            if (dy <= 1 && (state.is(Blocks.SHORT_GRASS) || state.is(Blocks.TALL_GRASS) || state.is(Blocks.FERN)
+                    || state.is(Blocks.LARGE_FERN) || state.is(Blocks.SWEET_BERRY_BUSH))) return true;
+            return dy >= head - 2 && state.is(BlockTags.LEAVES);
+        });
+    }
+
+    @Override
+    public void start() {
+        eating = 0;
+        timeout = 0;
+        if (dino.feedTicks() > 0) dino.setDinoAction(DinoAnimations.ACT_EAT);
+    }
+
+    @Override
+    public boolean canContinueToUse() {
+        if (dino.isDinoSleeping() || dino.getTarget() != null || timeout > 400) return false;
+        if (dino.feedTicks() > 0) return true;
+        if (item != null) return item.isAlive();
+        return plant != null && eating <= EAT_TICKS;
+    }
+
+    @Override
+    public boolean requiresUpdateEveryTick() {
+        return true;
+    }
+
+    @Override
+    public void tick() {
+        timeout++;
+        if (dino.feedTicks() > 0) {
+            dino.getNavigation().stop();
+            dino.setDinoAction(DinoAnimations.ACT_EAT);
+            if (dino.feedTicks() % 15 == 0) dino.playEatSound();
+            return;
+        }
+        if (item != null) {
+            dino.getLookControl().setLookAt(item, 30.0F, 30.0F);
+            if (dino.distanceToSqr(item) > DinoSenses.reachSqr(dino, 0.0D)) {
+                if (timeout % 10 == 1) dino.getNavigation().moveTo(item, DinoSpecies.STROLL_MULT * 1.6D);
+                return;
+            }
+            dino.getNavigation().stop();
+            dino.setDinoAction(DinoAnimations.ACT_EAT);
+            if (++eating % 15 == 0) dino.playEatSound();
+            if (eating >= EAT_TICKS) {
+                if (dino.level() instanceof ServerLevel server) {
+                    server.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, item.getItem()), item.getX(), item.getY() + 0.2D,
+                            item.getZ(), 8, 0.2D, 0.1D, 0.2D, 0.05D);
+                }
+                item.getItem().shrink(1);
+                if (item.getItem().isEmpty()) item.discard();
+                dino.feed(35.0F);
+                item = null;
+            }
+            return;
+        }
+        if (plant == null) return;
+        dino.getLookControl().setLookAt(plant.getX() + 0.5D, plant.getY() + 0.5D, plant.getZ() + 0.5D);
+        double dx = plant.getX() + 0.5D - dino.getX(), dz = plant.getZ() + 0.5D - dino.getZ();
+        double reach = dino.getBbWidth() * 0.5D + 1.5D + (dino.temperament().eatsPlants() ? dino.getBbHeight() * 0.3D : 0.0D);
+        if (dx * dx + dz * dz > reach * reach) {
+            if (timeout % 10 == 1) dino.getNavigation().moveTo(plant.getX() + 0.5D, plant.getY(), plant.getZ() + 0.5D,
+                    DinoSpecies.STROLL_MULT * 1.3D);
+            return;
+        }
+        dino.getNavigation().stop();
+        BlockState state = dino.level().getBlockState(plant);
+        dino.setDinoAction(state.is(BlockTags.LEAVES) && plant.getY() > dino.getY() + 1 ? DinoAnimations.ACT_SNIFF : DinoAnimations.ACT_EAT);
+        if (++eating % 15 == 0) {
+            dino.playEatSound();
+            if (dino.level() instanceof ServerLevel server) {
+                server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), plant.getX() + 0.5D, plant.getY() + 0.6D,
+                        plant.getZ() + 0.5D, 4, 0.25D, 0.2D, 0.25D, 0.05D);
+            }
+        }
+        if (eating >= EAT_TICKS) {
+            if (state.is(Blocks.HAY_BLOCK)) {
+                dino.feed(50.0F);
+                if (griefing() && dino.getRandom().nextInt(6) == 0) dino.level().destroyBlock(plant, false);
+            } else if (state.is(BlockTags.LEAVES)) {
+                dino.feed(25.0F); // browsing never strips trees bare
+            } else {
+                dino.feed(25.0F);
+                if (griefing() && dino.getRandom().nextInt(3) == 0) {
+                    dino.level().destroyBlock(plant, false);
+                    dino.gameEvent(GameEvent.EAT);
+                }
+            }
+            eating = EAT_TICKS + 1;
+        }
+    }
+
+    private boolean griefing() {
+        return dino.level().getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_MOBGRIEFING);
+    }
+
+    @Override
+    public void stop() {
+        item = null;
+        plant = null;
+        if (dino.dinoAction() == DinoAnimations.ACT_EAT || dino.dinoAction() == DinoAnimations.ACT_SNIFF) {
+            dino.setDinoAction(DinoAnimations.ACT_NONE);
+        }
+    }
+}
