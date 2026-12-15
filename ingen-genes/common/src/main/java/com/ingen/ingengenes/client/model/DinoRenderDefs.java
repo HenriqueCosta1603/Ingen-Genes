@@ -36,9 +36,9 @@ public final class DinoRenderDefs {
         SCALE.put("triceratops", 1.2674F);
         SHADOW.put("triceratops", 1.6F);
         STRETCH.put("triceratops", 1.05F);
-        SCALE.put("brachiosaurus", 2.9964F);
-        SHADOW.put("brachiosaurus", 1.8F);
-        STRETCH.put("brachiosaurus", 1.2306F);
+        SCALE.put("brachiosaurus", 1.5084F);
+        SHADOW.put("brachiosaurus", 2.6F);
+        STRETCH.put("brachiosaurus", 1.0F);
         SCALE.put("stegosaurus", 1.2489F);
         SHADOW.put("stegosaurus", 1.1F);
         STRETCH.put("stegosaurus", 1.2628F);

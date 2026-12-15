@@ -1,5 +1,17 @@
 # Changelog — InGen Genes
 
+## [2.0.35] — Brachiosaurus novo no estilo F&A (MC 1.21.1)
+- **Modelo novo em cubos (GeckoLib)**, no mesmo método e com o meio termo de cubos. Tem ~22 blocos de comprimento e 12,5 de altura: é o maior do mod.
+- **Anatomia pesquisada:**
+  - **pernas da frente mais compridas que as de trás**, então as costas descem até a cauda, que é curta para um saurópode;
+  - pescoço longo e erguido, em cinco partes;
+  - cabeça pequena com o **arco nasal** alto e focinho largo, com a narina perto da ponta (Witmer), e não no topo da cabeça;
+  - mãos em coluna com uma só garra, no polegar, e três garras nos pés de trás.
+- **Cor:** a primeira pele de saurópode com melanossomos preservados (Diplodocus jovem, 2025) sugere um padrão salpicado, então todas as variantes são mosqueadas. A cor exata continua desconhecida.
+- **Dimorfismo:** nenhum foi demonstrado em saurópodes, então o sexo aparece só na cor, como hipótese. O **macho** tem faixas coloridas no pescoço e o arco nasal colorido (laranja na floresta, vermelho no deserto, azul no ártico). A **fêmea** fica em tons do corpo.
+- **Animações:** dormir e descansar foram ajustados ao chão.
+- Versão 2.0.35 em todos os arquivos de versão e no `dev.bat`.
+
 ## [2.0.34] — Triceratops novo no estilo F&A (MC 1.21.1)
 - **Modelo novo em cubos (GeckoLib)**, no mesmo método e com o meio termo de cubos. Tem ~9 blocos de comprimento e 3,5 de altura no topo do babado.
 - **Anatomia pesquisada:**
