@@ -1,5 +1,15 @@
 # Changelog — InGen Genes
 
+## [2.0.45] — Alossauro novo no estilo F&A (MC 1.21.1)
+- **Modelo novo em cubos (GeckoLib)**, com ~8 blocos de comprimento e 3,5 de altura.
+- **Anatomia pesquisada:** um par de cristas em frente e acima dos olhos, ligadas a duas quilhas baixas no focinho; braços fortes com três dedos e garras; cauda longa.
+- **Pele** de escamas pequenas, sem espinhos nem placas grandes (Hendrickx et al., 2022).
+- **Dimorfismo (suposição):** o **macho** tem cristas mais altas e coloridas; a **fêmea** é discreta.
+- **Boca curta**, com a bochecha fechada até o pescoço e poucos dentes aparecendo.
+- **Regiões (inventadas):** floresta cinza-esverdeada com crista vermelha; deserto areia com crista azul; ártico cinza-claro com crista laranja.
+- **Animações:** dormir, descansar, andar, correr, espreitar, brincar e se esfregar foram ajustados para encostar no chão.
+- Versão 2.0.45 em todos os arquivos de versão e no `dev.bat`.
+
 ## [2.0.44] — Microraptor novo no estilo F&A, com asas que abrem (MC 1.21.1)
 - **Modelo novo em cubos (GeckoLib)**, com ~1,2 bloco de comprimento (contando as penas da cauda) e 0,45 de altura.
 - **Anatomia pesquisada:** quatro asas, com penas longas nos braços e nas pernas; plumagem preta com brilho azul e cauda estreita com duas penas compridas na ponta (Li et al., 2012).

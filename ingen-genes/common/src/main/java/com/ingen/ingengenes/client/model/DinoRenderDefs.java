@@ -63,9 +63,9 @@ public final class DinoRenderDefs {
         SCALE.put("microraptor", 0.2334F);
         SHADOW.put("microraptor", 0.3F);
         STRETCH.put("microraptor", 1.0F);
-        SCALE.put("allosaurus", 1.0813F);
-        SHADOW.put("allosaurus", 1.2F);
-        STRETCH.put("allosaurus", 1.3F);
+        SCALE.put("allosaurus", 1.0031F);
+        SHADOW.put("allosaurus", 1.3F);
+        STRETCH.put("allosaurus", 1.0F);
         SCALE.put("baryonyx", 1.0709F);
         SHADOW.put("baryonyx", 1.1F);
         STRETCH.put("baryonyx", 1.3F);

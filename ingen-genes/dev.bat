@@ -10,7 +10,7 @@ cd /d "%~dp0"
 if not exist "gradle.properties" if exist "..\gradle.properties" cd /d "%~dp0.."
 set "MOD_VERSION="
 for /f "tokens=2 delims==" %%V in ('findstr /b /c:"mod_version=" gradle.properties') do set "MOD_VERSION=%%V"
-if not defined MOD_VERSION set "MOD_VERSION=2.0.44"
+if not defined MOD_VERSION set "MOD_VERSION=2.0.45"
 if not defined INGEN_BUILD_DIR set "INGEN_BUILD_DIR=%USERPROFILE%\.ingen-build"
 title InGen Genes v%MOD_VERSION% - Build Java 21
 
