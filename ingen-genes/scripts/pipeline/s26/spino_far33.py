@@ -45,6 +45,7 @@ def build(hip_y=23.0):
     ])
     m.add("head", "neck_2", (0, 0, 9), (50, 0, 0), [
         C("dskull", (10, 9, 11), (-5, -4, -3), "skull"),
+        C("masseter", (10, 5, 8), (-5, -9, -3), "jaw"),       # 2.0.37: closed cheek, the mouth ends here
         C("skull_cap", (8, 1, 9), (-4, 5, -2), "skull"),
         C("brow", (2, 1, 5), (3, 5, 3), "brow"),
         C("brow", (2, 1, 5), (-5, 5, 3), "brow"),

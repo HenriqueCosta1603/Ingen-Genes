@@ -1,5 +1,11 @@
 # Changelog — InGen Genes
 
+## [2.0.37] — Boca mais curta nos dinos já refeitos (MC 1.21.1)
+- **Bochecha fechada atrás da boca** em 8 espécies: T. rex, Velociraptor, Deinonychus, Gallimimus, Dilophosaurus, Spinosaurus, Triceratops e Brachiosaurus. A fenda da boca não chega mais ao fundo da cabeça: atrás dela há uma parte fechada, que representa o músculo da mandíbula, até o pescoço.
+- A linha escura do lábio também para na bochecha.
+- Vale para as 6 variantes de cada uma. Tamanho e animações não mudaram.
+- Versão 2.0.37 em todos os arquivos de versão e no `dev.bat`.
+
 ## [2.0.36] — Stegosaurus novo no estilo F&A (MC 1.21.1)
 - **Modelo novo em cubos (GeckoLib)**, no mesmo método e com o meio termo de cubos. Tem ~9 blocos de comprimento e 4,3 de altura no topo das placas.
 - **Anatomia pesquisada:**

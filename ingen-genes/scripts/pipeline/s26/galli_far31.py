@@ -52,6 +52,7 @@ def build(hip_y=30.0):
     # small head, big eye, long flat toothless beak
     m.add("head", "neck_4", (0, 0, 6), (65, 0, 0), [
         C("skull", (6, 6, 6), (-3, -2.5, -2), "skull"),
+        C("masseter", (5, 2, 4), (-2.5, -4.5, -2), "jaw"),       # 2.0.37: closed cheek, the mouth ends here
         C("skull_cap", (4, 1, 4), (-2, 3.5, -1), "crown"),
         C("brow", (1, 1, 3), (2, 3, 1), "crown"),
         C("brow", (1, 1, 3), (-3, 3, 1), "crown"),

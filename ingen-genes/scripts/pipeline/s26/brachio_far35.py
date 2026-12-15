@@ -36,6 +36,7 @@ def build(hip_y=46.0):
         m.add(name, parent, piv, (rx, 0, 0), RC(name.replace("_", ""), (w, hh, d), (-w / 2, -hh / 2, -3), "neck", b))
     m.add("head", "neck_5", (0, 1, 14), (46, 0, 0), [
         C("bskull", (10, 10, 10), (-5, -5, -3), "skull"),
+        C("masseter", (10, 3, 7), (-5, -8, -3), "jaw"),       # 2.0.37: closed cheek, the mouth ends here
         C("arch", (6, 2, 8), (-3, 5, -1), "horn"),                # nasal arch: a low dome in three steps
         C("arch_top", (4, 2, 5), (-2, 7, 0), "horn"),
         C("arch_front", (4, 4, 4), (-2, 2, 7), "horn"),

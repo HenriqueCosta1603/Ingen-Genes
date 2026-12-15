@@ -63,6 +63,7 @@ def build(hip_y=18.0):
     # (skull ~ 1/9 of the body in the real animal, larger here as in F&A), mask over the eye, small crest
     m.add("head", "neck_2", (0, 0, 5), (57, 0, 0), [
         C("skull", (7, 7, 7), (-3.5, -3, -2), "skull"),
+        C("masseter", (6, 2, 4), (-3, -5, -2), "jaw"),       # 2.0.37: closed cheek, the mouth ends here
         C("skull_cap", (5, 1, 5), (-2.5, 4, -1.5), "crown"),
         C("crest", (2, 2, 5), (-1, 5, -3), "crest"),
         C("crest_tip", (2, 1, 3), (-1, 7, -4), "crest"),

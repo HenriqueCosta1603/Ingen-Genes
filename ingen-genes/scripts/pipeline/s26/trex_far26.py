@@ -59,6 +59,7 @@ def build(hip_y=30.0):
         # 2.0.28: less boxy - rounded skull top, cheek (jugal) bulges, postorbital bosses, lacrimal hornlets in
         # front of the eyes, snout tapering in two steps, nasal ridge with rugose bumps
         C("skull", (14, 12, 13), (-7, -4, -3), "skull"),
+        C("masseter", (14, 5, 8), (-7, -9, -3), "jaw"),       # 2.0.37: closed cheek, the mouth ends here
         C("skull_cap", (10, 2, 11), (-5, 8, -2), "skull"),
         C("jugal", (1, 4, 7), (7, -3, 2), "cheek"),
         C("jugal", (1, 4, 7), (-8, -3, 2), "cheek"),
@@ -354,8 +355,22 @@ class FarPainter:
             col = lit(col, 0.85)
         return col
 
+    def cheek_texel(self, part, c, face, i, j, rw, rh):
+        """2.0.37: jaw muscle behind the mouth. Returns a colour for the "masseter" cube and for the skull's lip row
+        above it (so the dark lip line stops at the cheek), or None for every other texel."""
+        nx, ny, nz = P.texel_info(face, i, j, rw, rh)
+        lip = c.key in self.skulls and face in ("east", "west") and j == rh - 1 and \
+            c.z + nz * c.d < self.cheek_front
+        if c.key != "masseter" and not lip:
+            return None
+        wx, wy, wz = self.world_point(part, c, nx, ny, nz)
+        ny = 0.5 if lip else 0.12 + 0.4 * ny                     # flank tone at the skull, pale at the throat
+        return self.skin("jaw", face, nx, ny, nz, wx, wy, wz, i, j, c.key, 99)
+
     def paint(self):
         m = self.m
+        self.skulls = ("skull", "dskull", "bskull")
+        self.cheek_front = max([c.z + c.d for p in m.parts.values() for c in p.cubes if c.key == "masseter"] or [-999])
         img = Image.new("RGBA", (m.tex_w, m.tex_h), (0, 0, 0, 0))
         px = img.load()
         done = set()
@@ -368,7 +383,7 @@ class FarPainter:
                 for face, (ru, rv, rw, rh) in P.face_rects(c.w, c.h, c.d).items():
                     for j in range(rh):
                         for i in range(rw):
-                            col = self.texel(n, c, face, i, j, rw, rh)
+                            col = self.cheek_texel(n, c, face, i, j, rw, rh) or self.texel(n, c, face, i, j, rw, rh)
                             if col is not None:          # None = transparent: part hidden on this sex (2.0.36)
                                 px[u0 + ru + i, v0 + rv + j] = (*[int(v) for v in col], 255)
         return img

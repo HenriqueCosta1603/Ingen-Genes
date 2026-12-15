@@ -51,6 +51,7 @@ def build(hip_y=24.0):
     # long low head, twin crests, notch between the premaxilla and the maxilla
     head = [
         C("dskull", (9, 8, 9), (-4.5, -3.5, -2.5), "skull"),
+        C("masseter", (9, 3, 6), (-4.5, -6.5, -2.5), "jaw"),       # 2.0.37: closed cheek, the mouth ends here
         C("skull_cap", (7, 1, 8), (-3.5, 4.5, -2), "skull"),
         C("jugal", (1, 2, 6), (4.5, -2, 0), "cheek"),
         C("jugal", (1, 2, 6), (-5.5, -2, 0), "cheek"),

@@ -48,6 +48,7 @@ def build(hip_y=26.0):
     # head: deep, robust, straight-topped snout; pale feathered face, bare display skin on the snout
     m.add("head", "neck_2", (0, 0, 7), (55, 0, 0), [
         C("skull", (9, 8, 8), (-4.5, -3.5, -2), "skull"),
+        C("masseter", (8, 3, 5), (-4, -6.5, -2), "jaw"),       # 2.0.37: closed cheek, the mouth ends here
         C("skull_cap", (7, 1, 7), (-3.5, 4.5, -1.5), "crown"),
         C("crest", (3, 2, 6), (-1.5, 5.5, -3.5), "crest"),
         C("crest_tip", (3, 1, 3), (-1.5, 7.5, -4.5), "crest"),
