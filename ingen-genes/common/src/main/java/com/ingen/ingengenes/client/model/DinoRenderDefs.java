@@ -69,9 +69,9 @@ public final class DinoRenderDefs {
         SCALE.put("baryonyx", 0.991F);
         SHADOW.put("baryonyx", 1.3F);
         STRETCH.put("baryonyx", 1.0F);
-        SCALE.put("oviraptor", 0.4268F);
+        SCALE.put("oviraptor", 0.411F);
         SHADOW.put("oviraptor", 0.5F);
-        STRETCH.put("oviraptor", 1.3F);
+        STRETCH.put("oviraptor", 1.0F);
         SCALE.put("iguanodon", 1.2819F);
         SHADOW.put("iguanodon", 1.2F);
         STRETCH.put("iguanodon", 1.3F);

@@ -1,5 +1,14 @@
 # Changelog — InGen Genes
 
+## [2.0.47] — Oviraptor novo no estilo F&A (MC 1.21.1)
+- **Modelo novo em cubos (GeckoLib)**, com ~1,6 bloco de comprimento e 1,2 de altura.
+- **Anatomia pesquisada:** cabeça curta e alta com bico sem dentes, braços com penas, cauda curta com leque de penas na ponta.
+- **Crista baixa:** o único crânio conhecido está amassado e não mostra a forma da crista. A crista alta famosa é de um parente, mais próximo do Citipati.
+- **Dimorfismo (suposição):** o **macho** tem crista e rosto coloridos e penas listradas; a **fêmea** é camuflada.
+- **Regiões (inventadas):** floresta marrom com rosto azul e crista vermelha; deserto areia com rosto laranja e crista azul; ártico cinza-claro com rosto e crista violeta.
+- **Animações:** dormir, descansar, andar, correr, espreitar, brincar e se esfregar foram ajustados para encostar no chão.
+- Versão 2.0.47 em todos os arquivos de versão e no `dev.bat`.
+
 ## [2.0.46] — Baryonyx novo no estilo F&A (MC 1.21.1)
 - **Modelo novo em cubos (GeckoLib)**, com ~8,4 blocos de comprimento e 3 de altura.
 - **Anatomia pesquisada:** focinho longo e estreito de crocodilo, com a ponta mais larga; narinas recuadas; dentes cônicos pequenos; crista pequena na frente dos olhos; braços fortes com a garra enorme do polegar. Costas um pouco altas, mas **sem vela** (a vela é do Espinossauro).
