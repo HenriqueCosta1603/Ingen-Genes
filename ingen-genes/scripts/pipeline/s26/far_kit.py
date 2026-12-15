@@ -59,9 +59,12 @@ def check_poses(m, species, fix):
                 for t in tgt:
                     t[1] = round(t[1] - lo, 3)
             changed, lo = True, lowest(m, an)
-        if fix and short in ("eat", "drink") and lo * m.scale / 16 < -0.1:
-            while lo * m.scale / 16 < -0.06:                     # snout through the floor: bend the neck less
-                for b in ("neck_1", "neck_2", "head"):
+        if fix and short in ("eat", "drink", "sniff", "display", "headbutt") and lo * m.scale / 16 < -0.1:
+            for _ in range(120):
+                if lo * m.scale / 16 >= -0.06:
+                    break
+                # head through the floor: bend the neck (and body) less
+                for b in ("body", "neck_1", "neck_2", "head"):
                     for v in an["bones"].get(b, {}).get("rotation", {}).values():
                         if isinstance(v, list) and v[0] > 0:
                             v[0] = round(v[0] * 0.97, 2)
@@ -71,6 +74,12 @@ def check_poses(m, species, fix):
     if changed:
         path.write_text(json.dumps(d, indent=1) + "\n", encoding="utf-8")
     print("lowest point (blocks):", ", ".join(out))
+
+
+def on_head(m, n):
+    while n and n != "head":
+        n = m.parts[n].parent
+    return n == "head"
 
 
 def blender(*args):
@@ -105,7 +114,7 @@ def run(species, build, painter, palettes, work, hip, argv):
     check_poses(m, species, "--fixpose" in argv)
     if "--norender" in argv:
         return m
-    pts = np.array([p for n in ("head", "jaw") for c in m.parts[n].cubes for p in m.cube_corners(n, c).values()])
+    pts = np.array([p for n in m.order if on_head(m, n) for c in m.parts[n].cubes for p in m.cube_corners(n, c).values()])
     k = m.scale / 16
     lo, hi = pts.min(0) * k, pts.max(0) * k                  # x, y down, z back
     head = (f"{(lo[2] + hi[2]) / 2:.3f}", f"{-(lo[1] + hi[1]) / 2:.3f}", f"{np.linalg.norm(hi - lo) / 2:.3f}")

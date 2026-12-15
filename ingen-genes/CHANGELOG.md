@@ -1,5 +1,18 @@
 # Changelog — InGen Genes
 
+## [2.0.34] — Triceratops novo no estilo F&A (MC 1.21.1)
+- **Modelo novo em cubos (GeckoLib)**, no mesmo método e com o meio termo de cubos. Tem ~9 blocos de comprimento e 3,5 de altura no topo do babado.
+- **Anatomia pesquisada:**
+  - **babado maciço**, sem as janelas no osso que quase todos os parentes têm, com ossinhos (epoccipitais) em volta da borda;
+  - dois chifres longos na testa, curvados para a frente, e um curto no nariz;
+  - bico de papagaio sem dentes e esporões nas bochechas;
+  - corpo em barril, pernas de pilar e cauda curta;
+  - pele com **escamas grandes de centro elevado** espalhadas entre as pequenas, como nas impressões de pele fósseis.
+- **Dimorfismo:** nenhum dimorfismo no esqueleto foi confirmado no Triceratops, então o sexo aparece só na cor, e no órgão de exibição. O **macho** tem o babado colorido com borda escura e duas manchas em forma de olho (laranja na floresta, vermelho no deserto, azul no ártico). A **fêmea** tem o babado em tons do corpo. As cores são hipótese.
+- **Regiões:** floresta oliva com manchas; deserto ocre com faixas; ártico cinza com sela escura.
+- **Animações:** comer, beber, farejar, exibir-se e dar cabeçada não enfiam mais a cabeça no chão; dormir e descansar foram ajustados.
+- Versão 2.0.34 em todos os arquivos de versão e no `dev.bat`.
+
 ## [2.0.33] — Spinosaurus novo no estilo F&A (MC 1.21.1)
 - **Modelo novo em cubos (GeckoLib)**, no mesmo método e com o meio termo de cubos. Tem ~13 blocos de comprimento (~14,4 no jogo com o esticamento de 1,1) e 4,2 de altura no topo da vela.
 - **Anatomia pesquisada:**
