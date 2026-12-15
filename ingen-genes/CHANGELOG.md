@@ -1,5 +1,17 @@
 # Changelog — InGen Genes
 
+## [2.0.40] — Carnotaurus novo no estilo F&A (MC 1.21.1)
+- **Modelo novo em cubos (GeckoLib)**, com ~7,5 blocos de comprimento e 3,7 de altura na ponta dos chifres.
+- **Anatomia pesquisada:**
+  - cabeça curta e bem alta, focinho rombudo e dois chifres grossos acima dos olhos, apontados para cima e para os lados;
+  - braços minúsculos, pernas compridas e base da cauda larga;
+  - pele de escamas, sem penas, com **escamas cônicas espalhadas sem ordem** (Hendrickx e Bell, 2021), em vez das fileiras do modelo antigo.
+- **Dimorfismo (suposição):** o **macho** tem chifres maiores e cor no rosto; a **fêmea**, chifres curtos e tons do corpo. Só existe um esqueleto conhecido, então a diferença real entre os sexos é desconhecida.
+- **Boca curta**, com a bochecha fechada até o pescoço.
+- **Regiões:** floresta verde-oliva com manchas; deserto terracota com faixas; ártico cinza com sela escura.
+- **Animações:** dormir e descansar foram ajustados para encostar no chão.
+- Versão 2.0.40 em todos os arquivos de versão e no `dev.bat`.
+
 ## [2.0.39] — Pteranodon novo no estilo F&A (MC 1.21.1)
 - **Modelo e esqueleto novos em cubos (GeckoLib)**, com ~5 blocos de envergadura e ~2 de altura na ponta da crista. É um pterossauro, não um dinossauro.
 - **Asas que dobram:** no chão ele anda nas quatro patas, apoiado nas mãos, com o dedo da asa dobrado para trás; no voo as asas abrem por inteiro.

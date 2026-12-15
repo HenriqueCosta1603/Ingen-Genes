@@ -159,3 +159,19 @@ def integrate(species, work, stretch):
         s = s[:b] + f',\n             "{species}": ({info["scale"]}, {info["shadow"]}, {stretch})' + s[b:]
         p.write_text(s, encoding="utf-8")
     print(species, info["scale"], info["shadow"], stretch)
+
+
+def lift(m, species, short):
+    """Raise the root key by key wherever an animation pushes a foot through the floor (e.g. stalk)."""
+    path = ASSETS / "animations" / "entity" / f"{species}.animation.json"
+    d = json.loads(path.read_text(encoding="utf-8"))
+    an = d["animations"][f"animation.{species}.{short}"]
+    length, keys = float(an["animation_length"]), {}
+    for k in range(17):
+        rot, pos = BA.pose_from_anim(an, length * k / 16)
+        p = [float(v) for v in pos.get("root", (0, 0, 0))]
+        lo = min(-q[1] for n in m.order for c in m.parts[n].cubes for q in m.cube_corners(n, c, rot).values()) + p[1]
+        keys[f"{round(length * k / 16, 4):g}"] = [round(p[0], 3), round(p[1] + max(0.0, -float(lo)), 3), round(p[2], 3)]
+    an["bones"].setdefault("root", {})["position"] = keys
+    path.write_text(json.dumps(d, indent=1) + "\n", encoding="utf-8")
+    print(short, "lifted, lowest now", round(lowest(m, an) * m.scale / 16, 3))
