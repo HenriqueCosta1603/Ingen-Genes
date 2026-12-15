@@ -1,5 +1,13 @@
 # Changelog — InGen Genes
 
+## [2.0.55] — Coruja nova (MC 1.21.1)
+- **Modelo novo em cubos (GeckoLib):** jacurutu (corujão-orelhudo), com tufos na cabeça, disco facial, olhos amarelos, garganta branca, peito listrado, asas dobradas e pernas com penas até as garras.
+- **Três raças regionais, todas reais:** floresta marrom, deserto cor de areia e a do norte, esbranquiçada, na taiga. A coruja agora também nasce no deserto.
+- **Macho e fêmea:** mesma cor; a fêmea é maior.
+- **Animações:** pisca e vira a cabeça quando parada; dorme agachada com os olhos fechados.
+- **Livro:** a página "Onde Encontrar" foi atualizada.
+- Versão 2.0.55 em todos os arquivos de versão e no `dev.bat`.
+
 ## [2.0.54] — Tartaruga gigante nova (MC 1.21.1)
 - **Modelo novo em cubos (GeckoLib):** pernas grossas de escamas grandes, pescoço enrugado, bico curto sem dentes, casco com placas e anéis de crescimento.
 - **Dois cascos diferentes, de tartarugas reais, sem ártico:** na praia a tartaruga-de-aldabra, cinza-escura com casco alto em cúpula; na savana a tartaruga-de-galápagos "sela", menor e marrom, com o casco levantado em cima do pescoço.

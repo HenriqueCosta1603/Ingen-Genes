@@ -38,7 +38,7 @@ public enum GeneAnimal {
     GIANT_TORTOISE("giant_tortoise", DnaGenome.GENE_SIZE, 60, 80, 90, 55, "blood", "herbivore_food", 30, 0, 0.08, 1.1, 0.8, 0.35, 0.20, false, 6, 1, 3,
             List.of(BiomeTags.IS_BEACH, BiomeTags.IS_SAVANNA)),
     OWL("owl", DnaGenome.GENE_NIGHT_VISION, 88, 50, 45, 60, "feather", "carnivore_food", 8, 2, 0.20, 0.4, 0.5, 0.45, -0.10, true, 6, 1, 2,
-            List.of(BiomeTags.IS_TAIGA, BiomeTags.IS_FOREST)),
+            List.of(BiomeTags.IS_TAIGA, BiomeTags.IS_FOREST, tag("deserts"))),
     GECKO("gecko", DnaGenome.GENE_REGENERATION, 55, 55, 55, 50, "skin", "carnivore_food", 4, 0, 0.25, 0.3, 0.15, 0.50, 0.04, true, 8, 2, 4,
             List.of(BiomeTags.IS_JUNGLE, tag("deserts")));
 
@@ -103,6 +103,8 @@ public enum GeneAnimal {
      *       speckled legs (colour morph of Riung, Flores). No subspecies exist.</li>
      *   <li>Giant tortoise: FOREST = coast, dark grey dome (Aldabra); DESERT = dry savanna, smaller, raised brown
      *       shell (Galapagos saddleback).</li>
+     *   <li>Great horned owl, all three real: FOREST = brown woodland birds; DESERT = pale sandy (pallescens, deserts
+     *       of the south-west USA and Mexico); ARCTIC = whitish (subarcticus, northern taiga).</li>
      * </ul>
      */
     public boolean hasRace(DinoVariant race) {
