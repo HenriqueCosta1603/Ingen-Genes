@@ -78,9 +78,9 @@ public final class DinoRenderDefs {
         SCALE.put("diplodocus", 1.1944F);
         SHADOW.put("diplodocus", 2.4F);
         STRETCH.put("diplodocus", 1.0F);
-        SCALE.put("dimorphodon", 0.6579F);
-        SHADOW.put("dimorphodon", 0.4F);
-        STRETCH.put("dimorphodon", 1F);
+        SCALE.put("dimorphodon", 0.332F);
+        SHADOW.put("dimorphodon", 0.35F);
+        STRETCH.put("dimorphodon", 1.0F);
         SCALE.put("ostrich", 0.7862F);
         SHADOW.put("ostrich", 0.6F);
         STRETCH.put("ostrich", 1.3F);

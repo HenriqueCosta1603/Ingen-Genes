@@ -44,7 +44,8 @@ FAR_OWNED = {"tyrannosaurus": (1.128, 1.6, 1.15), "velociraptor": (0.3728, 0.55,
              "baryonyx": (0.991, 1.3, 1.0),
              "oviraptor": (0.411, 0.5, 1.0),
              "iguanodon": (1.2461, 1.6, 1.0),
-             "diplodocus": (1.1944, 2.4, 1.0)}
+             "diplodocus": (1.1944, 2.4, 1.0),
+             "dimorphodon": (0.332, 0.35, 1.0)}
 
 
 def _f(v):

@@ -1,5 +1,16 @@
 # Changelog — InGen Genes
 
+## [2.0.50] — Dimorphodon novo no estilo F&A (MC 1.21.1)
+- **Modelo novo em cubos (GeckoLib)**, com ~1,5 bloco de comprimento e 0,65 de altura.
+- **Anatomia pesquisada:** cabeça grande e alta, presas na frente do focinho, pernas fortes, garras grandes nas mãos, cauda longa e rígida, dedo da asa dobrado para cima e para trás ao andar de quatro.
+- **Asas que abrem:** ao cair, o Dimorphodon agora abre as asas e plana (antes só caía devagar, sem animação).
+- **Animações:** as 17 foram refeitas para o esqueleto novo.
+- **Dimorfismo (suposição):** o **macho** tem focinho colorido em faixas e ponta da cauda maior; a **fêmea** é discreta. A ponta da cauda em losango também é hipótese (nunca foi achada nesse gênero).
+- **Boca curta**, com a bochecha fechada até o pescoço.
+- **Regiões (inventadas):** floresta preto com laranja e amarelo; deserto areia com azul-petróleo; ártico cinza com vermelho.
+- Com ele, todas as espécies ativas de dinossauros e pterossauros estão no estilo novo.
+- Versão 2.0.50 em todos os arquivos de versão e no `dev.bat`.
+
 ## [2.0.49] — Diplodoco novo no estilo F&A (MC 1.21.1)
 - **Modelo novo em cubos (GeckoLib)**, com ~20,7 blocos de comprimento e 5,6 de altura.
 - **Anatomia:** pescoço longo e baixo, patas da frente mais curtas que as de trás, cauda muito comprida que termina em chicote, focinho largo e quadrado com dentes finos só na frente.

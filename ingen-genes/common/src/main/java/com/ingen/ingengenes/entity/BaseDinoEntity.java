@@ -500,7 +500,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
             this.getNavigation().stop();
         }
         // 2.0.44: client side, opens the wings while it is really falling (position based: motion is not reliably synced)
-        if (this.level().isClientSide && "microraptor".equals(speciesId())) {
+        if (this.level().isClientSide && GLIDERS.contains(speciesId())) {
             boolean falling = !this.onGround() && !this.isInWater() && !this.isPassenger() && this.yo - this.getY() > 0.04D;
             this.glideTicks = falling ? 5 : Math.max(0, this.glideTicks - 1);
         }
@@ -751,7 +751,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         this.entityData.set(DATA_SLEEPING, sleeping);
     }
 
-    /** 2.0.44: only the microraptor has a "fly" (glide) animation among the walking dinosaurs. */
+    /** 2.0.44/2.0.50: the gliders (microraptor, dimorphodon) play "fly" while they are falling. */
     @Override
     public boolean isDinoFlying() {
         return this.glideTicks > 0;
