@@ -147,6 +147,8 @@ class Model:
                 dx, dy, dz = pose_delta[n]
                 rx, ry, rz = rx + dx, ry + dy, rz + dz
             R = R @ self._rot(rx, ry, rz)
+        if name in getattr(self, "bone_scale", {}):      # 2.0.39: leaf bones squeezed by an animation
+            R = R @ np.diag(self.bone_scale[name])
         return R, t
 
     def cube_corners(self, part, cube, pose_delta=None):

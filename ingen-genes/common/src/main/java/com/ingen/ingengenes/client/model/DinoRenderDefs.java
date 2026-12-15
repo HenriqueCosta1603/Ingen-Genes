@@ -45,9 +45,9 @@ public final class DinoRenderDefs {
         SCALE.put("ankylosaurus", 1.1318F);
         SHADOW.put("ankylosaurus", 1.7F);
         STRETCH.put("ankylosaurus", 1.0F);
-        SCALE.put("pteranodon", 0.6922F);
-        SHADOW.put("pteranodon", 0.7F);
-        STRETCH.put("pteranodon", 1F);
+        SCALE.put("pteranodon", 0.5557F);
+        SHADOW.put("pteranodon", 0.9F);
+        STRETCH.put("pteranodon", 1.0F);
         SCALE.put("carnotaurus", 0.8059F);
         SHADOW.put("carnotaurus", 1F);
         STRETCH.put("carnotaurus", 1.3F);

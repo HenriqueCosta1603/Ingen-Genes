@@ -1,5 +1,15 @@
 # Changelog — InGen Genes
 
+## [2.0.39] — Pteranodon novo no estilo F&A (MC 1.21.1)
+- **Modelo e esqueleto novos em cubos (GeckoLib)**, com ~5 blocos de envergadura e ~2 de altura na ponta da crista. É um pterossauro, não um dinossauro.
+- **Asas que dobram:** no chão ele anda nas quatro patas, apoiado nas mãos, com o dedo da asa dobrado para trás; no voo as asas abrem por inteiro.
+- **Anatomia:** bico comprido e sem dentes, crista para trás, cauda curta, corpo com penugem (picnofibras) e membrana com fibras.
+- **Dimorfismo (Bennett, 1992; ainda debatido):** o **macho** tem crista longa e colorida; a **fêmea**, crista curta e tons do corpo.
+- **Boca** que termina antes do fundo da cabeça.
+- **Regiões:** floresta marrom, deserto areia, ártico cinza-azulado.
+- **Animações refeitas:** parado, andar, correr, bicada, dormir e voar (batida mais lenta, com as asas ondulando até a ponta).
+- Versão 2.0.39 em todos os arquivos de versão e no `dev.bat`.
+
 ## [2.0.38] — Ankylosaurus novo no estilo F&A (MC 1.21.1)
 - **Modelo novo em cubos (GeckoLib)**, baixo e muito largo, com ~8,4 blocos de comprimento e 2 de altura.
 - **Anatomia pesquisada (Arbour e Mallon, 2017):**

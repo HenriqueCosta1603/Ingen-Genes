@@ -89,7 +89,7 @@ def blender(*args):
         raise SystemExit(r.stdout[-1500:] + r.stderr[-1500:])
 
 
-def run(species, build, painter, palettes, work, hip, argv):
+def run(species, build, painter, palettes, work, hip, argv, fit=False):
     m, hip = fit_ground(build, hip)
     (_, _, z0), (_, y1, z1) = m.bounds()
     info = dict(scale=round(float(m.scale), 4), shadow=m.shadow, length_blocks=round(float(z1 - z0) * m.scale / 16, 2),
@@ -118,10 +118,12 @@ def run(species, build, painter, palettes, work, hip, argv):
     k = m.scale / 16
     lo, hi = pts.min(0) * k, pts.max(0) * k                  # x, y down, z back
     head = (f"{(lo[2] + hi[2]) / 2:.3f}", f"{-(lo[1] + hi[1]) / 2:.3f}", f"{np.linalg.norm(hi - lo) / 2 * 1.35:.3f}")
+    (_, b0, c0), (_, b1, c1) = m.bounds()                    # fit=True: frame the whole animal (tall crests)
+    whole = ("at", f"{-(c0 + c1) / 2 * k:.3f}", f"{(b0 + b1) / 2 * k:.3f}", f"{np.hypot(b1 - b0, c1 - c0) / 2 * k * 1.35:.3f}")
     if "--one" in argv:
         names = [("forest", "male")]
     for v, s in names:
-        blender(work / f"{s}_{v}.obj", work / f"hero_{s}_{v}.png")
+        blender(work / f"{s}_{v}.obj", work / f"hero_{s}_{v}.png", *(whole if fit else ()))
         blender(work / f"{s}_{v}.obj", work / f"head_{s}_{v}.png", "at", *head)
     if len(names) > 1:
         for kind in ("hero", "head"):
@@ -129,7 +131,7 @@ def run(species, build, painter, palettes, work, hip, argv):
             d = ImageDraw.Draw(sheet)
             for i, (v, s) in enumerate(names):
                 im = Image.open(work / f"{kind}_{s}_{v}.png").convert("RGB")
-                if kind == "hero":
+                if kind == "hero" and not fit:
                     im = im.crop((290, 130, 1490, 805))           # the animal, not the meadow
                 im = im.resize((800, 450), Image.LANCZOS)
                 sheet.paste(im, ((i % 2) * 800, (i // 2) * 450))

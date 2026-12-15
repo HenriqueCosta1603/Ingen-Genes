@@ -84,6 +84,8 @@ def world(m, name, rot, pos):
             dx, dy, dz = rot[n]
             rx, ry, rz = rx + dx, ry + dy, rz + dz
         R = R @ Model._rot(rx, ry, rz)
+    if name in getattr(m, "bone_scale", {}):
+        R = R @ np.diag(m.bone_scale[name])
     return R, t
 
 
