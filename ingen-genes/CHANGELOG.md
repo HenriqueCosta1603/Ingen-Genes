@@ -1,5 +1,14 @@
 # Changelog — InGen Genes
 
+## [2.0.41] — Parasaurolophus novo no estilo F&A (MC 1.21.1)
+- **Modelo novo em cubos (GeckoLib)**, com ~9,3 blocos de comprimento e 3,9 de altura na ponta da crista.
+- **Anatomia pesquisada:** corpo pesado apoiado nas quatro patas, pernas de trás robustas e as da frente mais curtas, cauda alta e firme, bico de pato e crista em tubo que sai do focinho e curva para trás. Pele de escamas pequenas e iguais.
+- **Dimorfismo (suposição):** o **macho** tem crista longa, colorida e com anéis; a **fêmea**, crista curta em tons do corpo. A ideia é antiga e contestada: o fóssil de crista curta hoje é tratado como outra espécie (PeerJ, 2021).
+- **Boca curta**, com a bochecha fechada até o pescoço.
+- **Regiões:** floresta verde-oliva com manchas; deserto areia com faixas; ártico cinza com sela escura.
+- **Animações:** dormir, descansar, espreitar, brincar e se esfregar foram ajustados para encostar no chão.
+- Versão 2.0.41 em todos os arquivos de versão e no `dev.bat`.
+
 ## [2.0.40] — Carnotaurus novo no estilo F&A (MC 1.21.1)
 - **Modelo novo em cubos (GeckoLib)**, com ~7,5 blocos de comprimento e 3,7 de altura na ponta dos chifres.
 - **Anatomia pesquisada:**

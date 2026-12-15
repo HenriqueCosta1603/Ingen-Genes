@@ -51,9 +51,9 @@ public final class DinoRenderDefs {
         SCALE.put("carnotaurus", 1.0118F);
         SHADOW.put("carnotaurus", 1.4F);
         STRETCH.put("carnotaurus", 1.0F);
-        SCALE.put("parasaurolophus", 1.1077F);
-        SHADOW.put("parasaurolophus", 1.2F);
-        STRETCH.put("parasaurolophus", 1.3F);
+        SCALE.put("parasaurolophus", 1.193F);
+        SHADOW.put("parasaurolophus", 1.5F);
+        STRETCH.put("parasaurolophus", 1.0F);
         SCALE.put("pachycephalosaurus", 0.5426F);
         SHADOW.put("pachycephalosaurus", 0.8F);
         STRETCH.put("pachycephalosaurus", 1.3F);
