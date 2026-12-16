@@ -1,5 +1,16 @@
 # Changelog — InGen Genes
 
+## [2.0.63] — Animações próprias de Gallimimus, Oviraptor, Microraptor e Pachycephalosaurus (MC 1.21.1)
+
+- **Gallimimus**: passadas longas de corredor, come bicando o chão e dá coice para a frente, como um avestruz.
+- **Oviraptor**: anda e corre rápido, morde com o bico e chama o par abaixando o corpo, com as asas abertas e a cauda levantada.
+- **Microraptor**: dá bicadas rápidas, mostra as asas para ameaçar e as penas das pernas não sobem mais por cima das costas ao correr. O planeio continua igual.
+- **Pachycephalosaurus**: abaixa a cabeça e bate com o domo. Rivais disputam com o domo.
+- Com isso, todos os dinossauros que andam no chão têm animações próprias, com o pé firme no chão.
+- **Gallimimus e Oviraptor** continuam fugindo, mas revidam se forem mordidos por um bicho bem menor ou quando não têm para onde correr.
+- **Namoro**: Gallimimus e Oviraptor chamam o par em vez de usar o golpe de ataque.
+- Versão **2.0.63** em todos os arquivos e no `dev.bat`.
+
 ## [2.0.62] — Animações próprias dos herbívoros de quatro patas (MC 1.21.1)
 
 - **Sete herbívoros com animações próprias**: Triceratops, Stegosaurus, Ankylosaurus, Brachiosaurus, Diplodocus, Parasaurolophus e Iguanodon. Andar, correr, comer, beber, deitar, dormir, chamar, ameaçar, brincar e se defender foram refeitos. A pata pisa no chão sem escorregar.

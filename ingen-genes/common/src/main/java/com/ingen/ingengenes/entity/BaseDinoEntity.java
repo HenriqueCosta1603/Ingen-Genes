@@ -257,8 +257,8 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
                 }
             });
         }
-        if (flees && !flyer && temp.headButter(speciesId())) {
-            // 2.0.62: Brachiosaurus and Parasaurolophus run, but stamp and kick when there is no other way (see hurt)
+        if (flees && !flyer && !temp.hunts()) {
+            // 2.0.62, 2.0.63: Brachiosaurus, Parasaurolophus, Gallimimus and Oviraptor run, but stamp, kick or bite when there is no other way (see hurt)
             safeGoals.add(new DinoHuntGoal(this) {
                 @Override
                 public boolean canUse() {
@@ -1068,7 +1068,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
                 setTarget(other);
             }
             // 2.0.62: a plant-eater that runs stands its ground against something far smaller, or with its back to a wall
-            if (temperament().defense() == DinoTemperament.Defense.FLEE && temperament().headButter(speciesId()) && this.growth() >= 0.8F && !flyer()
+            if (temperament().defense() == DinoTemperament.Defense.FLEE && !temperament().hunts() && this.growth() >= 0.8F && !flyer()
                     && source.getEntity() instanceof BaseDinoEntity biter && (biter.bodyMass() < this.bodyMass() * 0.5D || this.horizontalCollision)) {
                 corneredUntil = this.tickCount + 200;
                 setTarget(biter);

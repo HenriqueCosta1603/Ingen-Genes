@@ -35,13 +35,13 @@ public class DinoHuntGoal extends Goal {
     /** 2.0.57: ticks until the bite that is already being played lands (0 = none). */
     private int biteIn;
 
-    /** 2.0.61: when the jaws close in the attack animation of each species (gen_theropods61.py and gen_herbivores62.py print it). */
+    /** 2.0.61: when the jaws close in the attack animation of each species (gen_theropods61.py, gen_herbivores62.py and gen_light63.py print it). */
     private static int biteTicks(String species) {
         return switch (species) {
             case "brachiosaurus", "diplodocus" -> 10;
             case "tyrannosaurus", "allosaurus", "spinosaurus", "stegosaurus", "ankylosaurus" -> 8;
             case "parasaurolophus", "iguanodon" -> 7;
-            case "baryonyx", "triceratops" -> 6;
+            case "baryonyx", "triceratops", "gallimimus", "pachycephalosaurus" -> 6;
             case "dilophosaurus" -> 5;
             default -> 4;
         };

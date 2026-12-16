@@ -28,7 +28,7 @@ def strip(sp):
 
 if __name__ == "__main__":
     with Pool(7) as p:
-        S = p.map(strip, list(MM.GEN)[8:])
+        S = p.map(strip, list(MM.GEN)[8:15])
     fr = []
     for i in range(N):
         f = Image.new("RGB", (1600, 480), (186, 208, 236))

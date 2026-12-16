@@ -73,7 +73,7 @@ public class DinoCourtshipGoal extends Goal {
         if (dino.level() instanceof ServerLevel server) {
             if (dino.isMale() && display % 30 == 1) {
                 // 2.0.62: plant-eaters call; their attack would be a tail swing at the partner
-                dino.triggerAnim(DinoAnimations.ACTION, dino.temperament().headButter(dino.speciesId()) ? DinoAnimations.CALL : DinoAnimations.ATTACK);
+                dino.triggerAnim(DinoAnimations.ACTION, !dino.temperament().hunts() ? DinoAnimations.CALL : DinoAnimations.ATTACK);
                 server.sendParticles(ParticleTypes.NOTE, dino.getX(), dino.getY() + dino.getBbHeight() + 0.3D, dino.getZ(),
                         1, 0.2D, 0.1D, 0.2D, 1.0D);
             }

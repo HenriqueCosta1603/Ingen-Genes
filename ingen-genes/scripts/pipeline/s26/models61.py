@@ -12,7 +12,8 @@ import far_kit as K                                   # noqa: E402
 GEN = {"tyrannosaurus": "trex_far26", "allosaurus": "allo_far45", "carnotaurus": "carno_far40", "velociraptor": "raptor_far29",
        "dilophosaurus": "dilo_far32", "spinosaurus": "spino_far33", "baryonyx": "bary_far46", "compsognathus": "compy_far43",
        "triceratops": "trike_far34", "stegosaurus": "stego_far36", "ankylosaurus": "anky_far38", "brachiosaurus": "brachio_far35",
-       "diplodocus": "diplo_far49", "parasaurolophus": "para_far41", "iguanodon": "igua_far48"}
+       "diplodocus": "diplo_far49", "parasaurolophus": "para_far41", "iguanodon": "igua_far48",
+       "gallimimus": "galli_far31", "oviraptor": "ovi_far47", "microraptor": "micro_far44", "pachycephalosaurus": "pachy_far42"}
 
 
 def load(species):

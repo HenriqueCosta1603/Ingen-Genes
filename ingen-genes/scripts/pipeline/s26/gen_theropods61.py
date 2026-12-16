@@ -253,7 +253,7 @@ class Maker:
         elif self.sp == "carnotaurus":          # horns first, stamping
             d = lambda t: add(s(-.04, (.05 * S(t), -.05 * S(t))), body(6 + 2 * S(2 * t)), jaw(18 + 6 * S(2 * t)), neck(10, 14 + 6 * S(2 * t), 0, 6 * S(t)), arms(30 * S(3 * t), 20), tail(8, 6, t))
         else:
-            o = 52 if self.sp == "velociraptor" else 16
+            o = 52 if self.sp in ("velociraptor", "oviraptor", "microraptor") else 16
             d = lambda t: add(s(-.07 + .02 * S(2 * t), (.06, -.06)), body(6 + 2 * S(t), 4 * S(t)), jaw(30 + 5 * S(2 * t)), neck(-14, 2 + 3 * S(2 * t), 0, 8 * S(t)), arms(30, o, o * .9, 18), tail(4, 10, t))
         self.put("display", 1.6 * t0, d, 24)
         ck = keyed([(0, s(0)), (.18, add(s(-.04), neck(14, 6), body(6))), (.38, add(s(0), neck(-20, -14), body(-7), jaw(34), arms(10, 10))),
