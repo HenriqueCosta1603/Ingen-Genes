@@ -42,18 +42,26 @@ public class DevTest {
     public static void all(GameTestHelper h) {
         ServerLevel l = h.getLevel();
         l.setDayTime(3000);
-        // kill and eat
-        duel(h, l, 0, "deinonychus", 1, 70, "velociraptor", 1);
-        duel(h, l, 1, "tyrannosaurus", 1, 70, "parasaurolophus", 1);
-        // rank in a pack, kleptoparasitism, hatchling, territory, rivals
-        pen(h, l, 2, "pack", 70, "parasaurolophus", "deinonychus", "deinonychus", "deinonychus");
-        pen(h, l, 3, "steal", 70, "iguanodon", "allosaurus", "tyrannosaurus");
-        pen(h, l, 4, "herbivore ignores", 70, "iguanodon", "triceratops");
-        pen(h, l, 5, "territory", 10, null, "tyrannosaurus", "dilophosaurus");
-        pen(h, l, 6, "rivals", 10, null, "allosaurus", "allosaurus", "allosaurus");
-        List<BaseDinoEntity> fam = pen(h, l, 7, "family", 10, "iguanodon", "deinonychus", "deinonychus");
-        fam.get(1).setGrowth(0.1F); fam.get(1).feed(-50);
-        pen(h, l, 8, "rot", 0, "compsognathus");
+        duel(h, l, 0, "carnotaurus", 1, 70, "parasaurolophus", 3);
+        duel(h, l, 1, "tyrannosaurus", 1, 70, "triceratops", 4);   // closed herd: should not dare
+        duel(h, l, 2, "tyrannosaurus", 1, 70, "triceratops", 1);   // alone: may try
+        duel(h, l, 3, "velociraptor", 2, 70, "compsognathus", 3);
+        duel(h, l, 4, "tyrannosaurus", 1, 70, "parasaurolophus", 3);
+        // herd with hatchlings next to a hungry T. rex
+        List<BaseDinoEntity> herd = pen(h, l, 5, "herd", 5, null, "triceratops", "triceratops", "triceratops", "triceratops", "triceratops");
+        for (int i = 0; i < 5; i++) herd.get(i).moveTo(3020 + 3 * i, 100, 2000 + 300 + 34, 0, 0);
+        herd.get(3).setGrowth(0.1F); herd.get(4).setGrowth(0.1F);
+        BaseDinoEntity rex = pen(h, l, 5, "rex", 96, null, "tyrannosaurus").get(0);
+        // hatchling attacked: who reacts
+        List<BaseDinoEntity> fam = pen(h, l, 6, "attacked", 5, null, "stegosaurus", "stegosaurus");
+        fam.get(1).setGrowth(0.1F);
+        BaseDinoEntity allo = pen(h, l, 6, "allo", 70, null, "allosaurus").get(0);
+        pen(h, l, 7, "wary", 5, null, "gallimimus", "carnotaurus");
+        pen(h, l, 8, "small", 5, null, "deinonychus", "tyrannosaurus");
+        for (int t = 50; t < 3400; t += 100) { final int T = t; h.runAtTickTime(t, () -> {
+            double dy = 0, da = 0; for (int i = 0; i < 3; i++) da += herd.get(i).distanceTo(rex) / 3; for (int i = 3; i < 5; i++) dy += herd.get(i).distanceTo(rex) / 2;
+            if (T < 1500) p("herd t" + T + String.format(Locale.ROOT, " rex to adults %.1f young %.1f alive %d rexhp %.0f", da, dy, herd.stream().filter(LivingEntity::isAlive).count(), rex.getHealth()));
+        }); }
         h.runAtTickTime(3400, h::succeed);
     }
 
@@ -74,7 +82,7 @@ public class DevTest {
                 BaseDinoEntity d = L.get(i);
                 String st = (d.isAlive() ? "" : "DEAD ") + (d.eatingFrom() != null ? "eats" : d.expelledTicks() > 0 ? "expelled" : "") + " act" + d.dinoAction()
                         + (d.getTarget() != null ? " target " + d.getTarget().getType().toShortString() : "") + (d.socialKind() == 2 ? " contest" : "");
-                if (!st.equals(old[i]) && (st.contains("act7") || st.contains("eats") || st.contains("exp") || st.contains("target") || st.contains("DEAD") || old[i] != null && old[i].contains("eats")))
+                if (!st.equals(old[i]) && (st.contains("act7") || st.contains("act8") || st.contains("eats") || st.contains("exp") || st.contains("target") || st.contains("DEAD") || old[i] != null && old[i].contains("eats")))
                     p(String.format(Locale.ROOT, "pen%d %s t%d %s#%d rank %.0f hunger %.0f: %s", n, name, t, who[i], i, d.dominance(), d.hunger(), st));
                 old[i] = st;
             }
@@ -98,7 +106,7 @@ public class DevTest {
             for (BaseDinoEntity d : A) {
                 String e = null;
                 if (d.getTarget() != null) e = "target " + d.getTarget().getType().toShortString();
-                if (e != null && seen.add(e)) p(name + " t" + t + " " + e);
+                if (e != null && seen.add(e + t / 600)) p(name + " t" + t + " " + e);
                 if (d.dinoAction() == 9 && seen.add("pin" + t / 60)) p(name + " t" + t + " PIN");
                 if (d.dinoAction() == com.ingen.ingengenes.entity.anim.DinoAnimations.ACT_STALK && seen.add("stalk")) p(name + " t" + t + " STALK");
                 if (!d.onGround() && d.getTarget() != null && d.getDeltaMovement().y > 0.2 && !d.level().isClientSide && seen.add("leap" + t / 20)) p(name + " t" + t + " LEAP");

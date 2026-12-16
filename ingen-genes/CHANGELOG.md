@@ -1,5 +1,16 @@
 # Changelog — InGen Genes
 
+## [2.0.59] — Defesa da manada e fuga (MC 1.21.1)
+- **Defesa em grupo:** Triceratops, Iguanodon, Pachycephalosaurus, Diplodocus, Stegosaurus e Ankylosaurus não esperam a primeira mordida. Os adultos ficam entre o predador e os filhotes, viram de frente, ameaçam e atacam se ele chegar perto.
+- **Filhotes** correm para trás do adulto mais próximo em vez de brigar.
+- **Predador pensa no risco:** conta também os adultos que defendem a presa, evita manada fechada e procura quem está sozinho. Morrendo de fome, arrisca mais.
+- **Predador ferido desiste** e foge. A manada para de perseguir quando ele vai embora.
+- **Fuga de verdade:** espécies medrosas, animais com menos de 100 kg e filhotes correm ao ver um predador caçando, e o primeiro que vê avisa o bando. Quem caça agachado é difícil de notar.
+- **Zigue-zague e cansaço:** os pequenos correm mudando de lado. Depois de 8 segundos correndo, a presa cansa e fica mais lenta.
+- **Predador sem fome por perto:** os animais param, ficam de olho e se afastam andando.
+- **Livro:** página nova "Defesa e Fuga".
+- Versão 2.0.59 em todos os arquivos de versão e no `dev.bat`.
+
 ## [2.0.58] — Carcaça, hierarquia e território (MC 1.21.1)
 - **Carcaça:** o dinossauro morto fica deitado no chão, com o pescoço e a cauda curvados para trás, como nos fósseis. Os carnívoros comem dele aos poucos e ele escurece conforme a carne acaba.
 - **Quanto rende:** depende do peso. Um Iguanodon alimenta vários predadores; um compy é um lanche. Se ninguém comer, apodrece: cerca de 2 minutos para um compy, 15 para um T. rex.

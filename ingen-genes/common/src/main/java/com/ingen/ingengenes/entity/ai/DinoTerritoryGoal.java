@@ -108,7 +108,8 @@ public class DinoTerritoryGoal extends Goal {
                 if (ticks % 15 == 1 || dino.getNavigation().isDone()) {
                     Vec3 from = dino.expelledFrom();
                     Vec3 away = from == null ? null : DefaultRandomPos.getPosAway(dino, 16, 6, from);
-                    if (away != null) dino.getNavigation().moveTo(away.x, away.y, away.z, DinoSpecies.RUN_MULT * 0.85D);
+                    if (away != null) dino.getNavigation().moveTo(away.x, away.y, away.z,
+                            DinoSpecies.RUN_MULT * (dino.tickCount - dino.getLastHurtByMobTimestamp() < 200 ? 1.0D : 0.85D)); // wounded: flat out
                 }
             }
             case THREAT -> {

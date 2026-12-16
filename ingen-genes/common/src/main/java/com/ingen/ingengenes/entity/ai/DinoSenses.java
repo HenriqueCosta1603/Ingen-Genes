@@ -48,7 +48,7 @@ public final class DinoSenses {
         double factor = temp.hunt() == DinoTemperament.Hunt.PACK ? 3.0D : 0.8D;
         double limit = Math.max(0.3D, area(hunter) * factor);
         if (e instanceof BaseDinoEntity other) {
-            return other.getType() != hunter.getType() && other.bodyMass() <= preyMass(hunter, other);
+            return other.getType() != hunter.getType() && other.bodyMass() + guardMass(hunter, other) <= preyMass(hunter, other);
         }
         return e instanceof Animal && !(e instanceof WaterAnimal) && area(e) <= limit;
     }
@@ -61,9 +61,45 @@ public final class DinoSenses {
     private static double preyMass(BaseDinoEntity hunter, BaseDinoEntity prey) {
         double own = hunter.bodyMass();
         if (prey.temperament().defense() == DinoTemperament.Defense.FIGHT) return own * 0.35D;
-        double k = 1.2D;
+        double k = hunter.starving() ? 1.6D : 1.2D; // 2.0.59: starving animals take risks
         if (hunter.temperament().hunt() == DinoTemperament.Hunt.PACK) k = Math.min(4.0D, k + 0.6D * mates(hunter, 16.0D).size());
         return own * k;
+    }
+
+    /**
+     * 2.0.59: what the group adds to the weight of a prey: half the mass of each adult close to it that would fight
+     * back, less when the hunter is starving and takes risks. So predators pick strays and leave a closed herd alone.
+     */
+    private static double guardMass(BaseDinoEntity hunter, BaseDinoEntity prey) {
+        double sum = 0.0D;
+        for (BaseDinoEntity m : mates(prey, 10.0D)) {
+            if (m.growth() >= 0.8F && m.temperament().defense() != DinoTemperament.Defense.FLEE) sum += m.bodyMass();
+        }
+        return sum * (hunter.starving() ? 0.2D : 0.5D);
+    }
+
+    /** 2.0.59: does this animal have adults next to it that fight back? */
+    public static boolean guarded(BaseDinoEntity prey) {
+        for (BaseDinoEntity m : mates(prey, 10.0D)) {
+            if (m.growth() >= 0.8F && m.temperament().defense() != DinoTemperament.Defense.FLEE) return true;
+        }
+        return false;
+    }
+
+    /** 2.0.59: is this predator big enough (with its pack) to take that animal, whoever stands next to it? */
+    public static boolean couldTake(BaseDinoEntity hunter, BaseDinoEntity prey) {
+        return prey.bodyMass() <= preyMass(hunter, prey);
+    }
+
+    /** 2.0.59: awake land predators of other species that could take this dinosaur or one of its hatchlings. */
+    public static List<BaseDinoEntity> predators(BaseDinoEntity dino, double radius) {
+        return dino.level().getEntitiesOfClass(BaseDinoEntity.class, dino.getBoundingBox().inflate(radius, 8.0D, radius), o -> {
+            if (o == dino || !o.isAlive() || o.getType() == dino.getType() || o.isDinoSleeping() || o.growth() < 0.35F) return false;
+            DinoTemperament t = o.temperament();
+            if (!t.hunts() || t.hunt() == DinoTemperament.Hunt.FISHER) return false;
+            return couldTake(o, dino) || dino.temperament().defense() == DinoTemperament.Defense.STAND && o.getTarget() != null
+                    && o.getTarget().getType() == dino.getType();
+        });
     }
 
     /** 2.0.58: nearest dead dinosaur with meat on it; its own species only when starving. */

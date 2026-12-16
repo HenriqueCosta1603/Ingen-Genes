@@ -87,7 +87,7 @@ public final class GuideContent {
         // 2.0.23: behaviour and toys
         chapter("guide.ingen_genes.chapter.behaviour", new Page(Kind.TEXT, "behaviour_needs"), new Page(Kind.TEXT, "behaviour_day"),
                 new Page(Kind.TEXT, "behaviour_social"), new Page(Kind.TEXT, "behaviour_hunt"),
-                new Page(Kind.TEXT, "behaviour_rank"), new Page(Kind.TEXT, "behaviour_toys"));
+                new Page(Kind.TEXT, "behaviour_rank"), new Page(Kind.TEXT, "behaviour_defend"), new Page(Kind.TEXT, "behaviour_toys"));
         chapter("guide.ingen_genes.chapter.advanced", new Page(Kind.TEXT, "atavism"), new Page(Kind.TEXT, "hybrids"));
         // 2.0.13: fossil catalogue (one page per species, unlocked by the Cataloguing Table)
         CHAPTERS.add(new Chapter("guide.ingen_genes.chapter.catalog", PAGES.size()));

@@ -8,6 +8,7 @@ import com.ingen.ingengenes.entity.ai.DinoDisputeGoal;
 import com.ingen.ingengenes.entity.ai.DinoDrinkGoal;
 import com.ingen.ingengenes.entity.ai.DinoEatGoal;
 import com.ingen.ingengenes.entity.ai.DinoFleeGoal;
+import com.ingen.ingengenes.entity.ai.DinoGuardGoal;
 import com.ingen.ingengenes.entity.ai.DinoHerdGoal;
 import com.ingen.ingengenes.entity.ai.DinoHuntGoal;
 import com.ingen.ingengenes.entity.ai.DinoParentGoal;
@@ -244,12 +245,19 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         List<net.minecraft.world.entity.ai.goal.Goal> safeGoals = new ArrayList<>();
         safeGoals.add(new FloatGoal(this));
         if (flees) {
-            safeGoals.add(new PanicGoal(this, DinoSpecies.RUN_MULT));
-            safeGoals.add(new DinoFleeGoal(this));
+            // fire, cactus and the like; from an attacker it runs the right way (DinoFleeGoal)
+            safeGoals.add(new PanicGoal(this, DinoSpecies.RUN_MULT) {
+                @Override
+                protected boolean shouldPanic() {
+                    return super.shouldPanic() && BaseDinoEntity.this.getLastHurtByMob() == null;
+                }
+            });
         }
+        safeGoals.add(new DinoFleeGoal(this));
         if (!flees || temp.hunts()) {
             safeGoals.add(new DinoHuntGoal(this));
         }
+        if (temp.defense() == DinoTemperament.Defense.STAND) safeGoals.add(new DinoGuardGoal(this));
         safeGoals.add(new DinoSleepGoal(this));
         safeGoals.add(new DinoCourtshipGoal(this));
         safeGoals.add(new DinoParentGoal(this));
@@ -270,7 +278,12 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
             this.goalSelector.addGoal(i, safeGoals.get(i));
         }
         if (!flees) {
-            this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
+            this.targetSelector.addGoal(1, new HurtByTargetGoal(this) {
+                @Override
+                public boolean canUse() {
+                    return BaseDinoEntity.this.growth() >= 0.5F && BaseDinoEntity.this.expelledTicks() <= 0 && super.canUse(); // hatchlings run to the adults
+                }
+            });
         }
         if (CARNIVORES.contains(speciesId())) {
             // 2.0.12: only very aggressive genomes (bred or mutated) hunt players; wild ones only fight back
@@ -700,9 +713,16 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     public net.minecraft.world.phys.Vec3 expelledFrom() { return expelledFrom; }
 
     /** Driven out of somebody's territory: runs from that spot (DinoTerritoryGoal). */
+    /** 2.0.59: a dinosaur that is running away does not turn back for another bite. */
+    @Override
+    public void setTarget(@Nullable LivingEntity target) {
+        super.setTarget(expelledTicks > 0 ? null : target);
+    }
+
     public void expel(net.minecraft.world.phys.Vec3 from, int ticks) {
         expelledFrom = from;
         expelledTicks = ticks;
+        super.setTarget(null);
         if (isDinoSleeping()) setDinoSleeping(false);
     }
 
@@ -822,16 +842,17 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (!(attacker instanceof LivingEntity living) || attacker instanceof BaseDinoEntity same && same.getType() == this.getType()) return;
         if (attacker instanceof Player p && (p.isCreative() || p.isSpectator())) return;
         boolean baby = growth() < 0.5F;
+        boolean runs = baby || temperament().defense() == DinoTemperament.Defense.FLEE;
+        if (runs) alarm(attacker.position(), 100);
         if (!temperament().groupLiving() && !baby) return;
-        for (BaseDinoEntity mate : DinoSenses.mates(this, 16.0D)) {
-            if (mate.temperament().defense() == DinoTemperament.Defense.FLEE) {
+        for (BaseDinoEntity mate : DinoSenses.mates(this, 20.0D)) {
+            if (mate.growth() < 0.5F || mate.temperament().defense() == DinoTemperament.Defense.FLEE) {
                 mate.alarm(attacker.position(), 100);
             } else if (mate.growth() >= 0.5F && mate.getTarget() == null) {
                 if (mate.isDinoSleeping()) mate.setDinoSleeping(false);
                 mate.setTarget(living);
             }
         }
-        if (temperament().defense() == DinoTemperament.Defense.FLEE) alarm(attacker.position(), 100);
         triggerAnim(DinoAnimations.ACTION, DinoAnimations.CALL);
         callSound();
     }

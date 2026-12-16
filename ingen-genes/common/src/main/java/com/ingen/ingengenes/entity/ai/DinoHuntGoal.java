@@ -54,7 +54,10 @@ public class DinoHuntGoal extends Goal {
     @Override
     public boolean canUse() {
         LivingEntity target = dino.getTarget();
-        return target != null && target.isAlive() && !dino.isDinoSleeping() && dino.huntCooldown() <= 0
+        if (dino.growth() < 0.5F && !dino.temperament().hunts()) return false;
+        if (target instanceof BaseDinoEntity o && !dino.temperament().hunts() && o.expelledTicks() > 0 && dino.distanceToSqr(o) > 36.0D) return false;
+        return target != null && target.isAlive() && !dino.isDinoSleeping() && dino.expelledTicks() <= 0
+                && (dino.huntCooldown() <= 0 || dino.getLastHurtByMob() == target) // it can always fight back
                 && !(target instanceof Player p && (p.isCreative() || p.isSpectator()));
     }
 
@@ -133,6 +136,17 @@ public class DinoHuntGoal extends Goal {
             dino.doHurtTarget(target);
             if (!target.isAlive()) return;
         }
+        // 2.0.59: not worth it any more - badly hurt, or the herd closed its ranks around the prey
+        if (target instanceof BaseDinoEntity other && dino.temperament().hunts() && pinTicks == 0 && leaping == 0) {
+            // alone, a nearly dead prey is worth finishing; with its herd hitting back it is not
+            boolean hurt = dino.hurtTime > 0 && DinoSenses.guarded(other) ? dino.getHealth() < dino.getMaxHealth() * 0.65F
+                    : dino.getHealth() < dino.getMaxHealth() * 0.35F && target.getHealth() > dino.getHealth() * 0.5F;
+            if (hurt || chaseTicks % 20 == 0 && dino.getLastHurtByMob() != target && !DinoSenses.isPrey(dino, other)) {
+                gaveUp = true;
+                if (hurt || dist < 225.0D && DinoSenses.guarded(other)) dino.expel(target.position(), 160);
+                return;
+            }
+        }
         if (leapsAndPins() && leapOrPin(target, dist)) return;
 
         double speed = DinoSpecies.RUN_MULT;
@@ -177,6 +191,8 @@ public class DinoHuntGoal extends Goal {
             default -> {
                 // defensive charge of a herbivore: short, then back to the herd
                 if (chaseTicks > 300 || dist > 400.0D) gaveUp = true;
+                // 2.0.59: the predator is running away, that is all it wanted
+                if (dist > 36.0D && target instanceof BaseDinoEntity o && o.expelledTicks() > 0) gaveUp = true;
             }
         }
         if (--repath <= 0) {
