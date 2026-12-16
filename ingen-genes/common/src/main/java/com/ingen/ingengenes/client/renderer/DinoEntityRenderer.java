@@ -96,6 +96,11 @@ public class DinoEntityRenderer<T extends LivingEntity & DinoAnimations.Animated
     @Override
     protected void applyRotations(T animatable, PoseStack poseStack, float ageInTicks, float rotationYaw,
                                   float partialTick, float nativeScale) {
+        if (animatable.deathTime > 0 && animatable instanceof BaseDinoEntity) {
+            // 2.0.58: the body stays: lay it on the ground, not half way into it
+            float fall = Math.min(1.0F, Mth.sqrt((animatable.deathTime + partialTick - 1.0F) / 20.0F * 1.6F));
+            poseStack.translate(0.0F, fall * com.ingen.ingengenes.entity.anim.DinoGait.halfWidth(species), 0.0F);
+        }
         super.applyRotations(animatable, poseStack, ageInTicks, rotationYaw, partialTick, nativeScale);
         applyAberration(animatable, poseStack, ageInTicks);
     }
@@ -108,6 +113,13 @@ public class DinoEntityRenderer<T extends LivingEntity & DinoAnimations.Animated
             poseStack.mulPose(Axis.ZP.rotationDegrees(Mth.sin(ageInTicks * 2.7F) * 3.0F));
             poseStack.mulPose(Axis.XP.rotationDegrees(Mth.cos(ageInTicks * 3.1F) * 2.0F));
         }
+    }
+
+    /** 2.0.58: only a flash of red when it dies; the body keeps its own colours. */
+    @Override
+    public int getPackedOverlay(T animatable, float u, float partialTick) {
+        if (animatable.isDeadOrDying() && animatable.deathTime > 10) return net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY;
+        return super.getPackedOverlay(animatable, u, partialTick);
     }
 
     // ------------------------------------------------------------------ 2.0.18: Tripo mesh

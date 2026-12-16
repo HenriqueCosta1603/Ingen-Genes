@@ -61,12 +61,19 @@ def measure(s, cyc):
     return k * sum(out) / len(out) if out else None
 
 
+def half_width(s):
+    """half the width of trunk and thighs in model blocks: how high a body lying on its side has to be lifted"""
+    geo = json.loads((AS / f"geo/entity/{s}.geo.json").read_text(encoding="utf-8"))["minecraft:geometry"][0]["bones"]
+    return max(max(abs(c["origin"][0]), abs(c["origin"][0] + c["size"][0])) for b in geo if b["name"] in ("body", "l_thigh", "r_thigh")
+               for c in b.get("cubes", [])) / 16
+
+
 rows = []
 for s in species:
     w, r, k = measure(s, "walk"), measure(s, "run"), measure(s, "stalk")
     rows.append((s, w, r, k))
     print(f"{s:20} walk {w and round(w, 2)} run {r and round(r, 2)}")
-body = "\n".join(f'        put("{s}", {w or 1:.2f}F, {r or 3:.2f}F, {k or (w or 1) / 1.4:.2f}F);' for s, w, r, k in rows)
+body = "\n".join(f'        put("{s}", {w or 1:.2f}F, {r or 3:.2f}F, {k or (w or 1) / 1.4:.2f}F, {half_width(s):.2f}F);' for s, w, r, k in rows)
 (J / "entity/anim/DinoGait.java").write_text(f'''package com.ingen.ingengenes.entity.anim;
 
 import java.util.HashMap;
@@ -78,7 +85,7 @@ import java.util.Map;
  */
 public final class DinoGait {{
     private static final Map<String, float[]> ALL = new HashMap<>();
-    private static final float[] DEFAULT = {{1.0F, 3.0F, 0.7F}};
+    private static final float[] DEFAULT = {{1.0F, 3.0F, 0.7F, 0.4F}};
 
     static {{
 {body}
@@ -86,8 +93,8 @@ public final class DinoGait {{
 
     private DinoGait() {{}}
 
-    private static void put(String species, float walk, float run, float stalk) {{
-        ALL.put(species, new float[]{{walk, run, stalk}});
+    private static void put(String species, float walk, float run, float stalk, float halfWidth) {{
+        ALL.put(species, new float[]{{walk, run, stalk, halfWidth}});
     }}
 
     public static float walk(String species) {{
@@ -100,6 +107,11 @@ public final class DinoGait {{
 
     public static float stalk(String species) {{
         return ALL.getOrDefault(species, DEFAULT)[2];
+    }}
+
+    /** Half the width of the trunk in model blocks (16 pixels, before the render scale). */
+    public static float halfWidth(String species) {{
+        return ALL.getOrDefault(species, DEFAULT)[3];
     }}
 
     /** Speed at which the walk turns into a run. */

@@ -1,5 +1,15 @@
 # Changelog — InGen Genes
 
+## [2.0.58] — Carcaça, hierarquia e território (MC 1.21.1)
+- **Carcaça:** o dinossauro morto fica deitado no chão, com o pescoço e a cauda curvados para trás, como nos fósseis. Os carnívoros comem dele aos poucos e ele escurece conforme a carne acaba.
+- **Quanto rende:** depende do peso. Um Iguanodon alimenta vários predadores; um compy é um lanche. Se ninguém comer, apodrece: cerca de 2 minutos para um compy, 15 para um T. rex.
+- **Predador com fome** procura uma carcaça antes de caçar. Da própria espécie, só come quando está morrendo de fome.
+- **Hierarquia:** no bando o mais forte come primeiro, os outros esperam em volta e seguem o líder. Filhotes sempre podem comer, e os adultos alimentam os que estão perto. Vencer disputas aumenta a posição.
+- **Roubo de carcaça:** um predador maior de outra espécie toma a carcaça do menor.
+- **Território:** predador adulto tem uma área (compy 23 blocos, Deinonychus 30, T. rex 51). Ele ameaça e expulsa predadores menores sem machucar. Solitários disputam a área com outros do mesmo sexo e espécie.
+- **Livro:** página nova "Carcaça, Líder e Território".
+- Versão 2.0.58 em todos os arquivos de versão e no `dev.bat`.
+
 ## [2.0.57] — Deinonychus novo, velocidade, força e fome realistas (MC 1.21.1)
 - **Deinonychus refeito:** focinho alto e afinado com dentes à mostra, asas com penas no braço e na mão que abrem e fecham, garra em foice separada, sem a placa que ficava solta nas costas.
 - **18 animações novas do Deinonychus:** andar, correr, espreitar, morder, pular, prender a presa com a garra batendo as asas, comer puxando a carne, beber, farejar, descansar, dormir enrolado, alerta, ameaça, chamado, brincar e outras. O pé fica parado no chão enquanto carrega o peso.

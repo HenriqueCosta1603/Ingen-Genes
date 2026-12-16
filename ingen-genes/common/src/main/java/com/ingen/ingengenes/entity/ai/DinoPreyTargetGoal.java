@@ -17,7 +17,7 @@ public class DinoPreyTargetGoal extends NearestAttackableTargetGoal<LivingEntity
     @Override
     public boolean canUse() {
         return (dino.hungry() || dino.huntsForYoung()) && !dino.isDinoSleeping() && dino.growth() >= 0.35F && dino.huntCooldown() <= 0
-                && super.canUse();
+                && super.canUse() && DinoSenses.findCarcass(dino, 24.0D) == null; // a free meal first
     }
 
     @Override

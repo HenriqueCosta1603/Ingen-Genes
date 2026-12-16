@@ -66,6 +66,27 @@ public final class DinoSenses {
         return own * k;
     }
 
+    /** 2.0.58: nearest dead dinosaur with meat on it; its own species only when starving. */
+    @Nullable
+    public static BaseDinoEntity findCarcass(BaseDinoEntity dino, double radius) {
+        if (dino.temperament().diet() == DinoTemperament.Diet.HERBIVORE) return null;
+        BaseDinoEntity best = null;
+        for (BaseDinoEntity b : dino.level().getEntitiesOfClass(BaseDinoEntity.class, dino.getBoundingBox().inflate(radius, 8.0D, radius),
+                b -> b != dino && b.meat() > 0.0F && (b.getType() != dino.getType() || dino.starving()))) {
+            if (best == null || dino.distanceToSqr(b) < dino.distanceToSqr(best)) best = b;
+        }
+        return best;
+    }
+
+    /** 2.0.58: the adult that leads this pack (highest rank around), or the dinosaur itself. */
+    public static BaseDinoEntity leader(BaseDinoEntity dino) {
+        BaseDinoEntity best = dino;
+        for (BaseDinoEntity m : mates(dino, 32.0D)) {
+            if (m.growth() >= 1.0F && (best.growth() < 1.0F || m.dominance() > best.dominance())) best = m;
+        }
+        return best;
+    }
+
     /** Nearest block (by straight distance) within a box around the dinosaur that passes the test. */
     @Nullable
     public static BlockPos findBlock(BaseDinoEntity dino, int horizontal, int below, int above,

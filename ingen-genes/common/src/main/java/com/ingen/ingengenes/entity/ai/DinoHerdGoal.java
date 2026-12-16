@@ -49,6 +49,12 @@ public class DinoHerdGoal extends Goal {
         }
         if (n == 0) return false;
         middle = sum.scale(1.0D / n);
+        if (dino.temperament().social() == DinoTemperament.Social.PACK) {
+            // 2.0.58: a pack follows its leader; the leader goes where it wants
+            BaseDinoEntity leader = DinoSenses.leader(dino);
+            if (leader == dino) return false;
+            middle = leader.position();
+        }
         double r = radius();
         return dino.position().distanceToSqr(middle) > r * r;
     }

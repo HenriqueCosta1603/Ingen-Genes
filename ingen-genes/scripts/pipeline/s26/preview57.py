@@ -18,9 +18,9 @@ import paint as P                         # noqa: E402
 SHADE = {"top": 1.0, "bottom": 0.55, "east": 0.85, "west": 0.85, "front": 0.75, "back": 0.7}
 
 
-def frame(m, tex, an, t, w=480, hgt=330, zoom=5.4, yaw=-62, shift=0.0):
+def frame(m, tex, an, t, w=480, hgt=330, zoom=5.4, yaw=-62, shift=0.0, elev=12):
     rot, pos = BA.pose_from_anim(an, t)
-    a, e = math.radians(yaw), math.radians(12)
+    a, e = math.radians(yaw), math.radians(elev)
     cam = np.array([[math.cos(a), 0, math.sin(a)], [0, 1, 0], [-math.sin(a), 0, math.cos(a)]])
     tilt = np.array([[1, 0, 0], [0, math.cos(e), -math.sin(e)], [0, math.sin(e), math.cos(e)]])
     V = tilt @ cam

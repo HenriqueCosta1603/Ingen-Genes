@@ -42,18 +42,45 @@ public class DevTest {
     public static void all(GameTestHelper h) {
         ServerLevel l = h.getLevel();
         l.setDayTime(3000);
-        for (int k = 0; k < 3; k++) duel(h, l, k, "deinonychus", 1, 70, "velociraptor", 1);
-        for (int k = 3; k < 6; k++) duel(h, l, k, "deinonychus", 1, 70, "oviraptor", 1);
-        duel(h, l, 6, "deinonychus", 1, 70, "microraptor", 1);
-        duel(h, l, 7, "deinonychus", 3, 70, "gallimimus", 1);
-        duel(h, l, 8, "allosaurus", 1, 70, "iguanodon", 1);
-        duel(h, l, 9, "compsognathus", 4, 70, "oviraptor", 1);
-        // hatchling hungry, parent fed: must hunt
-        duel(h, l, 10, "deinonychus", 1, 10, "compsognathus", 2);
-        BaseDinoEntity young = dino(l, "deinonychus", 3012, 2000 + 60 * 10 + 14, 50);
-        young.setGrowth(0.1F);
-        h.runAtTickTime(1500, () -> { p("young hunger at end " + young.hunger()); });
-        h.runAtTickTime(1510, h::succeed);
+        // kill and eat
+        duel(h, l, 0, "deinonychus", 1, 70, "velociraptor", 1);
+        duel(h, l, 1, "tyrannosaurus", 1, 70, "parasaurolophus", 1);
+        // rank in a pack, kleptoparasitism, hatchling, territory, rivals
+        pen(h, l, 2, "pack", 70, "parasaurolophus", "deinonychus", "deinonychus", "deinonychus");
+        pen(h, l, 3, "steal", 70, "iguanodon", "allosaurus", "tyrannosaurus");
+        pen(h, l, 4, "herbivore ignores", 70, "iguanodon", "triceratops");
+        pen(h, l, 5, "territory", 10, null, "tyrannosaurus", "dilophosaurus");
+        pen(h, l, 6, "rivals", 10, null, "allosaurus", "allosaurus", "allosaurus");
+        List<BaseDinoEntity> fam = pen(h, l, 7, "family", 10, "iguanodon", "deinonychus", "deinonychus");
+        fam.get(1).setGrowth(0.1F); fam.get(1).feed(-50);
+        pen(h, l, 8, "rot", 0, "compsognathus");
+        h.runAtTickTime(3400, h::succeed);
+    }
+
+    static List<BaseDinoEntity> pen(GameTestHelper h, ServerLevel l, int n, String name, float hunger, String body, String... who) {
+        int x = 3000, z = 2000 + 60 * n;
+        pad(l, x, z, 48, 48);
+        BaseDinoEntity[] dead = {null};
+        if (body != null) {
+            dead[0] = dino(l, body, x + 24, z + 24, 0);
+            h.runAtTickTime(5, () -> dead[0].hurt(l.damageSources().generic(), 10000));
+        }
+        List<BaseDinoEntity> L = new ArrayList<>();
+        for (int i = 0; i < who.length; i++) L.add(dino(l, who[i], x + 10 + 12 * i, z + 12, hunger));
+        String[] old = new String[who.length];
+        h.onEachTick(() -> {
+            long t = h.getTick();
+            for (int i = 0; i < who.length; i++) {
+                BaseDinoEntity d = L.get(i);
+                String st = (d.isAlive() ? "" : "DEAD ") + (d.eatingFrom() != null ? "eats" : d.expelledTicks() > 0 ? "expelled" : "") + " act" + d.dinoAction()
+                        + (d.getTarget() != null ? " target " + d.getTarget().getType().toShortString() : "") + (d.socialKind() == 2 ? " contest" : "");
+                if (!st.equals(old[i]) && (st.contains("act7") || st.contains("eats") || st.contains("exp") || st.contains("target") || st.contains("DEAD") || old[i] != null && old[i].contains("eats")))
+                    p(String.format(Locale.ROOT, "pen%d %s t%d %s#%d rank %.0f hunger %.0f: %s", n, name, t, who[i], i, d.dominance(), d.hunger(), st));
+                old[i] = st;
+            }
+            if (dead[0] != null && (t % 400 == 10)) p("pen" + n + " " + name + " t" + t + " body removed " + dead[0].isRemoved() + " meat " + dead[0].meat() + " deathTime " + dead[0].deathTime + " y " + dead[0].getY());
+        });
+        return L;
     }
 
     static void duel(GameTestHelper h, ServerLevel l, int n, String a, int na, float hunger, String b, int nb) {
@@ -78,8 +105,8 @@ public class DevTest {
                 if (!d.isAlive() && seen.add("deadA" + d.getId())) p(name + " t" + t + " hunter died");
             }
             for (BaseDinoEntity d : B) if (!d.isAlive() && seen.add("deadB" + d.getId())) p(name + " t" + t + " prey died, young/hunter hunger " + A.get(0).hunger() + " hp " + A.get(0).getHealth());
-            if (false) p(name + " t" + t + " hunger " + A.get(0).hunger() + " asleep " + A.get(0).isDinoSleeping());
-            if (t == 1490) p(name + " END hunters " + A.stream().filter(LivingEntity::isAlive).count() + "/" + na + " hp " + A.get(0).getHealth() + " prey " + B.stream().filter(LivingEntity::isAlive).count() + "/" + nb + " hp " + B.get(0).getHealth());
+            if (t % 400 == 399) p(name + " t" + t + " hunger " + A.get(0).hunger() + " asleep " + A.get(0).isDinoSleeping());
+            if (t == 3390) p(name + " END hunters " + A.stream().filter(LivingEntity::isAlive).count() + "/" + na + " hp " + A.get(0).getHealth() + " prey " + B.stream().filter(LivingEntity::isAlive).count() + "/" + nb + " hp " + B.get(0).getHealth());
         });
     }
 }

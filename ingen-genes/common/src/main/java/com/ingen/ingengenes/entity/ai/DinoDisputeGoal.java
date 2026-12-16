@@ -36,8 +36,13 @@ public class DinoDisputeGoal extends Goal {
     }
 
     private boolean able(BaseDinoEntity d) {
-        return d.isMale() && d.growth() >= 1.0F && !d.isDinoSleeping() && d.getTarget() == null && d.alarmTicks() <= 0
+        return (d.isMale() || territorial(d)) && d.growth() >= 1.0F && !d.isDinoSleeping() && d.getTarget() == null && d.alarmTicks() <= 0
                 && d.hunger() < 70.0F && !d.isInLove();
+    }
+
+    /** 2.0.58: lone predators of both sexes defend their area against their own sex. */
+    private static boolean territorial(BaseDinoEntity d) {
+        return d.temperament().hunts() && !d.temperament().groupLiving();
     }
 
     @Override
@@ -47,9 +52,9 @@ public class DinoDisputeGoal extends Goal {
             return true;
         }
         if (dino.socialPartner() != null || dino.disputeCooldown() > 0 || !able(dino)) return false;
-        if (dino.getRandom().nextInt(reducedTickDelay(2400)) != 0) return false;
+        if (dino.getRandom().nextInt(reducedTickDelay(territorial(dino) ? 400 : 2400)) != 0) return false;
         for (BaseDinoEntity rival : DinoSenses.mates(dino, 14.0D)) {
-            if (able(rival) && rival.socialPartner() == null && rival.disputeCooldown() <= 0) {
+            if (able(rival) && rival.isMale() == dino.isMale() && rival.socialPartner() == null && rival.disputeCooldown() <= 0) {
                 dino.setSocial(rival, BaseDinoEntity.SOCIAL_DISPUTE, true);
                 rival.setSocial(dino, BaseDinoEntity.SOCIAL_DISPUTE, false);
                 leader = true;
@@ -145,6 +150,9 @@ public class DinoDisputeGoal extends Goal {
         winner.triggerAnim(DinoAnimations.ACTION, DinoAnimations.CALL);
         winner.callSound();
         loser.retreatFrom(winner.position());
+        winner.contestResult(true);
+        loser.contestResult(false);
+        if (territorial(loser)) loser.expel(winner.position(), 200); // the winner keeps the area
         dino.setDisputeCooldown(6000);
         rival.setDisputeCooldown(6000);
         rival.clearSocial();

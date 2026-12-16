@@ -2,6 +2,7 @@ package com.ingen.ingengenes.entity;
 
 import com.ingen.ingengenes.InGenGenes;
 import com.ingen.ingengenes.entity.anim.DinoAnimations;
+import com.ingen.ingengenes.entity.ai.DinoCarcassGoal;
 import com.ingen.ingengenes.entity.ai.DinoCuriosityGoal;
 import com.ingen.ingengenes.entity.ai.DinoDisputeGoal;
 import com.ingen.ingengenes.entity.ai.DinoDrinkGoal;
@@ -13,6 +14,7 @@ import com.ingen.ingengenes.entity.ai.DinoParentGoal;
 import com.ingen.ingengenes.entity.ai.DinoPlayGoal;
 import com.ingen.ingengenes.entity.ai.DinoPreyTargetGoal;
 import com.ingen.ingengenes.entity.ai.DinoRestGoal;
+import com.ingen.ingengenes.entity.ai.DinoTerritoryGoal;
 import com.ingen.ingengenes.entity.ai.DinoSenses;
 import com.ingen.ingengenes.entity.ai.DinoTemperament;
 import com.ingen.ingengenes.entity.goal.DinoCourtshipGoal;
@@ -106,6 +108,10 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     /** 2.0.23: looping behaviour pose (DinoAnimations.ACT_*): rest, sniff, eat, drink, rub, stalk, display, alert. */
     private static final EntityDataAccessor<Integer> DATA_ACTION =
             SynchedEntityData.defineId(BaseDinoEntity.class, EntityDataSerializers.INT);
+
+    /** 2.0.58: what is left of a dead body, 0..1 (the client darkens it as it is eaten). */
+    private static final EntityDataAccessor<Float> DATA_MEAT =
+            SynchedEntityData.defineId(BaseDinoEntity.class, EntityDataSerializers.FLOAT);
 
     private static final ResourceLocation SEX_SCALE_MODIFIER_ID = rl("sexual_dimorphism_scale");
     private static final ResourceLocation SEX_HEALTH_MODIFIER_ID = rl("sexual_dimorphism_health");
@@ -222,6 +228,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         builder.define(DATA_LINEAGE, "");
         builder.define(DATA_TREMOR, false);
         builder.define(DATA_ACTION, 0);
+        builder.define(DATA_MEAT, 1.0F);
     }
 
     /**
@@ -247,6 +254,8 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         safeGoals.add(new DinoCourtshipGoal(this));
         safeGoals.add(new DinoParentGoal(this));
         safeGoals.add(new TemptGoal(this, 1.0D, Ingredient.of(foodTag()), false));
+        if (temp.diet() != DinoTemperament.Diet.HERBIVORE) safeGoals.add(new DinoCarcassGoal(this));
+        if (temp.hunts()) safeGoals.add(new DinoTerritoryGoal(this));
         safeGoals.add(new DinoEatGoal(this));
         safeGoals.add(new DinoDrinkGoal(this));
         safeGoals.add(new DinoDisputeGoal(this));
@@ -411,7 +420,12 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
 
     @Override
     public int tint() {
-        return getMutation().tint;
+        int tint = getMutation().tint;
+        if (!this.isDeadOrDying()) return tint;
+        // 2.0.58: an eaten body turns dark red-brown
+        float left = this.entityData.get(DATA_MEAT);
+        float r = 0.6F + 0.4F * left, gb = 0.3F + 0.7F * left;
+        return (int) (((tint >> 16) & 0xFF) * r) << 16 | (int) (((tint >> 8) & 0xFF) * gb) << 8 | (int) ((tint & 0xFF) * gb);
     }
 
     @Override
@@ -484,7 +498,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     @Override
     public void aiStep() {
         super.aiStep();
-        if (!this.level().isClientSide && this.growthServer < 1.0F) {
+        if (!this.level().isClientSide && this.growthServer < 1.0F && this.isAlive()) {
             this.growthServer = Math.min(1.0F, this.growthServer + 1.0F / ticksToAdult());
             if (this.tickCount % 40 == 0 || this.growthServer >= 1.0F) {
                 setGrowth(this.growthServer);
@@ -577,6 +591,121 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         this.socialChaser = false;
     }
 
+    // ------------------------------------------------------------------ carcass, rank and territory (2.0.58)
+    /** Edible kilos left on this dead body (0 while alive). */
+    private float meat;
+    private int carcassTicks;
+    @Nullable
+    private BaseDinoEntity eatingFrom;
+    @Nullable
+    private BaseDinoEntity kill;
+    /** Won and lost contests move the rank a little, -0.3 to 0.3. */
+    private float rank;
+    @Nullable
+    private net.minecraft.core.BlockPos home;
+    private int expelledTicks;
+    @Nullable
+    private net.minecraft.world.phys.Vec3 expelledFrom;
+    private int territoryCooldown;
+
+    public float meat() { return this.isDeadOrDying() ? meat : 0.0F; }
+
+    /**
+     * Another animal takes a bite worth so many hunger points: a full stomach is a fifth of its own mass.
+     * Returns the hunger points it really got.
+     */
+    public float eatMeat(BaseDinoEntity eater, float points) {
+        float kgPerPoint = (float) Math.max(0.001D, eater.bodyMass() * 0.2D / 100.0D);
+        float kg = Math.min(meat, points * kgPerPoint);
+        meat -= kg;
+        if (meat < 0.001F) meat = 0.0F;
+        this.entityData.set(DATA_MEAT, (float) Mth.clamp(meat / Math.max(0.01D, edibleMass()), 0.0D, 1.0D));
+        return kg / kgPerPoint;
+    }
+
+    private double edibleMass() { return bodyMass() * 0.6D; }
+
+    @Override
+    public void die(DamageSource source) {
+        boolean first = !this.isRemoved() && !this.dead;
+        super.die(source);
+        if (!first || !this.dead || this.level().isClientSide) return;
+        setDinoSleeping(false);
+        setDinoAction(DinoAnimations.ACT_NONE);
+        this.getNavigation().stop();
+        // the /kill command and the void leave nothing behind
+        if (source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) return;
+        meat = (float) edibleMass();
+        carcassTicks = (int) Mth.clamp(6000.0D * Math.pow(bodyMass() / 75.0D, 0.25D), 1200.0D, 24000.0D);
+    }
+
+    /** The body stays on the ground until it is eaten or rots away: about 2 minutes for a compy, 15 for a T. rex. */
+    @Override
+    protected void tickDeath() {
+        if (this.level().isClientSide) {
+            if (this.deathTime < 20) this.deathTime++;
+            return;
+        }
+        if (meat <= 0.0F || --carcassTicks <= 0) {
+            super.tickDeath();
+            return;
+        }
+        if (this.deathTime < 19) this.deathTime++;
+    }
+
+    @Override
+    public boolean isPickable() {
+        return this.isAlive() && super.isPickable();
+    }
+
+    @Nullable
+    public BaseDinoEntity eatingFrom() { return eatingFrom; }
+    public void setEatingFrom(@Nullable BaseDinoEntity body) { eatingFrom = body; }
+
+    /** The body of the animal it just killed, once. */
+    @Nullable
+    public BaseDinoEntity takeKill() {
+        BaseDinoEntity k = kill;
+        kill = null;
+        return k != null && !k.isRemoved() && k.meat() > 0.0F ? k : null;
+    }
+
+    /** Who gives way to whom: body mass first, then aggression gene, contests won and health. */
+    public double dominance() {
+        return bodyMass() * (0.8D + gene(DnaGenome.GENE_AGGRESSION) * 0.004D + rank) * (0.7D + 0.3D * getHealth() / Math.max(1.0F, getMaxHealth()));
+    }
+
+    public void contestResult(boolean won) { rank = Mth.clamp(rank + (won ? 0.1F : -0.1F), -0.3F, 0.3F); }
+
+    /** Middle of the territory; it moves when the animal was taken somewhere else. */
+    public net.minecraft.core.BlockPos home() {
+        double far = territoryRadius() * 2.0D;
+        if (home == null || this.isLeashed() || this.isPassenger() || home.distSqr(this.blockPosition()) > far * far) settle();
+        return home;
+    }
+
+    public void settle() { home = this.blockPosition(); }
+
+    /** Compsognathus 23 blocks, Deinonychus 30, T. rex 51. */
+    public double territoryRadius() { return 16.0D + 6.0D * Math.pow(species().massKg(), 0.2D); }
+
+    public boolean inTerritory(net.minecraft.world.phys.Vec3 pos) {
+        return pos.distanceToSqr(net.minecraft.world.phys.Vec3.atBottomCenterOf(home())) <= territoryRadius() * territoryRadius();
+    }
+
+    public int territoryCooldown() { return territoryCooldown; }
+    public void setTerritoryCooldown(int ticks) { territoryCooldown = ticks; }
+    public int expelledTicks() { return expelledTicks; }
+    @Nullable
+    public net.minecraft.world.phys.Vec3 expelledFrom() { return expelledFrom; }
+
+    /** Driven out of somebody's territory: runs from that spot (DinoTerritoryGoal). */
+    public void expel(net.minecraft.world.phys.Vec3 from, int ticks) {
+        expelledFrom = from;
+        expelledTicks = ticks;
+        if (isDinoSleeping()) setDinoSleeping(false);
+    }
+
     /** Ate something: hunger goes down, it heals a little and soon wants a rest. */
     public void feed(float amount) {
         hunger = Math.max(0.0F, hunger - amount);
@@ -646,6 +775,8 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (feedTicks > 0) feedTicks--;
         if (restAfterMeal > 0) restAfterMeal--;
         if (disputeCooldown > 0) disputeCooldown--;
+        if (territoryCooldown > 0) territoryCooldown--;
+        if (expelledTicks > 0) expelledTicks--;
         if (this.tickCount % 20 != 0) return;
         float rate = isDinoSleeping() ? 0.5F : 1.0F;
         // 2.0.57: 60 = hungry, after DinoSpecies#hungryHours (1 game hour = 50 s); small bodies, so hatchlings, sooner
@@ -665,6 +796,11 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
 
     /** Called by the hunt goal when the prey died: eat at the carcass, then the drops (DinoEatGoal). */
     public void onKill(LivingEntity prey) {
+        if (prey instanceof BaseDinoEntity body && body.meat() > 0.0F) {
+            kill = body; // 2.0.58: it has to eat it (DinoCarcassGoal)
+            youngHungry = false;
+            return;
+        }
         double ratio = (prey.getBbWidth() * prey.getBbHeight()) / Math.max(0.05D, getBbWidth() * getBbHeight());
         feed((float) Mth.clamp(ratio * 120.0D, 20.0D, 80.0D));
         feedTicks = 100;
@@ -860,6 +996,12 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         tag.putFloat("InGenHunger", hunger);
         tag.putFloat("InGenThirst", thirst);
         tag.putFloat("InGenBoredom", boredom);
+        tag.putFloat("InGenRank", rank);
+        if (home != null) tag.putLong("InGenHome", home.asLong());
+        if (meat > 0.0F) {
+            tag.putFloat("InGenMeat", meat);
+            tag.putInt("InGenCarcass", carcassTicks);
+        }
     }
 
     @Override
@@ -880,6 +1022,10 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (tag.contains("InGenHunger")) hunger = tag.getFloat("InGenHunger");
         if (tag.contains("InGenThirst")) thirst = tag.getFloat("InGenThirst");
         if (tag.contains("InGenBoredom")) boredom = tag.getFloat("InGenBoredom");
+        rank = tag.getFloat("InGenRank");
+        if (tag.contains("InGenHome")) home = net.minecraft.core.BlockPos.of(tag.getLong("InGenHome"));
+        meat = tag.getFloat("InGenMeat");
+        carcassTicks = tag.getInt("InGenCarcass");
         applyGenomeTraits();
         // 2.0.57: base attributes are saved with the animal; dinosaurs from older worlds get the new speed and strength
         float health = this.getHealth() / Math.max(1.0F, this.getMaxHealth());
@@ -887,6 +1033,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         setBase(Attributes.ATTACK_DAMAGE, species().damage());
         setBase(Attributes.MOVEMENT_SPEED, species().baseSpeed());
         setBase(Attributes.FOLLOW_RANGE, (temperament().hunts() ? 30.0D : 16.0D) + species().heightM() * 2.0D);
+        if (meat > 0.0F) this.entityData.set(DATA_MEAT, (float) Mth.clamp(meat / Math.max(0.01D, edibleMass()), 0.0D, 1.0D));
         if (this.getHealth() > 0.0F) this.setHealth(Math.max(1.0F, health * this.getMaxHealth()));
     }
 

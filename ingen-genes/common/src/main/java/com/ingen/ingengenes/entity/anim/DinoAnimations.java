@@ -85,7 +85,7 @@ public final class DinoAnimations {
 
     private record Anims(RawAnimation idle, RawAnimation walk, RawAnimation run, RawAnimation sleep,
                          RawAnimation fly, RawAnimation attack, RawAnimation[] actions,
-                         RawAnimation play, RawAnimation call, RawAnimation headbutt, RawAnimation leap) {}
+                         RawAnimation play, RawAnimation call, RawAnimation headbutt, RawAnimation leap, RawAnimation dead) {}
 
     private static final Map<String, Anims> CACHE = new ConcurrentHashMap<>();
 
@@ -103,7 +103,8 @@ public final class DinoAnimations {
                 RawAnimation.begin().thenPlay("animation." + s + ".play"),
                 RawAnimation.begin().thenPlay("animation." + s + ".call"),
                 RawAnimation.begin().thenPlay("animation." + s + ".headbutt"),
-                RawAnimation.begin().thenPlay("animation." + s + ".leap")));
+                RawAnimation.begin().thenPlay("animation." + s + ".leap"),
+                RawAnimation.begin().thenLoop("animation." + s + ".dead")));
     }
 
     private static RawAnimation[] actions(String s) {
@@ -130,6 +131,10 @@ public final class DinoAnimations {
     }
 
     private static <T extends LivingEntity & Animated> PlayState main(T entity, Anims anims, AnimationState<T> state) {
+        if (entity.isDeadOrDying()) {
+            state.setControllerSpeed(1.0F);
+            return state.setAndContinue(entity.deathTime > 0 && entity instanceof com.ingen.ingengenes.entity.BaseDinoEntity ? anims.dead() : anims.idle());
+        }
         state.setControllerSpeed(1.0F);
         if (entity.isDinoSleeping()) {
             return state.setAndContinue(anims.sleep());

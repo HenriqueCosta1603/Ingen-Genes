@@ -9,37 +9,37 @@ import java.util.Map;
  */
 public final class DinoGait {
     private static final Map<String, float[]> ALL = new HashMap<>();
-    private static final float[] DEFAULT = {1.0F, 3.0F, 0.7F};
+    private static final float[] DEFAULT = {1.0F, 3.0F, 0.7F, 0.4F};
 
     static {
-        put("velociraptor", 1.19F, 2.79F, 0.62F);
-        put("deinonychus", 1.30F, 6.48F, 1.01F);
-        put("gallimimus", 4.56F, 10.56F, 3.27F);
-        put("dilophosaurus", 4.08F, 9.52F, 2.93F);
-        put("tyrannosaurus", 4.09F, 9.49F, 2.11F);
-        put("spinosaurus", 2.42F, 2.79F, 1.48F);
-        put("triceratops", 0.45F, 1.46F, 0.32F);
-        put("brachiosaurus", 2.59F, 4.46F, 1.85F);
-        put("stegosaurus", 0.56F, 1.07F, 0.40F);
-        put("ankylosaurus", 0.45F, 0.87F, 0.32F);
-        put("pteranodon", 0.43F, 1.15F, 0.31F);
-        put("carnotaurus", 2.82F, 6.57F, 1.62F);
-        put("parasaurolophus", 1.23F, 2.87F, 0.34F);
-        put("pachycephalosaurus", 3.34F, 7.81F, 1.62F);
-        put("compsognathus", 0.78F, 1.81F, 0.37F);
-        put("microraptor", 0.68F, 1.60F, 0.49F);
-        put("allosaurus", 2.12F, 4.95F, 1.57F);
-        put("baryonyx", 2.89F, 3.68F, 2.14F);
-        put("oviraptor", 1.10F, 2.64F, 0.76F);
-        put("iguanodon", 0.51F, 1.20F, 0.37F);
-        put("diplodocus", 0.72F, 1.69F, 0.52F);
-        put("dimorphodon", 0.46F, 1.24F, 0.22F);
+        put("velociraptor", 1.19F, 2.79F, 0.62F, 0.47F);
+        put("deinonychus", 1.30F, 6.48F, 1.01F, 0.53F);
+        put("gallimimus", 4.56F, 10.56F, 3.27F, 0.69F);
+        put("dilophosaurus", 4.08F, 9.52F, 2.93F, 0.59F);
+        put("tyrannosaurus", 4.09F, 9.49F, 2.11F, 0.88F);
+        put("spinosaurus", 2.42F, 2.79F, 1.48F, 0.75F);
+        put("triceratops", 0.45F, 1.46F, 0.32F, 0.69F);
+        put("brachiosaurus", 2.59F, 4.46F, 1.85F, 1.00F);
+        put("stegosaurus", 0.56F, 1.07F, 0.40F, 0.59F);
+        put("ankylosaurus", 0.45F, 0.87F, 0.32F, 1.31F);
+        put("pteranodon", 0.43F, 1.15F, 0.31F, 0.31F);
+        put("carnotaurus", 2.82F, 6.57F, 1.62F, 0.59F);
+        put("parasaurolophus", 1.23F, 2.87F, 0.34F, 0.50F);
+        put("pachycephalosaurus", 3.34F, 7.81F, 1.62F, 0.59F);
+        put("compsognathus", 0.78F, 1.81F, 0.37F, 0.31F);
+        put("microraptor", 0.68F, 1.60F, 0.49F, 0.31F);
+        put("allosaurus", 2.12F, 4.95F, 1.57F, 0.56F);
+        put("baryonyx", 2.89F, 3.68F, 2.14F, 0.56F);
+        put("oviraptor", 1.10F, 2.64F, 0.76F, 0.45F);
+        put("iguanodon", 0.51F, 1.20F, 0.37F, 0.56F);
+        put("diplodocus", 0.72F, 1.69F, 0.52F, 0.78F);
+        put("dimorphodon", 0.46F, 1.24F, 0.22F, 0.25F);
     }
 
     private DinoGait() {}
 
-    private static void put(String species, float walk, float run, float stalk) {
-        ALL.put(species, new float[]{walk, run, stalk});
+    private static void put(String species, float walk, float run, float stalk, float halfWidth) {
+        ALL.put(species, new float[]{walk, run, stalk, halfWidth});
     }
 
     public static float walk(String species) {
@@ -52,6 +52,11 @@ public final class DinoGait {
 
     public static float stalk(String species) {
         return ALL.getOrDefault(species, DEFAULT)[2];
+    }
+
+    /** Half the width of the trunk in model blocks (16 pixels, before the render scale). */
+    public static float halfWidth(String species) {
+        return ALL.getOrDefault(species, DEFAULT)[3];
     }
 
     /** Speed at which the walk turns into a run. */
