@@ -209,9 +209,16 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
                 .add(Attributes.MAX_HEALTH, spec.health())
                 .add(Attributes.MOVEMENT_SPEED, spec.baseSpeed())
                 .add(Attributes.ATTACK_DAMAGE, spec.damage())
+                .add(Attributes.ARMOR, bonyArmor(species))
+                .add(Attributes.ARMOR_TOUGHNESS, bonyArmor(species) * 0.75D)
                 .add(Attributes.STEP_HEIGHT, spec.stepHeight())
                 .add(Attributes.FOLLOW_RANGE, (DinoTemperament.of(species).hunts() ? 30.0D : 16.0D) + spec.heightM() * 2.0D)
                 .add(Attributes.SCALE, 1.0D);
+    }
+
+    /** 2.0.64: the bone plates of Ankylosaurus. With them a fight against a T. rex can end either way. */
+    private static double bonyArmor(String species) {
+        return "ankylosaurus".equals(species) ? 16.0D : 0.0D;
     }
 
     public DinoSpecies species() {
@@ -1155,6 +1162,8 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         float health = this.getHealth() / Math.max(1.0F, this.getMaxHealth());
         setBase(Attributes.MAX_HEALTH, species().health());
         setBase(Attributes.ATTACK_DAMAGE, species().damage());
+        setBase(Attributes.ARMOR, bonyArmor(speciesId()));
+        setBase(Attributes.ARMOR_TOUGHNESS, bonyArmor(speciesId()) * 0.75D);
         setBase(Attributes.MOVEMENT_SPEED, species().baseSpeed());
         setBase(Attributes.FOLLOW_RANGE, (temperament().hunts() ? 30.0D : 16.0D) + species().heightM() * 2.0D);
         if (meat > 0.0F) this.entityData.set(DATA_MEAT, (float) Mth.clamp(meat / Math.max(0.01D, edibleMass()), 0.0D, 1.0D));

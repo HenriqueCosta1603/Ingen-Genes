@@ -1,5 +1,13 @@
 # Changelog — InGen Genes
 
+## [2.0.64] — Equilíbrio entre Ankylosaurus e T. rex (MC 1.21.1)
+
+- **Ankylosaurus**: mais resistente e com golpe mais fraco. Vida de 130 para 188, dano de 20 para 16, e as placas de osso agora contam como armadura, também contra jogadores.
+- **T. rex**: morde mais forte e aguenta menos. Dano de 30 para 34, vida de 130 para 115.
+- A luta entre os dois agora é incerta. Às vezes o T. rex mata, às vezes morre e às vezes desiste ferido.
+- Nenhum outro dinossauro teve os números mudados. Dinossauros de mundos antigos recebem os valores novos ao carregar.
+- Versão **2.0.64** em todos os arquivos e no `dev.bat`.
+
 ## [2.0.63] — Animações próprias de Gallimimus, Oviraptor, Microraptor e Pachycephalosaurus (MC 1.21.1)
 
 - **Gallimimus**: passadas longas de corredor, come bicando o chão e dá coice para a frente, como um avestruz.

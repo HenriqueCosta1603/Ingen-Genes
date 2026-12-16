@@ -42,18 +42,12 @@ public class DevTest {
     public static void all(GameTestHelper h) {
         ServerLevel l = h.getLevel();
         l.setDayTime(3000);
-        duel(h, l, 0, "ankylosaurus", 1, 0, "tyrannosaurus", 1);
-        duel(h, l, 1, "ankylosaurus", 1, 0, "tyrannosaurus", 1);
-        duel(h, l, 2, "ankylosaurus", 1, 0, "tyrannosaurus", 1);
-        duel(h, l, 3, "ankylosaurus", 1, 0, "tyrannosaurus", 1);
-        duel(h, l, 4, "ankylosaurus", 1, 0, "tyrannosaurus", 1);
-        duel(h, l, 5, "gallimimus", 1, 0, "velociraptor", 1);
-        duel(h, l, 6, "pachycephalosaurus", 1, 0, "dilophosaurus", 1);
-        duel(h, l, 7, "gallimimus", 1, 0, "velociraptor", 2);
-        duel(h, l, 8, "spinosaurus", 1, 70, "pachycephalosaurus", 2);
-        duel(h, l, 9, "oviraptor", 1, 0, "compsognathus", 2);
-        duel(h, l, 10, "microraptor", 1, 70, "compsognathus", 1);
-        duel(h, l, 11, "tyrannosaurus", 1, 70, "parasaurolophus", 3);
+        for (int i = 0; i < 10; i++) duel(h, l, i, "ankylosaurus", 1, 0, "tyrannosaurus", 1);
+        for (int i = 10; i < 13; i++) duel(h, l, i, "triceratops", 1, 0, "tyrannosaurus", 1);
+        duel(h, l, 13, "ankylosaurus", 1, 0, "allosaurus", 1);
+        duel(h, l, 14, "stegosaurus", 1, 0, "tyrannosaurus", 1);
+        duel(h, l, 16, "tyrannosaurus", 1, 70, "parasaurolophus", 3);
+        duel(h, l, 17, "tyrannosaurus", 1, 70, "iguanodon", 1);
         h.runAtTickTime(3400, h::succeed);
     }
 
@@ -143,18 +137,18 @@ public class DevTest {
     static void duel(GameTestHelper h, ServerLevel l, int n, String a, int na, float hunger, String b, int nb) {
         int x = 3000, z = 2000 + 60 * n;
         pad(l, x, z, 48, 48);
-        if (n == 5 || n == 7) for (int i = 0; i <= 14; i++) for (int k = 0; k <= 14; k++) if (i == 0 || k == 0 || i == 14 || k == 14) // a pit: no way out
+        if (n == 99) for (int i = 0; i <= 14; i++) for (int k = 0; k <= 14; k++) if (i == 0 || k == 0 || i == 14 || k == 14) // a pit: no way out
             for (int y = 100; y < 106; y++) l.setBlock(new BlockPos(x + 6 + i, y, z + 8 + k), Blocks.STONE.defaultBlockState(), 2);
         List<BaseDinoEntity> A = new ArrayList<>(), B = new ArrayList<>();
         for (int i = 0; i < na; i++) A.add(dino(l, a, x + 10 + 3 * i, z + 12, hunger));
-        for (int i = 0; i < nb; i++) B.add(dino(l, b, x + (n <= 10 ? 17 : 30) + 3 * i, z + (n <= 10 ? 20 : 32), n <= 10 ? 75 : 0));
+        for (int i = 0; i < nb; i++) B.add(dino(l, b, x + (n <= 15 ? 17 : 30) + 3 * i, z + (n <= 15 ? 20 : 32), n <= 15 ? 75 : 0));
         Set<String> seen = new LinkedHashSet<>();
         String name = n + " " + na + "x" + a + " h" + hunger + " vs " + nb + "x" + b;
         double[] top = {0};
         h.onEachTick(() -> {
             long t = h.getTick();
             if (t == 400) l.setDayTime(3000);
-            if (n <= 10 && t == 20 && B.get(0).isAlive()) for (BaseDinoEntity d : A) { d.hurt(l.damageSources().mobAttack(B.get(0)), 1); d.setTarget(B.get(0)); B.get(0).setTarget(d); }
+            if (n <= 15 && t == 20 && B.get(0).isAlive()) for (BaseDinoEntity d : A) { d.hurt(l.damageSources().mobAttack(B.get(0)), 1); d.setTarget(B.get(0)); B.get(0).setTarget(d); }
             for (BaseDinoEntity d : B) if (d.hurtTime == 9 && d.getLastHurtByMob() != null) top[0]++;
             for (BaseDinoEntity d : A) {
                 String e = null;

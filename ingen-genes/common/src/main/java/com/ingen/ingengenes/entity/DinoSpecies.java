@@ -60,12 +60,12 @@ public record DinoSpecies(String id, Clade clade, double lengthM, double heightM
         add("deinonychus",         Clade.THEROPOD,           3.4,  1.1,  0.7,  0.88, 0.40, 10.0, EggSize.SMALL,    7500,   20,    6,     75);
         add("gallimimus",          Clade.THEROPOD,           6.0,  2.2,  0.9,  0.92, 0.50, 13.0, EggSize.MEDIUM,   9000,   40,    4,    440);
         add("dilophosaurus",       Clade.THEROPOD,           7.0,  2.2,  1.1,  0.90, 0.60,  8.0, EggSize.MEDIUM,   9000,   40,    8,    400);
-        add("tyrannosaurus",       Clade.THEROPOD,          12.3,  4.0,  2.6,  0.90, 0.90,  7.5, EggSize.LARGE,   15000,  130,   30,   7000);
+        add("tyrannosaurus",       Clade.THEROPOD,          12.3,  4.0,  2.6,  0.90, 0.90,  7.5, EggSize.LARGE,   15000,  115,   34,   7000);
         add("spinosaurus",         Clade.THEROPOD,          15.0,  4.5,  2.6,  0.70, 0.90,  6.0, EggSize.LARGE,   15000,  120,   20,   7000);
         add("triceratops",         Clade.ORNITHISCHIAN,      9.0,  3.0,  2.5,  0.60, 0.90,  7.0, EggSize.LARGE,   12000,  135,   22,   8000);
         add("brachiosaurus",       Clade.SAUROPOD,          22.0, 12.0,  4.0,  0.95, 1.00,  4.0, EggSize.LARGE,   18000,  240,   24,  35000);
         add("stegosaurus",         Clade.ORNITHISCHIAN,      9.0,  4.0,  2.4,  0.35, 0.80,  5.0, EggSize.LARGE,   12000,  110,   18,   5000);
-        add("ankylosaurus",        Clade.ORNITHISCHIAN,      7.0,  1.7,  2.0,  0.60, 0.60,  4.5, EggSize.MEDIUM,  10500,  130,   20,   5500);
+        add("ankylosaurus",        Clade.ORNITHISCHIAN,      7.0,  1.7,  2.0,  0.60, 0.60,  4.5, EggSize.MEDIUM,  10500,  188,   16,   5500);
         add("pteranodon",          Clade.PTEROSAUR,          1.8,  1.8,  1.2,  0.85, 0.35, 15.0, EggSize.SMALL,    7500,   15,    3,     35);
         add("carnotaurus",         Clade.THEROPOD,           8.0,  3.0,  1.4,  0.90, 0.70, 13.0, EggSize.MEDIUM,  10500,   70,   13,   1500);
         add("parasaurolophus",     Clade.ORNITHISCHIAN,      9.5,  3.6,  1.8,  0.85, 0.90, 11.0, EggSize.LARGE,   12000,   88,    7,   2800);
