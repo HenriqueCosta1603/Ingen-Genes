@@ -34,7 +34,17 @@ public class DinoHuntGoal extends Goal {
     private boolean gaveUp;
     /** 2.0.57: ticks until the bite that is already being played lands (0 = none). */
     private int biteIn;
-    private static final int BITE_TICKS = 4;
+
+    /** 2.0.61: when the jaws close in the attack animation of each species (gen_theropods61.py prints it). */
+    private static int biteTicks(String species) {
+        return switch (species) {
+            case "tyrannosaurus", "allosaurus", "spinosaurus" -> 8;
+            case "baryonyx" -> 6;
+            case "dilophosaurus" -> 5;
+            default -> 4;
+        };
+    }
+
     /** 2.0.57: raptor prey restraint (Fowler et al. 2011): leaps on the prey and holds it down with the sickle claws. */
     private int leapCooldown;
     private int leaping;
@@ -131,7 +141,7 @@ public class DinoHuntGoal extends Goal {
         chaseTicks++;
         if (attackCooldown > 0) attackCooldown--;
         if (leapCooldown > 0) leapCooldown--;
-        if (biteIn > 0 && --biteIn == 0 && dino.isWithinMeleeAttackRange(target)) {
+        if (biteIn > 0 && --biteIn == 0 && inReach(target, 1.5D)) {
             dino.swing(InteractionHand.MAIN_HAND);
             dino.doHurtTarget(target);
             if (!target.isAlive()) return;
@@ -141,6 +151,7 @@ public class DinoHuntGoal extends Goal {
             // alone, a nearly dead prey is worth finishing; with its herd hitting back it is not
             boolean hurt = dino.hurtTime > 0 && DinoSenses.guarded(other) ? dino.getHealth() < dino.getMaxHealth() * 0.65F
                     : dino.getHealth() < dino.getMaxHealth() * 0.35F && target.getHealth() > dino.getHealth() * 0.5F;
+            if (dino.cornered() || DinoSenses.outweighs(dino, other)) hurt = false; // 2.0.61
             if (hurt || chaseTicks % 20 == 0 && dino.getLastHurtByMob() != target && !DinoSenses.isPrey(dino, other)) {
                 gaveUp = true;
                 if (hurt || dist < 225.0D && DinoSenses.guarded(other)) dino.expel(target.position(), 160);
@@ -203,7 +214,7 @@ public class DinoHuntGoal extends Goal {
                 dino.getNavigation().moveTo(goal.x, goal.y, goal.z, speed);
             }
         }
-        if (attackCooldown <= 0 && dino.isWithinMeleeAttackRange(target) && dino.getSensing().hasLineOfSight(target)) {
+        if (attackCooldown <= 0 && inReach(target, 1.0D) && dino.getSensing().hasLineOfSight(target)) {
             attackCooldown = 20;
             if (phase == Phase.STALK) {
                 phase = Phase.CHASE;
@@ -213,13 +224,22 @@ public class DinoHuntGoal extends Goal {
         }
     }
 
+    /** 2.0.61: the big ones need longer to strike, so they begin sooner and throw the neck forward after the prey. */
+    private boolean inReach(LivingEntity target, double lunge) {
+        if (dino.isWithinMeleeAttackRange(target)) return true;
+        if (biteTicks(dino.speciesId()) <= 4) return false;
+        double more = 0.8D + dino.getBbWidth() * 0.35D * lunge;
+        return dino.getBoundingBox().inflate(more, 0.0D, more).intersects(target.getBoundingBox());
+    }
+
     private void bite() {
         dino.triggerAnim(DinoAnimations.ACTION, DinoAnimations.ATTACK);
-        biteIn = BITE_TICKS;
+        biteIn = biteTicks(dino.speciesId());
     }
 
     private boolean leapsAndPins() {
-        return "deinonychus".equals(dino.speciesId()) && dino.growth() >= 0.5F;
+        // 2.0.61: also the Velociraptor, found locked in combat with a Protoceratops
+        return ("deinonychus".equals(dino.speciesId()) || "velociraptor".equals(dino.speciesId())) && dino.growth() >= 0.5F;
     }
 
     /** Melee range ignores the height, so a raptor in the air would fly over a small animal without touching it. */

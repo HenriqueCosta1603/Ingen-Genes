@@ -58,8 +58,9 @@ def lerp(a, b, f):
     return a + (b - a) * f
 
 
-def step(leg, phase, stride, duty, lift, root, push=34.0, reach=-8.0, curl=55.0):
-    """One leg at phase 0..1 (0 = touch down). stride = ground covered while the foot is down."""
+def step(leg, phase, stride, duty, lift, root, push=34.0, reach=-8.0, curl=55.0, toes=0.0):
+    """One leg at phase 0..1 (0 = touch down). stride = ground covered while the foot is down.
+    toes = toe length: lifts the foot so that the curled toes clear the ground (2.0.61)."""
     if phase < duty:                                                          # carrying
         f = phase / duty
         z = leg.z0 + stride * (0.5 - f)
@@ -69,4 +70,5 @@ def step(leg, phase, stride, duty, lift, root, push=34.0, reach=-8.0, curl=55.0)
     z = leg.z0 + stride * (smooth(f) - 0.5)
     y = leg.y0 + 1.2 * (1 - f) ** 3 + lift * math.sin(math.pi * f) ** 0.9
     meta = lerp(reach + 4 + push, reach, smooth(f)) + 22 * math.sin(math.pi * f)
-    return leg.solve(z, y, meta, curl * math.sin(math.pi * min(1, f * 1.15)), root)
+    bend = curl * math.sin(math.pi * min(1, f * 1.15))
+    return leg.solve(z, y + toes * math.sin(math.radians(bend)), meta, bend, root)

@@ -1,5 +1,16 @@
 # Changelog — InGen Genes
 
+## [2.0.61] — Animações próprias dos predadores de duas pernas (MC 1.21.1)
+- **Oito espécies com animações novas:** T. rex, Allosaurus, Carnotaurus, Dilophosaurus, Spinosaurus, Baryonyx, Velociraptor e Compsognathus. Antes usavam quase o mesmo movimento.
+- **Andar, espreitar e correr:** o pé agora pisa e fica firme no chão. Os grandes dão passos longos e pesados, os pequenos são rápidos.
+- **Ataque de cada um:** o T. rex morde, segura e sacode; o Allosaurus desce a cabeça como um machado e rasga para trás; o Carnotaurus e o Velociraptor dão duas mordidas rápidas; o Dilophosaurus morde de lado; o Spinosaurus ataca de cima, como uma garça, e usa as garras; o Baryonyx puxa com a garra do polegar; o Compsognathus bica.
+- **Velociraptor** agora também salta na presa e segura com os pés, como o Deinonychus.
+- **Mordida na hora certa:** o dano sai quando a boca fecha, no tempo de cada espécie. Os grandes esticam o pescoço atrás da presa.
+- **Comer, beber e farejar:** o focinho chega até o chão. Para descansar, eles sentam com a barriga e a cauda no chão. Para dormir, os grandes apoiam o queixo e os dois pequenos se enrolam.
+- **Ameaça:** o Dilophosaurus mostra as cristas, o Carnotaurus os chifres e o Spinosaurus a vela.
+- **Predador encurralado** por um animal mais leve agora para de fugir e revida.
+- Versão 2.0.61 em todos os arquivos de versão e no `dev.bat`.
+
 ## [2.0.60] — Voo dos pterossauros (MC 1.21.1)
 - **Pteranodon completo:** antes ele não tinha comportamento nem genética. Agora tem DNA, raças, machos e fêmeas, filhotes, fome, sede, sono e bando, como os outros.
 - **Decolagem** com as quatro patas, como os cientistas acham que era: agacha, pula e abre as asas. Também decola da água.

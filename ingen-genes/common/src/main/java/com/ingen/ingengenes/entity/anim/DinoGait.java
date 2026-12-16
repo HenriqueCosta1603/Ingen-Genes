@@ -12,24 +12,24 @@ public final class DinoGait {
     private static final float[] DEFAULT = {1.0F, 3.0F, 0.7F, 0.4F};
 
     static {
-        put("velociraptor", 1.19F, 2.79F, 0.62F, 0.47F);
+        put("velociraptor", 1.02F, 6.80F, 0.66F, 0.47F);
         put("deinonychus", 1.30F, 6.48F, 1.01F, 0.53F);
         put("gallimimus", 4.56F, 10.56F, 3.27F, 0.69F);
-        put("dilophosaurus", 4.08F, 9.52F, 2.93F, 0.59F);
-        put("tyrannosaurus", 4.09F, 9.49F, 2.11F, 0.88F);
-        put("spinosaurus", 2.42F, 2.79F, 1.48F, 0.75F);
+        put("dilophosaurus", 2.05F, 9.81F, 1.37F, 0.59F);
+        put("tyrannosaurus", 2.01F, 6.81F, 1.29F, 0.88F);
+        put("spinosaurus", 1.50F, 4.85F, 0.94F, 0.75F);
         put("triceratops", 0.45F, 1.46F, 0.32F, 0.69F);
         put("brachiosaurus", 2.59F, 4.46F, 1.85F, 1.00F);
         put("stegosaurus", 0.56F, 1.07F, 0.40F, 0.59F);
         put("ankylosaurus", 0.45F, 0.87F, 0.32F, 1.31F);
-        put("pteranodon", 0.43F, 1.15F, 0.31F, 0.31F);
-        put("carnotaurus", 2.82F, 6.57F, 1.62F, 0.59F);
+        put("pteranodon", 0.43F, 1.15F, 0.21F, 0.31F);
+        put("carnotaurus", 2.40F, 13.82F, 1.53F, 0.59F);
         put("parasaurolophus", 1.23F, 2.87F, 0.34F, 0.50F);
         put("pachycephalosaurus", 3.34F, 7.81F, 1.62F, 0.59F);
-        put("compsognathus", 0.78F, 1.81F, 0.37F, 0.31F);
+        put("compsognathus", 0.94F, 5.01F, 0.55F, 0.31F);
         put("microraptor", 0.68F, 1.60F, 0.49F, 0.31F);
-        put("allosaurus", 2.12F, 4.95F, 1.57F, 0.56F);
-        put("baryonyx", 2.89F, 3.68F, 2.14F, 0.56F);
+        put("allosaurus", 2.06F, 9.49F, 1.39F, 0.56F);
+        put("baryonyx", 1.63F, 7.31F, 1.06F, 0.56F);
         put("oviraptor", 1.10F, 2.64F, 0.76F, 0.45F);
         put("iguanodon", 0.51F, 1.20F, 0.37F, 0.56F);
         put("diplodocus", 0.72F, 1.69F, 0.52F, 0.78F);

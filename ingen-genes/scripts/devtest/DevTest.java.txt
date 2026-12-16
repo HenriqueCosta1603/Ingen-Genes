@@ -42,16 +42,17 @@ public class DevTest {
     public static void all(GameTestHelper h) {
         ServerLevel l = h.getLevel();
         l.setDayTime(3000);
-        sky(h, l, 0, "fish", "pteranodon", 3, 70, 40, 8, 0, false);
-        sky(h, l, 1, "calm", "pteranodon", 3, 10, 0, 0, 0, false);
-        sky(h, l, 2, "skim", "pteranodon", 1, 70, 40, 0, 0, false);
-        sky(h, l, 3, "aviary", "pteranodon", 2, 70, 24, 6, 16, false);
-        sky(h, l, 4, "forest", "pteranodon", 2, 70, 0, 0, 0, true);
-        sky(h, l, 5, "dimor", "dimorphodon", 3, 70, 24, 8, 0, true);
-        List<BaseDinoEntity> prey = sky(h, l, 6, "flee", "pteranodon", 2, 10, 0, 0, 0, false);
-        dino(l, "carnotaurus", 3040, 2000 + 120 * 6 + 60, 80);
-        List<BaseDinoEntity> young = sky(h, l, 7, "chick", "pteranodon", 2, 40, 40, 8, 0, false);
-        young.get(0).setGrowth(0.1F);
+        duel(h, l, 0, "carnotaurus", 1, 70, "gallimimus", 3);
+        duel(h, l, 1, "tyrannosaurus", 1, 70, "parasaurolophus", 3);
+        duel(h, l, 2, "velociraptor", 2, 70, "compsognathus", 3);
+        duel(h, l, 3, "velociraptor", 2, 70, "oviraptor", 1);
+        duel(h, l, 4, "allosaurus", 1, 70, "gallimimus", 2);
+        duel(h, l, 5, "dilophosaurus", 1, 70, "oviraptor", 3);
+        duel(h, l, 6, "spinosaurus", 1, 70, "pachycephalosaurus", 2);
+        duel(h, l, 7, "baryonyx", 1, 70, "pachycephalosaurus", 2);
+        duel(h, l, 8, "spinosaurus", 1, 70, "dilophosaurus", 1);
+        duel(h, l, 9, "tyrannosaurus", 1, 96, "triceratops", 3);
+        duel(h, l, 10, "compsognathus", 3, 70, "microraptor", 1);
         h.runAtTickTime(3400, h::succeed);
     }
 
@@ -150,6 +151,8 @@ public class DevTest {
         h.onEachTick(() -> {
             long t = h.getTick();
             if (t == 400) l.setDayTime(3000);
+            if (n >= 6 && n <= 8 && t == 20 && B.get(0).isAlive()) for (BaseDinoEntity d : A) { d.hurt(l.damageSources().mobAttack(B.get(0)), 1); d.setTarget(B.get(0)); }
+            for (BaseDinoEntity d : B) if (d.hurtTime == 9 && d.getLastHurtByMob() != null) top[0]++;
             for (BaseDinoEntity d : A) {
                 String e = null;
                 if (d.getTarget() != null) e = "target " + d.getTarget().getType().toShortString();
@@ -161,7 +164,7 @@ public class DevTest {
             }
             for (BaseDinoEntity d : B) if (!d.isAlive() && seen.add("deadB" + d.getId())) p(name + " t" + t + " prey died, young/hunter hunger " + A.get(0).hunger() + " hp " + A.get(0).getHealth());
             if (t % 400 == 399) p(name + " t" + t + " hunger " + A.get(0).hunger() + " asleep " + A.get(0).isDinoSleeping());
-            if (t == 3390) p(name + " END hunters " + A.stream().filter(LivingEntity::isAlive).count() + "/" + na + " hp " + A.get(0).getHealth() + " prey " + B.stream().filter(LivingEntity::isAlive).count() + "/" + nb + " hp " + B.get(0).getHealth());
+            if (t == 3390) p(name + " END hits " + top[0] + " hunters " + A.stream().filter(LivingEntity::isAlive).count() + "/" + na + " hp " + A.get(0).getHealth() + " prey " + B.stream().filter(LivingEntity::isAlive).count() + "/" + nb + " hp " + B.get(0).getHealth());
         });
     }
 }

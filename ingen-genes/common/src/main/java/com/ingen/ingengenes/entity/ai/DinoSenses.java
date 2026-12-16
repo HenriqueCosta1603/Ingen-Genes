@@ -78,6 +78,13 @@ public final class DinoSenses {
         return sum * (hunter.starving() ? 0.2D : 0.5D);
     }
 
+    /** 2.0.61: heavier than that animal and all its herd together: no reason to run from them. */
+    public static boolean outweighs(BaseDinoEntity dino, BaseDinoEntity other) {
+        double sum = other.bodyMass();
+        for (BaseDinoEntity m : mates(other, 10.0D)) sum += m.bodyMass();
+        return dino.bodyMass() > sum;
+    }
+
     /** 2.0.59: does this animal have adults next to it that fight back? */
     public static boolean guarded(BaseDinoEntity prey) {
         for (BaseDinoEntity m : mates(prey, 10.0D)) {

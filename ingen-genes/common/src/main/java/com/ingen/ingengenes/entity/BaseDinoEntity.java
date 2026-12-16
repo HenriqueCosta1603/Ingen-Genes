@@ -716,6 +716,8 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     public int territoryCooldown() { return territoryCooldown; }
     public void setTerritoryCooldown(int ticks) { territoryCooldown = ticks; }
     public int expelledTicks() { return expelledTicks; }
+    private int corneredUntil;
+    public boolean cornered() { return corneredUntil > this.tickCount; }
     @Nullable
     public net.minecraft.world.phys.Vec3 expelledFrom() { return expelledFrom; }
 
@@ -1039,6 +1041,12 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         }
         boolean hurt = super.hurt(source, amount);
         if (hurt && !this.level().isClientSide && this.isAlive()) {
+            // 2.0.61: hit while already retreating, by something lighter: cornered, it turns round and fights
+            if (expelledTicks > 0 && this.growth() >= 0.5F && source.getEntity() instanceof BaseDinoEntity other && other.bodyMass() < this.bodyMass()) {
+                expelledTicks = 0;
+                corneredUntil = this.tickCount + 300;
+                setTarget(other);
+            }
             alertGroup(source.getEntity());
         }
         return hurt;

@@ -43,7 +43,7 @@ def measure(s, cyc):
                 y += sample(ch["position"], t)[1]
             n = b.get("parent")
         return z, y
-    feet = [n for n in B if re.search(r"(toe|foot|hand|paw)$", n) and not any(b.get("parent") == n and re.search(r"(toe|foot|hand|paw)$", b["name"]) for b in geo)]
+    feet = [n for n in B if re.search(r"(toe|foot|paw)$" if "l_thigh" in B else r"(toe|foot|hand|paw)$", n) and not any(b.get("parent") == n and re.search(r"(toe|foot|hand|paw)$", b["name"]) for b in geo)]
     T = an["animation_length"]
     out = []
     for f in feet:
