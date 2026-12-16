@@ -25,6 +25,7 @@ import far_kit as K                                   # noqa: E402
 import blender_audit as BA                            # noqa: E402
 import models61 as MM                                 # noqa: E402
 from gait57 import Leg, step                          # noqa: E402
+from over62 import hide                               # noqa: E402
 
 S = lambda x: math.sin(2 * math.pi * x)               # noqa: E731
 DEFS = (K.ROOT / "common/src/main/java/com/ingen/ingengenes/client/model/DinoRenderDefs.java").read_text(encoding="utf-8")
@@ -330,12 +331,13 @@ class Maker:
         lows = {}
         for a in self.A.values():
             self.clear(a)
+            hide(self.m, a, (self.L, self.R))
         for n, a in self.A.items():             # nothing through the floor; lying poses rest on it
             T, keys = a["animation_length"], a["bones"]["root"]["position"]
             lo = {}
             for k in keys:
                 rot, pos = BA.pose_from_anim(a, float(k))
-                lo[k] = pos["root"][1] + min(-p[1] for b in self.m.order for c in self.m.parts[b].cubes for p in self.m.cube_corners(b, c, rot).values())
+                lo[k] = min(-p[1] for b in self.m.order for c in self.m.parts[b].cubes for p in BA.corners(self.m, b, c, rot, pos).values())
             if n in ("rest", "sleep"):
                 d = min(lo.values())
                 for v in keys.values():

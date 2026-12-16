@@ -1,5 +1,16 @@
 # Changelog — InGen Genes
 
+## [2.0.62] — Animações próprias dos herbívoros de quatro patas (MC 1.21.1)
+
+- **Sete herbívoros com animações próprias**: Triceratops, Stegosaurus, Ankylosaurus, Brachiosaurus, Diplodocus, Parasaurolophus e Iguanodon. Andar, correr, comer, beber, deitar, dormir, chamar, ameaçar, brincar e se defender foram refeitos. A pata pisa no chão sem escorregar.
+- **Jeito de andar**: os pesados nunca tiram as quatro patas do chão ao andar. Parasaurolophus e Iguanodon andam em quatro patas e correm em duas.
+- **Defesa**: Triceratops abaixa a cabeça e joga os chifres para cima. Stegosaurus, Ankylosaurus e Diplodocus viram de costas e batem com a cauda. Brachiosaurus pisa, Parasaurolophus bate com as patas da frente e Iguanodon usa o espinho do polegar. O dano sai na hora em que o golpe chega.
+- **Brachiosaurus e Parasaurolophus** continuam fugindo, mas agora revidam se forem mordidos por um bicho bem menor ou quando não têm para onde correr.
+- **Ankylosaurus rivais** disputam com golpes de clava.
+- **Namoro dos herbívoros**: o macho chama a fêmea em vez de usar o golpe de ataque.
+- **Predadores de duas pernas**: a coxa não aparece mais por cima das costas ao correr, espreitar ou deitar (sobra no máximo 1 pixel no Allosaurus e no Carnotaurus).
+- Versão **2.0.62** em todos os arquivos e no `dev.bat`.
+
 ## [2.0.61] — Animações próprias dos predadores de duas pernas (MC 1.21.1)
 - **Oito espécies com animações novas:** T. rex, Allosaurus, Carnotaurus, Dilophosaurus, Spinosaurus, Baryonyx, Velociraptor e Compsognathus. Antes usavam quase o mesmo movimento.
 - **Andar, espreitar e correr:** o pé agora pisa e fica firme no chão. Os grandes dão passos longos e pesados, os pequenos são rápidos.

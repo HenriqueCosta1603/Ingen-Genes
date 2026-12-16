@@ -257,6 +257,26 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
                 }
             });
         }
+        if (flees && !flyer && temp.headButter(speciesId())) {
+            // 2.0.62: Brachiosaurus and Parasaurolophus run, but stamp and kick when there is no other way (see hurt)
+            safeGoals.add(new DinoHuntGoal(this) {
+                @Override
+                public boolean canUse() {
+                    return cornered() && super.canUse();
+                }
+
+                @Override
+                public boolean canContinueToUse() {
+                    return cornered() && super.canContinueToUse();
+                }
+
+                @Override
+                public void stop() {
+                    super.stop();
+                    BaseDinoEntity.this.setTarget(null);
+                }
+            });
+        }
         safeGoals.add(new DinoFleeGoal(this));
         if (!flyer && (!flees || temp.hunts())) {
             safeGoals.add(new DinoHuntGoal(this));
@@ -1046,6 +1066,12 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
                 expelledTicks = 0;
                 corneredUntil = this.tickCount + 300;
                 setTarget(other);
+            }
+            // 2.0.62: a plant-eater that runs stands its ground against something far smaller, or with its back to a wall
+            if (temperament().defense() == DinoTemperament.Defense.FLEE && temperament().headButter(speciesId()) && this.growth() >= 0.8F && !flyer()
+                    && source.getEntity() instanceof BaseDinoEntity biter && (biter.bodyMass() < this.bodyMass() * 0.5D || this.horizontalCollision)) {
+                corneredUntil = this.tickCount + 200;
+                setTarget(biter);
             }
             alertGroup(source.getEntity());
         }

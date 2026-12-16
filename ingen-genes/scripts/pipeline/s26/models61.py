@@ -10,7 +10,9 @@ sys.path[:0] = [str(HERE), str(HERE.parent)]
 import far_kit as K                                   # noqa: E402
 
 GEN = {"tyrannosaurus": "trex_far26", "allosaurus": "allo_far45", "carnotaurus": "carno_far40", "velociraptor": "raptor_far29",
-       "dilophosaurus": "dilo_far32", "spinosaurus": "spino_far33", "baryonyx": "bary_far46", "compsognathus": "compy_far43"}
+       "dilophosaurus": "dilo_far32", "spinosaurus": "spino_far33", "baryonyx": "bary_far46", "compsognathus": "compy_far43",
+       "triceratops": "trike_far34", "stegosaurus": "stego_far36", "ankylosaurus": "anky_far38", "brachiosaurus": "brachio_far35",
+       "diplodocus": "diplo_far49", "parasaurolophus": "para_far41", "iguanodon": "igua_far48"}
 
 
 def load(species):
@@ -22,7 +24,7 @@ def load(species):
 
 if __name__ == "__main__":
     from gait57 import Leg
-    for s in GEN:
+    for s in list(GEN)[:8]:
         m, hip, geo = load(s)
         L = Leg(m, "l")
         print(s, "hip", round(hip, 2), round(L.hip, 2), "geo", geo["l_thigh"]["pivot"], "rot", geo["l_thigh"].get("rotation"), [round(x, 1) for x in L.rest],

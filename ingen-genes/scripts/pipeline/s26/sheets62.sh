@@ -1,0 +1,3 @@
+# pose sheets of the herbivores: bash sheets62.sh [species ...]
+for s in ${@:-triceratops stegosaurus ankylosaurus brachiosaurus diplodocus parasaurolophus iguanodon}; do case $s in stegosaurus|ankylosaurus|diplodocus) h="attack:.2 attack:.365 attack:.46";; brachiosaurus) h="attack:.26 attack:.385 attack:.6";; triceratops) h="attack:.2 attack:.335 attack:.5";; *) h="attack:.24 attack:.35 attack:.5";; esac
+py -3 sheet61.py $s ../../../docs/audit/s62/$s.png -80 walk:0 walk:.3 walk:.6 run:0 run:.3 $h idle:.7 alert:.3 eat:0 eat:.5 drink:.2 sniff:.2 rest:0 sleep:0 display:.2 call:.5 play:.32 headbutt:.42 & done; wait

@@ -46,8 +46,18 @@ def measure(s, cyc):
     feet = [n for n in B if re.search(r"(toe|foot|paw)$" if "l_thigh" in B else r"(toe|foot|hand|paw)$", n) and not any(b.get("parent") == n and re.search(r"(toe|foot|hand|paw)$", b["name"]) for b in geo)]
     T = an["animation_length"]
     out = []
+
+    def contact(f):
+        """toe joint of a two-legged animal; the front edge of the sole of a four-legged one (its heel rises early)"""
+        cubes = B[f].get("cubes", [])
+        if f.endswith("toe") or not cubes:
+            return -B[f]["pivot"][2], B[f]["pivot"][1]
+        return -min(c["origin"][2] for c in cubes) - 1, min(c["origin"][1] for c in cubes)
+    level = {f: min(at(f, contact(f), T * i / 60)[1] for i in range(60)) for f in feet}
+    tucked = min(level.values()) + 0.06 * B["body"]["pivot"][1]          # 2.0.62: fore feet of the ones that run on two
+    feet = [f for f in feet if level[f] <= tucked]
     for f in feet:
-        p0 = (-B[f]["pivot"][2], B[f]["pivot"][1])
+        p0 = contact(f)
         if at(f, p0, 0)[1] > 0.45 * max(B[x]["pivot"][1] for x in B if x == "body"):
             continue                                    # hands of a biped
         tr = [at(f, p0, T * i / 60) for i in range(60)]

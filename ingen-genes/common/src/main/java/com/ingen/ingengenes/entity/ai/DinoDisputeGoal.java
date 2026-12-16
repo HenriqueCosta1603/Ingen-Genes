@@ -127,7 +127,8 @@ public class DinoDisputeGoal extends Goal {
     }
 
     private void clash(BaseDinoEntity rival) {
-        boolean butt = dino.temperament().headButter(dino.speciesId());
+        // 2.0.62: Ankylosaurus rivals hit each other's flanks with the club (Arbour et al. 2022, on Zuul)
+        boolean butt = dino.temperament().headButter(dino.speciesId()) && !"ankylosaurus".equals(dino.speciesId());
         String anim = butt ? DinoAnimations.HEADBUTT : DinoAnimations.ATTACK;
         dino.triggerAnim(DinoAnimations.ACTION, anim);
         rival.triggerAnim(DinoAnimations.ACTION, anim);

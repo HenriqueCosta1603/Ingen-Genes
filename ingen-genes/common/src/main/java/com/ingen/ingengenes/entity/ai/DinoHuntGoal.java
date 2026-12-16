@@ -35,13 +35,24 @@ public class DinoHuntGoal extends Goal {
     /** 2.0.57: ticks until the bite that is already being played lands (0 = none). */
     private int biteIn;
 
-    /** 2.0.61: when the jaws close in the attack animation of each species (gen_theropods61.py prints it). */
+    /** 2.0.61: when the jaws close in the attack animation of each species (gen_theropods61.py and gen_herbivores62.py print it). */
     private static int biteTicks(String species) {
         return switch (species) {
-            case "tyrannosaurus", "allosaurus", "spinosaurus" -> 8;
-            case "baryonyx" -> 6;
+            case "brachiosaurus", "diplodocus" -> 10;
+            case "tyrannosaurus", "allosaurus", "spinosaurus", "stegosaurus", "ankylosaurus" -> 8;
+            case "parasaurolophus", "iguanodon" -> 7;
+            case "baryonyx", "triceratops" -> 6;
             case "dilophosaurus" -> 5;
             default -> 4;
+        };
+    }
+
+    /** 2.0.62: a tail swing or a stamp takes longer than a bite; the next one waits until it is over. */
+    private static int pause(String species) {
+        return switch (species) {
+            case "brachiosaurus", "diplodocus" -> 28;
+            case "stegosaurus", "ankylosaurus" -> 24;
+            default -> 20;
         };
     }
 
@@ -206,7 +217,10 @@ public class DinoHuntGoal extends Goal {
                 if (dist > 36.0D && target instanceof BaseDinoEntity o && o.expelledTicks() > 0) gaveUp = true;
             }
         }
-        if (--repath <= 0) {
+        if (biteIn > 0 && style() == DinoTemperament.Hunt.NONE) {
+            dino.getNavigation().stop(); // 2.0.62: stands firm for the horns, the tail or the hooves
+            repath = 0;
+        } else if (--repath <= 0) {
             repath = phase == Phase.STALK ? 10 : 6;
             if (!flank) {
                 dino.getNavigation().moveTo(target, speed);
@@ -215,7 +229,7 @@ public class DinoHuntGoal extends Goal {
             }
         }
         if (attackCooldown <= 0 && inReach(target, 1.0D) && dino.getSensing().hasLineOfSight(target)) {
-            attackCooldown = 20;
+            attackCooldown = pause(dino.speciesId());
             if (phase == Phase.STALK) {
                 phase = Phase.CHASE;
                 dino.setDinoAction(DinoAnimations.ACT_NONE);
