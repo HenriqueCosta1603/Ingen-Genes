@@ -8,6 +8,7 @@ import com.ingen.ingengenes.entity.ai.DinoDisputeGoal;
 import com.ingen.ingengenes.entity.ai.DinoDrinkGoal;
 import com.ingen.ingengenes.entity.ai.DinoEatGoal;
 import com.ingen.ingengenes.entity.ai.DinoFleeGoal;
+import com.ingen.ingengenes.entity.ai.DinoFlyGoal;
 import com.ingen.ingengenes.entity.ai.DinoGuardGoal;
 import com.ingen.ingengenes.entity.ai.DinoHerdGoal;
 import com.ingen.ingengenes.entity.ai.DinoHuntGoal;
@@ -127,11 +128,11 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     private static final Set<String> SKITTISH = Set.of("gallimimus", "brachiosaurus", "compsognathus", "parasaurolophus",
             "oviraptor", "dimorphodon");
     /** 2.0.19: the dimorphodon glides like the microraptor (short wings; no true flight yet). */
-    private static final Set<String> GLIDERS = Set.of("microraptor", "dimorphodon");
+    private static final Set<String> GLIDERS = Set.of("microraptor", "dimorphodon", "pteranodon");
     private int glideTicks;
     private static final Set<String> CARNIVORES = Set.of("velociraptor", "deinonychus", "dilophosaurus", "tyrannosaurus",
             "carnotaurus", "compsognathus", "microraptor", "allosaurus");
-    private static final Set<String> PISCIVORES = Set.of("spinosaurus", "baryonyx", "dimorphodon");
+    private static final Set<String> PISCIVORES = Set.of("spinosaurus", "baryonyx", "dimorphodon", "pteranodon");
     private static final Set<String> OMNIVORES = Set.of("gallimimus", "oviraptor");
     private static final TagKey<net.minecraft.world.item.Item> CARNIVORE_FOOD = itemTag("carnivore_food");
     private static final TagKey<net.minecraft.world.item.Item> HERBIVORE_FOOD = itemTag("herbivore_food");
@@ -230,6 +231,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         builder.define(DATA_TREMOR, false);
         builder.define(DATA_ACTION, 0);
         builder.define(DATA_MEAT, 1.0F);
+        builder.define(DATA_FLIGHT, 0);
     }
 
     /**
@@ -244,6 +246,8 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         boolean flees = temp.defense() == DinoTemperament.Defense.FLEE;
         List<net.minecraft.world.entity.ai.goal.Goal> safeGoals = new ArrayList<>();
         safeGoals.add(new FloatGoal(this));
+        boolean flyer = flyer(); // 2.0.60: pterosaurs fish and escape in the air (DinoFlyGoal)
+        if (flyer) safeGoals.add(new DinoFlyGoal(this));
         if (flees) {
             // fire, cactus and the like; from an attacker it runs the right way (DinoFleeGoal)
             safeGoals.add(new PanicGoal(this, DinoSpecies.RUN_MULT) {
@@ -254,7 +258,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
             });
         }
         safeGoals.add(new DinoFleeGoal(this));
-        if (!flees || temp.hunts()) {
+        if (!flyer && (!flees || temp.hunts())) {
             safeGoals.add(new DinoHuntGoal(this));
         }
         if (temp.defense() == DinoTemperament.Defense.STAND) safeGoals.add(new DinoGuardGoal(this));
@@ -263,7 +267,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         safeGoals.add(new DinoParentGoal(this));
         safeGoals.add(new TemptGoal(this, 1.0D, Ingredient.of(foodTag()), false));
         if (temp.diet() != DinoTemperament.Diet.HERBIVORE) safeGoals.add(new DinoCarcassGoal(this));
-        if (temp.hunts()) safeGoals.add(new DinoTerritoryGoal(this));
+        if (temp.hunts() && !flyer) safeGoals.add(new DinoTerritoryGoal(this));
         safeGoals.add(new DinoEatGoal(this));
         safeGoals.add(new DinoDrinkGoal(this));
         safeGoals.add(new DinoDisputeGoal(this));
@@ -290,7 +294,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
             this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false,
                     p -> gene(DnaGenome.GENE_AGGRESSION) >= HUNTS_PLAYERS_FROM && growth() >= 1.0F && !isDinoSleeping()));
         }
-        if (temp.hunts()) {
+        if (temp.hunts() && !flyer) {
             this.targetSelector.addGoal(3, new DinoPreyTargetGoal(this));
         }
     }
@@ -529,13 +533,14 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (isDinoSleeping()) {
             this.getNavigation().stop();
         }
+        if (this.level().isClientSide && flyer()) flightAttitude();
         // 2.0.44: client side, opens the wings while it is really falling (position based: motion is not reliably synced)
         if (this.level().isClientSide && GLIDERS.contains(speciesId())) {
             boolean falling = !this.onGround() && !this.isInWater() && !this.isPassenger() && this.yo - this.getY() > 0.04D;
             this.glideTicks = falling ? 5 : Math.max(0, this.glideTicks - 1);
         }
         // 2.0.11: Microraptor glides on its four feathered wings instead of falling
-        if (GLIDERS.contains(speciesId()) && !this.onGround() && this.getDeltaMovement().y < -0.08D) {
+        if (GLIDERS.contains(speciesId()) && this.isAlive() && flight() == FLIGHT_NONE && !this.onGround() && this.getDeltaMovement().y < -0.08D) {
             this.setDeltaMovement(this.getDeltaMovement().multiply(1.0D, 0.6D, 1.0D));
             this.resetFallDistance();
         }
@@ -644,6 +649,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         super.die(source);
         if (!first || !this.dead || this.level().isClientSide) return;
         setDinoSleeping(false);
+        setFlight(FLIGHT_NONE);
         setDinoAction(DinoAnimations.ACT_NONE);
         this.getNavigation().stop();
         // the /kill command and the void leave nothing behind
@@ -692,6 +698,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
 
     /** Middle of the territory; it moves when the animal was taken somewhere else. */
     public net.minecraft.core.BlockPos home() {
+        if (home != null && flight() != FLIGHT_NONE) return home; // 2.0.60: a flyer moves house only by landing
         double far = territoryRadius() * 2.0D;
         if (home == null || this.isLeashed() || this.isPassenger() || home.distSqr(this.blockPosition()) > far * far) settle();
         return home;
@@ -940,8 +947,70 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     /** 2.0.44/2.0.50: the gliders (microraptor, dimorphodon) play "fly" while they are falling. */
     @Override
     public boolean isDinoFlying() {
-        return this.glideTicks > 0;
+        return this.glideTicks > 0 || flight() != FLIGHT_NONE;
     }
+
+    // ------------------------------------------------------------------ flight of the pterosaurs (2.0.60)
+    public static final int FLIGHT_NONE = 0;
+    public static final int FLIGHT_TAKEOFF = 1;
+    public static final int FLIGHT_FLAP = 2;
+    public static final int FLIGHT_GLIDE = 3;
+    public static final int FLIGHT_DIVE = 4;
+    public static final int FLIGHT_LAND = 5;
+    private static final EntityDataAccessor<Integer> DATA_FLIGHT = SynchedEntityData.defineId(BaseDinoEntity.class, EntityDataSerializers.INT);
+    private int flightCall;
+    /** Client: nose up / down and bank, in degrees, with the value of the last tick. */
+    private float flightPitch, flightPitchO, flightRoll, flightRollO;
+
+    public boolean flyer() { return species().clade() == DinoSpecies.Clade.PTEROSAUR; }
+
+    @Override
+    public int flight() { return this.entityData.get(DATA_FLIGHT); }
+
+    public void setFlight(int state) { if (flight() != state) this.entityData.set(DATA_FLIGHT, state); }
+
+    /** A herd mate took off: join it within the next two seconds. */
+    public void callToFly() { flightCall = this.tickCount + 40; }
+
+    public boolean takeFlightCall() {
+        boolean called = flightCall > this.tickCount;
+        if (called) flightCall = 0;
+        return called;
+    }
+
+    /** In the air DinoFlyGoal decides the whole velocity: no gravity, no drag. */
+    @Override
+    public void travel(net.minecraft.world.phys.Vec3 input) {
+        if (flight() != FLIGHT_NONE && this.isAlive() && this.isControlledByLocalInstance()) {
+            this.move(net.minecraft.world.entity.MoverType.SELF, this.getDeltaMovement());
+            this.calculateEntityAnimation(false);
+            return;
+        }
+        super.travel(input);
+    }
+
+    @Override
+    public boolean causeFallDamage(float distance, float multiplier, DamageSource source) {
+        return !flyer() && super.causeFallDamage(distance, multiplier, source);
+    }
+
+    private void flightAttitude() {
+        flightPitchO = flightPitch;
+        flightRollO = flightRoll;
+        float pitch = 0.0F, roll = 0.0F;
+        int f = flight();
+        if (f != FLIGHT_NONE && f != FLIGHT_TAKEOFF && f != FLIGHT_LAND && this.isAlive()) {
+            double dx = this.getX() - this.xo, dy = this.getY() - this.yo, dz = this.getZ() - this.zo;
+            double flat = Math.sqrt(dx * dx + dz * dz);
+            if (flat + Math.abs(dy) > 0.02D) pitch = Mth.clamp((float) Math.toDegrees(Math.atan2(dy, flat)), -60.0F, 35.0F);
+            roll = Mth.clamp(Mth.wrapDegrees(this.yBodyRot - this.yBodyRotO) * 8.0F, -45.0F, 45.0F);
+        }
+        flightPitch += (pitch - flightPitch) * 0.2F;
+        flightRoll += (roll - flightRoll) * 0.15F;
+    }
+
+    public float flightPitch(float partial) { return Mth.lerp(partial, flightPitchO, flightPitch); }
+    public float flightRoll(float partial) { return Mth.lerp(partial, flightRollO, flightRoll); }
 
     /** 2.0.57: real ground speed in blocks per second, smoothed (the vanilla walk animation stops counting at 5). */
     private float groundSpeed;

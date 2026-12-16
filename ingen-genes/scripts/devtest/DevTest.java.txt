@@ -42,26 +42,16 @@ public class DevTest {
     public static void all(GameTestHelper h) {
         ServerLevel l = h.getLevel();
         l.setDayTime(3000);
-        duel(h, l, 0, "carnotaurus", 1, 70, "parasaurolophus", 3);
-        duel(h, l, 1, "tyrannosaurus", 1, 70, "triceratops", 4);   // closed herd: should not dare
-        duel(h, l, 2, "tyrannosaurus", 1, 70, "triceratops", 1);   // alone: may try
-        duel(h, l, 3, "velociraptor", 2, 70, "compsognathus", 3);
-        duel(h, l, 4, "tyrannosaurus", 1, 70, "parasaurolophus", 3);
-        // herd with hatchlings next to a hungry T. rex
-        List<BaseDinoEntity> herd = pen(h, l, 5, "herd", 5, null, "triceratops", "triceratops", "triceratops", "triceratops", "triceratops");
-        for (int i = 0; i < 5; i++) herd.get(i).moveTo(3020 + 3 * i, 100, 2000 + 300 + 34, 0, 0);
-        herd.get(3).setGrowth(0.1F); herd.get(4).setGrowth(0.1F);
-        BaseDinoEntity rex = pen(h, l, 5, "rex", 96, null, "tyrannosaurus").get(0);
-        // hatchling attacked: who reacts
-        List<BaseDinoEntity> fam = pen(h, l, 6, "attacked", 5, null, "stegosaurus", "stegosaurus");
-        fam.get(1).setGrowth(0.1F);
-        BaseDinoEntity allo = pen(h, l, 6, "allo", 70, null, "allosaurus").get(0);
-        pen(h, l, 7, "wary", 5, null, "gallimimus", "carnotaurus");
-        pen(h, l, 8, "small", 5, null, "deinonychus", "tyrannosaurus");
-        for (int t = 50; t < 3400; t += 100) { final int T = t; h.runAtTickTime(t, () -> {
-            double dy = 0, da = 0; for (int i = 0; i < 3; i++) da += herd.get(i).distanceTo(rex) / 3; for (int i = 3; i < 5; i++) dy += herd.get(i).distanceTo(rex) / 2;
-            if (T < 1500) p("herd t" + T + String.format(Locale.ROOT, " rex to adults %.1f young %.1f alive %d rexhp %.0f", da, dy, herd.stream().filter(LivingEntity::isAlive).count(), rex.getHealth()));
-        }); }
+        sky(h, l, 0, "fish", "pteranodon", 3, 70, 40, 8, 0, false);
+        sky(h, l, 1, "calm", "pteranodon", 3, 10, 0, 0, 0, false);
+        sky(h, l, 2, "skim", "pteranodon", 1, 70, 40, 0, 0, false);
+        sky(h, l, 3, "aviary", "pteranodon", 2, 70, 24, 6, 16, false);
+        sky(h, l, 4, "forest", "pteranodon", 2, 70, 0, 0, 0, true);
+        sky(h, l, 5, "dimor", "dimorphodon", 3, 70, 24, 8, 0, true);
+        List<BaseDinoEntity> prey = sky(h, l, 6, "flee", "pteranodon", 2, 10, 0, 0, 0, false);
+        dino(l, "carnotaurus", 3040, 2000 + 120 * 6 + 60, 80);
+        List<BaseDinoEntity> young = sky(h, l, 7, "chick", "pteranodon", 2, 40, 40, 8, 0, false);
+        young.get(0).setGrowth(0.1F);
         h.runAtTickTime(3400, h::succeed);
     }
 
@@ -87,6 +77,63 @@ public class DevTest {
                 old[i] = st;
             }
             if (dead[0] != null && (t % 400 == 10)) p("pen" + n + " " + name + " t" + t + " body removed " + dead[0].isRemoved() + " meat " + dead[0].meat() + " deathTime " + dead[0].deathTime + " y " + dead[0].getY());
+        });
+        return L;
+    }
+
+    /** Open field for flyers: n animals, a pool (side in blocks) with fish, a glass roof at that height, trunks. */
+    static List<BaseDinoEntity> sky(GameTestHelper h, ServerLevel l, int n, String name, String who, int count, float hunger, int pool, int fish, int roof, boolean trees) {
+        int x = 3000, z = 2000 + 120 * n, S = 100;
+        for (int i = 0; i <= S; i++) for (int k = 0; k <= S; k++) {
+            int X = x + i, Z = z + k;
+            if ((X & 15) == 0 || i == 0) if ((Z & 15) == 0 || k == 0) l.setChunkForced(X >> 4, Z >> 4, true);
+            boolean w = i > 50 && i <= 50 + pool && k > 30 && k <= 30 + pool;
+            l.setBlock(new BlockPos(X, 95, Z), Blocks.STONE.defaultBlockState(), 2);
+            for (int y = 96; y < 100; y++) l.setBlock(new BlockPos(X, y, Z), (w ? Blocks.WATER : Blocks.STONE).defaultBlockState(), 2);
+            if (roof > 0) {
+                l.setBlock(new BlockPos(X, 100 + roof, Z), Blocks.GLASS.defaultBlockState(), 2);
+                if (i == 0 || k == 0 || i == S || k == S) for (int y = 100; y < 100 + roof; y++) l.setBlock(new BlockPos(X, y, Z), Blocks.GLASS.defaultBlockState(), 2);
+            }
+            if (trees && !w && i % 9 == 4 && k % 9 == 4) {
+                for (int y = 100; y < 108; y++) l.setBlock(new BlockPos(X, y, Z), Blocks.OAK_LOG.defaultBlockState(), 2);
+                for (int a = -2; a <= 2; a++) for (int c = -2; c <= 2; c++) for (int y = 106; y < 110; y++) if (l.getBlockState(new BlockPos(X + a, y, Z + c)).isAir())
+                    l.setBlock(new BlockPos(X + a, y, Z + c), Blocks.OAK_LEAVES.defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true), 2);
+            }
+        }
+        for (int i = 0; i < fish; i++) {
+            Entity f = EntityType.COD.create(l);
+            f.moveTo(x + 55 + i * 3 % (pool - 8), 98, z + 35 + i * 5 % (pool - 8), 0, 0);
+            ((Mob) f).setPersistenceRequired();
+            l.addFreshEntity(f);
+        }
+        List<BaseDinoEntity> L = new ArrayList<>();
+        for (int i = 0; i < count; i++) L.add(dino(l, who, x + (trees ? 45 : 40) + (trees ? 9 : 3) * (i % 2), z + (trees ? 54 : 50) + (trees ? 9 : 3) * i, hunger));
+        String[] S0 = {"ground", "takeoff", "flap", "glide", "dive", "land"};
+        int[] old = new int[count], flights = new int[count], touch = new int[count];
+        int[][] time = new int[count][6];
+        double[] top = new double[count], far = new double[count], fast = new double[count], hung = new double[count];
+        net.minecraft.world.phys.Vec3[] last = new net.minecraft.world.phys.Vec3[count];
+        for (int i = 0; i < count; i++) hung[i] = hunger;
+        h.onEachTick(() -> {
+            long t = h.getTick();
+            for (int i = 0; i < count; i++) {
+                BaseDinoEntity d = L.get(i);
+                if (d.isRemoved()) continue;
+                int f = d.flight();
+                time[i][f]++;
+                if (f == 1 && old[i] != 1) flights[i]++;
+                if (f != old[i] && (f == 1 || f == 4 || f == 0) && flights[i] < 4)
+                    p(String.format(Locale.ROOT, "%s %s#%d t%d %s -> %s y %.1f hunger %.0f hp %.0f", name, who, i, t, S0[old[i]], S0[f], d.getY() - 100, d.hunger(), d.getHealth()));
+                old[i] = f;
+                if (d.hunger() < hung[i] - 10) p(String.format(Locale.ROOT, "%s %s#%d t%d ATE %.0f -> %.0f y %.1f", name, who, i, t, hung[i], d.hunger(), d.getY() - 100));
+                hung[i] = d.hunger();
+                if (f > 1 && d.horizontalCollision) touch[i]++;
+                top[i] = Math.max(top[i], d.getY() - 100);
+                far[i] = Math.max(far[i], d.position().distanceTo(net.minecraft.world.phys.Vec3.atCenterOf(d.home())));
+                if (last[i] != null) fast[i] = Math.max(fast[i], d.position().distanceTo(last[i]) * 20);
+                last[i] = d.position();
+                if (t == 3380) p(String.format(Locale.ROOT, "%s %s#%d END flights %d ticks %s top %.0f far %.0f fastest %.1f m/s touches %d hp %.0f alive %b asleep %b y %.1f", name, who, i, flights[i], Arrays.toString(time[i]), top[i], far[i], fast[i], touch[i], d.getHealth(), d.isAlive(), d.isDinoSleeping(), d.getY() - 100));
+            }
         });
         return L;
     }

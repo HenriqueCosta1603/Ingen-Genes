@@ -1,5 +1,19 @@
 # Changelog — InGen Genes
 
+## [2.0.60] — Voo dos pterossauros (MC 1.21.1)
+- **Pteranodon completo:** antes ele não tinha comportamento nem genética. Agora tem DNA, raças, machos e fêmeas, filhotes, fome, sede, sono e bando, como os outros.
+- **Decolagem** com as quatro patas, como os cientistas acham que era: agacha, pula e abre as asas. Também decola da água.
+- **Voo do Pteranodon:** bate as asas para subir, plana e sobe em círculos largos no ar quente. O corpo inclina nas curvas e o bico aponta para onde ele vai.
+- **Voo do Dimorphodon:** curto, batendo muito as asas. Pousa no chão ou em cima das árvores.
+- **Pesca:** com fome, procura peixe perto da superfície, mergulha e pega. Sem peixe à vista, passa o bico na água e às vezes consegue um. Leva comida aos filhotes.
+- **Fuga pelo ar** quando um predador caça por perto ou ataca.
+- **Pouso:** desce em espiral, levanta o corpo e freia com as asas. À noite dorme no chão.
+- **Viveiro:** com teto, ele voa dentro sem bater nele.
+- No chão os pterossauros andam devagar. A velocidade alta agora é só no ar.
+- **Animações novas:** decolar, planar, mergulhar e pousar (Pteranodon e Dimorphodon), e comer, beber, farejar, descansar, chamar e outras no Pteranodon.
+- **Livro:** página nova "Voo dos Pterossauros".
+- Versão 2.0.60 em todos os arquivos de versão e no `dev.bat`.
+
 ## [2.0.59] — Defesa da manada e fuga (MC 1.21.1)
 - **Defesa em grupo:** Triceratops, Iguanodon, Pachycephalosaurus, Diplodocus, Stegosaurus e Ankylosaurus não esperam a primeira mordida. Os adultos ficam entre o predador e os filhotes, viram de frente, ameaçam e atacam se ele chegar perto.
 - **Filhotes** correm para trás do adulto mais próximo em vez de brigar.

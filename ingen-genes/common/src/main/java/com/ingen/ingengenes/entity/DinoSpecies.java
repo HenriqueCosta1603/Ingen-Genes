@@ -123,7 +123,9 @@ public record DinoSpecies(String id, Clade clade, double lengthM, double heightM
 
     /** Attribute movement speed: strolls at {@link #STROLL_MULT}, chases / flees at {@link #RUN_MULT}. */
     public double baseSpeed() {
-        return Math.sqrt(topSpeedMs / SPEED_FACTOR) / RUN_MULT;
+        // 2.0.60: for pterosaurs the top speed is the one in the air; on four limbs they were slow
+        double ground = clade == Clade.PTEROSAUR ? topSpeedMs * 0.2D : topSpeedMs;
+        return Math.sqrt(ground / SPEED_FACTOR) / RUN_MULT;
     }
 
     /** Step height: a tall animal walks over a block a small one has to jump. */

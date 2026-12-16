@@ -52,6 +52,11 @@ public final class DinoAnimations {
             return false;
         }
 
+        /** 2.0.60: BaseDinoEntity.FLIGHT_*; 0 = on the ground. */
+        default int flight() {
+            return 0;
+        }
+
         /** true while chasing or fleeing: uses the run cycle. */
         default boolean isDinoRunning() {
             return false;
@@ -85,7 +90,8 @@ public final class DinoAnimations {
 
     private record Anims(RawAnimation idle, RawAnimation walk, RawAnimation run, RawAnimation sleep,
                          RawAnimation fly, RawAnimation attack, RawAnimation[] actions,
-                         RawAnimation play, RawAnimation call, RawAnimation headbutt, RawAnimation leap, RawAnimation dead) {}
+                         RawAnimation play, RawAnimation call, RawAnimation headbutt, RawAnimation leap, RawAnimation dead,
+                         RawAnimation[] flight) {}
 
     private static final Map<String, Anims> CACHE = new ConcurrentHashMap<>();
 
@@ -104,7 +110,13 @@ public final class DinoAnimations {
                 RawAnimation.begin().thenPlay("animation." + s + ".call"),
                 RawAnimation.begin().thenPlay("animation." + s + ".headbutt"),
                 RawAnimation.begin().thenPlay("animation." + s + ".leap"),
-                RawAnimation.begin().thenLoop("animation." + s + ".dead")));
+                RawAnimation.begin().thenLoop("animation." + s + ".dead"),
+                new RawAnimation[]{RawAnimation.begin().thenLoop("animation." + s + ".fly"),
+                        RawAnimation.begin().thenPlayAndHold("animation." + s + ".takeoff"),
+                        RawAnimation.begin().thenLoop("animation." + s + ".fly"),
+                        RawAnimation.begin().thenLoop("animation." + s + ".glide"),
+                        RawAnimation.begin().thenLoop("animation." + s + ".dive"),
+                        RawAnimation.begin().thenLoop("animation." + s + ".land")}));
     }
 
     private static RawAnimation[] actions(String s) {
@@ -140,7 +152,7 @@ public final class DinoAnimations {
             return state.setAndContinue(anims.sleep());
         }
         if (entity.isDinoFlying()) {
-            return state.setAndContinue(anims.fly());
+            return state.setAndContinue(anims.flight()[entity.flight()]);
         }
         float amount = state.getLimbSwingAmount();
         int action = entity.dinoAction();

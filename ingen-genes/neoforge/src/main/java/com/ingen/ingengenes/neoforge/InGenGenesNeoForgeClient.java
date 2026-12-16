@@ -6,7 +6,6 @@ import com.ingen.ingengenes.client.gui.LabStorageScreen;
 import com.ingen.ingengenes.registry.LabRegistries;
 import com.ingen.ingengenes.client.renderer.DinoEntityRenderer;
 import com.ingen.ingengenes.entity.BaseDinoEntity;
-import com.ingen.ingengenes.entity.PteranodonEntity;
 import com.ingen.ingengenes.registry.ModRegistries;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -77,7 +76,7 @@ public final class InGenGenesNeoForgeClient {
         event.registerEntityRenderer(ModRegistries.BRACHIOSAURUS.get(), DinoEntityRenderer.<BaseDinoEntity>of("brachiosaurus"));
         event.registerEntityRenderer(ModRegistries.STEGOSAURUS.get(), DinoEntityRenderer.<BaseDinoEntity>of("stegosaurus"));
         event.registerEntityRenderer(ModRegistries.ANKYLOSAURUS.get(), DinoEntityRenderer.<BaseDinoEntity>of("ankylosaurus"));
-        event.registerEntityRenderer(ModRegistries.PTERANODON.get(), DinoEntityRenderer.<PteranodonEntity>of("pteranodon"));
+        event.registerEntityRenderer(ModRegistries.PTERANODON.get(), DinoEntityRenderer.<com.ingen.ingengenes.entity.BaseDinoEntity>of("pteranodon"));
         event.registerEntityRenderer(ModRegistries.CARNOTAURUS.get(), DinoEntityRenderer.<BaseDinoEntity>of("carnotaurus"));
         event.registerEntityRenderer(ModRegistries.PARASAUROLOPHUS.get(), DinoEntityRenderer.<BaseDinoEntity>of("parasaurolophus"));
         event.registerEntityRenderer(ModRegistries.PACHYCEPHALOSAURUS.get(), DinoEntityRenderer.<BaseDinoEntity>of("pachycephalosaurus"));

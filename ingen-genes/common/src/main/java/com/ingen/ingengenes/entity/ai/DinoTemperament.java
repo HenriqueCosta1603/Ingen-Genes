@@ -42,6 +42,7 @@ public record DinoTemperament(Diet diet, Social social, Hunt hunt, Activity acti
         put("spinosaurus",        Diet.PISCIVORE,  Social.SOLITARY, Hunt.FISHER,  Activity.DIURNAL,    40, 20, Defense.FIGHT);
         put("baryonyx",           Diet.PISCIVORE,  Social.SOLITARY, Hunt.FISHER,  Activity.CATHEMERAL, 45, 25, Defense.FIGHT);
         put("dimorphodon",        Diet.PISCIVORE,  Social.HERD,     Hunt.FISHER,  Activity.DIURNAL,    60, 40, Defense.FLEE);
+        put("pteranodon",         Diet.PISCIVORE,  Social.HERD,     Hunt.FISHER,  Activity.DIURNAL,    45, 35, Defense.FLEE);
         put("gallimimus",         Diet.OMNIVORE,   Social.HERD,     Hunt.NONE,    Activity.DIURNAL,    65, 50, Defense.FLEE);
         put("oviraptor",          Diet.OMNIVORE,   Social.PAIR,     Hunt.NONE,    Activity.CATHEMERAL, 75, 45, Defense.FLEE);
         put("triceratops",        Diet.HERBIVORE,  Social.HERD,     Hunt.NONE,    Activity.CATHEMERAL, 35, 35, Defense.STAND);

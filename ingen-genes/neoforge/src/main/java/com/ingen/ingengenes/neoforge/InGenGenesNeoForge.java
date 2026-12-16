@@ -2,7 +2,6 @@ package com.ingen.ingengenes.neoforge;
 
 import com.ingen.ingengenes.InGenGenes;
 import com.ingen.ingengenes.entity.BaseDinoEntity;
-import com.ingen.ingengenes.entity.PteranodonEntity;
 import com.ingen.ingengenes.registry.ModRegistries;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
@@ -27,7 +26,7 @@ public final class InGenGenesNeoForge {
         event.put(ModRegistries.BRACHIOSAURUS.get(), BaseDinoEntity.attributesFor("brachiosaurus").build());
         event.put(ModRegistries.STEGOSAURUS.get(), BaseDinoEntity.attributesFor("stegosaurus").build());
         event.put(ModRegistries.ANKYLOSAURUS.get(), BaseDinoEntity.attributesFor("ankylosaurus").build());
-        event.put(ModRegistries.PTERANODON.get(), PteranodonEntity.createPteranodonAttributes().build());
+        event.put(ModRegistries.PTERANODON.get(), com.ingen.ingengenes.entity.BaseDinoEntity.attributesFor("pteranodon").build());
         event.put(ModRegistries.CARNOTAURUS.get(), BaseDinoEntity.attributesFor("carnotaurus").build());
         event.put(ModRegistries.PARASAUROLOPHUS.get(), BaseDinoEntity.attributesFor("parasaurolophus").build());
         event.put(ModRegistries.PACHYCEPHALOSAURUS.get(), BaseDinoEntity.attributesFor("pachycephalosaurus").build());

@@ -7,7 +7,6 @@ import com.ingen.ingengenes.entity.BaseDinoEntity;
 import com.ingen.ingengenes.entity.DinoSpecies;
 import com.ingen.ingengenes.entity.GeneAnimalEntity;
 import com.ingen.ingengenes.lab.GeneAnimal;
-import com.ingen.ingengenes.entity.PteranodonEntity;
 import com.ingen.ingengenes.block.RegionalOreBlock;
 import com.ingen.ingengenes.genetics.DinoEggData;
 import com.ingen.ingengenes.genetics.DinoVariant;
@@ -74,7 +73,7 @@ public final class ModRegistries {
             BLOCK_ENTITIES.register("dna_extractor",
                     () -> BlockEntityType.Builder.of(DnaExtractorBlockEntity::new, DNA_EXTRACTOR.get()).build(null));
 
-    // Entities (15 species + Pteranodon extending FlyingAnimal); sizes in DinoSpecies
+    // Entities (BaseDinoEntity); sizes in DinoSpecies
     public static final RegistrySupplier<EntityType<BaseDinoEntity>> VELOCIRAPTOR = registerDino("velociraptor");
     public static final RegistrySupplier<EntityType<BaseDinoEntity>> DEINONYCHUS = registerDino("deinonychus");
     public static final RegistrySupplier<EntityType<BaseDinoEntity>> GALLIMIMUS = registerDino("gallimimus");
@@ -115,11 +114,8 @@ public final class ModRegistries {
         }
     }
 
-    public static final RegistrySupplier<EntityType<PteranodonEntity>> PTERANODON = ENTITIES.register("pteranodon",
-            () -> EntityType.Builder.of(PteranodonEntity::new, MobCategory.CREATURE)
-                    .sized(DinoSpecies.get("pteranodon").width(), DinoSpecies.get("pteranodon").height())
-                    .eyeHeight(DinoSpecies.get("pteranodon").eyeHeight())
-                    .build(ResourceLocation.fromNamespaceAndPath(InGenGenes.MOD_ID, "pteranodon").toString()));
+    /** 2.0.60: a full InGen creature (genome, needs, behaviour) that flies; see DinoFlyGoal. */
+    public static final RegistrySupplier<EntityType<BaseDinoEntity>> PTERANODON = registerDino("pteranodon");
 
     // Spawn eggs (one per species) -------------------------------------------------------------
     public static final RegistrySupplier<Item> VELOCIRAPTOR_EGG = egg("velociraptor", VELOCIRAPTOR, 0x544638, 0xB05428);

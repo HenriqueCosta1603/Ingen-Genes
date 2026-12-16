@@ -6,7 +6,6 @@ import com.ingen.ingengenes.registry.LabRegistries;
 import dev.architectury.registry.menu.MenuRegistry;
 import com.ingen.ingengenes.client.renderer.DinoEntityRenderer;
 import com.ingen.ingengenes.entity.BaseDinoEntity;
-import com.ingen.ingengenes.entity.PteranodonEntity;
 import com.ingen.ingengenes.registry.ModRegistries;
 import net.fabricmc.api.ClientModInitializer;
 import com.ingen.ingengenes.client.DinoEggColors;
@@ -32,7 +31,7 @@ public final class InGenGenesFabricClient implements ClientModInitializer {
         EntityRendererRegistry.register(ModRegistries.BRACHIOSAURUS.get(), DinoEntityRenderer.<BaseDinoEntity>of("brachiosaurus"));
         EntityRendererRegistry.register(ModRegistries.STEGOSAURUS.get(), DinoEntityRenderer.<BaseDinoEntity>of("stegosaurus"));
         EntityRendererRegistry.register(ModRegistries.ANKYLOSAURUS.get(), DinoEntityRenderer.<BaseDinoEntity>of("ankylosaurus"));
-        EntityRendererRegistry.register(ModRegistries.PTERANODON.get(), DinoEntityRenderer.<PteranodonEntity>of("pteranodon"));
+        EntityRendererRegistry.register(ModRegistries.PTERANODON.get(), DinoEntityRenderer.<com.ingen.ingengenes.entity.BaseDinoEntity>of("pteranodon"));
         EntityRendererRegistry.register(ModRegistries.CARNOTAURUS.get(), DinoEntityRenderer.<BaseDinoEntity>of("carnotaurus"));
         EntityRendererRegistry.register(ModRegistries.PARASAUROLOPHUS.get(), DinoEntityRenderer.<BaseDinoEntity>of("parasaurolophus"));
         EntityRendererRegistry.register(ModRegistries.PACHYCEPHALOSAURUS.get(), DinoEntityRenderer.<BaseDinoEntity>of("pachycephalosaurus"));

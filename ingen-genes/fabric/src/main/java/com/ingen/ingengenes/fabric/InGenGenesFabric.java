@@ -2,7 +2,6 @@ package com.ingen.ingengenes.fabric;
 
 import com.ingen.ingengenes.InGenGenes;
 import com.ingen.ingengenes.entity.BaseDinoEntity;
-import com.ingen.ingengenes.entity.PteranodonEntity;
 import com.ingen.ingengenes.registry.ModRegistries;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
@@ -27,7 +26,7 @@ public final class InGenGenesFabric implements ModInitializer {
         FabricDefaultAttributeRegistry.register(ModRegistries.BRACHIOSAURUS.get(), BaseDinoEntity.attributesFor("brachiosaurus"));
         FabricDefaultAttributeRegistry.register(ModRegistries.STEGOSAURUS.get(), BaseDinoEntity.attributesFor("stegosaurus"));
         FabricDefaultAttributeRegistry.register(ModRegistries.ANKYLOSAURUS.get(), BaseDinoEntity.attributesFor("ankylosaurus"));
-        FabricDefaultAttributeRegistry.register(ModRegistries.PTERANODON.get(), PteranodonEntity.createPteranodonAttributes());
+        FabricDefaultAttributeRegistry.register(ModRegistries.PTERANODON.get(), com.ingen.ingengenes.entity.BaseDinoEntity.attributesFor("pteranodon"));
         FabricDefaultAttributeRegistry.register(ModRegistries.CARNOTAURUS.get(), BaseDinoEntity.attributesFor("carnotaurus"));
         FabricDefaultAttributeRegistry.register(ModRegistries.PARASAUROLOPHUS.get(), BaseDinoEntity.attributesFor("parasaurolophus"));
         FabricDefaultAttributeRegistry.register(ModRegistries.PACHYCEPHALOSAURUS.get(), BaseDinoEntity.attributesFor("pachycephalosaurus"));
