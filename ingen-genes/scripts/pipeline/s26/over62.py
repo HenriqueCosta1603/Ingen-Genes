@@ -20,6 +20,8 @@ def over(m, rot, pos, leg):
 
 def hide(m, a, legs):
     """Two-legged animals: slides a thigh that would stick out of the back down into the body; the foot stays where it was."""
+    ys = [v[1] for v in a["bones"]["root"]["position"].values()]
+    moving = max(ys) - min(ys) > .01               # sitting still the leg may fold any way it likes
     for leg in legs:
         B, names = a["bones"], leg.names
         slide = {}
@@ -28,10 +30,12 @@ def hide(m, a, legs):
             R, t = BA.world(m, names[3], rot, pos)
             z, y, root = -t[2], -t[1], pos["root"][1]
             ab = [r + rot[n][0] for r, n in zip(leg.rest, names)]
-            d = 0.0
+            d, first = 0.0, rot[names[0]][0]
             while d < 6 and over(m, rot, pos, names[0]) > -.2:
-                d += .5
-                s = leg.solve(z, y, sum(ab[:3]), sum(ab), root - d)
+                new = leg.solve(z, y, sum(ab[:3]), sum(ab), root - d - .5)
+                if moving and abs(new[names[0]][0] - first) > 40:
+                    break                          # 2.0.65: no room left to fold the leg, it would whirl round the hip
+                d, s = d + .5, new
                 rot.update(s)
                 pos[names[0]] = [0, -d, 0]
             slide[k] = [0, round(-d, 2), 0]

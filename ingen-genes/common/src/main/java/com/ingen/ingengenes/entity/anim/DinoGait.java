@@ -12,7 +12,7 @@ public final class DinoGait {
     private static final float[] DEFAULT = {1.0F, 3.0F, 0.7F, 0.4F};
 
     static {
-        put("velociraptor", 1.02F, 6.80F, 0.66F, 0.47F);
+        put("velociraptor", 0.96F, 6.41F, 0.62F, 0.41F);
         put("deinonychus", 1.30F, 6.48F, 1.01F, 0.53F);
         put("gallimimus", 2.31F, 13.84F, 1.47F, 0.69F);
         put("dilophosaurus", 2.05F, 9.81F, 1.37F, 0.59F);

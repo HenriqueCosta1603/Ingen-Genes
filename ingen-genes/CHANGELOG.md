@@ -1,5 +1,15 @@
 # Changelog — InGen Genes
 
+## [2.0.65] — Velociraptor novo (MC 1.21.1)
+
+- **Velociraptor refeito**, no nível do Deinonychus: asas com penas no braço, antebraço e mão que abrem e fecham, garra em foice separada, dedos separados e coxa com penas. Saiu a placa solta nas costas.
+- **Cabeça de Velociraptor de verdade:** focinho comprido, baixo e levemente curvado para cima, dentes pequenos e crista baixa deitada para a nuca.
+- **18 animações refeitas** para o corpo novo: morde avançando um pé com as asas abertas, salta com as garras na frente, prende a presa batendo as asas, come segurando a comida com um pé e cobrindo com as asas, e dorme enrolado com as asas dobradas.
+- **Parado**, ele arruma as penas da asa com a boca, bate a garra no chão e sacode as asas.
+- **Corrigido:** a perna dava um tranco em volta do quadril por um instante ao correr ou espreitar, em vários dinossauros de duas pernas.
+- Velocidade, força e fome não mudaram.
+- Versão **2.0.65** em todos os arquivos e no `dev.bat`.
+
 ## [2.0.64] — Equilíbrio entre Ankylosaurus e T. rex (MC 1.21.1)
 
 - **Ankylosaurus**: mais resistente e com golpe mais fraco. Vida de 130 para 188, dano de 20 para 16, e as placas de osso agora contam como armadura, também contra jogadores.

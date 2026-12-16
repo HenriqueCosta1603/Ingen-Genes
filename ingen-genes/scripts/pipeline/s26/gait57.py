@@ -34,6 +34,12 @@ class Leg:
         z3, y3 = [self.l3 * v for v in dirv(sum(self.rest[:3]))]
         self.z0, self.y0 = z + z2 + z3, self.hip + y + y2 + y3
 
+    ROOM = 0.42                                  # ankle to hip, in parts of thigh + shin
+
+    def ceiling(self, meta, root=0.0):
+        """Highest the toe joint may go in a swing."""
+        return self.hip + root - self.ROOM * (self.l1 + self.l2) + dirv(meta)[1] * self.l3
+
     def solve(self, z, y, meta, toe=0.0, root=0.0):
         """Toe joint at (z, y) above the ground, metatarsus and toes at absolute angles, hips moved by root."""
         dz, dy = dirv(meta)
@@ -71,4 +77,10 @@ def step(leg, phase, stride, duty, lift, root, push=34.0, reach=-8.0, curl=55.0,
     y = leg.y0 + 1.2 * (1 - f) ** 3 + lift * math.sin(math.pi * f) ** 0.9
     meta = lerp(reach + 4 + push, reach, smooth(f)) + 22 * math.sin(math.pi * f)
     bend = curl * math.sin(math.pi * min(1, f * 1.15))
+    if not toes:
+        return leg.solve(z, y, meta, bend, root)
+    # 2.0.65: an ankle lifted up to the hip made the whole leg whirl round for a frame; the foot stays below it and the
+    # toes curl only as far as that height allows
+    y = min(y, leg.ceiling(meta, root))
+    bend = min(bend, math.degrees(math.asin(max(0.0, min(1.0, (leg.ceiling(meta, root) - y) / toes)))))
     return leg.solve(z, y + toes * math.sin(math.radians(bend)), meta, bend, root)

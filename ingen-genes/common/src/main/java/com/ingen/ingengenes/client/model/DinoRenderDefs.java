@@ -15,7 +15,7 @@ public final class DinoRenderDefs {
     /** 2.0.12: horizontal stretch towards the real adult length (S.REAL_LENGTH), capped by S.MAX_STRETCH. */
     private static final Map<String, Float> STRETCH = new LinkedHashMap<>();
     static {
-        SCALE.put("velociraptor", 0.3728F);
+        SCALE.put("velociraptor", 0.3432F);
         SHADOW.put("velociraptor", 0.55F);
         STRETCH.put("velociraptor", 1.0F);
         SCALE.put("deinonychus", 0.5154F);

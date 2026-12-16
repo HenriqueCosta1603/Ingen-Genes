@@ -11,6 +11,7 @@ What differs between species (hypotheses where fossils cannot decide):
   spinosaurus    wades and waits like a heron, strikes down and sweeps with the claws; tail waves from side to side
   baryonyx       fishes the same way, smaller and quicker; hooks with the thumb claw
   velociraptor   quick and jerky; leaps and holds prey with its feet, as in the "fighting dinosaurs" fossil
+                 2.0.65: model with wings and a separate sickle claw; preens, taps the claw, mantles over food (as hawks do)
   compsognathus  tiny: darts, stops, pecks
 """
 import json
@@ -107,6 +108,7 @@ class Maker:
         num = lambda k: float(re.search(rf'{k}\.put\("{sp}", ([\d.]+)F\)', DEFS)[1])             # noqa: E731
         self.px = num("SCALE") * num("STRETCH") / 16
         self.A, self.speed = {}, {}
+        self.claw = "l_sickle" in self.m.parts
         toe = self.m.parts["l_toe"]
         self.toes = 0.0                         # how far the toe tips reach below the joint when curled by 90 degrees
         for c in toe.cubes:
@@ -124,6 +126,10 @@ class Maker:
             fwd, out, elbow, hand = fwd * .2, out * .2, 0, 0
         return {s + b: v for s, k, f in (("l", 1, l), ("r", -1, r)) for b, v in (
             ("_arm", [-fwd * f, 0, -out * k * f]), ("_forearm", [elbow * f, 0, 0]), ("_hand", [hand * f, 0, 0]))}
+
+    def sickle(self, l=0, r=None):
+        """Positive = the sickle claw comes down on the prey."""
+        return {"l_sickle": [l, 0, 0], "r_sickle": [l if r is None else r, 0, 0]} if self.claw else {}
 
     def stand(self, y=0.0, dz=(0, 0), meta=-10):
         """Feet flat on the ground whatever the hips do; y and dz in parts of the hip height."""
@@ -148,7 +154,7 @@ class Maker:
         raise SystemExit(f"{self.sp}: the head does not reach the ground")
 
     def put(self, name, length, pose, n=16, loop=True):
-        zero = add(self.arms(), self.tail(), neck(), jaw())            # every joint gets keys, so clear() can correct it
+        zero = add(self.arms(), self.tail(), neck(), jaw(), self.sickle())            # every joint gets keys, so clear() can correct it
         self.A[name] = anim(length, lambda t: add(zero, pose(t)), n, loop)
 
     # ---- walking
@@ -209,23 +215,29 @@ class Maker:
             T, n, k = .50, 20, [(0, stance(0)), (.20, add(stance(-.03), neck(-16, 6), body(-4), jaw(30), arms(14))),
                                 (.40, add(stance(-.14, (.08, -.06)), neck(40, -16), body(16), jaw(2), arms(30, 6, 24))),
                                 (.58, add(stance(-.04), neck(4, 0, 6, 12), body(3), jaw(16), arms(10))), (1, stance(0))]
+        if self.claw:                           # 2.0.65: lunges with a foot forward, wings thrown open for balance
+            T, n, k = .72, 24, [(0, stance(0)), (.14, add(stance(-.06, (-.04, .04)), neck(-24, 10), body(-7), jaw(36), arms(14, 26, 24, 8))),
+                                (.28, add(stance(-.12, (.22, -.14)), neck(34, -20), body(12), jaw(3), arms(44, 46, 46, 20))),
+                                (.43, add(stance(-.07, (.14, -.10)), neck(4, 0, -6, -8), body(2), jaw(30), arms(20, 34, 28, 10))),
+                                (.57, add(stance(-.11, (.20, -.14)), neck(30, -16, 8, 10), body(10, 3), jaw(3), arms(40, 42, 42, 18))),
+                                (.70, add(stance(-.08, (.10, -.08)), neck(10, -14, -10, -14, 8), body(2, -3), jaw(3), arms(18, 16, 18))), (1, stance(0))]
         f = keyed(k)
         self.put("attack", T, lambda t: add(f(t), self.tail(-.5 * f(t)["body"][0], 5, t)), n, False)
         self.hit = [a for a, p in k if p.get("jaw", [99])[0] < 30 and a > 0 or st == "axe" and a == .40][0] * T
 
     def leap(self):
-        """Only the Velociraptor (same moves as the Deinonychus, no separate sickle bone in this model)."""
-        s, air, arms = self.stand, self.air, self.arms
+        """Only the Velociraptor (same moves as the Deinonychus)."""
+        s, air, arms, claw = self.stand, self.air, self.arms, self.sickle
         k = keyed([(0, s(0)), (.10, add(s(-.34), body(8), neck(10, -8), arms(-14))), (.24, add(air(0, -.5, 0, 40, 20), body(-14), neck(-4, 12), arms(10, 40, 30), self.tail(8))),
-                   (.52, add(air(0, .55, .5, -62, -50), body(-30), jaw(26), neck(12, 14), arms(44, 70, 62, 24), self.tail(22))),
-                   (.76, add(air(0, .45, .23, -44, -24), body(-18), jaw(16), neck(16, 4), arms(40, 74, 62, 24), self.tail(12))),
-                   (.9, add(s(-.27), body(6), neck(6, -6), arms(20, 34, 30), self.tail(-4))), (1, s(0))])
+                   (.52, add(air(0, .55, .5, -62, -50), body(-30), jaw(26), neck(12, 14), arms(44, 70, 62, 24), self.tail(22), claw(62))),
+                   (.76, add(air(0, .45, .23, -44, -24), body(-18), jaw(16), neck(16, 4), arms(40, 74, 62, 24), self.tail(12), claw(70))),
+                   (.9, add(s(-.27), body(6), neck(6, -6), arms(20, 34, 30), self.tail(-4), claw(40))), (1, s(0))])
         self.put("leap", .8, k, 24, False)
 
         def pin(t):
             beat, peck = S(2 * t), max(0.0, S(t + 0.1)) ** 2
             return add(s(-.23 + .03 * beat, (.2, .04), -18), body(2 + 4 * peck, 2 * S(t), 3 * S(t)), jaw(22 * max(0, S(2 * t + .2))),
-                       neck(34 + 22 * peck, 10 + 6 * peck, 0, 8 * beat * peck), self.tail(-2, 12, t), arms(22, 62 + 24 * beat, 56, 22 + 10 * beat))
+                       neck(34 + 22 * peck, 10 + 6 * peck, 0, 8 * beat * peck), self.tail(-2, 12, t), arms(22, 62 + 24 * beat, 56, 22 + 10 * beat), claw(74 + 6 * S(2 * t), 74 - 6 * S(2 * t)))
         self.put("pin", 1.0, pin, 24)
 
     # ---- everything else
@@ -243,6 +255,16 @@ class Maker:
         twitch = {"spinosaurus": 0, "baryonyx": 0, "tyrannosaurus": 5, "carnotaurus": 20}.get(self.sp, 4)
         self.put("idle", 5.0 * t0, lambda t: add(s(-.02 + .012 * S(t)), breathe(2 * t), lk(t), tail(0, w, t), jaw(3 * max(0, S(2 * t)) if not quick else 0),
                                                  arms(2 * S(2 * t) + (twitch * max(0, S(6 * t)) if .78 < t < .95 else 0), 0, 3 * S(2 * t))), 40)
+        if self.claw:                           # one preening bout, claw taps and a shake of the wings
+            look2 = keyed([(0, neck()), (.05, neck()), (.07, neck(-4, 0, 14, 26)), (.17, neck(-4, 0, 14, 26)), (.19, neck(2, 4, -8, -14)), (.27, neck(2, 4, -8, -14)),
+                           (.30, neck(-6, -4)), (.36, neck(-6, -4)), (.43, neck(44, -14, 116, 34)), (.60, neck(44, -14, 116, 34)), (.66, neck(-2, 0)),
+                           (.80, neck(-2, 0)), (.82, neck(-6, -4, -14, -30)), (.93, neck(-6, -4, -14, -30)), (.96, neck()), (1, neck())])
+            nib = lambda t: max(0, S(18 * t)) if .43 < t < .60 else 0                                                       # noqa: E731
+            wing = keyed([(a, {"w": [b, 0, 0]}) for a, b in ((0, 0), (.36, 0), (.43, 1), (.60, 1), (.66, 0), (1, 0))])
+            self.put("idle", 10.0, lambda t: add(s(-.02 + .012 * S(2 * t)), breathe(4 * t), look2(t), neck(0, 5 * nib(t)), jaw(9 * nib(t)), tail(0, w, 2 * t),
+                                                 self.arms(4 * wing(t)["w"][0], 22 * wing(t)["w"][0], 12 * wing(t)["w"][0], l=1, r=0),
+                                                 self.arms(0, 9 * abs(S(9 * t)) if .68 < t < .78 else 0, 6 * abs(S(9 * t)) if .68 < t < .78 else 0),
+                                                 self.sickle(26 * max(0, S(14 * t)) if .18 < t < .29 else 0, 0)), 100)
         al = looks(34, -34, -16, 8)
         self.put("alert", 4.0 * t0, lambda t: add(s(.015), body(-8), jaw(), breathe(2 * t), al(t), tail(6, w * .4, 2 * t), arms(-4)), 32)
         # threat: each one shows what it has
@@ -254,21 +276,23 @@ class Maker:
             d = lambda t: add(s(-.04, (.05 * S(t), -.05 * S(t))), body(6 + 2 * S(2 * t)), jaw(18 + 6 * S(2 * t)), neck(10, 14 + 6 * S(2 * t), 0, 6 * S(t)), arms(30 * S(3 * t), 20), tail(8, 6, t))
         else:
             o = 52 if self.sp in ("velociraptor", "oviraptor", "microraptor") else 16
-            d = lambda t: add(s(-.07 + .02 * S(2 * t), (.06, -.06)), body(6 + 2 * S(t), 4 * S(t)), jaw(30 + 5 * S(2 * t)), neck(-14, 2 + 3 * S(2 * t), 0, 8 * S(t)), arms(30, o, o * .9, 18), tail(4, 10, t))
+            d = lambda t: add(s(-.07 + .02 * S(2 * t), (.06, -.06)), body(6 + 2 * S(t), 4 * S(t)), jaw(30 + 5 * S(2 * t)), neck(-14, 2 + 3 * S(2 * t), 0, 8 * S(t)), arms(30, o, o * .9, 18), tail(4, 10, t),
+                              self.sickle(22 * max(0, S(2 * t))))
         self.put("display", 1.6 * t0, d, 24)
         ck = keyed([(0, s(0)), (.18, add(s(-.04), neck(14, 6), body(6))), (.38, add(s(0), neck(-20, -14), body(-7), jaw(34), arms(10, 10))),
                     (.72, add(s(0), neck(-14, -14), body(-5), jaw(30), arms(10, 12))), (1, s(0))])
         self.put("call", 1.7 * t0, lambda t: add(ck(t), jaw(3 * S(9 * t) if .4 < t < .7 else 0), tail(0, 4, t)), 28, False)
         # feeding: the snout really reaches the ground (reach)
-        base = s(-.16, (.16, -.10))
+        base = add(s(-.16, (.24, -.12) if self.claw else (.16, -.10)), self.sickle(62, 0))     # one foot holds the food
+        mantle = arms(8, 30, 22, 8) if self.claw else arms(-4)
         down, shut, mid = self.reach(base, 40, jaws=22), self.reach(base, 40), add(body(6), neck(12, -16))
         lift = {"clamp": add(body(-4), neck(-12, -20)), "axe": add(body(0), neck(-4, -6))}.get(st, add(body(-2), neck(-4, -26)))
         tug = lambda y: add(shut, neck(-3, 0, y * .4, y, y))                                                              # noqa: E731
         rip = keyed([(0, down), (.10, shut), (.17, tug(9)), (.24, tug(-9)), (.31, tug(6)), (.45, add(mid, jaw(2))), (.56, add(lift, jaw(18))), (.63, add(lift, jaw(2))),
                      (.70, add(lift, jaw(14))), (.76, add(lift, jaw(2))), (.86, mid), (1, down)])
-        self.put("eat", 2.6 * t0, lambda t: add(base, rip(t), tail(-.45 * rip(t)["body"][0] + 2, w * .6, 2 * t), arms(-4)), 36)
+        self.put("eat", 2.6 * t0, lambda t: add(base, rip(t), tail(-.45 * rip(t)["body"][0] + 2, w * .6, 2 * t), mantle, arms(0, 5 * S(2 * t) if self.claw else 0)), 36)
         sip = keyed([(0, down), (.12, shut), (.26, down), (.34, shut), (.52, add(lift, jaw(3))), (.62, add(lift, jaw(7))), (.74, add(lift, jaw(2))), (1, down)])
-        self.put("drink", 3.0 * t0, lambda t: add(base, sip(t), tail(-.45 * sip(t)["body"][0] + 2, w * .4, t), arms(-4)), 30)
+        self.put("drink", 3.0 * t0, lambda t: add(base, self.sickle(-62, 0), sip(t), tail(-.45 * sip(t)["body"][0] + 2, w * .4, t), arms(-4)), 30)
         sb = s(-.10, (.06, -.06))
         nose = self.reach(sb, 30, gap=self.H * .10)
         self.put("sniff", 2.2 * t0, lambda t: add(sb, nose, neck(-2 + 2 * S(4 * t), 0, 8 * S(t), 10 * S(t)), jaw(2 * max(0, S(4 * t))), tail(-.35 * nose["body"][0], w * .6, t)), 26)
@@ -285,7 +309,7 @@ class Maker:
             if p["root"][1] + min(-q[1] for n in self.m.order if n.startswith("tail") for c in self.m.parts[n].cubes for q in self.m.cube_corners(n, c, rot).values()) < .4:
                 break
         gz = looks(26, -26, 6, 0)
-        self.put("rest", 6.0 * t0, lambda t: add(sit(), body(2), jaw(), breathe(2 * t), gz(t), tail(flat, w * .4, t), arms(-8)), 36)
+        self.put("rest", 6.0 * t0, lambda t: add(sit(), body(2), jaw(), breathe(2 * t), gz(t), tail(flat, w * .4, t), arms(-52, 0, -50, 90) if self.claw else arms(-8)), 36)
         if quick and self.sp != "dilophosaurus":
             curl = {"neck_1": [34, 62, 0], "neck_2": [20, 58, 0], "head": [-24, 34, 0], "tail_1": [0, 24, 0], "tail_2": [0, 38, 0], "tail_3": [0, 36, 0], "tail_4": [0, 30, 0]}
         else:
@@ -294,10 +318,10 @@ class Maker:
                 if self.head_low(add(sit(), body(2), chin)) <= .3:
                     break
             curl = add(chin, {"neck_1": [0, 10, 0], "neck_2": [0, 10, 0], "head": [0, 8, 0]}, {f"tail_{i}": [0, 13, 0] for i in (1, 2, 3, 4)})
-        self.put("sleep", 5.0 * t0, lambda t: add(sit(), body(2 + .5 * S(t)), jaw(), curl, tail(flat), {"neck_1": [-.5 * S(t), 0, 0]}, arms(-10)), 16)
+        self.put("sleep", 5.0 * t0, lambda t: add(sit(), body(2 + .5 * S(t)), jaw(), curl, tail(flat), {"neck_1": [-.5 * S(t), 0, 0]}, arms(-52, 0, -50, 90) if self.claw else arms(-10)), 16)
         # play: hops for the small ones, a heavy bounce with head tosses for the big ones
-        j = .16 if quick else .03
-        up = lambda: add(self.air(j, 0, .10, 20, 25), body(-6), arms(14, 26, 20), neck(-6)) if quick else add(s(.0, (.04, -.04)), body(-8), neck(-18, -10, 10, 14), jaw(16))   # noqa: E731
+        j = .24 if self.claw else .16 if quick else .03
+        up = lambda: add(self.air(j, 0, .10, 20, 25), body(-6), arms(14, 44 if self.claw else 26, 28 if self.claw else 20), neck(-6)) if quick else add(s(.0, (.04, -.04)), body(-8), neck(-18, -10, 10, 14), jaw(16))   # noqa: E731
         pk = keyed([(0, s(0)), (.15, add(s(-.16), body(9), neck(-6, -6))), (.35, up()), (.5, add(s(-.16), body(11, 5), jaw(14), neck(-8, -8, 0, 16), tail(0, 12))),
                     (.7, up()), (.84, add(s(-.11), body(8, -5), neck(-4, -4, 0, -16), tail(0, -12))), (1, s(0))])
         self.put("play", 1.5 * t0, pk, 28, False)
