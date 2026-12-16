@@ -16,7 +16,7 @@ public final class DinoGait {
         put("deinonychus", 1.30F, 6.48F, 1.01F, 0.53F);
         put("gallimimus", 2.31F, 13.84F, 1.47F, 0.69F);
         put("dilophosaurus", 2.05F, 9.81F, 1.37F, 0.59F);
-        put("tyrannosaurus", 2.01F, 6.81F, 1.29F, 0.88F);
+        put("tyrannosaurus", 1.77F, 6.64F, 1.35F, 0.78F);
         put("spinosaurus", 1.50F, 4.85F, 0.94F, 0.75F);
         put("triceratops", 1.25F, 6.48F, 0.68F, 0.69F);
         put("brachiosaurus", 1.59F, 3.88F, 0.88F, 1.00F);

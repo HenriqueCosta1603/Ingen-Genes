@@ -27,9 +27,9 @@ public final class DinoRenderDefs {
         SCALE.put("dilophosaurus", 0.7084F);
         SHADOW.put("dilophosaurus", 1.0F);
         STRETCH.put("dilophosaurus", 1.15F);
-        SCALE.put("tyrannosaurus", 1.128F);
+        SCALE.put("tyrannosaurus", 1.0587F);
         SHADOW.put("tyrannosaurus", 1.6F);
-        STRETCH.put("tyrannosaurus", 1.15F);
+        STRETCH.put("tyrannosaurus", 1.07F);
         SCALE.put("spinosaurus", 1.2174F);
         SHADOW.put("spinosaurus", 1.7F);
         STRETCH.put("spinosaurus", 1.1F);

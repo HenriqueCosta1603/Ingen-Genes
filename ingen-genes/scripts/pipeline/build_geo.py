@@ -28,7 +28,7 @@ PREV = ROOT / "docs" / "previews"
 VARIANTS = ("forest", "desert", "arctic")
 # 2.0.26: species owned by their own generator (Fossils and Archeology Revival style, s26/trex_far26.py):
 # build_geo keeps their scale / shadow / stretch and never overwrites their geo, textures or animations.
-FAR_OWNED = {"tyrannosaurus": (1.128, 1.6, 1.15), "velociraptor": (0.3728, 0.55, 1.0),
+FAR_OWNED = {"tyrannosaurus": (1.0587, 1.6, 1.07), "velociraptor": (0.3728, 0.55, 1.0),
              "deinonychus": (0.4798, 0.8, 1.0), "gallimimus": (0.6735, 1.0, 1.1),
              "dilophosaurus": (0.7084, 1.0, 1.15), "spinosaurus": (1.2174, 1.7, 1.1),
              "triceratops": (1.2674, 1.6, 1.05), "brachiosaurus": (1.5084, 2.6, 1.0),

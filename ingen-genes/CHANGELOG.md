@@ -1,5 +1,14 @@
 # Changelog — InGen Genes
 
+## [2.0.66] — T. rex novo (MC 1.21.1)
+
+- **Tyrannosaurus rex refeito**, no nível do Deinonychus e do Velociraptor: cabeça funda e larga atrás com focinho que afina em degraus, músculo da mandíbula, sobrancelhas com chifrinhos, narina e dentes separados de tamanhos diferentes.
+- **Corpo e pernas novos:** peito largo, ombros e quadril com volume, cauda grossa que afina aos poucos, coxa e canela musculosas, três dedos separados com garra e o dedinho de trás. Braços curtos com dois dedos.
+- **18 animações refeitas** com mais peso: passo mais lento e balançado, mordida que avança um pé, segura, sacode e puxa para trás, e rugido longo em que ele enche o peito e treme o corpo inteiro.
+- **Parado**, ele troca o peso de perna, fareja o ar, mexe os bracinhos e boceja. Para comer, segura a carcaça com um pé.
+- Vida, dano, velocidade e fome não mudaram. O tamanho continua o mesmo, com cerca de 12 blocos de comprimento.
+- Versão **2.0.66** em todos os arquivos e no `dev.bat`.
+
 ## [2.0.65] — Velociraptor novo (MC 1.21.1)
 
 - **Velociraptor refeito**, no nível do Deinonychus: asas com penas no braço, antebraço e mão que abrem e fecham, garra em foice separada, dedos separados e coxa com penas. Saiu a placa solta nas costas.

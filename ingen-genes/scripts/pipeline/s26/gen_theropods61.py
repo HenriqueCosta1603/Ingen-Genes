@@ -5,6 +5,7 @@
 
 What differs between species (hypotheses where fossils cannot decide):
   tyrannosaurus  slow heavy steps, no airborne phase when running; bites, holds and pulls back (puncture and pull)
+                 2.0.66: lunges with a foot forward, long roar, weight shifts, a foot on the carcass, yawns
   allosaurus     strikes down with the upper jaw like an axe, then tears backwards (Rayfield 2001, Snively 2013)
   carnotaurus    built to run, stiff tail; short quick snaps, arms do nothing
   dilophosaurus  light; weak snout tip, so it bites sideways and shakes; shows off its crests
@@ -34,7 +35,7 @@ DEFS = (K.ROOT / "common/src/main/java/com/ingen/ingengenes/client/model/DinoRen
 # cycles: (seconds, stance stride / hip height, duty, foot lift / hip, crouch / hip, bob / hip, lean, sway, push-off angle)
 # t = tempo of the slow poses, tail = how much each joint follows, wave = sideways swing, strike = attack style
 C = {
-    "tyrannosaurus": dict(walk=(1.6, .78, .68, .14, .03, .020, 0, 3.5, 30), run=(.78, .95, .50, .22, .06, .025, 4, 2.5, 38),
+    "tyrannosaurus": dict(walk=(1.9, .78, .68, .13, .04, .026, 0, 4.5, 32), run=(.84, .95, .50, .22, .07, .030, 5, 3, 40),
                           stalk=(2.2, .75, .74, .12, .12, .006, 4, 2, 24), t=1.5, tail=(1, .9, .8, .8), wave=4, strike="clamp"),
     "allosaurus": dict(walk=(1.25, .80, .66, .16, .04, .022, 0, 3, 32), run=(.56, 1.0, .40, .28, .08, .035, 5, 2, 42),
                        stalk=(1.7, .80, .72, .14, .15, .006, 5, 2, 24), t=1.25, tail=(1, .8, .7, .7), wave=4, strike="axe"),
@@ -187,6 +188,13 @@ class Maker:
                                  (.46, add(stance(-.08, (.08, -.08)), neck(22, -8, 10, 12, 8), body(12, 3), jaw(4))),
                                  (.57, add(stance(-.08, (.08, -.08)), neck(18, -10, -10, -12, -8), body(8, -3), jaw(4))),
                                  (.74, add(stance(-.04, (.02, -.02)), neck(-6, -10), body(-5), jaw(3))), (1, stance(0))]
+            # 2.0.66: steps into the bite, holds, shakes with the whole front and drags backwards; still lands on tick 8
+            k = [(0, stance(0)), (.20, add(stance(-.04, (-.08, .06)), neck(-24, 2), body(-10), jaw(44), arms(14, 8, 10), self.tail(-4))),
+                 (.35, add(stance(-.11, (.24, -.14)), neck(28, -16), body(16), jaw(5), arms(-14), self.tail(6))),
+                 (.45, add(stance(-.13, (.24, -.14)), neck(25, -10, 14, 14, 14), body(15, 5, 3), jaw(3), self.tail(5, -10))),
+                 (.55, add(stance(-.12, (.24, -.14)), neck(21, -10, -14, -14, -14), body(11, -5, -3), jaw(3), self.tail(3, 10))),
+                 (.65, add(stance(-.11, (.20, -.12)), neck(14, -10, 8, 8, 8), body(6, 3), jaw(3), self.tail(0, -6))),
+                 (.80, add(stance(-.07, (.08, -.05)), neck(-8, -12), body(-6), jaw(8), self.tail(-4))), (1, stance(0))]
         elif st == "axe":                       # head high, upper jaw comes down, then rips straight back
             T, n, k = 1.0, 26, [(0, stance(0)), (.22, add(stance(.0, (-.05, .05)), neck(-34, -8), body(-9), jaw(52), arms(12))),
                                 (.40, add(stance(-.07, (.08, -.08)), neck(38, 4), body(15), jaw(30), arms(34, 8, 20, 10))),
@@ -265,6 +273,14 @@ class Maker:
                                                  self.arms(4 * wing(t)["w"][0], 22 * wing(t)["w"][0], 12 * wing(t)["w"][0], l=1, r=0),
                                                  self.arms(0, 9 * abs(S(9 * t)) if .68 < t < .78 else 0, 6 * abs(S(9 * t)) if .68 < t < .78 else 0),
                                                  self.sickle(26 * max(0, S(14 * t)) if .18 < t < .29 else 0, 0)), 100)
+        rex = self.sp == "tyrannosaurus"
+        if rex:                                 # slow: shifts its weight from foot to foot, tests the air, yawns once
+            slow = keyed([(0, neck()), (.06, neck()), (.14, neck(-3, 2, 9, 14)), (.26, neck(-3, 2, 11, 18)), (.34, neck(8, 2)), (.46, neck(12, -4, -3, -4)), (.54, neck(-2, 0)),
+                          (.60, neck(-14, -14)), (.67, neck(-16, -18)), (.73, neck(-2, 2)), (.80, neck(0, 2, -9, -14)), (.92, neck(0, 2, -10, -16)), (1, neck())])
+            yawn = keyed([(0, jaw()), (.56, jaw()), (.64, jaw(40)), (.67, jaw(42)), (.73, jaw(0)), (.76, jaw(6)), (.79, jaw(0)), (1, jaw())])
+            puff = lambda t: 2.5 * max(0, S(22 * t)) if .36 < t < .5 else 0                                                  # noqa: E731
+            self.put("idle", 13.0, lambda t: add(s(-.03 + .012 * S(2 * t)), body(0, 1.5 * S(t), 2.5 * S(t)), breathe(4 * t, 1.3), slow(t), neck(0, puff(t), 0, 0, -2 * S(t)), yawn(t),
+                                                 jaw(puff(t)), tail(0, w * 1.6, t), arms(2 * S(2 * t) + (7 * max(0, S(12 * t)) if .80 < t < .92 else 0), 0, 4 * S(2 * t))), 104)
         al = looks(34, -34, -16, 8)
         self.put("alert", 4.0 * t0, lambda t: add(s(.015), body(-8), jaw(), breathe(2 * t), al(t), tail(6, w * .4, 2 * t), arms(-4)), 32)
         # threat: each one shows what it has
@@ -274,16 +290,26 @@ class Maker:
             d = lambda t: add(s(-.05), body(4, 4 * S(t)), jaw(14 + 8 * S(2 * t)), neck(-14 + 10 * S(2 * t), 22 + 8 * S(2 * t), 0, 12 * S(t), 10 * S(t)), arms(24, 34, 10), tail(6, 10, t))
         elif self.sp == "carnotaurus":          # horns first, stamping
             d = lambda t: add(s(-.04, (.05 * S(t), -.05 * S(t))), body(6 + 2 * S(2 * t)), jaw(18 + 6 * S(2 * t)), neck(10, 14 + 6 * S(2 * t), 0, 6 * S(t)), arms(30 * S(3 * t), 20), tail(8, 6, t))
+        elif rex:                               # shows its size: head low and forward, jaws open, heavy rocking from foot to foot
+            d = lambda t: add(s(-.09 + .025 * S(2 * t), (.16 + .03 * S(t), -.12)), body(9 + 3 * S(2 * t), 6 * S(t), 4 * S(t)), jaw(34 + 5 * S(4 * t)),
+                              neck(-12, 2 + 4 * S(2 * t), 0, 12 * S(t), 5 * S(t + .25)), arms(16, 14, 8), tail(2, 14, t + .5))
         else:
             o = 52 if self.sp in ("velociraptor", "oviraptor", "microraptor") else 16
             d = lambda t: add(s(-.07 + .02 * S(2 * t), (.06, -.06)), body(6 + 2 * S(t), 4 * S(t)), jaw(30 + 5 * S(2 * t)), neck(-14, 2 + 3 * S(2 * t), 0, 8 * S(t)), arms(30, o, o * .9, 18), tail(4, 10, t),
                               self.sickle(22 * max(0, S(2 * t))))
-        self.put("display", 1.6 * t0, d, 24)
+        self.put("display", (2.1 if rex else 1.6) * t0, d, 24)
         ck = keyed([(0, s(0)), (.18, add(s(-.04), neck(14, 6), body(6))), (.38, add(s(0), neck(-20, -14), body(-7), jaw(34), arms(10, 10))),
                     (.72, add(s(0), neck(-14, -14), body(-5), jaw(30), arms(10, 12))), (1, s(0))])
         self.put("call", 1.7 * t0, lambda t: add(ck(t), jaw(3 * S(9 * t) if .4 < t < .7 else 0), tail(0, 4, t)), 28, False)
+        if rex:                                 # the roar: fills its chest, then leans into it with the whole body trembling
+            ck = keyed([(0, s(0)), (.16, add(s(.0), neck(-10, 14), body(-8), tail(-5), arms(-6))), (.30, add(s(-.10, (.16, -.10)), neck(6, -18), body(8), jaw(46), arms(18, 14, 8), tail(3))),
+                        (.52, add(s(-.10, (.16, -.10)), neck(0, -22, 8, 10, 4), body(6, 3), jaw(48), arms(20, 16, 8), tail(3.5, 6))),
+                        (.72, add(s(-.09, (.16, -.10)), neck(0, -20, -8, -10, -4), body(5, -3), jaw(42), arms(16, 14, 8), tail(3, -6))),
+                        (.84, add(s(-.04, (.06, -.04)), neck(6, 0), body(3), jaw(8), tail(2))), (1, s(0))])
+            shake = lambda t: 1.0 if .30 < t < .74 else 0                                                                    # noqa: E731
+            self.put("call", 3.4, lambda t: add(ck(t), jaw(2.5 * shake(t) * S(17 * t)), neck(0, 1.2 * shake(t) * S(17 * t), 0, 0, 1.5 * shake(t) * S(13 * t))), 68, False)
         # feeding: the snout really reaches the ground (reach)
-        base = add(s(-.16, (.24, -.12) if self.claw else (.16, -.10)), self.sickle(62, 0))     # one foot holds the food
+        base = add(s(-.16, (.24, -.12) if self.claw or rex else (.16, -.10)), self.sickle(62, 0))     # one foot holds the food
         mantle = arms(8, 30, 22, 8) if self.claw else arms(-4)
         down, shut, mid = self.reach(base, 40, jaws=22), self.reach(base, 40), add(body(6), neck(12, -16))
         lift = {"clamp": add(body(-4), neck(-12, -20)), "axe": add(body(0), neck(-4, -6))}.get(st, add(body(-2), neck(-4, -26)))
