@@ -32,6 +32,15 @@ public class DinoHuntGoal extends Goal {
     private int attackCooldown;
     private int repath;
     private boolean gaveUp;
+    /** 2.0.57: ticks until the bite that is already being played lands (0 = none). */
+    private int biteIn;
+    private static final int BITE_TICKS = 4;
+    /** 2.0.57: raptor prey restraint (Fowler et al. 2011): leaps on the prey and holds it down with the sickle claws. */
+    private int leapCooldown;
+    private int leaping;
+    private int pinTicks;
+    /** 2.0.57: the animal being hunted; the target selector forgets a dead target before stop() runs. */
+    private LivingEntity prey;
 
     public DinoHuntGoal(BaseDinoEntity dino) {
         this.dino = dino;
@@ -64,7 +73,11 @@ public class DinoHuntGoal extends Goal {
         burstTicks = 0;
         repath = 0;
         gaveUp = false;
+        biteIn = 0;
+        leaping = 0;
+        pinTicks = 0;
         LivingEntity target = dino.getTarget();
+        prey = target;
         double burst = burstDistance();
         phase = style() == DinoTemperament.Hunt.AMBUSH && target != null && dino.distanceToSqr(target) > burst * burst
                 && !(dino.getLastHurtByMob() == target) ? Phase.STALK : Phase.CHASE;
@@ -87,16 +100,16 @@ public class DinoHuntGoal extends Goal {
 
     @Override
     public void stop() {
-        LivingEntity target = dino.getTarget();
-        if (target != null && !target.isAlive()) {
-            dino.onKill(target);
+        if (prey != null && prey.isDeadOrDying() && dino.distanceToSqr(prey) < 400.0D && dino.temperament().hunts()) {
+            dino.onKill(prey);
         }
+        prey = null;
         if (gaveUp) {
             dino.setTarget(null);
             dino.setHuntCooldown(400 + dino.getRandom().nextInt(400));
         }
         dino.setAggressive(false);
-        if (dino.dinoAction() == DinoAnimations.ACT_STALK) dino.setDinoAction(DinoAnimations.ACT_NONE);
+        if (dino.dinoAction() == DinoAnimations.ACT_STALK || dino.dinoAction() == DinoAnimations.ACT_PIN) dino.setDinoAction(DinoAnimations.ACT_NONE);
         dino.getNavigation().stop();
     }
 
@@ -109,10 +122,18 @@ public class DinoHuntGoal extends Goal {
     public void tick() {
         LivingEntity target = dino.getTarget();
         if (target == null) return;
+        prey = target;
         dino.getLookControl().setLookAt(target, 30.0F, 30.0F);
         double dist = dino.distanceToSqr(target);
         chaseTicks++;
         if (attackCooldown > 0) attackCooldown--;
+        if (leapCooldown > 0) leapCooldown--;
+        if (biteIn > 0 && --biteIn == 0 && dino.isWithinMeleeAttackRange(target)) {
+            dino.swing(InteractionHand.MAIN_HAND);
+            dino.doHurtTarget(target);
+            if (!target.isAlive()) return;
+        }
+        if (leapsAndPins() && leapOrPin(target, dist)) return;
 
         double speed = DinoSpecies.RUN_MULT;
         Vec3 goal = target.position();
@@ -130,7 +151,7 @@ public class DinoHuntGoal extends Goal {
                         repath = 0;
                     }
                 } else {
-                    speed = DinoSpecies.RUN_MULT * 1.15D;
+                    speed = DinoSpecies.RUN_MULT;
                     burstTicks++;
                     if (burstTicks > 100 && !dino.isWithinMeleeAttackRange(target)) gaveUp = true;
                 }
@@ -172,8 +193,80 @@ public class DinoHuntGoal extends Goal {
                 phase = Phase.CHASE;
                 dino.setDinoAction(DinoAnimations.ACT_NONE);
             }
-            dino.swing(InteractionHand.MAIN_HAND);
-            dino.doHurtTarget(target);
+            bite();
         }
+    }
+
+    private void bite() {
+        dino.triggerAnim(DinoAnimations.ACTION, DinoAnimations.ATTACK);
+        biteIn = BITE_TICKS;
+    }
+
+    private boolean leapsAndPins() {
+        return "deinonychus".equals(dino.speciesId()) && dino.growth() >= 0.5F;
+    }
+
+    /** Melee range ignores the height, so a raptor in the air would fly over a small animal without touching it. */
+    private boolean onTopOf(LivingEntity target) {
+        return dino.getBoundingBox().inflate(0.7D, 1.5D, 0.7D).intersects(target.getBoundingBox());
+    }
+
+    /** True while the leap or the hold is in charge of the body. */
+    private boolean leapOrPin(LivingEntity target, double dist) {
+        if (pinTicks > 0) {
+            pinTicks--;
+            dino.getNavigation().stop();
+            boolean held = dino.isWithinMeleeAttackRange(target) || onTopOf(target);
+            if (dino.dinoAction() != DinoAnimations.ACT_PIN) dino.setDinoAction(DinoAnimations.ACT_PIN); // being hit resets it
+            if (held) {
+                target.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                        net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 10, 5, false, false), dino);
+                if (pinTicks % 20 == 10 && biteIn == 0) {
+                    dino.swing(InteractionHand.MAIN_HAND);
+                    dino.doHurtTarget(target);
+                }
+            }
+            if (!held || pinTicks == 0 || !target.isAlive()) {
+                pinTicks = 0;
+                dino.setDinoAction(DinoAnimations.ACT_NONE);
+                attackCooldown = 10;
+            }
+            return true;
+        }
+        if (leaping > 0) {
+            leaping--;
+            if (leaping < 18 && onTopOf(target)) {
+                leaping = 0;
+                dino.swing(InteractionHand.MAIN_HAND);
+                dino.doHurtTarget(target);
+                double prey = target instanceof BaseDinoEntity other ? other.bodyMass()
+                        : 130.0D * target.getBbWidth() * target.getBbWidth() * target.getBbHeight();
+                // only prey of about its own size can be held down
+                if (target.isAlive() && prey <= dino.bodyMass() * 1.5D) {
+                    pinTicks = 60;
+                    dino.setDeltaMovement(dino.getDeltaMovement().x * 0.2D, -0.3D, dino.getDeltaMovement().z * 0.2D);
+                    dino.setDinoAction(DinoAnimations.ACT_PIN);
+                }
+                attackCooldown = 15;
+            } else if (leaping < 14 && dino.onGround()) {
+                leaping = 0; // missed
+            }
+            return true;
+        }
+        if (leapCooldown <= 0 && dino.onGround() && !dino.isInWater() && dist > 6.0D && dist < 25.0D
+                && Math.abs(target.getY() - dino.getY()) < 2.0D && dino.getSensing().hasLineOfSight(target)) {
+            Vec3 to = target.position().add(target.getDeltaMovement().scale(9.0D)).subtract(dino.position());
+            Vec3 flat = new Vec3(to.x, 0.0D, to.z);
+            double power = Math.min(1.1D, flat.length() * 0.22D);
+            Vec3 jump = flat.normalize().scale(power);
+            dino.getNavigation().stop();
+            dino.setDeltaMovement(jump.x, 0.42D, jump.z);
+            dino.hasImpulse = true;
+            dino.triggerAnim(DinoAnimations.ACTION, DinoAnimations.LEAP);
+            leaping = 20;
+            leapCooldown = 100;
+            return true;
+        }
+        return false;
     }
 }

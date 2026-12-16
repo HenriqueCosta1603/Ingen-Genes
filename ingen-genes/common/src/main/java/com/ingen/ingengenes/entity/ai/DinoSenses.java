@@ -33,8 +33,7 @@ public final class DinoSenses {
     /**
      * Can this hungry predator hunt that animal? Never players (that is the aggression gene's job), pets, horses with
      * an owner, named or leashed animals, or the gene-donor animals. Fishers only take fish and squid in the water.
-     * Prey must be smaller than the hunter (packs take bigger prey); a starving predator also takes dinosaurs of
-     * another species at most half its size.
+     * 2.0.57: dinosaurs of other species are prey too, by body mass (see preyMass).
      */
     public static boolean isPrey(BaseDinoEntity hunter, LivingEntity e) {
         if (e == hunter || !e.isAlive() || e instanceof Player || e instanceof GeneAnimalEntity) return false;
@@ -49,9 +48,22 @@ public final class DinoSenses {
         double factor = temp.hunt() == DinoTemperament.Hunt.PACK ? 3.0D : 0.8D;
         double limit = Math.max(0.3D, area(hunter) * factor);
         if (e instanceof BaseDinoEntity other) {
-            return hunter.starving() && other.getType() != hunter.getType() && area(other) <= area(hunter) * 0.5D;
+            return other.getType() != hunter.getType() && other.bodyMass() <= preyMass(hunter, other);
         }
         return e instanceof Animal && !(e instanceof WaterAnimal) && area(e) <= limit;
+    }
+
+    /**
+     * 2.0.57: heaviest dinosaur (kg) this hunter dares to attack. Alone: up to 1.2 times its own mass (T. rex takes
+     * hadrosaurs and, at a risk, Triceratops); pack animals gain half of that per mate close by, up to 4 times; other
+     * predators only when they are much smaller.
+     */
+    private static double preyMass(BaseDinoEntity hunter, BaseDinoEntity prey) {
+        double own = hunter.bodyMass();
+        if (prey.temperament().defense() == DinoTemperament.Defense.FIGHT) return own * 0.35D;
+        double k = 1.2D;
+        if (hunter.temperament().hunt() == DinoTemperament.Hunt.PACK) k = Math.min(4.0D, k + 0.6D * mates(hunter, 16.0D).size());
+        return own * k;
     }
 
     /** Nearest block (by straight distance) within a box around the dinosaur that passes the test. */

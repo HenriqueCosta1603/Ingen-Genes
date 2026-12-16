@@ -161,6 +161,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     @Nullable
     private net.minecraft.world.phys.Vec3 alarmFrom;
     private int huntCooldown;
+    private boolean youngHungry;
     private int feedTicks;
     private int restAfterMeal;
     private int disputeCooldown;
@@ -201,7 +202,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
                 .add(Attributes.MOVEMENT_SPEED, spec.baseSpeed())
                 .add(Attributes.ATTACK_DAMAGE, spec.damage())
                 .add(Attributes.STEP_HEIGHT, spec.stepHeight())
-                .add(Attributes.FOLLOW_RANGE, 16.0D + spec.heightM() * 2.0D)
+                .add(Attributes.FOLLOW_RANGE, (DinoTemperament.of(species).hunts() ? 30.0D : 16.0D) + spec.heightM() * 2.0D)
                 .add(Attributes.SCALE, 1.0D);
     }
 
@@ -281,6 +282,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     ) {
         DinoVariant variant = DinoVariant.fromBiome(level.getBiome(this.blockPosition()));
         initGenetics(variant, level.getRandom().nextBoolean(), level.getRandom().nextLong());
+        hunger = 10.0F + level.getRandom().nextFloat() * 35.0F; // 2.0.57: not everybody gets hungry at the same time
         return super.finalizeSpawn(level, difficulty, spawnType, spawnData);
     }
 
@@ -353,7 +355,8 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         }
         AttributeInstance speed = this.getAttribute(Attributes.MOVEMENT_SPEED);
         if (speed != null) {
-            double fast = (gene(DnaGenome.GENE_SPEED_RACE) - 50) / 50.0D * 0.12D + mutation.speedBonus;
+            // 2.0.57: the ground speed is the square of the attribute
+            double fast = Math.sqrt(1.0D + (gene(DnaGenome.GENE_SPEED_RACE) - 50) / 50.0D * 0.12D + mutation.speedBonus) - 1.0D;
             speed.addOrUpdateTransientModifier(new AttributeModifier(GENE_SPEED_ID, fast, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
         }
         // 2.0.20: same formulas as GeneLab.effect (shown in the Genetic Workbench before editing)
@@ -530,6 +533,21 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     public float boredom() { return boredom; }
     public boolean hungry() { return hunger >= 60.0F; }
     public boolean starving() { return hunger >= 90.0F; }
+    /** 2.0.57: an adult hunts before it is hungry itself when there are hungry hatchlings of its species around. */
+    public boolean huntsForYoung() { return youngHungry; }
+
+    private boolean checkYoung() {
+        if (growth() < 1.0F || !temperament().hunts()) return false;
+        for (BaseDinoEntity m : DinoSenses.mates(this, 48.0D)) {
+            if (m.growth() < 0.5F && m.hunger >= 45.0F) return true;
+        }
+        return false;
+    }
+
+    /** 2.0.57: body mass in kg right now (age, sex and size gene included). */
+    public double bodyMass() {
+        return species().massKg() * Math.pow(getAgeScale() * getScale(), 3.0D);
+    }
     public int alarmTicks() { return alarmTicks; }
     @Nullable
     public net.minecraft.world.phys.Vec3 alarmFrom() { return alarmFrom; }
@@ -630,7 +648,10 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (disputeCooldown > 0) disputeCooldown--;
         if (this.tickCount % 20 != 0) return;
         float rate = isDinoSleeping() ? 0.5F : 1.0F;
-        hunger = Math.min(100.0F, hunger + rate * 20.0F / 360.0F);
+        // 2.0.57: 60 = hungry, after DinoSpecies#hungryHours (1 game hour = 50 s); small bodies, so hatchlings, sooner
+        double hours = species().hungryHours(temperament().diet()) * Math.max(0.25D, Math.pow(getAgeScale(), 0.75D));
+        hunger = Math.min(100.0F, hunger + rate * (float) (60.0D / (hours * 50.0D)));
+        if (this.tickCount % 100 == 0) youngHungry = checkYoung();
         thirst = Math.min(100.0F, thirst + rate * 20.0F / 240.0F);
         if (!isDinoSleeping()) {
             float play = temperament().playfulness() / 50.0F;
@@ -647,6 +668,14 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         double ratio = (prey.getBbWidth() * prey.getBbHeight()) / Math.max(0.05D, getBbWidth() * getBbHeight());
         feed((float) Mth.clamp(ratio * 120.0D, 20.0D, 80.0D));
         feedTicks = 100;
+        // 2.0.57: the hatchlings around eat from the kill too
+        for (BaseDinoEntity young : DinoSenses.mates(this, 48.0D)) {
+            if (young.growth() < 0.5F) {
+                young.feed(60.0F);
+                if (young.distanceToSqr(prey) < 100.0D) young.feedTicks = 60;
+            }
+        }
+        youngHungry = false;
     }
 
     /**
@@ -757,6 +786,20 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         return this.glideTicks > 0;
     }
 
+    /** 2.0.57: real ground speed in blocks per second, smoothed (the vanilla walk animation stops counting at 5). */
+    private float groundSpeed;
+
+    @Override
+    protected void updateWalkAnimation(float distance) {
+        super.updateWalkAnimation(distance);
+        this.groundSpeed += (distance * 20.0F - this.groundSpeed) * 0.4F;
+    }
+
+    @Override
+    public float groundSpeed() {
+        return this.groundSpeed;
+    }
+
     @Override
     public boolean isDinoRunning() {
         return this.isAggressive();
@@ -777,11 +820,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
 
     @Override
     public boolean doHurtTarget(Entity target) {
-        boolean hit = super.doHurtTarget(target);
-        if (hit) {
-            triggerAnim(DinoAnimations.ACTION, DinoAnimations.ATTACK);
-        }
-        return hit;
+        return super.doHurtTarget(target); // 2.0.57: DinoHuntGoal starts the animation, the damage comes with the bite
     }
 
     // ------------------------------------------------------------------ GeckoLib
@@ -842,6 +881,18 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (tag.contains("InGenThirst")) thirst = tag.getFloat("InGenThirst");
         if (tag.contains("InGenBoredom")) boredom = tag.getFloat("InGenBoredom");
         applyGenomeTraits();
+        // 2.0.57: base attributes are saved with the animal; dinosaurs from older worlds get the new speed and strength
+        float health = this.getHealth() / Math.max(1.0F, this.getMaxHealth());
+        setBase(Attributes.MAX_HEALTH, species().health());
+        setBase(Attributes.ATTACK_DAMAGE, species().damage());
+        setBase(Attributes.MOVEMENT_SPEED, species().baseSpeed());
+        setBase(Attributes.FOLLOW_RANGE, (temperament().hunts() ? 30.0D : 16.0D) + species().heightM() * 2.0D);
+        if (this.getHealth() > 0.0F) this.setHealth(Math.max(1.0F, health * this.getMaxHealth()));
+    }
+
+    private void setBase(net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute, double value) {
+        AttributeInstance instance = this.getAttribute(attribute);
+        if (instance != null) instance.setBaseValue(value);
     }
 
     // ------------------------------------------------------------------ food and breeding (2.0.12)

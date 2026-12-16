@@ -24,6 +24,7 @@ public final class DinoAnimations {
     public static final String PLAY = "play";
     public static final String CALL = "call";
     public static final String HEADBUTT = "headbutt";
+    public static final String LEAP = "leap";
 
     /** 2.0.23: looping behaviour poses, synced from the server as an int (BaseDinoEntity#dinoAction). */
     public static final int ACT_NONE = 0;
@@ -35,7 +36,9 @@ public final class DinoAnimations {
     public static final int ACT_STALK = 6;
     public static final int ACT_DISPLAY = 7;
     public static final int ACT_ALERT = 8;
-    private static final String[] ACT_NAMES = {"idle", "rest", "sniff", "eat", "drink", "rub", "stalk", "display", "alert"};
+    /** 2.0.57: standing on the prey, holding it with the sickle claws (only species with a "pin" animation). */
+    public static final int ACT_PIN = 9;
+    private static final String[] ACT_NAMES = {"idle", "rest", "sniff", "eat", "drink", "rub", "stalk", "display", "alert", "pin"};
 
     /** What the main controller needs from the entity, without caring which class it is. */
     public interface Animated extends GeoEntity {
@@ -52,6 +55,11 @@ public final class DinoAnimations {
         /** true while chasing or fleeing: uses the run cycle. */
         default boolean isDinoRunning() {
             return false;
+        }
+
+        /** 2.0.57: ground speed in blocks per second, or -1 if the entity does not measure it. */
+        default float groundSpeed() {
+            return -1.0F;
         }
 
         /** 2.0.23: current looping behaviour pose (ACT_*); 0 = none. */
@@ -77,7 +85,7 @@ public final class DinoAnimations {
 
     private record Anims(RawAnimation idle, RawAnimation walk, RawAnimation run, RawAnimation sleep,
                          RawAnimation fly, RawAnimation attack, RawAnimation[] actions,
-                         RawAnimation play, RawAnimation call, RawAnimation headbutt) {}
+                         RawAnimation play, RawAnimation call, RawAnimation headbutt, RawAnimation leap) {}
 
     private static final Map<String, Anims> CACHE = new ConcurrentHashMap<>();
 
@@ -94,7 +102,8 @@ public final class DinoAnimations {
                 actions(s),
                 RawAnimation.begin().thenPlay("animation." + s + ".play"),
                 RawAnimation.begin().thenPlay("animation." + s + ".call"),
-                RawAnimation.begin().thenPlay("animation." + s + ".headbutt")));
+                RawAnimation.begin().thenPlay("animation." + s + ".headbutt"),
+                RawAnimation.begin().thenPlay("animation." + s + ".leap")));
     }
 
     private static RawAnimation[] actions(String s) {
@@ -112,7 +121,12 @@ public final class DinoAnimations {
                 .triggerableAnim(ATTACK, anims.attack())
                 .triggerableAnim(PLAY, anims.play())
                 .triggerableAnim(CALL, anims.call())
-                .triggerableAnim(HEADBUTT, anims.headbutt()));
+                .triggerableAnim(HEADBUTT, anims.headbutt())
+                .triggerableAnim(LEAP, anims.leap()));
+    }
+
+    private static float pace(float speed, float natural) {
+        return Math.max(0.35F, Math.min(2.4F, speed / natural));
     }
 
     private static <T extends LivingEntity & Animated> PlayState main(T entity, Anims anims, AnimationState<T> state) {
@@ -125,7 +139,21 @@ public final class DinoAnimations {
         }
         float amount = state.getLimbSwingAmount();
         int action = entity.dinoAction();
-        if (state.isMoving() || amount > 0.08F) {
+        float speed = entity.groundSpeed();
+        if (speed >= 0.0F) {
+            // 2.0.57: the legs follow the real speed, so the feet neither slide nor spin
+            if (speed > 0.12F) {
+                float size = Math.max(0.05F, entity.getAgeScale() * entity.getScale());
+                float walk = DinoGait.walk(entity.speciesId()) * size;
+                if (action == ACT_STALK) {
+                    state.setControllerSpeed(pace(speed, DinoGait.stalk(entity.speciesId()) * size));
+                    return state.setAndContinue(anims.actions()[ACT_STALK]);
+                }
+                boolean run = speed > DinoGait.change(entity.speciesId()) * size;
+                state.setControllerSpeed(pace(speed, run ? DinoGait.run(entity.speciesId()) * size : walk));
+                return state.setAndContinue(run ? anims.run() : anims.walk());
+            }
+        } else if (state.isMoving() || amount > 0.08F) {
             if (action == ACT_STALK) {
                 state.setControllerSpeed(Math.max(0.5F, Math.min(1.2F, amount * 2.5F)));
                 return state.setAndContinue(anims.actions()[ACT_STALK]);

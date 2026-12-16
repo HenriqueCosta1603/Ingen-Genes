@@ -4,7 +4,8 @@ import com.ingen.ingengenes.entity.BaseDinoEntity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 
-/** 2.0.23: a hungry, awake predator picks prey it can handle (DinoSenses#isPrey). Fed dinosaurs do not hunt. */
+/** 2.0.23: a hungry, awake predator picks prey it can handle (DinoSenses#isPrey). Fed dinosaurs do not hunt,
+ * unless their hatchlings are hungry (2.0.57). */
 public class DinoPreyTargetGoal extends NearestAttackableTargetGoal<LivingEntity> {
     private final BaseDinoEntity dino;
 
@@ -15,7 +16,7 @@ public class DinoPreyTargetGoal extends NearestAttackableTargetGoal<LivingEntity
 
     @Override
     public boolean canUse() {
-        return dino.hungry() && !dino.isDinoSleeping() && dino.growth() >= 0.35F && dino.huntCooldown() <= 0
+        return (dino.hungry() || dino.huntsForYoung()) && !dino.isDinoSleeping() && dino.growth() >= 0.35F && dino.huntCooldown() <= 0
                 && super.canUse();
     }
 

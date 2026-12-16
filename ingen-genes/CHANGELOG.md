@@ -1,5 +1,16 @@
 # Changelog — InGen Genes
 
+## [2.0.57] — Deinonychus novo, velocidade, força e fome realistas (MC 1.21.1)
+- **Deinonychus refeito:** focinho alto e afinado com dentes à mostra, asas com penas no braço e na mão que abrem e fecham, garra em foice separada, sem a placa que ficava solta nas costas.
+- **18 animações novas do Deinonychus:** andar, correr, espreitar, morder, pular, prender a presa com a garra batendo as asas, comer puxando a carne, beber, farejar, descansar, dormir enrolado, alerta, ameaça, chamado, brincar e outras. O pé fica parado no chão enquanto carrega o peso.
+- **Velocidade real de todas as espécies:** antes a conta estava errada (o Deinonychus corria a uns 2 m/s em vez de 10). O ritmo das pernas agora acompanha a velocidade.
+- **Força e vida pelo peso de cada espécie:** antes 10 espécies tinham os mesmos números. T. rex 130 de vida e mordida de 30; Deinonychus 20 e 6; compy 6 e 1,5. Dinos de mundos antigos são atualizados.
+- **Fome pelo tamanho:** compy umas 8 horas do jogo, Deinonychus 18, T. rex 55 (cerca de 46 minutos reais).
+- **Caça:** só com fome, ou quando há filhotes com fome por perto, que comem junto. A presa é escolhida pelo peso, inclusive outros dinossauros, e o bando pega presa maior. Predadores enxergam mais longe. Bichos com nome, na guia e pets continuam protegidos.
+- **Corrigido:** caçar dinossauro às vezes não matava a fome; a mordida agora acerta junto com a animação.
+- **Livro:** páginas de necessidades e de caça atualizadas.
+- Versão 2.0.57 em todos os arquivos de versão e no `dev.bat`.
+
 ## [2.0.56] — Lagartixa nova (MC 1.21.1)
 - **Modelo novo em cubos (GeckoLib):** cabeça larga e chata, olhos grandes com pupila em fenda, pernas abertas para os lados.
 - **Duas espécies reais, sem ártico:** na selva a lagartixa-tokay, cinza-azulada com manchas laranja, dedos largos e cauda fina listrada; no deserto o gecko-leopardo, 20% menor, amarelo com manchas pretas, dedos finos e cauda gorda.

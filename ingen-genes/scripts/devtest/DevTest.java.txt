@@ -1,0 +1,85 @@
+package com.ingen.ingengenes.neoforge.devtest;
+
+import com.ingen.ingengenes.entity.*;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.gametest.framework.*;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.*;
+import net.minecraft.world.level.block.Blocks;
+import net.neoforged.neoforge.gametest.*;
+import java.util.*;
+
+@GameTestHolder("ingen_genes")
+@PrefixGameTestTemplate(false)
+public class DevTest {
+    static final String[] SP = {"velociraptor","deinonychus","gallimimus","dilophosaurus","tyrannosaurus","spinosaurus","triceratops","brachiosaurus","stegosaurus","ankylosaurus","carnotaurus","parasaurolophus","pachycephalosaurus","compsognathus","microraptor","allosaurus","baryonyx","oviraptor","iguanodon","diplodocus"};
+    static void p(String s) { System.out.println("DEVTEST " + s); }
+
+    static void pad(ServerLevel l, int x0, int z0, int dx, int dz) {
+        for (int x = x0; x <= x0 + dx; x++) for (int z = z0; z <= z0 + dz; z++) {
+            if ((x & 15) == 0 && (z & 15) == 0 || x == x0 || z == z0) l.setChunkForced(x >> 4, z >> 4, true);
+            l.setBlock(new BlockPos(x, 99, z), Blocks.STONE.defaultBlockState(), 2);
+            boolean edge = x == x0 || z == z0 || x == x0 + dx || z == z0 + dz;
+            if (edge) for (int y = 100; y < 104; y++) l.setBlock(new BlockPos(x, y, z), Blocks.STONE.defaultBlockState(), 2);
+        }
+    }
+
+    static BaseDinoEntity dino(ServerLevel l, String id, double x, double z, float hunger) {
+        BaseDinoEntity d = (BaseDinoEntity) BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.fromNamespaceAndPath("ingen_genes", id)).create(l);
+        d.moveTo(x, 100, z, 0, 0);
+        d.finalizeSpawn(l, l.getCurrentDifficultyAt(d.blockPosition()), MobSpawnType.COMMAND, null);
+        d.setGrowth(1.0F);
+        d.setPersistenceRequired();
+        d.feed(1000);
+        d.feed(-hunger);
+        l.addFreshEntity(d);
+        return d;
+    }
+
+    @GameTest(template = "devtest", timeoutTicks = 4000)
+    public static void all(GameTestHelper h) {
+        ServerLevel l = h.getLevel();
+        l.setDayTime(3000);
+        for (int k = 0; k < 3; k++) duel(h, l, k, "deinonychus", 1, 70, "velociraptor", 1);
+        for (int k = 3; k < 6; k++) duel(h, l, k, "deinonychus", 1, 70, "oviraptor", 1);
+        duel(h, l, 6, "deinonychus", 1, 70, "microraptor", 1);
+        duel(h, l, 7, "deinonychus", 3, 70, "gallimimus", 1);
+        duel(h, l, 8, "allosaurus", 1, 70, "iguanodon", 1);
+        duel(h, l, 9, "compsognathus", 4, 70, "oviraptor", 1);
+        // hatchling hungry, parent fed: must hunt
+        duel(h, l, 10, "deinonychus", 1, 10, "compsognathus", 2);
+        BaseDinoEntity young = dino(l, "deinonychus", 3012, 2000 + 60 * 10 + 14, 50);
+        young.setGrowth(0.1F);
+        h.runAtTickTime(1500, () -> { p("young hunger at end " + young.hunger()); });
+        h.runAtTickTime(1510, h::succeed);
+    }
+
+    static void duel(GameTestHelper h, ServerLevel l, int n, String a, int na, float hunger, String b, int nb) {
+        int x = 3000, z = 2000 + 60 * n;
+        pad(l, x, z, 48, 48);
+        List<BaseDinoEntity> A = new ArrayList<>(), B = new ArrayList<>();
+        for (int i = 0; i < na; i++) A.add(dino(l, a, x + 10 + 3 * i, z + 12, hunger));
+        for (int i = 0; i < nb; i++) B.add(dino(l, b, x + 30 + 3 * i, z + 32, 0));
+        Set<String> seen = new LinkedHashSet<>();
+        String name = n + " " + na + "x" + a + " h" + hunger + " vs " + nb + "x" + b;
+        double[] top = {0};
+        h.onEachTick(() -> {
+            long t = h.getTick();
+            if (t == 400) l.setDayTime(3000);
+            for (BaseDinoEntity d : A) {
+                String e = null;
+                if (d.getTarget() != null) e = "target " + d.getTarget().getType().toShortString();
+                if (e != null && seen.add(e)) p(name + " t" + t + " " + e);
+                if (d.dinoAction() == 9 && seen.add("pin" + t / 60)) p(name + " t" + t + " PIN");
+                if (d.dinoAction() == com.ingen.ingengenes.entity.anim.DinoAnimations.ACT_STALK && seen.add("stalk")) p(name + " t" + t + " STALK");
+                if (!d.onGround() && d.getTarget() != null && d.getDeltaMovement().y > 0.2 && !d.level().isClientSide && seen.add("leap" + t / 20)) p(name + " t" + t + " LEAP");
+                if (!d.isAlive() && seen.add("deadA" + d.getId())) p(name + " t" + t + " hunter died");
+            }
+            for (BaseDinoEntity d : B) if (!d.isAlive() && seen.add("deadB" + d.getId())) p(name + " t" + t + " prey died, young/hunter hunger " + A.get(0).hunger() + " hp " + A.get(0).getHealth());
+            if (false) p(name + " t" + t + " hunger " + A.get(0).hunger() + " asleep " + A.get(0).isDinoSleeping());
+            if (t == 1490) p(name + " END hunters " + A.stream().filter(LivingEntity::isAlive).count() + "/" + na + " hp " + A.get(0).getHealth() + " prey " + B.stream().filter(LivingEntity::isAlive).count() + "/" + nb + " hp " + B.get(0).getHealth());
+        });
+    }
+}

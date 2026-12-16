@@ -18,7 +18,7 @@ public final class DinoRenderDefs {
         SCALE.put("velociraptor", 0.3728F);
         SHADOW.put("velociraptor", 0.55F);
         STRETCH.put("velociraptor", 1.0F);
-        SCALE.put("deinonychus", 0.4798F);
+        SCALE.put("deinonychus", 0.5154F);
         SHADOW.put("deinonychus", 0.8F);
         STRETCH.put("deinonychus", 1.0F);
         SCALE.put("gallimimus", 0.6735F);
