@@ -197,8 +197,8 @@ public class FieldGuideScreen extends Screen {
         blitTex(g, rl("textures/gui/guide/" + page.id() + ".png"), px, py, 0, 0, 112, 64, 112, 64);
 
         Component info = Component.translatable(page.infoKey());
-        drawWrapped(g, info, x, y + 90, PAGE_W, 22, GOLD);
-        drawWrapped(g, Component.translatable(page.bodyKey()), x, y + 112, PAGE_W, 50, INK);
+        drawWrapped(g, info, x, y + 90, PAGE_W, 10, GOLD); // one line, so that the text below ends above the arrows
+        drawWrapped(g, Component.translatable(page.bodyKey()), x, y + 101, PAGE_W, 43, INK);
     }
 
     /**

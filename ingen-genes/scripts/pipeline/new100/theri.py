@@ -11,6 +11,7 @@ import raptor as R67
 from fold import fold
 SP, HIP, SCALE, LIGHT = "therizinosaurus", 38.0, .95, True
 SHUT = (0, 0, 0); SHUTX = .95; CUTOUT = ("fringe", "fan", "crest")          # feathers with a ragged edge: transparent texels
+LABEL = dict(eat="puxa um galho e come")
 INFO = dict(clade="THEROPOD", regions=["desert"], drops=[("minecraft:bone", 2, 5), ("minecraft:feather", 2, 6)],
     parts=dict(claw=8, forelimb=6, hindlimb=3, spine=2, ribcage=1, pelvis=2, skin_feather=1, egg=2),          # what was really found: claws, arms, parts of a leg
     java=["size(9.5, 4.8, 2.2, 0.95, 0.5)", "body(5000, 4.2, 12)", "egg(EggSize.MEDIUM, 12000, 0x4E3424, 0x2C7090)",

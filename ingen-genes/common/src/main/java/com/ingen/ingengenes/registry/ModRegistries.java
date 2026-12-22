@@ -42,6 +42,12 @@ public final class ModRegistries {
     public static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(InGenGenes.MOD_ID, Registries.ENTITY_TYPE);
     public static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(InGenGenes.MOD_ID, Registries.CREATIVE_MODE_TAB);
 
+    public static final DeferredRegister<net.minecraft.world.effect.MobEffect> EFFECTS = DeferredRegister.create(InGenGenes.MOD_ID, Registries.MOB_EFFECT);
+
+    /** Wound of a slicing bite (new dinosaurs with slashes()). */
+    public static final RegistrySupplier<net.minecraft.world.effect.MobEffect> BLEEDING = EFFECTS.register("bleeding",
+            com.ingen.ingengenes.effect.BleedingEffect::new);
+
     // Blocks & Ores
     public static final RegistrySupplier<Block> DNA_EXTRACTOR = BLOCKS.register("dna_extractor",
             () -> new DnaExtractorBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion()));
@@ -254,6 +260,7 @@ public final class ModRegistries {
         GeneLabRegistries.registerBlocks(); // 2.0.20
         IncubationRegistries.registerBlocks();
         com.ingen.ingengenes.toy.ToyRegistries.registerBlocks(); // 2.0.23
+        EFFECTS.register();
         ENTITIES.register();
         com.ingen.ingengenes.toy.ToyRegistries.registerEntities();
         ITEMS.register();

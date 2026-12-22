@@ -35,6 +35,15 @@ public final class NewDinos {
                 .browses()
                 .warns()
                 .render(0.95F, 1.7F);
+        dino("giganotosaurus", Clade.THEROPOD)
+                .size(12.6, 4.0, 2.4, 0.90, 0.8)
+                .body(6800, 7.2, 26)
+                .egg(EggSize.LARGE, 15000, 0x8A6A34, 0x2A2018)
+                .life(Diet.CARNIVORE, Social.PAIR, Hunt.AMBUSH, Activity.DIURNAL, 45, 25, Defense.FIGHT)
+                .strike(7, 22)
+                .famousFor(SourceType.BONE)
+                .slashes()
+                .render(1.0F, 1.6F);
         // </new dinos>
     }
 
@@ -66,6 +75,12 @@ public final class NewDinos {
         return d != null && d.warner;
     }
 
+    /** Bites that cut: the prey bleeds, and the hunter steps back and waits before the next one (DinoHuntGoal). */
+    public static boolean slashes(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.slasher;
+    }
+
     private static NewDino dino(String id, Clade clade) {
         NewDino d = new NewDino(id, clade);
         ALL.put(id, d);
@@ -84,7 +99,7 @@ public final class NewDinos {
         public Activity activity = Activity.DIURNAL;
         public Defense defense = Defense.STAND;
         public float scale = 1.0F, shadow = 1.0F;
-        public boolean browser, warner;
+        public boolean browser, warner, slasher;
         @Nullable
         public SourceType signature;
 
@@ -157,6 +172,11 @@ public final class NewDinos {
 
         NewDino browses() {
             this.browser = true;
+            return this;
+        }
+
+        NewDino slashes() {
+            this.slasher = true;
             return this;
         }
 

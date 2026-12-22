@@ -6,7 +6,7 @@ from PIL import ImageDraw, ImageFont
 from kit67 import *
 from view import *
 font = lambda n: ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", n)
-NAMES = dict(walk="anda", run="corre", eat="puxa um galho e come", display="ameaça", attack="ataca", call="chama", idle="parado", rest="descansa", sleep="dorme", play="brinca", drink="bebe", headbutt="disputa", stalk="espreita", alert="atento")
+NAMES = dict(walk="anda", run="corre", eat="come", display="ameaça", attack="ataca", call="chama", idle="parado", rest="descansa", sleep="dorme", play="brinca", drink="bebe", headbutt="disputa", stalk="espreita", alert="atento")
 FPS, SEC, CW, CH, C = 12, 5, 400, 280, {}
 
 
@@ -18,9 +18,9 @@ def blender(jobs, samples, tag):
 
 def cell(a):
     mod, n, t, tex, k = a; M = importlib.import_module(mod)
-    if not C: C.update(m=M.fit()[0], A=json.load(open(HERE / f"assets/animations/entity/{M.SP}.animation.json"))["animations"], im=Image.open(HERE / f"assets/textures/entity/{M.SP}/{tex}.png")); C["v"] = views(C["m"])["q"]
+    if not C: C.update(names={**NAMES, **getattr(M, "LABEL", {})}, m=M.fit()[0], A=json.load(open(HERE / f"assets/animations/entity/{M.SP}.animation.json"))["animations"], im=Image.open(HERE / f"assets/textures/entity/{M.SP}/{tex}.png")); C["v"] = views(C["m"])["q"]
     an = C["A"][f"animation.{M.SP}.{n}"]; L = an["animation_length"]; V = {**C["v"], "lens": 36}; V["target"] = [V["target"][0], V["target"][1], V["target"][2] * 1.05]
-    i = shot(faces(C["m"], *BA.pose_from_anim(an, t % L if an.get("loop") else min(t % (L + .5), L - .001))), C["im"], **V, res=(CW, CH)); ImageDraw.Draw(i).text((8, 6), NAMES.get(n, n), font=font(15), fill=(20, 20, 24)); return i
+    i = shot(faces(C["m"], *BA.pose_from_anim(an, t % L if an.get("loop") else min(t % (L + .5), L - .001))), C["im"], **V, res=(CW, CH)); ImageDraw.Draw(i).text((8, 6), C["names"].get(n, n), font=font(15), fill=(20, 20, 24)); return i
 
 
 if __name__ == "__main__":

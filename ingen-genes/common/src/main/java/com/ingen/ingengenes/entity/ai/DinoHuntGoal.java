@@ -20,11 +20,12 @@ import java.util.EnumSet;
  *   <li>PURSUIT (carnotaurus): straight, long chase.</li>
  *   <li>PACK (raptors, compys): calls the pack onto the same prey and each one comes in from a side.</li>
  *   <li>FISHER (spinosaurids, dimorphodon): short dashes at fish.</li>
+ *   <li>slicers (Giganotosaurus): an ambush, one cut that bleeds, then they keep away until the prey is weaker.</li>
  *   <li>none (herbivores that stand their ground): a short defensive charge.</li>
  * </ul>
  */
 public class DinoHuntGoal extends Goal {
-    private enum Phase { STALK, CHASE }
+    private enum Phase { STALK, CHASE, WAIT }
 
     private final BaseDinoEntity dino;
     private Phase phase = Phase.CHASE;
@@ -35,6 +36,9 @@ public class DinoHuntGoal extends Goal {
     private boolean gaveUp;
     /** 2.0.57: ticks until the bite that is already being played lands (0 = none). */
     private int biteIn;
+
+    /** Slicers (NewDinos.slashes): how long they still keep away from the wounded prey. */
+    private int waitTicks;
 
     /** 2.0.61: when the jaws close in the attack animation of each species (gen_theropods61.py, gen_herbivores62.py and gen_light63.py print it). */
     private static int biteTicks(String species) {
@@ -111,7 +115,7 @@ public class DinoHuntGoal extends Goal {
         phase = style() == DinoTemperament.Hunt.AMBUSH && target != null && dino.distanceToSqr(target) > burst * burst
                 && !(dino.getLastHurtByMob() == target) ? Phase.STALK : Phase.CHASE;
         dino.setAggressive(phase == Phase.CHASE);
-        if (style() == DinoTemperament.Hunt.PACK && target != null) {
+        if (target != null && (style() == DinoTemperament.Hunt.PACK || slicer() && (!(target instanceof BaseDinoEntity o) || o.bodyMass() > dino.bodyMass() * 0.8D))) {
             // the one who found the prey calls the pack
             dino.triggerAnim(DinoAnimations.ACTION, DinoAnimations.CALL);
             dino.callSound();
@@ -159,7 +163,7 @@ public class DinoHuntGoal extends Goal {
         if (leapCooldown > 0) leapCooldown--;
         if (biteIn > 0 && --biteIn == 0 && inReach(target, 1.5D)) {
             dino.swing(InteractionHand.MAIN_HAND);
-            dino.doHurtTarget(target);
+            if (dino.doHurtTarget(target) && slicer()) cut(target);
             if (!target.isAlive()) return;
         }
         // 2.0.59: not worth it any more - badly hurt, or the herd closed its ranks around the prey
@@ -168,13 +172,15 @@ public class DinoHuntGoal extends Goal {
             boolean hurt = dino.hurtTime > 0 && DinoSenses.guarded(other) ? dino.getHealth() < dino.getMaxHealth() * 0.65F
                     : dino.getHealth() < dino.getMaxHealth() * 0.35F && target.getHealth() > dino.getHealth() * 0.5F;
             if (dino.cornered() || DinoSenses.outweighs(dino, other)) hurt = false; // 2.0.61
-            if (hurt || chaseTicks % 20 == 0 && dino.getLastHurtByMob() != target && !DinoSenses.isPrey(dino, other)) {
+            if (hurt || chaseTicks % 20 == 0 && dino.getLastHurtByMob() != target && !(slicer() && bleeds(target)) && !DinoSenses.isPrey(dino, other)) {
                 gaveUp = true;
                 if (hurt || dist < 225.0D && DinoSenses.guarded(other)) dino.expel(target.position(), 160);
                 return;
             }
         }
         if (leapsAndPins() && leapOrPin(target, dist)) return;
+
+        if (phase == Phase.WAIT && keepAway(target, dist)) return;
 
         double speed = DinoSpecies.RUN_MULT;
         Vec3 goal = target.position();
@@ -183,9 +189,9 @@ public class DinoHuntGoal extends Goal {
             case AMBUSH -> {
                 if (phase == Phase.STALK) {
                     dino.setDinoAction(DinoAnimations.ACT_STALK);
-                    speed = DinoSpecies.STROLL_MULT * 0.8D;
+                    speed = DinoSpecies.STROLL_MULT * (slicer() ? 1.5D : 0.8D); // long legs: as fast as its creeping step really is
                     double burst = burstDistance();
-                    if (dist < burst * burst || chaseTicks > 500 || dino.hurtTime > 0) {
+                    if (dist < burst * burst || chaseTicks > 500 || dino.hurtTime > 0 || slicer() && bleeds(target)) { // or its partner has struck already
                         phase = Phase.CHASE;
                         dino.setDinoAction(DinoAnimations.ACT_NONE);
                         dino.setAggressive(true);
@@ -254,6 +260,51 @@ public class DinoHuntGoal extends Goal {
     private void bite() {
         dino.triggerAnim(DinoAnimations.ACTION, DinoAnimations.ATTACK);
         biteIn = biteTicks(dino.speciesId());
+    }
+
+    private boolean slicer() {
+        return NewDinos.slashes(dino.speciesId()) && dino.growth() >= 0.5F;
+    }
+
+    private static net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect> bleeding() {
+        return net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.wrapAsHolder(com.ingen.ingengenes.registry.ModRegistries.BLEEDING.get());
+    }
+
+    private static boolean bleeds(LivingEntity e) {
+        return e.hasEffect(bleeding());
+    }
+
+    /** The wound bleeds; from big prey the hunter then steps back, instead of trading blows with it. */
+    private void cut(LivingEntity target) {
+        if (!com.ingen.ingengenes.effect.BleedingEffect.canBleed(target)) return;
+        net.minecraft.world.effect.MobEffectInstance old = target.getEffect(bleeding());
+        target.addEffect(new net.minecraft.world.effect.MobEffectInstance(bleeding(), 300, old == null ? 0 : Math.min(2, old.getAmplifier() + 1)), dino);
+        if (target.isAlive() && target instanceof BaseDinoEntity big && big.bodyMass() > dino.bodyMass() * 0.25D) {
+            phase = Phase.WAIT;
+            waitTicks = 70 + dino.getRandom().nextInt(40);
+            repath = 0;
+        }
+    }
+
+    /** Circles at a distance with its eyes on the prey. False when it is time for the next bite. */
+    private boolean keepAway(LivingEntity target, double dist) {
+        double near = 5.0D + (dino.getBbWidth() + target.getBbWidth()) * 0.8D;
+        // caught by the prey, or the prey is about to fall: no more waiting
+        if (--waitTicks <= 0 || dino.hurtTime > 0 && waitTicks < 30 || target.getHealth() < target.getMaxHealth() * 0.15F) {
+            phase = Phase.CHASE;
+            burstTicks = 0;
+            repath = 0;
+            return false;
+        }
+        if (--repath <= 0) {
+            repath = 10;
+            Vec3 away = dino.position().subtract(target.position()).multiply(1.0D, 0.0D, 1.0D);
+            if (away.lengthSqr() < 0.01D) away = new Vec3(1.0D, 0.0D, 0.0D);
+            Vec3 side = away.normalize().yRot((dino.getId() % 2 == 0 ? 1 : -1) * 0.5F);
+            Vec3 to = target.position().add(side.scale(near + 2.0D));
+            dino.getNavigation().moveTo(to.x, to.y, to.z, dist < near * near || dist > (near + 7.0D) * (near + 7.0D) ? DinoSpecies.RUN_MULT : DinoSpecies.STROLL_MULT); // a prey that runs is followed
+        }
+        return true;
     }
 
     private boolean leapsAndPins() {
