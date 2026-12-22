@@ -2,6 +2,12 @@ package com.ingen.ingengenes.block.entity;
 
 import com.ingen.ingengenes.menu.LabMachine;
 import com.ingen.ingengenes.menu.LabMachineMenu;
+import com.ingen.ingengenes.block.machine.MachineAnim;
+import com.ingen.ingengenes.block.machine.MachineEntity;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
@@ -23,7 +29,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * Base of the simple DNA lab machines: no fuel, one recipe running at a time, a progress bar.
  * Subclasses say when they can run ({@link #canProcess()}) and what happens when the bar fills ({@link #process}).
  */
-public abstract class LabMachineBlockEntity extends BaseContainerBlockEntity {
+public abstract class LabMachineBlockEntity extends BaseContainerBlockEntity implements MachineEntity {
     protected final LabMachine kind;
     protected NonNullList<ItemStack> items;
     protected int progress;
@@ -32,6 +38,12 @@ public abstract class LabMachineBlockEntity extends BaseContainerBlockEntity {
     /** 2.0.20: fuel ticks left and the burn time of the last fuel item (machines with a fuel slot). */
     protected int burn;
     protected int burnMax;
+    /** 2.0.68: running right now and progress per tick, known by the client for the animation. */
+    private boolean working;
+    private int step = 1;
+    /** Something the client shows changed since the last update. */
+    private boolean dirty;
+    private final MachineAnim anim = new MachineAnim();
 
     protected final ContainerData data = new ContainerData() {
         @Override
@@ -68,6 +80,19 @@ public abstract class LabMachineBlockEntity extends BaseContainerBlockEntity {
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, LabMachineBlockEntity machine) {
         if (!(level instanceof ServerLevel server)) return;
+        boolean wasWorking = machine.working;
+        int oldStep = machine.step;
+        machine.working = machine.tickMachine(server);
+        if (machine.working != wasWorking || machine.step != oldStep || machine.dirty
+                || machine.working && level.getGameTime() % 40 == 0) {
+            machine.dirty = false;
+            level.sendBlockUpdated(pos, state, state, Block.UPDATE_CLIENTS);
+        }
+    }
+
+    /** One tick of work; true if the machine ran. */
+    private boolean tickMachine(ServerLevel server) {
+        LabMachineBlockEntity machine = this;
         machine.beforeTick();
         boolean can = machine.canProcess();
         // 2.0.20: fuel. Burns only while there is work; required fuel pauses the machine, optional fuel doubles the speed
@@ -78,10 +103,10 @@ public abstract class LabMachineBlockEntity extends BaseContainerBlockEntity {
                 machine.progress = 0;
                 machine.setChanged();
             }
-            return;
+            return false;
         }
-        if (machine.kind.fuelRequired && machine.burn <= 0) return;
-        int step = machine.kind.fuelSlot >= 0 && !machine.kind.fuelRequired && machine.burn > 0 ? 2 : 1;
+        if (machine.kind.fuelRequired && machine.burn <= 0) return false;
+        step = machine.kind.fuelSlot >= 0 && !machine.kind.fuelRequired && machine.burn > 0 ? 2 : 1;
         machine.progress = Math.min(machine.kind.time, machine.progress + step);
         machine.whileWorking(server);
         if (machine.progress >= machine.kind.time) {
@@ -89,6 +114,72 @@ public abstract class LabMachineBlockEntity extends BaseContainerBlockEntity {
             machine.process(server, server.getRandom());
             machine.setChanged();
         }
+        return true;
+    }
+
+    // ------------------------------------------------------------------ 2.0.68: body, animation and hand use
+    @Override
+    public MachineAnim machineAnim() {
+        return anim;
+    }
+
+    @Override
+    public boolean machineWorking() {
+        return working;
+    }
+
+    @Override
+    public float machineProgress(float partialTick) {
+        return Math.min(1.0F, (progress + (working ? partialTick * step : 0.0F)) / kind.time);
+    }
+
+    @Override
+    public boolean machineHas(int condition) {
+        return switch (condition) {
+            case 2 -> !items.get(0).isEmpty();
+            case 3 -> !items.get(1).isEmpty();
+            default -> working || !items.get(0).isEmpty() || !machineProduct().isEmpty();
+        };
+    }
+
+    @Override
+    public boolean isOutputSlot(int slot) {
+        return kind.isOutput(slot);
+    }
+
+    @Override
+    public Component machineMissing() {
+        if (canProcess()) return null;
+        for (int i = 0; i < kind.inputs.length; i++) {
+            if (items.get(i).isEmpty() && (i != kind.fuelSlot || kind.fuelRequired)) {
+                return Component.translatable(kind.slotHintKey(i));
+            }
+        }
+        return null;
+    }
+
+    /** Client copy between two updates: the bar keeps moving. */
+    public void clientTick() {
+        if (working) progress = Math.min(kind.time, progress + step);
+    }
+
+    @Override
+    public void setChanged() {
+        super.setChanged();
+        dirty = true;
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        CompoundTag tag = saveWithoutMetadata(registries);
+        tag.putBoolean("Working", working);
+        tag.putInt("Step", step);
+        return tag;
+    }
+
+    @Override
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
     }
 
     private void consumeFuel() {
@@ -215,5 +306,7 @@ public abstract class LabMachineBlockEntity extends BaseContainerBlockEntity {
         extra = tag.getInt("Extra");
         burn = tag.getInt("Burn");
         burnMax = tag.getInt("BurnMax");
+        working = tag.getBoolean("Working");
+        step = Math.max(1, tag.getInt("Step"));
     }
 }

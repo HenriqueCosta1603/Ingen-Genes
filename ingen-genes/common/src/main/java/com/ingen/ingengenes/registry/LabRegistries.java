@@ -195,6 +195,11 @@ public final class LabRegistries {
     public static final RegistrySupplier<Block> SAMPLE_ARCHIVE = machine("sample_archive", Blocks.BARREL,
             () -> LabRegistries.ARCHIVE_BE.get(), LabRegistries::newArchive, null);
 
+    /** 2.0.68: the other blocks of a machine bigger than one block. */
+    public static final RegistrySupplier<Block> MACHINE_PART = BLOCKS.register("machine_part",
+            () -> new com.ingen.ingengenes.block.machine.MachinePartBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK)
+                    .noOcclusion().noLootTable().dynamicShape().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
+
     public static final RegistrySupplier<Item> CLEANING_TABLE_ITEM = blockItem("fossil_cleaning_table", CLEANING_TABLE);
     public static final RegistrySupplier<Item> CATALOG_TABLE_ITEM = blockItem("fossil_catalog_table", CATALOG_TABLE);
     public static final RegistrySupplier<Item> GRINDER_ITEM = blockItem("fossil_grinder", GRINDER);
@@ -372,7 +377,7 @@ public final class LabRegistries {
     private static RegistrySupplier<Block> machine(String id, Block copy, Supplier<? extends BlockEntityType<?>> type,
                                                    BiFunction<BlockPos, BlockState, BlockEntity> factory,
                                                    BlockEntityTicker<BlockEntity> ticker) {
-        return BLOCKS.register(id, () -> new LabMachineBlock(BlockBehaviour.Properties.ofFullCopy(copy),
+        return BLOCKS.register(id, () -> new LabMachineBlock(BlockBehaviour.Properties.ofFullCopy(copy), id,
                 type, factory, ticker));
     }
 

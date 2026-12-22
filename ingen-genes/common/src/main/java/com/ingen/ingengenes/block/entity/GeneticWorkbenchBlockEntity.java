@@ -139,14 +139,6 @@ public class GeneticWorkbenchBlockEntity extends LabMachineBlockEntity {
     }
 
     @Override
-    protected void whileWorking(ServerLevel level) {
-        if (progress % 10 == 0) {
-            level.sendParticles(ParticleTypes.ENCHANT, worldPosition.getX() + 0.5D, worldPosition.getY() + 1.1D,
-                    worldPosition.getZ() + 0.5D, 4, 0.25D, 0.1D, 0.25D, 0.2D);
-        }
-    }
-
-    @Override
     protected void process(ServerLevel level, RandomSource random) {
         SampleData data = editable(items.get(0));
         if (data == null) return;

@@ -1,121 +1,25 @@
 {
-  "parent": "minecraft:block/block",
+  "parent": "minecraft:builtin/entity",
+  "gui_light": "side",
   "textures": {
-    "particle": "ingen_genes:block/incubator_body",
-    "body": "ingen_genes:block/incubator_body",
-    "front": "ingen_genes:block/incubator_front_on",
-    "tray": "ingen_genes:block/incubator_tray",
-    "glass": "ingen_genes:block/incubator_glass",
-    "lid": "ingen_genes:block/incubator_lid"
+    "particle": "minecraft:block/iron_block"
   },
-  "elements": [
-    {
-      "from": [
-        3,
-        0,
-        3
-      ],
-      "to": [
-        13,
-        16,
-        13
-      ],
-      "faces": {
-        "north": {
-          "texture": "#front"
-        },
-        "south": {
-          "texture": "#body"
-        },
-        "east": {
-          "texture": "#body"
-        },
-        "west": {
-          "texture": "#body"
-        },
-        "down": {
-          "texture": "#body"
-        },
-        "up": {
-          "texture": "#tray"
-        }
-      }
-    },
-    {
-      "from": [
-        3.5,
-        16,
-        3.5
-      ],
-      "to": [
-        12.5,
-        24,
-        12.5
-      ],
-      "faces": {
-        "north": {
-          "texture": "#glass"
-        },
-        "south": {
-          "texture": "#glass"
-        },
-        "east": {
-          "texture": "#glass"
-        },
-        "west": {
-          "texture": "#glass"
-        }
-      }
-    },
-    {
-      "from": [
-        3,
-        24,
-        3
-      ],
-      "to": [
-        13,
-        25,
-        13
-      ],
-      "faces": {
-        "north": {
-          "texture": "#lid"
-        },
-        "south": {
-          "texture": "#lid"
-        },
-        "east": {
-          "texture": "#lid"
-        },
-        "west": {
-          "texture": "#lid"
-        },
-        "up": {
-          "texture": "#lid"
-        },
-        "down": {
-          "texture": "#lid"
-        }
-      }
-    }
-  ],
   "display": {
     "gui": {
       "rotation": [
-        30,
-        225,
+        20,
+        205,
         0
       ],
       "translation": [
         0,
-        -3,
+        0,
         0
       ],
       "scale": [
-        0.42,
-        0.42,
-        0.42
+        0.92,
+        0.92,
+        0.92
       ]
     },
     "ground": {
@@ -130,31 +34,31 @@
         0
       ],
       "scale": [
-        0.2,
-        0.2,
-        0.2
-      ]
-    },
-    "fixed": {
-      "rotation": [
-        0,
-        0,
-        0
-      ],
-      "translation": [
-        0,
-        -3,
-        0
-      ],
-      "scale": [
         0.4,
         0.4,
         0.4
       ]
     },
+    "fixed": {
+      "rotation": [
+        0,
+        180,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.8,
+        0.8,
+        0.8
+      ]
+    },
     "thirdperson_righthand": {
       "rotation": [
-        75,
+        70,
         45,
         0
       ],
@@ -164,43 +68,43 @@
         0
       ],
       "scale": [
-        0.3,
-        0.3,
-        0.3
+        0.45,
+        0.45,
+        0.45
       ]
     },
     "firstperson_righthand": {
       "rotation": [
         0,
-        45,
+        215,
         0
       ],
       "translation": [
         0,
-        0,
+        1,
         0
       ],
       "scale": [
-        0.3,
-        0.3,
-        0.3
+        0.5,
+        0.5,
+        0.5
       ]
     },
     "firstperson_lefthand": {
       "rotation": [
         0,
-        225,
+        215,
         0
       ],
       "translation": [
         0,
-        0,
+        1,
         0
       ],
       "scale": [
-        0.3,
-        0.3,
-        0.3
+        0.5,
+        0.5,
+        0.5
       ]
     }
   }

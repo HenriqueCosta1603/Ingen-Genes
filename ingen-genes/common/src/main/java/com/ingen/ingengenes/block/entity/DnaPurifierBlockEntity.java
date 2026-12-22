@@ -6,7 +6,6 @@ import com.ingen.ingengenes.lab.SampleData;
 import com.ingen.ingengenes.menu.LabMachine;
 import com.ingen.ingengenes.registry.LabRegistries;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
@@ -35,14 +34,6 @@ public class DnaPurifierBlockEntity extends LabMachineBlockEntity {
     @Override
     protected boolean canProcess() {
         return items.get(1).isEmpty() && purifiable(items.get(0));
-    }
-
-    @Override
-    protected void whileWorking(ServerLevel level) {
-        if (progress % 20 == 0) {
-            level.sendParticles(ParticleTypes.END_ROD, worldPosition.getX() + 0.5D, worldPosition.getY() + 1.05D,
-                    worldPosition.getZ() + 0.5D, 2, 0.15D, 0.05D, 0.15D, 0.01D);
-        }
     }
 
     @Override

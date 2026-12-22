@@ -199,7 +199,7 @@ public final class GeneLabRegistries {
     private static RegistrySupplier<Block> machine(String id, Block copy, Supplier<? extends BlockEntityType<?>> type,
                                                    BiFunction<BlockPos, BlockState, BlockEntity> factory,
                                                    BlockEntityTicker<BlockEntity> ticker) {
-        return BLOCKS.register(id, () -> new LabMachineBlock(BlockBehaviour.Properties.ofFullCopy(copy).lightLevel(s -> 3),
+        return BLOCKS.register(id, () -> new LabMachineBlock(BlockBehaviour.Properties.ofFullCopy(copy).lightLevel(s -> 3), id,
                 type, factory, ticker));
     }
 
