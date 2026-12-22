@@ -4,7 +4,8 @@ from pathlib import Path
 from multiprocessing import Pool
 from PIL import Image
 from fast import *
-OUT = Path(__file__).resolve().parent / "out"
+from kit67 import HERE
+OUT = HERE / "out"
 CLAY = dict(claw=(235, 235, 225), tooth=(255, 255, 245), brow=(190, 120, 80), nasal=(180, 130, 95), lid=(120, 90, 80), jaw=(150, 130, 115), mouth=(120, 40, 40), tongue=(170, 80, 80))
 
 

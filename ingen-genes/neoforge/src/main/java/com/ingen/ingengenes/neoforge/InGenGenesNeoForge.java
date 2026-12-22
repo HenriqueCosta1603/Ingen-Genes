@@ -36,6 +36,7 @@ public final class InGenGenesNeoForge {
         for (var dino : ModRegistries.DINOS_2_0_19) {
             event.put(dino.get(), BaseDinoEntity.attributesFor(dino.getId().getPath()).build());
         }
+        ModRegistries.NEW_DINOS.forEach((id, type) -> event.put(type.get(), BaseDinoEntity.attributesFor(id).build()));
         ModRegistries.GENE_ANIMALS.forEach((animal, type) ->
                 event.put(type.get(), com.ingen.ingengenes.entity.GeneAnimalEntity.attributesFor(animal).build()));
     }

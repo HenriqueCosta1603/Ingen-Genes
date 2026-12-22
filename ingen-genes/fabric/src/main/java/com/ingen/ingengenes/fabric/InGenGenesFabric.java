@@ -36,6 +36,7 @@ public final class InGenGenesFabric implements ModInitializer {
         for (var dino : ModRegistries.DINOS_2_0_19) {
             FabricDefaultAttributeRegistry.register(dino.get(), BaseDinoEntity.attributesFor(dino.getId().getPath()));
         }
+        ModRegistries.NEW_DINOS.forEach((id, type) -> FabricDefaultAttributeRegistry.register(type.get(), BaseDinoEntity.attributesFor(id)));
         ModRegistries.GENE_ANIMALS.forEach((animal, type) ->
                 FabricDefaultAttributeRegistry.register(type.get(), com.ingen.ingengenes.entity.GeneAnimalEntity.attributesFor(animal)));
 

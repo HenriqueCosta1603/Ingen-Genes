@@ -10,11 +10,12 @@ M.build.__defaults__ = (hip,)
 Q4 = getattr(M, "QUAD", 0)
 if Q4: import gen_herbivores62 as A
 else: import gen_theropods61 as A
-OLD = (HERE / "antes/java/DinoRenderDefs.java").read_text(encoding="utf-8"); num = lambda k: float(re.search(rf'{k}\.put\("{SP}", ([\d.]+)F\)', OLD)[1])
+NEW = not (HERE / f"antes/assets/geo/entity/{SP}.geo.json").exists()                          # species the mod has never had: nothing to match
+OLD = "" if NEW else (HERE / "antes/java/DinoRenderDefs.java").read_text(encoding="utf-8"); num = lambda k: float(re.search(rf'{k}\.put\("{SP}", ([\d.]+)F\)', OLD)[1])
 if hasattr(M, "CYCLE"): A.C[SP] = M.CYCLE
-oh = next(b for b in json.load(open(HERE / f"antes/assets/geo/entity/{SP}.geo.json"))["minecraft:geometry"][0]["bones"] if b["name"] == ("bl_upper" if Q4 else "l_thigh"))["pivot"][1]
-k = num("SCALE") * num("STRETCH") * oh / (SC * (m0.parts["bl_upper"].pivot[1] if Q4 else hip))
-A.DEFS = re.sub(rf'STRETCH\.put\("{SP}", [\d.]+F\)', f'STRETCH.put("{SP}", 1.0F)', re.sub(rf'SCALE\.put\("{SP}", [\d.]+F\)', f'SCALE.put("{SP}", {SC}F)', OLD))
+oh = 0 if NEW else next(b for b in json.load(open(HERE / f"antes/assets/geo/entity/{SP}.geo.json"))["minecraft:geometry"][0]["bones"] if b["name"] == ("bl_upper" if Q4 else "l_thigh"))["pivot"][1]
+k = 1.0 if NEW else num("SCALE") * num("STRETCH") * oh / (SC * (m0.parts["bl_upper"].pivot[1] if Q4 else hip))
+A.DEFS = re.sub(rf'STRETCH\.put\("{SP}", [\d.]+F\)', f'STRETCH.put("{SP}", 1.0F)', re.sub(rf'SCALE\.put\("{SP}", [\d.]+F\)', f'SCALE.put("{SP}", {SC}F)', OLD)) if not NEW else f'SCALE.put("{SP}", {SC}F); STRETCH.put("{SP}", 1.0F);'
 
 
 def dead(m):
@@ -51,7 +52,7 @@ def lift(mk):
 
 
 if __name__ == "__main__":
-    mk = (__import__("gen_light63").Light if getattr(M, "LIGHT", 0) else A.Maker)(SP); mk.sp = getattr(M, "LIKE", SP)
+    mk = M.maker(SP) if hasattr(M, "maker") else (__import__("gen_light63").Light if getattr(M, "LIGHT", 0) else A.Maker)(SP); mk.sp = getattr(M, "LIKE", SP)
     for g in [g for g in ("walk", "run", "stalk") if g in mk.c]: c = list(mk.c[g]); [c.__setitem__(*e) for e in getattr(M, "GAIT", {}).get(g, {}).items()]; c[1] *= k; mk.c[g] = tuple(c)
     lows = mk.make(); lift(mk)
     if hasattr(M, "post") and mod != "trex": M.post(mk)

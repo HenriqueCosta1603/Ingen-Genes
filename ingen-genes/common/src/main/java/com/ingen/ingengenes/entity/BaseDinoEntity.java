@@ -218,7 +218,8 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
 
     /** 2.0.64: the bone plates of Ankylosaurus. With them a fight against a T. rex can end either way. */
     private static double bonyArmor(String species) {
-        return "ankylosaurus".equals(species) ? 16.0D : 0.0D;
+        NewDinos.NewDino d = NewDinos.get(species);
+        return d != null ? d.armor : "ankylosaurus".equals(species) ? 16.0D : 0.0D;
     }
 
     public DinoSpecies species() {
@@ -289,6 +290,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
             safeGoals.add(new DinoHuntGoal(this));
         }
         if (temp.defense() == DinoTemperament.Defense.STAND) safeGoals.add(new DinoGuardGoal(this));
+        if (NewDinos.warns(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoWarnGoal(this));
         safeGoals.add(new DinoSleepGoal(this));
         safeGoals.add(new DinoCourtshipGoal(this));
         safeGoals.add(new DinoParentGoal(this));
@@ -316,7 +318,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
                 }
             });
         }
-        if (CARNIVORES.contains(speciesId())) {
+        if ((CARNIVORES.contains(speciesId()) || NewDinos.eats(speciesId(), DinoTemperament.Diet.CARNIVORE))) {
             // 2.0.12: only very aggressive genomes (bred or mutated) hunt players; wild ones only fight back
             this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false,
                     p -> gene(DnaGenome.GENE_AGGRESSION) >= HUNTS_PLAYERS_FROM && growth() >= 1.0F && !isDinoSleeping()));
@@ -922,7 +924,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
                 this.playSound(SoundEvents.RAVAGER_ROAR, 1.2F, Mth.clamp(1.4F - getScale() * 0.3F, 0.5F, 1.4F));
             }
             if (fitKind == 4) {
-                if (SKITTISH.contains(speciesId())) {
+                if ((SKITTISH.contains(speciesId()) || temperament().defense() == DinoTemperament.Defense.FLEE && NewDinos.get(speciesId()) != null)) {
                     fitKind = 2; // skittish species never attack: they circle instead
                     fitTicks = 80;
                 } else {
@@ -1178,16 +1180,16 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     // ------------------------------------------------------------------ food and breeding (2.0.12)
     private TagKey<net.minecraft.world.item.Item> foodTag() {
         String id = speciesId();
-        if (CARNIVORES.contains(id)) return CARNIVORE_FOOD;
-        if (PISCIVORES.contains(id)) return PISCIVORE_FOOD;
-        if (OMNIVORES.contains(id)) return CARNIVORE_FOOD; // gallimimus also takes plants, see isFood
+        if ((CARNIVORES.contains(id) || NewDinos.eats(id, DinoTemperament.Diet.CARNIVORE))) return CARNIVORE_FOOD;
+        if ((PISCIVORES.contains(id) || NewDinos.eats(id, DinoTemperament.Diet.PISCIVORE))) return PISCIVORE_FOOD;
+        if ((OMNIVORES.contains(id) || NewDinos.eats(id, DinoTemperament.Diet.OMNIVORE))) return CARNIVORE_FOOD; // gallimimus also takes plants, see isFood
         return HERBIVORE_FOOD;
     }
 
     /** Meat for predators, fish for the spinosaurus, plants for herbivores, both for the gallimimus. */
     @Override
     public boolean isFood(ItemStack stack) {
-        if (OMNIVORES.contains(speciesId())) return stack.is(CARNIVORE_FOOD) || stack.is(HERBIVORE_FOOD);
+        if ((OMNIVORES.contains(speciesId()) || NewDinos.eats(speciesId(), DinoTemperament.Diet.OMNIVORE))) return stack.is(CARNIVORE_FOOD) || stack.is(HERBIVORE_FOOD);
         return stack.is(foodTag());
     }
 

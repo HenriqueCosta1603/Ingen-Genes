@@ -53,6 +53,9 @@ public record DinoTemperament(Diet diet, Social social, Hunt hunt, Activity acti
         put("parasaurolophus",    Diet.HERBIVORE,  Social.HERD,     Hunt.NONE,    Activity.DIURNAL,    50, 45, Defense.FLEE);
         put("pachycephalosaurus", Diet.HERBIVORE,  Social.HERD,     Hunt.NONE,    Activity.DIURNAL,    55, 60, Defense.STAND);
         put("iguanodon",          Diet.HERBIVORE,  Social.HERD,     Hunt.NONE,    Activity.DIURNAL,    40, 35, Defense.STAND);
+        for (com.ingen.ingengenes.entity.NewDinos.NewDino d : com.ingen.ingengenes.entity.NewDinos.all()) {
+            put(d.id, d.diet, d.social, d.hunt, d.activity, d.curiosity, d.playfulness, d.defense);
+        }
     }
 
     private static void put(String id, Diet d, Social s, Hunt h, Activity a, int cur, int play, Defense def) {

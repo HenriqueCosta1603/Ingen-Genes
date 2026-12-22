@@ -79,6 +79,9 @@ public record DinoSpecies(String id, Clade clade, double lengthM, double heightM
         add("iguanodon",           Clade.ORNITHISCHIAN,     10.0,  3.2,  2.0,  0.80, 0.80,  7.0, EggSize.LARGE,   12000,   96,   10,   3500);
         add("diplodocus",          Clade.SAUROPOD,          26.0,  5.0,  3.0,  0.90, 1.00,  4.0, EggSize.LARGE,   18000,  165,   18,  14000);
         add("dimorphodon",         Clade.PTEROSAUR,          1.0,  0.6,  0.6,  0.85, 0.15, 12.0, EggSize.SMALL,    4500,    6,    1,      2);
+        for (NewDinos.NewDino d : NewDinos.all()) {
+            add(d.id, d.clade, d.length, d.height, d.width, d.eye, d.hatchling, d.topSpeed, d.egg, d.incubation, d.health, d.damage, d.mass);
+        }
     }
 
     private static void add(String id, Clade clade, double len, double h, double w, double eye, double hatch,

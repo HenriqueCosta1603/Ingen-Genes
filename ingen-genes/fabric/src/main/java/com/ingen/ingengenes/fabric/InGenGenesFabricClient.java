@@ -41,6 +41,7 @@ public final class InGenGenesFabricClient implements ClientModInitializer {
         for (var dino : ModRegistries.DINOS_2_0_19) {
             EntityRendererRegistry.register(dino.get(), DinoEntityRenderer.<BaseDinoEntity>of(dino.getId().getPath()));
         }
+        ModRegistries.NEW_DINOS.forEach((id, type) -> EntityRendererRegistry.register(type.get(), DinoEntityRenderer.<BaseDinoEntity>of(id)));
         ModRegistries.GENE_ANIMALS.forEach((animal, type) -> EntityRendererRegistry.register(type.get(),
                 DinoEntityRenderer.<com.ingen.ingengenes.entity.GeneAnimalEntity>of(animal.id)));
 

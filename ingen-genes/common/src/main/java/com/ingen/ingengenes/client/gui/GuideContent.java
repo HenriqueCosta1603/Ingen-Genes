@@ -32,14 +32,14 @@ public final class GuideContent {
     /** @param titleKey chapter name, @param page first page of the chapter (0-based) */
     public record Chapter(String titleKey, int page) {}
 
-    public static final String[] SPECIES = {
+    public static final String[] SPECIES = java.util.stream.Stream.concat(java.util.stream.Stream.of(
             "velociraptor", "deinonychus", "gallimimus", "dilophosaurus", "tyrannosaurus", "spinosaurus",
             "triceratops", "brachiosaurus", "stegosaurus", "ankylosaurus", "pteranodon",
             // 2.0.11
             "carnotaurus", "parasaurolophus", "pachycephalosaurus", "compsognathus", "microraptor",
             // 2.0.19
-            "allosaurus", "baryonyx", "oviraptor", "iguanodon", "diplodocus", "dimorphodon"
-    };
+            "allosaurus", "baryonyx", "oviraptor", "iguanodon", "diplodocus", "dimorphodon"),
+            com.ingen.ingengenes.entity.NewDinos.all().stream().map(d -> d.id)).toArray(String[]::new);
 
     public static final List<Page> PAGES = new ArrayList<>();
     public static final List<Chapter> CHAPTERS = new ArrayList<>();

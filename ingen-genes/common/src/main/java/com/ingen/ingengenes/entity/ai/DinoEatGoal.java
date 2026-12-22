@@ -2,6 +2,7 @@ package com.ingen.ingengenes.entity.ai;
 
 import com.ingen.ingengenes.entity.BaseDinoEntity;
 import com.ingen.ingengenes.entity.DinoSpecies;
+import com.ingen.ingengenes.entity.NewDinos;
 import com.ingen.ingengenes.entity.anim.DinoAnimations;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -76,6 +77,11 @@ public class DinoEatGoal extends Goal {
     @Nullable
     private BlockPos findPlant() {
         int head = (int) Math.ceil(dino.getEyeHeight());
+        if (NewDinos.browses(dino.speciesId())) {
+            BlockPos leaves = DinoSenses.findBlock(dino, 10, 1, head + 1, (pos, state) ->
+                    pos.getY() - dino.blockPosition().getY() >= head - 3 && state.is(BlockTags.LEAVES));
+            if (leaves != null) return leaves;
+        }
         return DinoSenses.findBlock(dino, 8, 1, Math.max(1, head), (pos, state) -> {
             if (state.is(Blocks.HAY_BLOCK)) return true;
             int dy = pos.getY() - dino.blockPosition().getY();
@@ -121,7 +127,7 @@ public class DinoEatGoal extends Goal {
                 return;
             }
             dino.getNavigation().stop();
-            dino.setDinoAction(DinoAnimations.ACT_EAT);
+            dino.setDinoAction(eatLow());
             if (++eating % 15 == 0) dino.playEatSound();
             if (eating >= EAT_TICKS) {
                 if (dino.level() instanceof ServerLevel server) {
@@ -146,7 +152,8 @@ public class DinoEatGoal extends Goal {
         }
         dino.getNavigation().stop();
         BlockState state = dino.level().getBlockState(plant);
-        dino.setDinoAction(state.is(BlockTags.LEAVES) && plant.getY() > dino.getY() + 1 ? DinoAnimations.ACT_SNIFF : DinoAnimations.ACT_EAT);
+        boolean high = state.is(BlockTags.LEAVES) && plant.getY() > dino.getY() + 1;
+        dino.setDinoAction(high ? eatHigh() : eatLow());
         if (++eating % 15 == 0) {
             dino.playEatSound();
             if (dino.level() instanceof ServerLevel server) {
@@ -169,6 +176,15 @@ public class DinoEatGoal extends Goal {
             }
             eating = EAT_TICKS + 1;
         }
+    }
+
+    /** The clip that reaches the ground, and the one that reaches a branch: an arm browser has them the other way round. */
+    private int eatLow() {
+        return NewDinos.browses(dino.speciesId()) ? DinoAnimations.ACT_SNIFF : DinoAnimations.ACT_EAT;
+    }
+
+    private int eatHigh() {
+        return NewDinos.browses(dino.speciesId()) ? DinoAnimations.ACT_EAT : DinoAnimations.ACT_SNIFF;
     }
 
     private boolean griefing() {

@@ -29,10 +29,11 @@ public final class SpeciesDna {
     private SpeciesDna() {}
 
     public static SourceType signature(String species) {
-        return SIGNATURE.get(species);
+        com.ingen.ingengenes.entity.NewDinos.NewDino d = com.ingen.ingengenes.entity.NewDinos.get(species);
+        return d != null ? d.signature : SIGNATURE.get(species);
     }
 
     static int weight(String species, SourceType source) {
-        return SIGNATURE.get(species) == source ? 3 : 1;
+        return signature(species) == source ? 3 : 1;
     }
 }

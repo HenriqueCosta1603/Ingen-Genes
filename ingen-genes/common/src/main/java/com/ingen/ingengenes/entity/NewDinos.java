@@ -1,0 +1,168 @@
+package com.ingen.ingengenes.entity;
+
+import com.ingen.ingengenes.entity.DinoSpecies.Clade;
+import com.ingen.ingengenes.entity.DinoSpecies.EggSize;
+import com.ingen.ingengenes.entity.ai.DinoTemperament.Activity;
+import com.ingen.ingengenes.entity.ai.DinoTemperament.Defense;
+import com.ingen.ingengenes.entity.ai.DinoTemperament.Diet;
+import com.ingen.ingengenes.entity.ai.DinoTemperament.Hunt;
+import com.ingen.ingengenes.entity.ai.DinoTemperament.Social;
+import com.ingen.ingengenes.lab.SourceType;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.Collection;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+/**
+ * The 100 new dinosaurs (list: scripts/pipeline/new100/lista.json). One entry holds everything the code needs to know
+ * about a species; registries, attributes, behaviour, renderers, spawn egg, guide and lab all read it from here.
+ * Fossil regions and body parts are data: data/ingen_genes/fossil_parts/&lt;id&gt;.json.
+ * Entries are written by scripts/pipeline/new100/novo.py from the module of the species, between the two markers.
+ */
+public final class NewDinos {
+    private static final Map<String, NewDino> ALL = new LinkedHashMap<>();
+
+    static {
+        // <new dinos>
+        dino("therizinosaurus", Clade.THEROPOD)
+                .size(9.5, 4.8, 2.2, 0.95, 0.5)
+                .body(5000, 4.2, 12)
+                .egg(EggSize.MEDIUM, 12000, 0x4E3424, 0x2C7090)
+                .life(Diet.HERBIVORE, Social.SOLITARY, Hunt.NONE, Activity.DIURNAL, 35, 20, Defense.STAND)
+                .strike(8, 26)
+                .famousFor(SourceType.BONE)
+                .browses()
+                .warns()
+                .render(0.95F, 1.7F);
+        // </new dinos>
+    }
+
+    private NewDinos() {}
+
+    public static Collection<NewDino> all() {
+        return ALL.values();
+    }
+
+    @Nullable
+    public static NewDino get(String id) {
+        return ALL.get(id);
+    }
+
+    public static boolean eats(String id, Diet diet) {
+        NewDino d = ALL.get(id);
+        return d != null && d.diet == diet;
+    }
+
+    /** Browses with its arms: leaves first, and the "eat" animation reaches up instead of down. */
+    public static boolean browses(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.browser;
+    }
+
+    /** Warns whoever comes too close before it attacks (DinoWarnGoal). */
+    public static boolean warns(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.warner;
+    }
+
+    private static NewDino dino(String id, Clade clade) {
+        NewDino d = new NewDino(id, clade);
+        ALL.put(id, d);
+        return d;
+    }
+
+    public static final class NewDino {
+        public final String id;
+        public final Clade clade;
+        public double length, height, width, eye, hatchling, topSpeed, health, damage, mass, armor;
+        public EggSize egg = EggSize.MEDIUM;
+        public int incubation = 9000, curiosity = 40, playfulness = 30, strikeTick = 4, strikePause = 20, eggColor, eggSpots;
+        public Diet diet = Diet.HERBIVORE;
+        public Social social = Social.SOLITARY;
+        public Hunt hunt = Hunt.NONE;
+        public Activity activity = Activity.DIURNAL;
+        public Defense defense = Defense.STAND;
+        public float scale = 1.0F, shadow = 1.0F;
+        public boolean browser, warner;
+        @Nullable
+        public SourceType signature;
+
+        private NewDino(String id, Clade clade) {
+            this.id = id;
+            this.clade = clade;
+        }
+
+        /** Metres; eye = share of the height. */
+        NewDino size(double length, double height, double width, double eye, double hatchling) {
+            this.length = length;
+            this.height = height;
+            this.width = width;
+            this.eye = eye;
+            this.hatchling = hatchling;
+            return this;
+        }
+
+        /** Health = 20 x (mass / 70)^0.4, as for every other species; speed in m/s. */
+        NewDino body(double mass, double topSpeed, double damage) {
+            this.mass = mass;
+            this.topSpeed = topSpeed;
+            this.damage = damage;
+            this.health = Math.round(20.0D * Math.pow(mass / 70.0D, 0.4D));
+            return this;
+        }
+
+        NewDino armor(double armor) {
+            this.armor = armor;
+            return this;
+        }
+
+        NewDino egg(EggSize egg, int incubation, int color, int spots) {
+            this.egg = egg;
+            this.incubation = incubation;
+            this.eggColor = color;
+            this.eggSpots = spots;
+            return this;
+        }
+
+        NewDino life(Diet diet, Social social, Hunt hunt, Activity activity, int curiosity, int playfulness, Defense defense) {
+            this.diet = diet;
+            this.social = social;
+            this.hunt = hunt;
+            this.activity = activity;
+            this.curiosity = curiosity;
+            this.playfulness = playfulness;
+            this.defense = defense;
+            return this;
+        }
+
+        /** Tick at which the attack animation lands (anim.py prints it) and the wait until the next one. */
+        NewDino strike(int tick, int pause) {
+            this.strikeTick = tick;
+            this.strikePause = pause;
+            return this;
+        }
+
+        NewDino render(float scale, float shadow) {
+            this.scale = scale;
+            this.shadow = shadow;
+            return this;
+        }
+
+        /** The material its DNA is three times as likely to come from. */
+        NewDino famousFor(SourceType signature) {
+            this.signature = signature;
+            return this;
+        }
+
+        NewDino browses() {
+            this.browser = true;
+            return this;
+        }
+
+        NewDino warns() {
+            this.warner = true;
+            return this;
+        }
+    }
+}

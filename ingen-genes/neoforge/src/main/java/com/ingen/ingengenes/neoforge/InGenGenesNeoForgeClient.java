@@ -119,6 +119,7 @@ public final class InGenGenesNeoForgeClient {
         for (var dino : ModRegistries.DINOS_2_0_19) {
             event.registerEntityRenderer(dino.get(), DinoEntityRenderer.<BaseDinoEntity>of(dino.getId().getPath()));
         }
+        ModRegistries.NEW_DINOS.forEach((id, type) -> event.registerEntityRenderer(type.get(), DinoEntityRenderer.<BaseDinoEntity>of(id)));
         ModRegistries.GENE_ANIMALS.forEach((animal, type) -> event.registerEntityRenderer(type.get(),
                 DinoEntityRenderer.<com.ingen.ingengenes.entity.GeneAnimalEntity>of(animal.id)));
         // 2.0.68: machines, storage and incubators

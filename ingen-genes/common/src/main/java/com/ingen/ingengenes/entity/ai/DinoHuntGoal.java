@@ -2,6 +2,7 @@ package com.ingen.ingengenes.entity.ai;
 
 import com.ingen.ingengenes.entity.BaseDinoEntity;
 import com.ingen.ingengenes.entity.DinoSpecies;
+import com.ingen.ingengenes.entity.NewDinos;
 import com.ingen.ingengenes.entity.anim.DinoAnimations;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
@@ -37,6 +38,8 @@ public class DinoHuntGoal extends Goal {
 
     /** 2.0.61: when the jaws close in the attack animation of each species (gen_theropods61.py, gen_herbivores62.py and gen_light63.py print it). */
     private static int biteTicks(String species) {
+        NewDinos.NewDino d = NewDinos.get(species);
+        if (d != null) return d.strikeTick;
         return switch (species) {
             case "brachiosaurus", "diplodocus" -> 10;
             case "tyrannosaurus", "allosaurus", "spinosaurus", "stegosaurus", "ankylosaurus" -> 8;
@@ -49,6 +52,8 @@ public class DinoHuntGoal extends Goal {
 
     /** 2.0.62: a tail swing or a stamp takes longer than a bite; the next one waits until it is over. */
     private static int pause(String species) {
+        NewDinos.NewDino d = NewDinos.get(species);
+        if (d != null) return d.strikePause;
         return switch (species) {
             case "brachiosaurus", "diplodocus" -> 28;
             case "stegosaurus", "ankylosaurus" -> 24;
