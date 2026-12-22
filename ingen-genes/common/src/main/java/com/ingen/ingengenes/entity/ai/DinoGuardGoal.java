@@ -83,7 +83,7 @@ public class DinoGuardGoal extends Goal {
     public void tick() {
         ticks++;
         dino.getLookControl().setLookAt(threat, 30.0F, 30.0F);
-        double reach = (dino.getBbWidth() + threat.getBbWidth()) * 0.5D + 4.0D;
+        double reach = (dino.getBbWidth() + threat.getBbWidth()) * 0.5D + (com.ingen.ingengenes.entity.NewDinos.charges(dino.speciesId()) ? 7.0D : 4.0D); // room for the run-up
         if (dino.distanceToSqr(threat) < reach * reach && ticks > 20) {
             dino.setDinoAction(DinoAnimations.ACT_NONE);
             dino.setTarget(threat);

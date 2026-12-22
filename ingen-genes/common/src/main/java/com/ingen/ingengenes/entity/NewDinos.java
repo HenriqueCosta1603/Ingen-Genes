@@ -44,6 +44,17 @@ public final class NewDinos {
                 .famousFor(SourceType.BONE)
                 .slashes()
                 .render(1.0F, 1.6F);
+        dino("styracosaurus", Clade.ORNITHISCHIAN)
+                .size(5.3, 1.9, 1.7, 0.70, 0.5)
+                .body(2400, 7.6, 13)
+                .armor(4)
+                .egg(EggSize.MEDIUM, 10000, 0x7A4A2A, 0x2E8FA6)
+                .life(Diet.HERBIVORE, Social.HERD, Hunt.NONE, Activity.DIURNAL, 30, 40, Defense.STAND)
+                .strike(6, 20)
+                .famousFor(SourceType.BONE)
+                .warns()
+                .charges()
+                .render(0.8F, 1.1F);
         // </new dinos>
     }
 
@@ -81,6 +92,12 @@ public final class NewDinos {
         return d != null && d.slasher;
     }
 
+    /** Rakes the ground, then runs at its enemy with the head down (DinoChargeGoal); its "stalk" animation is that gallop. */
+    public static boolean charges(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.charger;
+    }
+
     private static NewDino dino(String id, Clade clade) {
         NewDino d = new NewDino(id, clade);
         ALL.put(id, d);
@@ -99,7 +116,7 @@ public final class NewDinos {
         public Activity activity = Activity.DIURNAL;
         public Defense defense = Defense.STAND;
         public float scale = 1.0F, shadow = 1.0F;
-        public boolean browser, warner, slasher;
+        public boolean browser, warner, slasher, charger;
         @Nullable
         public SourceType signature;
 
@@ -177,6 +194,11 @@ public final class NewDinos {
 
         NewDino slashes() {
             this.slasher = true;
+            return this;
+        }
+
+        NewDino charges() {
+            this.charger = true;
             return this;
         }
 

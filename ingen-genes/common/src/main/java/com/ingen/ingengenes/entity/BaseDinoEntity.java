@@ -286,6 +286,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
             });
         }
         safeGoals.add(new DinoFleeGoal(this));
+        if (NewDinos.charges(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoChargeGoal(this));
         if (!flyer && (!flees || temp.hunts())) {
             safeGoals.add(new DinoHuntGoal(this));
         }
