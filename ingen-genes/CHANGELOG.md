@@ -1,5 +1,16 @@
 # Changelog — InGen Genes
 
+## [2.0.67] — Todas as criaturas refeitas (MC 1.21.1)
+
+- **As 28 criaturas foram refeitas do zero:** modelo, texturas e todas as animações. São os 20 dinossauros que andam, o Pteranodon, o Dimorphodon e os 6 animais vivos.
+- **Estilo Minecraft de verdade:** poucos blocos grandes e bem marcados, virados para dar postura, com pintura em pixels grandes. Cada espécie tem os detalhes que a identificam.
+- **Raças e sexos:** as raças mudam o desenho da pele, e não só a cor. Machos e fêmeas são diferentes.
+- **Animais vivos com raças reais:** a lagartixa é a tokay na floresta e a lagartixa-leopardo no deserto. A tartaruga-gigante tem o casco redondo nas praias e o casco em sela na savana.
+- **Animações dos animais vivos:** parado, andando, correndo, atacando e dormindo foram refeitas. As pernas agora acompanham a velocidade real, como nos dinossauros.
+- **Coruja e lagartixa** andam e fogem mais devagar, num passo que as pernas curtas conseguem acompanhar.
+- Vida, dano e fome não mudaram.
+- Versão **2.0.67** em todos os arquivos e no `dev.bat`.
+
 ## [2.0.66] — T. rex novo (MC 1.21.1)
 
 - **Tyrannosaurus rex refeito**, no nível do Deinonychus e do Velociraptor: cabeça funda e larga atrás com focinho que afina em degraus, músculo da mandíbula, sobrancelhas com chifrinhos, narina e dentes separados de tamanhos diferentes.

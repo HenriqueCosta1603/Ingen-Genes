@@ -114,16 +114,19 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
     protected void registerGoals() {
         GeneAnimal a = kind();
         List<Goal> goals = new ArrayList<>();
+        // 2.0.67: the two smallest animals move at a pace their short legs can follow (the feet slid before)
+        double pace = a == GeneAnimal.GECKO ? 0.37D : a == GeneAnimal.OWL ? 0.55D : 1.0D;
+        double flee = a == GeneAnimal.GECKO ? 0.85D : a == GeneAnimal.OWL ? 1.1D : 1.6D;
         goals.add(new FloatGoal(this));
         if (a.skittish || a.damage <= 0) {
-            goals.add(new PanicGoal(this, 1.6D));
+            goals.add(new PanicGoal(this, flee));
         } else {
             goals.add(new MeleeAttackGoal(this, 1.4D, false));
         }
-        goals.add(new BreedGoal(this, 1.0D));
-        goals.add(new TemptGoal(this, 1.1D, Ingredient.of(food()), false));
-        goals.add(new FollowParentGoal(this, 1.1D));
-        goals.add(new WaterAvoidingRandomStrollGoal(this, 1.0D));
+        goals.add(new BreedGoal(this, pace));
+        goals.add(new TemptGoal(this, 1.1D * pace, Ingredient.of(food()), false));
+        goals.add(new FollowParentGoal(this, 1.1D * pace));
+        goals.add(new WaterAvoidingRandomStrollGoal(this, pace));
         goals.add(new LookAtPlayerGoal(this, Player.class, 6.0F));
         goals.add(new RandomLookAroundGoal(this));
         for (int i = 0; i < goals.size(); i++) {
@@ -205,6 +208,20 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
     @Override
     public float growth() {
         return this.isBaby() ? 0.0F : 1.0F;
+    }
+
+    /** 2.0.67: real ground speed in blocks per second, smoothed, so that the legs follow it (as in BaseDinoEntity). */
+    private float groundSpeed;
+
+    @Override
+    protected void updateWalkAnimation(float distance) {
+        super.updateWalkAnimation(distance);
+        this.groundSpeed += (distance * 20.0F - this.groundSpeed) * 0.4F;
+    }
+
+    @Override
+    public float groundSpeed() {
+        return this.groundSpeed;
     }
 
     @Override

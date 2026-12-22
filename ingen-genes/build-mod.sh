@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-echo "=== InGen Genes v2.0.66 :: Architectury Build (MC 1.21.1) ==="
+echo "=== InGen Genes v2.0.67 :: Architectury Build (MC 1.21.1) ==="
 echo "Assets (textures/models) are committed. To regenerate: python3 scripts/pipeline/build_all.py (needs Pillow + numpy)"
 
 if [ ! -f "gradle/wrapper/gradle-wrapper.jar" ]; then
@@ -16,8 +16,8 @@ chmod +x gradlew
 
 mkdir -p dist-curseforge
 rm -f dist-curseforge/ingen_genes-*.jar
-cp neoforge/build/libs/ingen_genes-neoforge-2.0.66.jar dist-curseforge/
-cp fabric/build/libs/ingen_genes-fabric-2.0.66.jar dist-curseforge/
+cp neoforge/build/libs/ingen_genes-neoforge-2.0.67.jar dist-curseforge/
+cp fabric/build/libs/ingen_genes-fabric-2.0.67.jar dist-curseforge/
 
 echo "Artifacts ready in dist-curseforge/:"
 ls -lh dist-curseforge/

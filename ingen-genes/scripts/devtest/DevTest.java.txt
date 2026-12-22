@@ -42,13 +42,49 @@ public class DevTest {
     public static void all(GameTestHelper h) {
         ServerLevel l = h.getLevel();
         l.setDayTime(3000);
-        for (int i = 0; i < 10; i++) duel(h, l, i, "ankylosaurus", 1, 0, "tyrannosaurus", 1);
-        for (int i = 10; i < 13; i++) duel(h, l, i, "triceratops", 1, 0, "tyrannosaurus", 1);
-        duel(h, l, 13, "ankylosaurus", 1, 0, "allosaurus", 1);
-        duel(h, l, 14, "stegosaurus", 1, 0, "tyrannosaurus", 1);
-        duel(h, l, 16, "tyrannosaurus", 1, 70, "parasaurolophus", 3);
-        duel(h, l, 17, "tyrannosaurus", 1, 70, "iguanodon", 1);
-        h.runAtTickTime(3400, h::succeed);
+        models();
+        String[] A = {"ostrich","crocodile","komodo_dragon","giant_tortoise","owl","gecko"};
+        for (int i = 0; i < A.length; i++) animal(h, l, 20 + i, A[i]);
+        String[] all = Arrays.copyOf(SP, 22); all[20] = "pteranodon"; all[21] = "dimorphodon";
+        for (int i = 0; i < 22; i++) alone(h, l, 30 + i, all[i]);
+        h.runAtTickTime(1500, h::succeed);
+    }
+
+    /** reads every model and animation file with GeckoLib's own reader and builds the model */
+    static void models() {
+        String[] ids = Arrays.copyOf(SP, 28); String[] x = {"pteranodon","dimorphodon","ostrich","crocodile","komodo_dragon","giant_tortoise","owl","gecko"};
+        System.arraycopy(x, 0, ids, 20, 8); int ok = 0;
+        for (String id : ids) try {
+            var gson = software.bernie.geckolib.loading.json.typeadapter.KeyFramesAdapter.GEO_GSON;
+            var m = gson.fromJson(read("geo/entity/" + id + ".geo.json"), software.bernie.geckolib.loading.json.raw.Model.class);
+            var g = software.bernie.geckolib.loading.object.BakedModelFactory.getForNamespace("ingen_genes").constructGeoModel(software.bernie.geckolib.loading.object.GeometryTree.fromModel(m));
+            var an = gson.fromJson(com.google.gson.JsonParser.parseString(read("animations/entity/" + id + ".animation.json")).getAsJsonObject().get("animations"), software.bernie.geckolib.loading.object.BakedAnimations.class);
+            int miss = 0; for (var a : an.animations().values()) for (var b : a.boneAnimations()) if (g.getBone(b.boneName()).isEmpty()) miss++;
+            p("model " + id + " clips " + an.animations().size() + " missing bones " + miss); if (miss == 0) ok++;
+        } catch (Throwable e) { p("model " + id + " FAILED " + e); }
+        p("models ok " + ok + "/28");
+    }
+
+    static String read(String f) throws Exception {
+        try (var in = com.ingen.ingengenes.InGenGenes.class.getResourceAsStream("/assets/ingen_genes/" + f)) { return new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8); }
+    }
+
+    /** walks, then is hurt and runs or fights back: real ground speed */
+    static void animal(GameTestHelper h, ServerLevel l, int n, String id) {
+        int x = 3000, z = 2000 + 60 * n; pad(l, x, z, 48, 48); List<GeneAnimalEntity> L = new ArrayList<>(); double[] top = {0, 0}, sum = {0, 0};
+        for (int i = 0; i < 4; i++) { GeneAnimalEntity a = (GeneAnimalEntity) BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.fromNamespaceAndPath("ingen_genes", id)).create(l);
+            a.moveTo(x + 18 + 4 * i, 100, z + 24, 0, 0); a.finalizeSpawn(l, l.getCurrentDifficultyAt(a.blockPosition()), MobSpawnType.COMMAND, null); a.setPersistenceRequired(); l.addFreshEntity(a); L.add(a); }
+        h.onEachTick(() -> { long t = h.getTick(); int k = t < 700 ? 0 : 1;
+            if (t >= 700 && t % 100 == 0) for (var a : L) if (a.isAlive()) a.hurt(l.damageSources().cactus(), .01F);
+            for (var a : L) { double v = a.getDeltaMovement().horizontalDistance() < .003 ? 0 : a.groundSpeed(); if (t > 60 && v > .12) { top[k] = Math.max(top[k], v); sum[k] += v; cnt.merge(id + k, 1, Integer::sum); } }
+            if (t == 1480) p(String.format(Locale.ROOT, "animal %s alive %d race %s walk mean %.2f max %.2f | after hurt mean %.2f max %.2f", id, L.stream().filter(LivingEntity::isAlive).count(), L.get(0).getVariant(), sum[0] / Math.max(1, cnt.getOrDefault(id + 0, 0)), top[0], sum[1] / Math.max(1, cnt.getOrDefault(id + 1, 0)), top[1])); });
+    }
+    static final Map<String, Integer> cnt = new HashMap<>();
+
+    static void alone(GameTestHelper h, ServerLevel l, int n, String id) {
+        int x = 3000, z = 2000 + 60 * n; pad(l, x, z, 48, 48); BaseDinoEntity d = dino(l, id, x + 24, z + 24, 45); double[] far = {0};
+        h.onEachTick(() -> { far[0] = Math.max(far[0], d.position().distanceTo(new net.minecraft.world.phys.Vec3(x + 24, 100, z + 24)));
+            if (h.getTick() == 1480) p(String.format(Locale.ROOT, "dino %s alive %b y %.1f moved %.1f", id, d.isAlive(), d.getY() - 100, far[0])); });
     }
 
     static List<BaseDinoEntity> pen(GameTestHelper h, ServerLevel l, int n, String name, float hunger, String body, String... who) {

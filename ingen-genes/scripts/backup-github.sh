@@ -18,7 +18,7 @@ tar -C "$SRC" --exclude=./.gradle --exclude=build --exclude=run --exclude=./dist
     --exclude=./docs/audit --exclude=./docs/boards --exclude=./docs/showcase -cf - . | tar -C "$REPO/ingen-genes" -xf -
 git add -A ingen-genes
 git -c user.name="Henrique Costa" -c user.email="214027610+HenriqueCosta1603@users.noreply.github.com" \
-    commit -q -m "InGen Genes $VERSION: ${1:-backup}" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>" || echo "nothing new to commit"
+    commit -q -m "InGen Genes $VERSION: ${1:-backup}" -m "Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>" || echo "nothing new to commit"
 git tag -f "v$VERSION" >/dev/null
 if [ "${NOPUSH:-}" = 1 ]; then echo "committed, not pushed"; exit 0; fi
 git push -q -u origin "$BRANCH"

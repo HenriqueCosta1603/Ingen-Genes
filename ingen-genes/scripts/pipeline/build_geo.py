@@ -28,30 +28,30 @@ PREV = ROOT / "docs" / "previews"
 VARIANTS = ("forest", "desert", "arctic")
 # 2.0.26: species owned by their own generator (Fossils and Archeology Revival style, s26/trex_far26.py):
 # build_geo keeps their scale / shadow / stretch and never overwrites their geo, textures or animations.
-FAR_OWNED = {"tyrannosaurus": (1.0587, 1.6, 1.07), "velociraptor": (0.3728, 0.55, 1.0),
-             "deinonychus": (0.4798, 0.8, 1.0), "gallimimus": (0.6735, 1.0, 1.1),
-             "dilophosaurus": (0.7084, 1.0, 1.15), "spinosaurus": (1.2174, 1.7, 1.1),
-             "triceratops": (1.2674, 1.6, 1.05), "brachiosaurus": (1.5084, 2.6, 1.0),
-             "stegosaurus": (1.1674, 1.6, 1.0),
-             "ankylosaurus": (1.1318, 1.7, 1.0),
+FAR_OWNED = {"tyrannosaurus": (1.0, 1.6, 1.0), "velociraptor": (0.335, 0.55, 1.0),
+             "deinonychus": (0.53, 0.8, 1.0), "gallimimus": (0.6735, 1.0, 1.0),
+             "dilophosaurus": (0.75, 1.0, 1.0), "spinosaurus": (1.1, 1.8, 1.0),
+             "triceratops": (1.0, 1.6, 1.0), "brachiosaurus": (1.3, 2.6, 1.0),
+             "stegosaurus": (1.0, 1.6, 1.0),
+             "ankylosaurus": (1.0, 1.7, 1.0),
              "pteranodon": (0.5557, 0.9, 1.0),
-             "carnotaurus": (1.0118, 1.4, 1.0),
-             "parasaurolophus": (1.193, 1.5, 1.0),
+             "carnotaurus": (1.0, 1.4, 1.0),
+             "parasaurolophus": (1.0, 1.5, 1.0),
              "pachycephalosaurus": (0.7265, 0.8, 1.0),
              "compsognathus": (0.2648, 0.3, 1.0),
              "microraptor": (0.2334, 0.3, 1.0),
-             "allosaurus": (1.0031, 1.3, 1.0),
-             "baryonyx": (0.991, 1.3, 1.0),
+             "allosaurus": (1.0, 1.3, 1.0),
+             "baryonyx": (1.0, 1.3, 1.0),
              "oviraptor": (0.411, 0.5, 1.0),
-             "iguanodon": (1.2461, 1.6, 1.0),
-             "diplodocus": (1.1944, 2.4, 1.0),
+             "iguanodon": (1.0, 1.6, 1.0),
+             "diplodocus": (1.2, 2.4, 1.0),
              "dimorphodon": (0.332, 0.35, 1.0),
              "ostrich": (0.6498, 0.6, 1.0),
              "crocodile": (0.5123, 0.8, 1.0),
              "komodo_dragon": (0.3325, 0.6, 1.0),
              "giant_tortoise": (0.5692, 0.6, 1.0),
-             "owl": (0.2854, 0.25, 1.0),
-             "gecko": (0.1882, 0.15, 1.0)}
+             "owl": (0.26, 0.25, 1.0),
+             "gecko": (0.163, 0.15, 1.0)}
 
 
 def _f(v):

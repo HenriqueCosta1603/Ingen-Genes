@@ -5,10 +5,12 @@ import json
 import math
 import re
 import sys
+import numpy as np
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent)]
+from model_dsl import Model
 from blender_audit import sample                      # noqa: E402
 ROOT = HERE.parent.parent.parent
 AS = ROOT / "common/src/main/resources/assets/ingen_genes"
@@ -16,6 +18,7 @@ J = ROOT / "common/src/main/java/com/ingen/ingengenes"
 defs = (J / "client/model/DinoRenderDefs.java").read_text(encoding="utf-8")
 num = lambda k, s: float(re.search(rf'{k}\.put\("{s}", ([\d.]+)F\)', defs)[1])      # noqa: E731
 species = re.findall(r'add\("(\w+)"', (J / "entity/DinoSpecies.java").read_text(encoding="utf-8"))
+species += [a for a in re.findall(r'^    [A-Z_]+\("(\w+)", DnaGenome', (J / "lab/GeneAnimal.java").read_text(encoding="utf-8"), re.M)]      # 2.0.67: living animals
 
 
 def measure(s, cyc):
@@ -26,23 +29,18 @@ def measure(s, cyc):
         return None
 
     def at(name, pt, t):
-        """side view: (forward, up) of a point given in rest-unrotated model space"""
+        """(forward, up) of a point given in rest-unrotated model space. 2.0.67: full 3D, because the elbows of sprawled reptiles stand out"""
         z, y = pt
-        n = name
+        p, n = np.array([B[name]["pivot"][0], -y, -z], float), name
         while n:
-            b = B[n]
-            a = b.get("rotation", [0, 0, 0])[0]
-            ch = an["bones"].get(n, {})
-            if "rotation" in ch:
-                a += sample(ch["rotation"], t)[0]
-            pz, py = -b["pivot"][2], b["pivot"][1]
-            a = math.radians(a)
-            dz, dy = z - pz, y - py
-            z, y = pz + dz * math.cos(a) + dy * math.sin(a), py - dz * math.sin(a) + dy * math.cos(a)
+            b, ch = B[n], an["bones"].get(n, {})
+            r = np.array(b.get("rotation", [0, 0, 0]), float) + (sample(ch["rotation"], t) if "rotation" in ch else 0)
+            o = np.array(b["pivot"], float) * (1, -1, 1)
+            p = o + Model._rot(*r) @ (p - o)
             if "position" in ch:
-                y += sample(ch["position"], t)[1]
+                p = p + np.array(sample(ch["position"], t), float) * (1, -1, 1)
             n = b.get("parent")
-        return z, y
+        return -p[2], -p[1]
     feet = [n for n in B if re.search(r"(toe|foot|paw)$" if "l_thigh" in B else r"(toe|foot|hand|paw)$", n) and not any(b.get("parent") == n and re.search(r"(toe|foot|hand|paw)$", b["name"]) for b in geo)]
     T = an["animation_length"]
     out = []
