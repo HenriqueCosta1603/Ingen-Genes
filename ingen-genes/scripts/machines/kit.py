@@ -30,6 +30,23 @@ RAMP = {
 }
 
 
+def ramp_of(hx):
+    """rampa de 7 tons a partir de uma cor (sombra fria, luz quente)."""
+    c = np.array(hexs(hx)[0], float)
+    out = []
+    for k in (.28, .45, .64, .82, 1.0):
+        out.append(tuple(c * k + np.array((6, 4, 16)) * (1 - k)))
+    for k in (.28, .55):
+        out.append(tuple(c + (np.array((255, 250, 225)) - c) * k))
+    return out
+
+
+def ramp(name):
+    if name not in RAMP:
+        RAMP[name] = ramp_of(name)
+    return RAMP[name]
+
+
 def value_noise(w, h, cell, rng):
     gw, gh = int(w / cell) + 3, int(h / cell) + 3
     g = rng.random((gh, gw))
@@ -48,7 +65,7 @@ class Tex:
 
     def __init__(self, w, h, ramp, rng, base=3.0, noise=1.0, cell=3.0):
         self.w, self.h, self.rng = w, h, rng
-        self.ramp = np.array(RAMP[ramp], float)
+        self.ramp = np.array(globals()["ramp"](ramp), float)
         self.L = base + (value_noise(w, h, cell, rng) - .5) * 2 * noise
         self.rgb = None
         self.a = np.full((h, w), 255, np.uint8)
@@ -84,12 +101,38 @@ class Tex:
 
     def mix(self, x, y, ramp, lvl, k=1.0):
         if 0 <= x < self.w and 0 <= y < self.h:
-            c = np.array(RAMP[ramp][int(np.clip(round(lvl), 0, 6))], float)
+            c = np.array(globals()["ramp"](ramp)[int(np.clip(round(lvl), 0, 6))], float)
             self.rgb[y, x] = self.rgb[y, x] * (1 - k) + c * k
 
 
 def paint(mat, w, h, face, rng):
     R = rng
+    if ":" in mat:
+        kind, hx = mat.split(":")
+        if kind == "c":  # metal pintado
+            t = Tex(w, h, hx, R, 3.6 if face != "d" else 2.0, .7, 4).edges(1.4, 1.4)
+            if face in "fbrl":
+                t.L -= np.linspace(0, .7, h)[:, None]
+            t.bake()
+            n = value_noise(w, h, 2.2, R)
+            if min(w, h) > 4:
+                yy, xx = np.mgrid[0:h, 0:w]
+                e = np.minimum(np.minimum(xx, w - 1 - xx), np.minimum(yy, h - 1 - yy))
+                for y, x in zip(*np.where((n > .84) & (e == 0))):
+                    t.mix(x, y, "steel", 4)
+            return t
+        if kind == "m":  # materia fosca (papel, tecido, planta, areia)
+            return Tex(w, h, hx, R, 3.8 if face != "d" else 2.4, .9, 1.6).edges(.6, .9).bake()
+        if kind in ("liq", "lit"):
+            t = Tex(w, h, hx, R, 4.1, .9, 2.4)
+            if kind == "liq" and face in "fbrl":
+                t.L[0, :] += 1.4
+                t.L -= np.linspace(0, 1.2, h)[:, None]
+            t.bake()
+            k = .75 if kind == "lit" else .3
+            t.g[..., :3] = np.clip(t.rgb * k, 0, 255)
+            t.g[..., 3] = 255
+            return t
     if mat == "none":
         t = Tex(w, h, "iron", R).bake()
         t.a[:] = 0
@@ -163,7 +206,7 @@ def paint(mat, w, h, face, rng):
     if mat == "glass":
         t = Tex(w, h, "steel", R, 5, .3, 4).bake()
         t.rgb[:] = (196, 226, 220)
-        t.a[:] = 38
+        t.a[:] = 58
         t.a[0, :] = t.a[-1, :] = 120
         t.a[:, 0] = t.a[:, -1] = 110
         for y in range(1, h - 1):
@@ -175,7 +218,8 @@ def paint(mat, w, h, face, rng):
 
 
 class Model:
-    def __init__(self, id, seed=7):
+    def __init__(self, id, seed=7, L=4.0, size=(1, 1)):
+        self.L, self.size, self.emits = L, size, []
         self.id, self.bones, self.cubes, self.anims = id, [], [], {}
         self.rng = np.random.default_rng(seed)
 
@@ -198,6 +242,64 @@ class Model:
             e = .02 * k
             self.box(bone, (c[0] - r, c[1] - s, z0 + e), (c[0] + r, c[1] + s, z1 - e if z1 - z0 > .2 else z1 + e), mat,
                      rot=(0, 0, a), pivot=(c[0], c[1], (z0 + z1) / 2), art=art if k == 2 * n - 1 else None)
+
+    # --- formas prontas ---------------------------------------------------------------------------
+    def cyl(self, bone, x, z, r, y0, y1, mat, n=2, faces=None, art=None, skip=""):
+        """cilindro de eixo y (octogono)."""
+        s = r * math.tan(math.pi / (4 * n))
+        for k in range(2 * n):
+            e = .015 * k
+            self.box(bone, (x - r, y0 + e, z - s), (x + r, y1 - e, z + s), mat, rot=(0, k * 90 / n, 0), pivot=(x, y0, z),
+                     faces=faces, art=art if k == 0 else None, skip="fb" + skip if n == 2 else skip)
+
+    def ring(self, bone, x, z, r, y0, y1, th, mat, n=8, only=None, skip=""):
+        """parede em anel (oca) de n lados, r = raio de fora."""
+        s = r * math.tan(math.pi / n) + .02
+        for k in range(n):
+            if only and k not in only:
+                continue
+            self.box(bone, (x - s, y0, z + r - th), (x + s, y1 - .01 * (k % 2), z + r), mat, rot=(0, k * 360 / n, 0), pivot=(x, y0, z), skip=skip)
+
+    def glass(self, bone, x, z, r, y0, y1, n=8):
+        self.ring(bone, x, z, r, y0, y1, .1, "glass", n, skip="tdblr")
+
+    def tube(self, bone, a, b, th, mat):
+        d = [q - p for p, q in zip(a, b)]
+        L = math.sqrt(sum(v * v for v in d))
+        rx, rz = math.asin(d[2] / L), math.atan2(-d[0], d[1])
+        self.box(bone, (a[0] - th / 2, a[1] - th * .25, a[2] - th / 2), (a[0] + th / 2, a[1] + L + th * .25, a[2] + th / 2), mat,
+                 rot=(math.degrees(rx), 0, math.degrees(rz)), pivot=a)
+
+    def pipe(self, bone, pts, th, mat):
+        for a, b in zip(pts, pts[1:]):
+            self.tube(bone, a, b, th, mat)
+
+    def helix(self, bone, x, z, r, y0, y1, turns=1.0, step=1.7, back="bone", pairs=True, th=1.2):
+        """dupla helice vertical com degraus nas cores das 4 bases."""
+        n = int((y1 - y0) / step)
+        for k in range(n + 1):
+            y, a = y0 + k * step, 360 * turns * k / n
+            c = [("lit:5fd068", "lit:e8574a"), ("lit:4f9df0", "lit:f0b840")][(k * 7 // 3) % 2][:: 1 if (k * 5 // 2) % 2 else -1]
+            self.box(bone, (x - r - th / 2, y - step * .56, z - th / 2), (x - r + th / 2, y + step * .56, z + th / 2), back, rot=(0, a, 0), pivot=(x, y, z))
+            self.box(bone, (x + r - th / 2, y - step * .56, z - th / 2), (x + r + th / 2, y + step * .56, z + th / 2), back, rot=(0, a, 0), pivot=(x, y, z))
+            if pairs:
+                self.box(bone, (x - r + th / 2, y - .35, z - .35), (x, y + .35, z + .35), c[0], rot=(0, a, 0), pivot=(x, y, z), skip="lr")
+                self.box(bone, (x, y - .35, z - .35), (x + r - th / 2, y + .35, z + .35), c[1], rot=(0, a, 0), pivot=(x, y, z), skip="lr")
+
+    # --- animacao: 'work' repete enquanto a maquina trabalha; 'proc' segue o progresso (0 a 1) da receita -----
+    def work(self, bone, ch, fn):
+        self._ch("work", bone, ch, [fn(self.L * k / 80) for k in range(81)])
+
+    def proc(self, bone, ch, fn):
+        self._ch("proc", bone, ch, [fn(k / 60) for k in range(61)])
+
+    def _ch(self, an, bone, ch, vals):
+        assert bone in {b["name"] for b in self.bones}, bone
+        self.anims.setdefault(an, []).append(dict(bone=bone, ch=ch, v=[[round(float(x), 3) for x in v] for v in vals]))
+
+    def emit(self, pos, vel, colors, size=.7, spread=.6, n=6, rate=1.2, p0=0., p1=1., grow=0., alpha=1.):
+        """particulas da previa (no jogo viram particulas de verdade)."""
+        self.emits.append(dict(pos=pos, vel=vel, colors=colors, size=size, spread=spread, n=n, rate=rate, p0=p0, p1=p1, grow=grow, alpha=alpha))
 
     def save(self, out):
         faces = []
@@ -236,7 +338,42 @@ class Model:
             self.cubes[ci]["uv"][f] = [x, y, w, h]
         Image.fromarray(A).save(f"{out}/{self.id}.png")
         Image.fromarray(G).save(f"{out}/{self.id}_glow.png")
-        js = dict(id=self.id, size=S, bones=self.bones, anims=self.anims,
+        js = dict(id=self.id, size=S, L=self.L, blocks=self.size, emits=self.emits, bones=self.bones, anims=self.anims,
                   cubes=[{k: c[k] for k in ("bone", "frm", "to", "rot", "pivot", "uv")} | dict(glass=c["mat"] == "glass") for c in self.cubes])
         json.dump(js, open(f"{out}/{self.id}.json", "w"))
         print(self.id, len(self.cubes), "cubos", len(self.bones), "ossos, textura", S)
+
+
+# --- decalques de uso comum ---------------------------------------------------------------------------
+def rivets(step=4, inset=1):
+    def f(t):
+        for x in range(inset, t.w - inset, step):
+            for y in (inset, t.h - 1 - inset):
+                t.mix(x, y, "steel", 6)
+                if y + 1 < t.h:
+                    t.mix(x, y + 1, "iron", 1, .55)
+    return f
+
+
+def pattern(rows, pal, x0=0, y0=0, glow=""):
+    """desenho pixel a pixel: rows = linhas de letras, pal = {letra: hex}; letras em `glow` brilham."""
+    def f(t):
+        for j, r in enumerate(rows):
+            for i, ch in enumerate(r):
+                if ch in pal:
+                    t.px(x0 + i, y0 + j, pal[ch], ch in glow)
+    return f
+
+
+def both(*fs):
+    return lambda t: [f(t) for f in fs]
+
+
+def clamp(x, a=0., b=1.):
+    return max(a, min(b, x))
+
+
+def ramp01(p, a, b):
+    """0 antes de a, 1 depois de b, suave no meio."""
+    k = clamp((p - a) / (b - a))
+    return k * k * (3 - 2 * k)

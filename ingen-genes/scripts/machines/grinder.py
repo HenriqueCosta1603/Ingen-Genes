@@ -2,7 +2,7 @@
 import math, sys
 from kit import *
 
-m = Model("fossil_grinder", 11)
+m = Model("fossil_grinder", 11, 4.0, (2, 2))
 B = m.box
 m.bone("root", (0, 0, 0))
 m.bone("body", (-6, 4, 0), "root")            # treme
@@ -17,16 +17,6 @@ m.bone("lever", (15.2, 15, 1), "root")
 m.bone("cap", (13, 31, -5), "root")
 m.bone("powder", (-6.5, 3.2, 3), "root")
 m.bone("lamp", (3, 20, 0), "root")
-
-
-def rivets(step=4, inset=1):
-    def f(t):
-        for x in range(inset, t.w - inset, step):
-            for y in (inset, t.h - 1 - inset):
-                t.mix(x, y, "steel", 6)
-                if y + 1 < t.h:
-                    t.mix(x, y + 1, "iron", 1, .55)
-    return f
 
 
 # --- estrado de madeira e ferro -----------------------------------------------------------------
@@ -182,7 +172,27 @@ B("lever", (15.5, 7.3, 4.5), (16.5, 8.7, 5.9), "steel")
 B("lever", (15.8, 8, 4.8), (16.5, 13.5, 5.6), "steel")
 B("lever", (15.4, 13, 4.3), (16.9, 15.4, 6.1), "red")
 
-# --- animacoes: funcao do tempo escrita como expressao simples lida pela previa e pelo exportador ----------
-m.anims = {"working": dict(length=4.0)}
+# --- animacoes ----------------------------------------------------------------------------------------
+sin = math.sin
+TAU = 2 * math.pi
+f = lambda n, t: sin(TAU * n * t / 4)      # n voltas exatas no ciclo de 4 s
+m.work("roller_l", "rot", lambda t: (0, 0, -180 * t))
+m.work("roller_r", "rot", lambda t: (0, 0, 180 * t))
+m.work("flywheel", "rot", lambda t: (0, 0, -180 * t))
+m.work("pulley", "rot", lambda t: (0, 0, -450 * t))
+for b, sg in (("belt_l_lugs", 1), ("belt_r_lugs", -1)):
+    m.work(b, "pos", lambda t, sg=sg: (0, sg * ((t * 10.5) % 2.1), 0))
+m.work("body", "pos", lambda t: (f(30, t) * .12, abs(f(12.5, t)) * .1, 0))
+m.work("hopper", "rot", lambda t: (0, 0, f(26, t) * .6))
+m.work("needle", "rot", lambda t: (0, 0, -45 + f(14, t) * 6))
+m.work("cap", "rot", lambda t: (0, 0, abs(f(9, t)) * 38))
+m.work("lever", "rot", lambda t: (40, 0, 0))
+m.proc("fossil", "pos", lambda p: (0, (1 - p / .07) * 7 if p < .07 else -ramp01(p, .07, .8) * 11, 0))
+m.proc("fossil", "rot", lambda p: (sin(p * 60) * 5, 0, sin(p * 76) * 7))
+m.proc("fossil", "scale", lambda p: (1 - .45 * p,) * 3 if p < .8 else (0, 0, 0))
+m.proc("powder", "scale", lambda p: (1, max(.04, ramp01(p, .2, .9)), 1))
+m.emit((-6.5, 8.6, 3), (0, -4, 0), ["ece0c4", "c6b391"], .55, 1.4, 9, 2.2, .15, .92)
+m.emit((-6.5, 19, 1), (0, -8, 0), ["88837a", "dccbaa", "5e5a54"], .7, 2.4, 7, 1.6, .1, .85)
+m.emit((13.4, 29.5, -5.4), (0, 9, 0), ["4b4a50"], 1.2, 1.2, 5, .8, 0, 1, 1.8, .5)
 if __name__ == "__main__":
     m.save(sys.argv[1])
