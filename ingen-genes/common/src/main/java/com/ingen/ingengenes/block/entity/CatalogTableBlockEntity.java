@@ -54,14 +54,7 @@ public class CatalogTableBlockEntity extends LabMachineBlockEntity {
     /** Simple animation while working: dust from the brush and a few enchant glyphs over the notes. */
     @Override
     protected void whileWorking(ServerLevel level) {
-        double x = worldPosition.getX() + 0.5;
-        double y = worldPosition.getY() + 1.05;
-        double z = worldPosition.getZ() + 0.5;
-        if (progress % 6 == 0) {
-            level.sendParticles(ParticleTypes.ENCHANT, x, y + 0.3, z, 3, 0.25, 0.15, 0.25, 0.4);
-        }
         if (progress % 20 == 0) {
-            level.sendParticles(ParticleTypes.WHITE_ASH, x, y, z, 4, 0.2, 0.02, 0.2, 0.01);
             level.playSound(null, worldPosition, items.get(SLOT_TOOL).is(Items.BRUSH)
                     ? SoundEvents.BRUSH_GRAVEL : SoundEvents.SPYGLASS_USE, SoundSource.BLOCKS, 0.6f, 1.0f);
         }

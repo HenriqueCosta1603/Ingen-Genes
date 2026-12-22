@@ -14,7 +14,17 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import com.ingen.ingengenes.client.DinoEggColors;
 import com.ingen.ingengenes.client.gui.IncubatorScreen;
-import com.ingen.ingengenes.client.renderer.IncubatorRenderer;
+import com.ingen.ingengenes.client.machine.MachineClient;
+import com.ingen.ingengenes.client.machine.MachineItemRenderer;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
+import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import com.ingen.ingengenes.registry.IncubationRegistries;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 
@@ -53,6 +63,29 @@ public final class InGenGenesNeoForgeClient {
     }
 
     /** 2.0.12: egg shell / speckle colours by species. */
+    /** 2.0.68: machine items show the machine itself. */
+    @SubscribeEvent
+    public static void registerItemRenderers(RegisterClientExtensionsEvent event) {
+        event.registerItem(new IClientItemExtensions() {
+            private BlockEntityWithoutLevelRenderer renderer;
+
+            @Override
+            public BlockEntityWithoutLevelRenderer getCustomRenderer() {
+                if (renderer == null) {
+                    Minecraft mc = Minecraft.getInstance();
+                    renderer = new BlockEntityWithoutLevelRenderer(mc.getBlockEntityRenderDispatcher(), mc.getEntityModels()) {
+                        @Override
+                        public void renderByItem(ItemStack stack, ItemDisplayContext mode, PoseStack pose, MultiBufferSource buffers,
+                                                 int light, int overlay) {
+                            MachineItemRenderer.render(stack, pose, buffers, light, overlay);
+                        }
+                    };
+                }
+                return renderer;
+            }
+        }, MachineItemRenderer.items().toArray(new Item[0]));
+    }
+
     @SubscribeEvent
     public static void registerItemColors(RegisterColorHandlersEvent.Item event) {
         event.register(DinoEggColors::color, IncubationRegistries.DINO_EGG_SMALL.get(),
@@ -88,7 +121,8 @@ public final class InGenGenesNeoForgeClient {
         }
         ModRegistries.GENE_ANIMALS.forEach((animal, type) -> event.registerEntityRenderer(type.get(),
                 DinoEntityRenderer.<com.ingen.ingengenes.entity.GeneAnimalEntity>of(animal.id)));
-        event.registerBlockEntityRenderer(IncubationRegistries.INCUBATOR_BE.get(), IncubatorRenderer::new);
+        // 2.0.68: machines, storage and incubators
+        MachineClient.registerRenderers(event::registerBlockEntityRenderer);
         // 2.0.23: toys
         event.registerBlockEntityRenderer(com.ingen.ingengenes.toy.ToyRegistries.HANGING_LOG_BE.get(),
                 com.ingen.ingengenes.client.renderer.HangingLogRenderer::new);

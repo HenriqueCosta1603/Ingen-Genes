@@ -8,6 +8,8 @@ import com.ingen.ingengenes.genetics.DinoEggData;
 import com.ingen.ingengenes.item.DinoEggItem;
 import com.ingen.ingengenes.menu.IncubatorMenu;
 import com.ingen.ingengenes.registry.IncubationRegistries;
+import com.ingen.ingengenes.block.machine.MachineAnim;
+import com.ingen.ingengenes.block.machine.MachineEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -43,7 +45,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * temperature, at half speed within 3 °C, and not at all further away. Like crocodiles and turtles, the sex of
  * the hatchling depends on the average temperature: warmer means more males.
  */
-public class IncubatorBlockEntity extends BaseContainerBlockEntity {
+public class IncubatorBlockEntity extends BaseContainerBlockEntity implements MachineEntity {
     public static final int SLOTS = 3;
     public static final int DATA_COUNT = 8;
     public static final int MIN_TEMP = 200;
@@ -82,6 +84,25 @@ public class IncubatorBlockEntity extends BaseContainerBlockEntity {
 
     public IncubatorBlockEntity(BlockPos pos, BlockState state) {
         super(IncubationRegistries.INCUBATOR_BE.get(), pos, state);
+    }
+
+    // ------------------------------------------------------------------ 2.0.68: body and animation
+    private final MachineAnim anim = new MachineAnim();
+
+    @Override
+    public MachineAnim machineAnim() {
+        return anim;
+    }
+
+    @Override
+    public boolean machineWorking() {
+        return getBlockState().getValue(IncubatorBlock.LIT);
+    }
+
+    /** The egg closest to hatching. */
+    @Override
+    public float machineProgress(float partialTick) {
+        return Math.max(progressOf(0), Math.max(progressOf(1), progressOf(2)));
     }
 
     public DinoSpecies.EggSize size() {
@@ -139,11 +160,6 @@ public class IncubatorBlockEntity extends BaseContainerBlockEntity {
         }
         if (state.getValue(IncubatorBlock.LIT) != working) {
             level.setBlock(pos, state.setValue(IncubatorBlock.LIT, working), Block.UPDATE_ALL);
-            BlockPos up = pos.above();
-            BlockState upper = level.getBlockState(up);
-            if (upper.getBlock() instanceof IncubatorBlock) {
-                level.setBlock(up, upper.setValue(IncubatorBlock.LIT, working), Block.UPDATE_ALL);
-            }
         }
         if (changed || (working && server.getGameTime() % 40 == 0)) {
             be.setChangedAndSync();

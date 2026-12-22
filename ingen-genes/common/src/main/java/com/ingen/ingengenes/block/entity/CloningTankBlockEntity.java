@@ -42,14 +42,6 @@ public class CloningTankBlockEntity extends LabMachineBlockEntity {
     }
 
     @Override
-    protected void whileWorking(ServerLevel level) {
-        if (progress % 20 == 0) {
-            level.sendParticles(ParticleTypes.BUBBLE_COLUMN_UP, worldPosition.getX() + 0.5D, worldPosition.getY() + 0.6D,
-                    worldPosition.getZ() + 0.5D, 6, 0.2D, 0.2D, 0.2D, 0.05D);
-        }
-    }
-
-    @Override
     protected void process(ServerLevel level, RandomSource random) {
         SampleData data = LabSampling.get(items.get(0));
         if (data == null) return;

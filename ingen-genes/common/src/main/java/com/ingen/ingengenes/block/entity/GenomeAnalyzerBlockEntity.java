@@ -11,7 +11,6 @@ import com.ingen.ingengenes.registry.GeneLabRegistries;
 import com.ingen.ingengenes.registry.LabRegistries;
 import com.ingen.ingengenes.registry.ModRegistries;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -34,14 +33,6 @@ public class GenomeAnalyzerBlockEntity extends LabMachineBlockEntity {
     @Override
     protected boolean canProcess() {
         return items.get(2).isEmpty() && items.get(0).is(LabMachine.ANALYZABLE);
-    }
-
-    @Override
-    protected void whileWorking(ServerLevel level) {
-        if (progress % 10 == 0) {
-            level.sendParticles(ParticleTypes.ELECTRIC_SPARK, worldPosition.getX() + 0.5D, worldPosition.getY() + 1.02D,
-                    worldPosition.getZ() + 0.5D, 2, 0.25D, 0.02D, 0.25D, 0.02D);
-        }
     }
 
     @Override

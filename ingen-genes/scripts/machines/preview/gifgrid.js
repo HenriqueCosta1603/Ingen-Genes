@@ -1,0 +1,4 @@
+// node gifgrid.js pasta W H colunas quadros '[[id,yaw,pitch,dist,tx,ty,tz],...]'
+const {chromium}=require('playwright');const fs=require('fs');(async()=>{const[,,out,W,H,C,N,v]=process.argv;const L=JSON.parse(v);fs.mkdirSync(out,{recursive:true});const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+let i=0;const job=async()=>{const g=await b.newPage();while(i<L.length){const j=i++,[id,...r]=L[j];await g.goto(`http://localhost:8123/view.html?id=${id}&ref=0`);await g.waitForFunction('window.ready');for(let k=0;k<N;k++){const u=await g.evaluate(([r,p,W,H])=>{shot(p,...r,W,H,1);return document.getElementById('c').toDataURL('image/jpeg',.95)},[r,k/N,+W,+H]);fs.writeFileSync(`${out}/${j}_${String(k).padStart(3,'0')}.jpg`,Buffer.from(u.split(',')[1],'base64'))}}};
+await Promise.all([job(),job(),job()]);await b.close()})()

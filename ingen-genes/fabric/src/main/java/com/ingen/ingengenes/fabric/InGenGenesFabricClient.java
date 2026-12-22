@@ -10,12 +10,12 @@ import com.ingen.ingengenes.registry.ModRegistries;
 import net.fabricmc.api.ClientModInitializer;
 import com.ingen.ingengenes.client.DinoEggColors;
 import com.ingen.ingengenes.client.gui.IncubatorScreen;
-import com.ingen.ingengenes.client.renderer.IncubatorRenderer;
+import com.ingen.ingengenes.client.machine.MachineClient;
+import com.ingen.ingengenes.client.machine.MachineItemRenderer;
 import com.ingen.ingengenes.registry.IncubationRegistries;
 import dev.architectury.registry.client.rendering.BlockEntityRendererRegistry;
-import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
+import net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
-import net.minecraft.client.renderer.RenderType;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 
 public final class InGenGenesFabricClient implements ClientModInitializer {
@@ -71,14 +71,17 @@ public final class InGenGenesFabricClient implements ClientModInitializer {
         MenuRegistry.registerScreenFactory(IncubationRegistries.INCUBATOR_SMALL_MENU.get(), IncubatorScreen::new);
         MenuRegistry.registerScreenFactory(IncubationRegistries.INCUBATOR_MEDIUM_MENU.get(), IncubatorScreen::new);
         MenuRegistry.registerScreenFactory(IncubationRegistries.INCUBATOR_LARGE_MENU.get(), IncubatorScreen::new);
-        BlockEntityRendererRegistry.register(IncubationRegistries.INCUBATOR_BE.get(), IncubatorRenderer::new);
+        // 2.0.68: machines, storage and incubators (block and item)
+        MachineClient.registerRenderers(BlockEntityRendererRegistry::register);
+        for (var item : MachineItemRenderer.items()) {
+            BuiltinItemRendererRegistry.INSTANCE.register(item, (stack, mode, pose, buffers, light, overlay) ->
+                    MachineItemRenderer.render(stack, pose, buffers, light, overlay));
+        }
         // 2.0.23: toys
         BlockEntityRendererRegistry.register(com.ingen.ingengenes.toy.ToyRegistries.HANGING_LOG_BE.get(),
                 com.ingen.ingengenes.client.renderer.HangingLogRenderer::new);
         EntityRendererRegistry.register(com.ingen.ingengenes.toy.ToyRegistries.TOY_BALL_ENTITY.get(),
                 ctx -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(ctx, 1.6F, false));
-        BlockRenderLayerMap.INSTANCE.putBlocks(RenderType.cutout(), IncubationRegistries.INCUBATOR_SMALL.get(),
-                IncubationRegistries.INCUBATOR_MEDIUM.get(), IncubationRegistries.INCUBATOR_LARGE.get());
         ColorProviderRegistry.ITEM.register(DinoEggColors::color, IncubationRegistries.DINO_EGG_SMALL.get(),
                 IncubationRegistries.DINO_EGG_MEDIUM.get(), IncubationRegistries.DINO_EGG_LARGE.get());
         ColorProviderRegistry.ITEM.register(com.ingen.ingengenes.item.AnimalSampleItem::fillColor, LabRegistries.ANIMAL_SAMPLE.get(),

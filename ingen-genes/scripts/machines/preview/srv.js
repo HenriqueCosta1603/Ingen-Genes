@@ -1,0 +1,1 @@
+const h=require('http'),f=require('fs'),p=require('path');h.createServer((q,r)=>{const u=decodeURIComponent(q.url.split('?')[0]);f.readFile(p.join('/tmp/w',u),(e,d)=>{if(e){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':u.endsWith('js')?'text/javascript':u.endsWith('html')?'text/html':u.endsWith('json')?'application/json':'image/png'});r.end(d)})}).listen(8123)

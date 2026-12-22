@@ -1,5 +1,18 @@
 # Changelog — InGen Genes
 
+## [2.0.68] — Máquinas novas (MC 1.21.1)
+
+- **As 23 máquinas, depósitos e incubadoras foram refeitas em 3D**, cada uma com a forma do que faz: o Britador tem moega e rolos dentados, a Câmara de Mutação tem porta de cofre, o Tanque de Clonagem mostra o embrião crescendo.
+- **Tamanho de verdade:** muitas ocupam mais de um bloco, até 3 × 2 (Compositor de Híbridos) e 2 × 3 (Tanque de Clonagem). Se não couber para a direita, a máquina tenta encaixar para a esquerda. Se faltar espaço, o jogo avisa quanto precisa.
+- **Animações ligadas à receita:** as peças se mexem enquanto a máquina trabalha e o resultado aparece nela. A geladeira e o arquivo abrem quando você olha dentro.
+- **Uso sem abrir a tela:** clique com o item na mão para colocar, e com a mão vazia na saída para pegar o resultado. Clicar no resto abre a tela de sempre. Um aviso diz o que ainda falta.
+- **Incubadoras mostram os ovos que estão dentro**, na cor da espécie, e eles balançam perto de nascer.
+- **Funis funcionam em qualquer bloco da máquina.**
+- **Mundos antigos:** as máquinas já colocadas continuam lá, com tudo dentro. Elas crescem sozinhas quando há espaço livre. Sem espaço, ficam em miniatura no mesmo bloco e funcionam igual. Extratores antigos ficam virados para o norte.
+- **Ícones do inventário** mostram a própria máquina.
+- Receitas, tempos e resultados não mudaram.
+- Versão **2.0.68** em todos os arquivos e no `dev.bat`.
+
 ## [2.0.67] — Todas as criaturas refeitas (MC 1.21.1)
 
 - **As 28 criaturas foram refeitas do zero:** modelo, texturas e todas as animações. São os 20 dinossauros que andam, o Pteranodon, o Dimorphodon e os 6 animais vivos.

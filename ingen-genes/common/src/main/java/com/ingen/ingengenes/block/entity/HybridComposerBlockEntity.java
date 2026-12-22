@@ -49,14 +49,6 @@ public class HybridComposerBlockEntity extends LabMachineBlockEntity {
     }
 
     @Override
-    protected void whileWorking(ServerLevel level) {
-        if (progress % 12 == 0) {
-            level.sendParticles(ParticleTypes.WITCH, worldPosition.getX() + 0.5D, worldPosition.getY() + 1.05D,
-                    worldPosition.getZ() + 0.5D, 3, 0.2D, 0.05D, 0.2D, 0.01D);
-        }
-    }
-
-    @Override
     protected void process(ServerLevel level, RandomSource random) {
         SampleData a = complete(items.get(0));
         SampleData b = complete(items.get(1));

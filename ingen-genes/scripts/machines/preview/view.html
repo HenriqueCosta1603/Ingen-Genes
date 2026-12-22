@@ -1,0 +1,46 @@
+<body style="margin:0;background:#222"><canvas id=c></canvas><script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script>
+<script type=module>
+import * as T from 'three';
+const Q=new URLSearchParams(location.search);const id=Q.get('id');
+const J=await(await fetch('/out/'+id+'.json')).json();
+const load=u=>new Promise(r=>new T.TextureLoader().load(u,t=>{t.magFilter=T.NearestFilter;t.minFilter=T.NearestFilter;t.generateMipmaps=false;t.colorSpace=T.SRGBColorSpace;r(t)}));
+const tex=await load('/out/'+id+'.png'),glow=await load('/out/'+id+'_glow.png');
+const R=new T.WebGLRenderer({canvas:document.getElementById('c'),antialias:true,preserveDrawingBuffer:true});
+R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+const S=new T.Scene();S.background=new T.Color('#2a2c30');
+const mat=new T.MeshLambertMaterial({map:tex,alphaTest:.5,side:T.DoubleSide,emissiveMap:glow,emissive:0xffffff,emissiveIntensity:1});
+const gl=new T.MeshLambertMaterial({map:tex,transparent:true,depthWrite:false,alphaTest:.02});
+const B={};
+for(const b of J.bones){const g=new T.Group();g.rotation.order='ZYX';B[b.name]={g,b};}
+for(const b of J.bones){const o=B[b.name],p=b.parent?B[b.parent]:null;const pp=p?p.b.pivot:[0,0,0];
+ o.p0=b.pivot.map((v,i)=>v-pp[i]);o.r0=b.rot.map(T.MathUtils.degToRad);o.g.position.set(...o.p0);o.g.rotation.set(...o.r0);(p?p.g:S).add(o.g);}
+const order=['r','l','t','d','f','b'];
+for(const c of J.cubes){const s=c.to.map((v,i)=>v-c.frm[i]);const g=new T.BoxGeometry(...s);const uv=g.attributes.uv,n=[];
+ order.forEach((f,i)=>{const u=c.uv[f];if(!u)return;n.push(...[0,2,1,2,3,1].map(k=>k+i*4));
+  for(let k=0;k<4;k++){const x=uv.getX(i*4+k),y=uv.getY(i*4+k);uv.setXY(i*4+k,(u[0]+.02+x*(u[2]-.04))/J.size,1-(u[1]+.02+(1-y)*(u[3]-.04))/J.size)}});
+ g.setIndex(n);const isG=c.glass;const M=new T.Mesh(g,isG?gl:mat);M.castShadow=!isG;M.receiveShadow=true;
+ const h=new T.Group();h.rotation.order='ZYX';const bp=B[c.bone].b.pivot;h.position.set(...c.pivot.map((v,i)=>v-bp[i]));h.rotation.set(...c.rot.map(T.MathUtils.degToRad));
+ M.position.set(...c.frm.map((v,i)=>(v+c.to[i])/2-c.pivot[i]));if(isG)M.renderOrder=5;h.add(M);B[c.bone].g.add(h);}
+// chao de tabuas/pedra 16px
+function px(w,h,f){const k=document.createElement('canvas');k.width=w;k.height=h;const x=k.getContext('2d');for(let j=0;j<h;j++)for(let i=0;i<w;i++){x.fillStyle=f(i,j);x.fillRect(i,j,1,1)}const t=new T.CanvasTexture(k);t.magFilter=t.minFilter=T.NearestFilter;t.generateMipmaps=false;t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=T.SRGBColorSpace;return t}
+let sd=3;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+const ft=px(16,16,(i,j)=>{const e=i%8==0||j%8==0;const v=(e?48:74)+rnd()*14|0;return`rgb(${v},${v+1},${v+6})`});ft.repeat.set(12,12);
+const fl=new T.Mesh(new T.PlaneGeometry(192,192),new T.MeshLambertMaterial({map:ft}));fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;S.add(fl);
+if(Q.get('ref')!=='0'){ // boneco de 1,8 bloco para escala
+ const pm=new T.MeshLambertMaterial({color:0x6f7f93});const add=(x,y,w,h,d)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),pm);m.position.set(x,y,0);m.castShadow=true;P.add(m)};
+ const P=new T.Group();const k=28.8/32;add(0,28,8,8,8);add(0,18,8,12,4);add(-6,18,4,12,4);add(6,18,4,12,4);add(-2,6,3.9,12,4);add(2,6,3.9,12,4);P.scale.setScalar(k);P.position.set(+(Q.get('px')||30),0,-2);P.rotation.y=-.5;S.add(P)}
+S.add(new T.HemisphereLight(0xdfe8ff,0x6a5a48,1.7));
+const sun=new T.DirectionalLight(0xfff0d8,2.6);sun.position.set(-30,60,50);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-50,right:50,top:50,bottom:-50,near:1,far:200});sun.shadow.bias=-.0008;sun.shadow.normalBias=.15;S.add(sun);
+const cam=new T.PerspectiveCamera(30,1,1,600);
+const lp=(v,x)=>{const n=v.length-1,f=Math.min(n-1e-6,Math.max(0,x*n)),i=Math.floor(f),k=f-i;return v[i].map((a,j)=>a+(v[i+1][j]-a)*k)};
+function pose(t,B,T,P){const p=(t%J.L)/J.L;for(const an of ['work','proc'])for(const c of (J.anims[an]||[])){const o=B[c.bone].g,v=an==='work'?c.v[Math.floor(p*(c.v.length-1)+.001)]:lp(c.v,p);
+ if(c.ch==='pos')o.position.add(new T.Vector3(...v));else if(c.ch==='rot'){o.rotation.x+=v[0]*Math.PI/180;o.rotation.y+=v[1]*Math.PI/180;o.rotation.z+=v[2]*Math.PI/180}else{o.scale.set(...v);o.visible=v[1]>.001}}
+ for(const e of J.emits){if(p<e.p0||p>e.p1)continue;for(let i=0;i<e.n;i++){const a=(t*Math.round(e.rate*J.L)/J.L+i/e.n)%1,s=e.size*(1+e.grow*a);const m=new T.Mesh(new T.BoxGeometry(s,s,s),new T.MeshLambertMaterial({color:'#'+e.colors[i%e.colors.length],transparent:e.alpha<1,opacity:e.alpha*(e.alpha<1?1-a:1)}));
+  m.position.set(e.pos[0]+Math.sin(i*2.4)*e.spread+e.vel[0]*a,e.pos[1]+e.vel[1]*a,e.pos[2]+Math.cos(i*3.7)*e.spread+e.vel[2]*a);P.add(m)}}}
+const parts=new T.Group();S.add(parts);
+window.shot=(t,yaw,pitch,dist,tx,ty,tz,w,h,dpr=1)=>{R.setPixelRatio(dpr);R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();
+ for(const k in B){const o=B[k];o.g.position.set(...o.p0);o.g.rotation.set(...o.r0);o.g.scale.set(1,1,1);o.g.visible=true}
+ parts.clear();if(t!==null)pose(t*J.L,B,T,parts);
+ const y=yaw*Math.PI/180,p=pitch*Math.PI/180;cam.position.set(tx+dist*Math.sin(y)*Math.cos(p),ty+dist*Math.sin(p),tz+dist*Math.cos(y)*Math.cos(p));cam.lookAt(tx,ty,tz);R.render(S,cam)};
+window.ready=1;
+</script>

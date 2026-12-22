@@ -3,7 +3,6 @@ package com.ingen.ingengenes.block.entity;
 import com.ingen.ingengenes.menu.LabMachine;
 import com.ingen.ingengenes.registry.GeneLabRegistries;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
@@ -30,14 +29,6 @@ public class NucleotideSynthesizerBlockEntity extends LabMachineBlockEntity {
     protected boolean canProcess() {
         ItemStack result = result();
         return !result.isEmpty() && items.get(1).is(com.ingen.ingengenes.registry.LabRegistries.EMPTY_VIAL.get()) && fits(3, result);
-    }
-
-    @Override
-    protected void whileWorking(ServerLevel level) {
-        if (progress % 16 == 0) {
-            level.sendParticles(ParticleTypes.BUBBLE_POP, worldPosition.getX() + 0.5D, worldPosition.getY() + 1.02D,
-                    worldPosition.getZ() + 0.5D, 3, 0.2D, 0.02D, 0.2D, 0.01D);
-        }
     }
 
     @Override

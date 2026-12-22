@@ -8,7 +8,6 @@ import com.ingen.ingengenes.menu.LabMachine;
 import com.ingen.ingengenes.registry.GeneLabRegistries;
 import com.ingen.ingengenes.registry.LabRegistries;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
@@ -61,14 +60,6 @@ public class RaceGeneratorBlockEntity extends LabMachineBlockEntity {
     @Override
     protected boolean canProcess() {
         return items.get(5).isEmpty() && result(items.get(0), extra) != null && hasFlasks(cost());
-    }
-
-    @Override
-    protected void whileWorking(ServerLevel level) {
-        if (progress % 15 == 0) {
-            level.sendParticles(ParticleTypes.COMPOSTER, worldPosition.getX() + 0.5D, worldPosition.getY() + 1.05D,
-                    worldPosition.getZ() + 0.5D, 3, 0.2D, 0.05D, 0.2D, 0.0D);
-        }
     }
 
     @Override

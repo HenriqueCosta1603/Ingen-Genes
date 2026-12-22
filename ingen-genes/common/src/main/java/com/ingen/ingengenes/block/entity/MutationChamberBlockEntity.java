@@ -8,7 +8,6 @@ import com.ingen.ingengenes.menu.LabMachine;
 import com.ingen.ingengenes.registry.GeneLabRegistries;
 import com.ingen.ingengenes.registry.LabRegistries;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -61,14 +60,6 @@ public class MutationChamberBlockEntity extends LabMachineBlockEntity {
     protected boolean canProcess() {
         return items.get(3).isEmpty() && HybridComposerBlockEntity.complete(items.get(0)) != null
                 && items.get(1).is(LabMachine.RADIATION);
-    }
-
-    @Override
-    protected void whileWorking(ServerLevel level) {
-        if (progress % 8 == 0) {
-            level.sendParticles(ParticleTypes.GLOW, worldPosition.getX() + 0.5D, worldPosition.getY() + 1.05D,
-                    worldPosition.getZ() + 0.5D, 2, 0.25D, 0.05D, 0.25D, 0.02D);
-        }
     }
 
     @Override
