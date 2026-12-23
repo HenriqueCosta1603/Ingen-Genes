@@ -286,6 +286,17 @@ public final class NewDinos {
                 .slashes()
                 .hoists()
                 .render(1.0F, 1.6F);
+        dino("kosmoceratops", Clade.ORNITHISCHIAN)
+                .size(4.5, 1.6, 1.55, 0.70, 0.5)
+                .body(1200, 7.0, 9)
+                .armor(4)
+                .egg(EggSize.MEDIUM, 9500, 0x7E3E22, 0x2F8C86)
+                .life(Diet.HERBIVORE, Social.HERD, Hunt.NONE, Activity.DIURNAL, 30, 30, Defense.STAND)
+                .strike(6, 20)
+                .famousFor(SourceType.BONE)
+                .warns()
+                .locks()
+                .render(0.74F, 1.0F);
         // </new dinos>
     }
 
@@ -321,6 +332,12 @@ public final class NewDinos {
     public static boolean slashes(String id) {
         NewDino d = ALL.get(id);
         return d != null && d.slasher;
+    }
+
+    /** Locks horns with rivals and shoves; a hunter that comes from the front is caught by the head as well (DinoLockGoal). */
+    public static boolean locks(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.locker;
     }
 
     /** Lifts light prey in its jaws, shakes it and throws it, heavier prey together with its partner (DinoHoist). */
@@ -511,7 +528,7 @@ public final class NewDinos {
         public Activity activity = Activity.DIURNAL;
         public Defense defense = Defense.STAND;
         public float scale = 1.0F, shadow = 1.0F;
-        public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, boomer, answerer, hunkerer, ferner, stasher, clamper, basker, loomer, angler, puller, dredger, ringer, thief, treader, flaunter, hider, driver, percher, hoister;
+        public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, boomer, answerer, hunkerer, ferner, stasher, clamper, basker, loomer, angler, puller, dredger, ringer, thief, treader, flaunter, hider, driver, percher, hoister, locker;
         public double smallest = 1.0D, largest = 1.0D;
         @Nullable
         public SourceType signature;
@@ -590,6 +607,11 @@ public final class NewDinos {
 
         NewDino slashes() {
             this.slasher = true;
+            return this;
+        }
+
+        NewDino locks() {
+            this.locker = true;
             return this;
         }
 

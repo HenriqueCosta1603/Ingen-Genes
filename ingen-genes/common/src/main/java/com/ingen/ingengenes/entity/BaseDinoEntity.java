@@ -304,6 +304,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (NewDinos.steals(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoStealGoal(this)); // before fleeing: it keeps its nerve beside a feeding hunter
         if (NewDinos.perches(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoPerchGoal(this)); // before fleeing: a tree is safer than running
         safeGoals.add(new DinoFleeGoal(this));
+        if (NewDinos.locks(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoLockGoal(this)); // before the plain blow of DinoHuntGoal
         if (NewDinos.charges(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoChargeGoal(this));
         if (NewDinos.bristles(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoBristleGoal(this));
         if (NewDinos.hunkers(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoHunkerGoal(this));
@@ -331,7 +332,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (NewDinos.mows(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoMowGoal(this));
         safeGoals.add(new DinoEatGoal(this));
         safeGoals.add(new DinoDrinkGoal(this));
-        if (!NewDinos.flaunts(speciesId())) safeGoals.add(new DinoDisputeGoal(this)); // those that flaunt settle it without a blow
+        if (!NewDinos.flaunts(speciesId()) && !NewDinos.locks(speciesId())) safeGoals.add(new DinoDisputeGoal(this)); // those that flaunt or wrestle have their own way
         safeGoals.add(new DinoPlayGoal(this));
         safeGoals.add(new DinoCuriosityGoal(this));
         safeGoals.add(new DinoHerdGoal(this));
@@ -985,10 +986,13 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     /** Its beak is locked on an enemy (DinoClampGoal). */
     public boolean bitesOn() { return dinoAction() == DinoAnimations.ACT_PIN && NewDinos.clamps(speciesId()); }
 
+    /** Head to head with a rival or a hunter (DinoLockGoal). */
+    public boolean locksHorns() { return dinoAction() == DinoAnimations.ACT_LOCK || dinoAction() == DinoAnimations.ACT_LOCKB; }
+
     /** The weight on top, or the enemy in its beak, keeps it where it is. */
     @Override
     public void knockback(double strength, double x, double z) {
-        if (!isHeld() && !bitesOn() && !hunkered() && !lifting()) super.knockback(strength, x, z);
+        if (!isHeld() && !bitesOn() && !hunkered() && !lifting() && !locksHorns()) super.knockback(strength, x, z);
     }
 
     /** Warmth of the sun in the hump (DinoBaskGoal), in ticks until it is gone. */
@@ -1263,7 +1267,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     public boolean hurt(DamageSource source, float amount) {
         if (!this.level().isClientSide) {
             setDinoSleeping(false);
-            if (!isHeld() && !bitesOn() && !hunkered() && !lifting()) setDinoAction(DinoAnimations.ACT_NONE);
+            if (!isHeld() && !bitesOn() && !hunkered() && !lifting() && !locksHorns()) setDinoAction(DinoAnimations.ACT_NONE);
         }
         LivingEntity onSpines = biterOnSpines(source);
         if (hunkered() && source.getEntity() != null && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_ARMOR)) amount *= 0.35F; // nothing but plates to bite on
