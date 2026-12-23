@@ -74,6 +74,18 @@ public final class NewDinos {
                 .famousFor(SourceType.BONE)
                 .pounces()
                 .render(0.76F, 0.9F);
+        dino("kentrosaurus", Clade.ORNITHISCHIAN)
+                .size(4.5, 1.9, 1.4, 0.55, 0.45)
+                .body(1100, 5.5, 14)
+                .armor(4)
+                .egg(EggSize.MEDIUM, 9500, 0x8A4A26, 0xE8DCC0)
+                .life(Diet.HERBIVORE, Social.HERD, Hunt.NONE, Activity.DIURNAL, 30, 25, Defense.STAND)
+                .strike(7, 22)
+                .famousFor(SourceType.BONE)
+                .browses()
+                .warns()
+                .sweeps()
+                .render(0.62F, 1.0F);
         // </new dinos>
     }
 
@@ -129,6 +141,12 @@ public final class NewDinos {
         return d != null && d.pouncer;
     }
 
+    /** Turns its rump on the enemy and sweeps its spiked tail over everything behind it (DinoSweepGoal). */
+    public static boolean sweeps(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.sweeper;
+    }
+
     private static NewDino dino(String id, Clade clade) {
         NewDino d = new NewDino(id, clade);
         ALL.put(id, d);
@@ -147,7 +165,7 @@ public final class NewDinos {
         public Activity activity = Activity.DIURNAL;
         public Defense defense = Defense.STAND;
         public float scale = 1.0F, shadow = 1.0F;
-        public boolean browser, warner, slasher, charger, bristler, pouncer;
+        public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper;
         @Nullable
         public SourceType signature;
 
@@ -235,6 +253,11 @@ public final class NewDinos {
 
         NewDino pounces() {
             this.pouncer = true;
+            return this;
+        }
+
+        NewDino sweeps() {
+            this.sweeper = true;
             return this;
         }
 

@@ -288,6 +288,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         safeGoals.add(new DinoFleeGoal(this));
         if (NewDinos.charges(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoChargeGoal(this));
         if (NewDinos.bristles(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoBristleGoal(this));
+        if (NewDinos.sweeps(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoSweepGoal(this));
         if (!flyer && (!flees || temp.hunts())) {
             safeGoals.add(new DinoHuntGoal(this));
         }
@@ -1113,6 +1114,19 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
             alertGroup(source.getEntity());
         }
         return hurt;
+    }
+
+    /**
+     * An animal that turns on the spot to threaten somebody. The game only turns the body of a standing mob after its head,
+     * so on the screen the body stayed up to 75 degrees behind the real one: here it follows the real one.
+     */
+    @Override
+    protected float tickHeadTurn(float yaw, float distance) {
+        if (this.level().isClientSide && (dinoAction() == DinoAnimations.ACT_DISPLAY || NewDinos.sweeps(speciesId())) && !isDinoSleeping()) {
+            this.yBodyRot = Mth.approachDegrees(this.yBodyRot, this.getYRot(), 15.0F);
+            return distance;
+        }
+        return super.tickHeadTurn(yaw, distance);
     }
 
     // ------------------------------------------------------------------ spines (NewDinos.bristles)

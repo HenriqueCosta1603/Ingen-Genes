@@ -72,12 +72,16 @@ public class DinoWarnGoal extends Goal {
         ticks++;
         if (visitor == null) return;
         dino.getNavigation().stop();
+        dino.setDinoAction(DinoAnimations.ACT_DISPLAY);
+        if (NewDinos.sweeps(dino.speciesId())) { // its weapon is at the other end
+            DinoSweepGoal.turnBack(dino, visitor.position(), 6.0F);
+            return;
+        }
         dino.getLookControl().setLookAt(visitor, 30.0F, 30.0F);
         Vec3 to = visitor.position().subtract(dino.position());
         float yaw = (float) (Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90.0F;
         dino.setYRot(Mth.approachDegrees(dino.getYRot(), yaw, 6.0F));
         dino.yBodyRot = dino.getYRot();
-        dino.setDinoAction(DinoAnimations.ACT_DISPLAY);
     }
 
     @Override
