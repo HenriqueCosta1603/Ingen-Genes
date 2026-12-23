@@ -238,6 +238,15 @@ public final class NewDinos {
                 .famousFor(SourceType.SKIN_FEATHER)
                 .drives()
                 .render(1.0F, 1.1F);
+        dino("nigersaurus", Clade.SAUROPOD)
+                .size(9.3, 2.3, 1.4, 0.80, 0.6)
+                .body(2500, 6.2, 10)
+                .egg(EggSize.MEDIUM, 12500, 0xB4663A, 0xEAD9B4)
+                .life(Diet.HERBIVORE, Social.HERD, Hunt.NONE, Activity.DIURNAL, 30, 25, Defense.FLEE)
+                .strike(10, 28)
+                .famousFor(SourceType.TOOTH)
+                .mows(3.7)
+                .render(0.8F, 1.3F);
         // </new dinos>
     }
 
@@ -383,6 +392,18 @@ public final class NewDinos {
         return d != null && d.driver;
     }
 
+    /** Grazes in straight lanes with the mouth swinging at the ground, side by side with its herd (DinoMowGoal); its "stalk" animation is that walk. */
+    public static boolean mows(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.mouthAhead > 0.0D;
+    }
+
+    /** Metres from the middle of a grown one to its mouth when it mows. */
+    public static double mouthAhead(String id) {
+        NewDino d = ALL.get(id);
+        return d == null ? 0.0D : d.mouthAhead;
+    }
+
     /** Pulls branches down with its hands; some of the leaves fall for the others (DinoPullGoal). */
     public static boolean pulls(String id) {
         NewDino d = ALL.get(id);
@@ -412,7 +433,7 @@ public final class NewDinos {
     public static final class NewDino {
         public final String id;
         public final Clade clade;
-        public double length, height, width, eye, hatchling, neckAhead, neckUp, neckReach, topSpeed, health, damage, mass, armor;
+        public double length, height, width, eye, hatchling, neckAhead, neckUp, neckReach, mouthAhead, topSpeed, health, damage, mass, armor;
         public EggSize egg = EggSize.MEDIUM;
         public int incubation = 9000, curiosity = 40, playfulness = 30, strikeTick = 4, strikePause = 20, eggColor, eggSpots;
         public Diet diet = Diet.HERBIVORE;
@@ -539,6 +560,11 @@ public final class NewDinos {
             this.neckAhead = ahead;
             this.neckUp = up;
             this.neckReach = reach;
+            return this;
+        }
+
+        NewDino mows(double mouthAhead) {
+            this.mouthAhead = mouthAhead;
             return this;
         }
 

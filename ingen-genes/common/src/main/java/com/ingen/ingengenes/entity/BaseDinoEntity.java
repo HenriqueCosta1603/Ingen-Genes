@@ -323,6 +323,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (NewDinos.angles(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoAngleGoal(this));
         if (NewDinos.pulls(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoPullGoal(this));
         if (NewDinos.dredges(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoDredgeGoal(this));
+        if (NewDinos.mows(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoMowGoal(this));
         safeGoals.add(new DinoEatGoal(this));
         safeGoals.add(new DinoDrinkGoal(this));
         if (!NewDinos.flaunts(speciesId())) safeGoals.add(new DinoDisputeGoal(this)); // those that flaunt settle it without a blow
@@ -888,6 +889,15 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     private int awedUntil;
     private int concealedUntil;
 
+    /** The strip of the meadow it is grazing (DinoMowGoal). */
+    @org.jetbrains.annotations.Nullable
+    private com.ingen.ingengenes.entity.ai.DinoMowGoal.Lane lane;
+
+    @org.jetbrains.annotations.Nullable
+    public com.ingen.ingengenes.entity.ai.DinoMowGoal.Lane lane() { return lane; }
+
+    public void setLane(@org.jetbrains.annotations.Nullable com.ingen.ingengenes.entity.ai.DinoMowGoal.Lane lane) { this.lane = lane; }
+
     /** The family hunt it takes part in (DinoDriveGoal). */
     @org.jetbrains.annotations.Nullable
     private com.ingen.ingengenes.entity.ai.DinoDriveGoal.Plan drive;
@@ -899,7 +909,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
 
     /** Crouched, or keeping its distance on purpose: goes unnoticed most of the time. */
     public boolean sneaks() {
-        return dinoAction() == com.ingen.ingengenes.entity.anim.DinoAnimations.ACT_STALK || drive != null && drive.against(getTarget()) && drive.secret();
+        return dinoAction() == com.ingen.ingengenes.entity.anim.DinoAnimations.ACT_STALK && !NewDinos.mows(speciesId()) || drive != null && drive.against(getTarget()) && drive.secret();
     }
 
 
