@@ -37,6 +37,7 @@ def lids(mk):
         elif n in ("idle", "rest", "alert"):
             for t in ((.11, .37, .40, .71, .93) if T * .03 > .23 else (.11, .37, .71, .93)): k.update({f"{T * t - .10:.3f}": [0, 0, 0], f"{T * t:.3f}": SHUT, f"{T * t + .12:.3f}": [0, 0, 0]})
             k = dict(sorted(k.items(), key=lambda e: float(e[0])))
+        elif n in getattr(M, "LIDS", {}): k = {"0": [0, 0, 0], **{f"{T * t:.3f}": SHUT if shut else [0, 0, 0] for t, shut in M.LIDS[n]}}        # shut on purpose, e.g. while it strikes
         X = getattr(M, "SHUTX", 0)
         for s in "lr":
             sg = 1 if LX[s] > 0 else -1; hit = lambda v: 1 if n in ("sleep", "dead") or v is SHUT else 0

@@ -133,6 +133,17 @@ public final class NewDinos {
                 .famousFor(SourceType.BONE)
                 .basks()
                 .render(0.76F, 0.85F);
+        dino("euoplocephalus", Clade.ORNITHISCHIAN)
+                .size(5.4, 1.65, 1.6, 0.50, 0.45)
+                .body(2000, 5.5, 13)
+                .armor(15)
+                .egg(EggSize.MEDIUM, 10000, 0x55604A, 0xE0D2A8)
+                .life(Diet.HERBIVORE, Social.SOLITARY, Hunt.NONE, Activity.DIURNAL, 25, 15, Defense.STAND)
+                .strike(8, 26)
+                .famousFor(SourceType.BONE)
+                .warns()
+                .clubs()
+                .render(0.76F, 1.3F);
         // </new dinos>
     }
 
@@ -194,6 +205,12 @@ public final class NewDinos {
         return d != null && d.sweeper;
     }
 
+    /** Its tail ends in a club: the same stand as sweeps(), but the blow is blunt and low and breaks a leg instead of cutting (DinoSweepGoal). */
+    public static boolean clubs(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.clubber;
+    }
+
     /** Sounds the alarm through its crest when it sees a hunter, for all plant eaters around (DinoBoomGoal). */
     public static boolean booms(String id) {
         NewDino d = ALL.get(id);
@@ -242,7 +259,7 @@ public final class NewDinos {
         public Activity activity = Activity.DIURNAL;
         public Defense defense = Defense.STAND;
         public float scale = 1.0F, shadow = 1.0F;
-        public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper, boomer, stasher, clamper, basker;
+        public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, boomer, stasher, clamper, basker;
         @Nullable
         public SourceType signature;
 
@@ -335,6 +352,12 @@ public final class NewDinos {
 
         NewDino sweeps() {
             this.sweeper = true;
+            return this;
+        }
+
+        NewDino clubs() {
+            this.sweeper = true;
+            this.clubber = true;
             return this;
         }
 

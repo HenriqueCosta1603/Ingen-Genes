@@ -10,6 +10,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -25,6 +26,8 @@ import java.util.EnumSet;
  * the weight rests on the hind legs, so it turns quickly on the spot). It does not chase anybody: it keeps its rump to
  * the enemy and sweeps the tail from side to side. The blow hits every enemy behind it, not only the first one. Its head
  * and neck have no such weapon: whoever gets round to the front is safe until it has turned.
+ * With a club at the end (Euoplocephalus, NewDinos.clubs) the blow comes in low, at the shins: no wound, but a grown one
+ * breaks a leg (Arbour 2009: large clubs could break bone, small ones could not), and a hunter with a broken leg gives up.
  */
 public class DinoSweepGoal extends Goal {
     /** Degrees per tick: a running player gets round it, a walking one does not. */
@@ -32,6 +35,10 @@ public class DinoSweepGoal extends Goal {
     private static final double GIVE_UP = 14.0D;
     /** Half of the arc of the tail. */
     private static final float ARC = 90.0F;
+    /** The club breaks the leg of whoever weighs up to so many times as much as its owner. */
+    private static final double BREAKS = 2.0D;
+    private static final float GROWN = 0.9F;
+    private static final int LIMP = 200;
 
     private final BaseDinoEntity dino;
     @Nullable
@@ -163,7 +170,9 @@ public class DinoSweepGoal extends Goal {
                 e -> e != dino && e.isAlive() && e.getType() != dino.getType() && !e.isSpectator())) {
             if (!foe(e) || !inReach(e, 0.2D) || !behind(e, ARC)) continue;
             if (!dino.doHurtTarget(e)) continue;
-            if (e.isAlive() && BleedingEffect.canBleed(e)) {
+            if (NewDinos.clubs(dino.speciesId())) {
+                if (e.isAlive()) breakLeg(e);
+            } else if (e.isAlive() && BleedingEffect.canBleed(e)) {
                 e.addEffect(new MobEffectInstance(BuiltInRegistries.MOB_EFFECT.wrapAsHolder(ModRegistries.BLEEDING.get()), 160, 0), dino);
             }
             double push = 1.1D * (1.0D - e.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));
@@ -172,5 +181,13 @@ public class DinoSweepGoal extends Goal {
             e.push(to.x, 0.1D, to.z);
             e.hurtMarked = true;
         }
+    }
+
+    /** Limps for ten seconds; a hunter of its size leaves it alone. */
+    private void breakLeg(LivingEntity e) {
+        if (dino.growth() < GROWN || e instanceof BaseDinoEntity o && o.bodyMass() > dino.bodyMass() * BREAKS) return;
+        e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, LIMP, 1), dino);
+        dino.playSound(SoundEvents.BONE_BLOCK_BREAK, 1.2F, 0.6F);
+        if (e instanceof BaseDinoEntity hunter) hunter.expel(dino.position(), LIMP);
     }
 }
