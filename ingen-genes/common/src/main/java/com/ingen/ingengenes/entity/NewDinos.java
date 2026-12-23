@@ -247,6 +247,15 @@ public final class NewDinos {
                 .famousFor(SourceType.TOOTH)
                 .mows(3.7)
                 .render(0.8F, 1.3F);
+        dino("lambeosaurus", Clade.ORNITHISCHIAN)
+                .size(7.0, 2.4, 1.5, 0.85, 0.7)
+                .body(2900, 9.2, 7)
+                .egg(EggSize.LARGE, 11500, 0x7A4630, 0xE6D2AE)
+                .life(Diet.HERBIVORE, Social.HERD, Hunt.NONE, Activity.DIURNAL, 55, 45, Defense.FLEE)
+                .strike(7, 26)
+                .famousFor(SourceType.BONE)
+                .answers()
+                .render(0.8F, 1.2F);
         // </new dinos>
     }
 
@@ -318,6 +327,12 @@ public final class NewDinos {
     public static boolean booms(String id) {
         NewDino d = ALL.get(id);
         return d != null && d.boomer;
+    }
+
+    /** Calls for its herd when it is lost, is answered, and comes to a goat horn (DinoAnswerGoal). */
+    public static boolean answers(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.answerer;
     }
 
     /** Drags its kill backwards to a hidden place before it eats (DinoStashGoal). */
@@ -442,7 +457,7 @@ public final class NewDinos {
         public Activity activity = Activity.DIURNAL;
         public Defense defense = Defense.STAND;
         public float scale = 1.0F, shadow = 1.0F;
-        public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, boomer, stasher, clamper, basker, loomer, angler, puller, dredger, ringer, thief, treader, flaunter, hider, driver;
+        public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, boomer, answerer, stasher, clamper, basker, loomer, angler, puller, dredger, ringer, thief, treader, flaunter, hider, driver;
         public double smallest = 1.0D, largest = 1.0D;
         @Nullable
         public SourceType signature;
@@ -547,6 +562,11 @@ public final class NewDinos {
 
         NewDino booms() {
             this.boomer = true;
+            return this;
+        }
+
+        NewDino answers() {
+            this.answerer = true;
             return this;
         }
 

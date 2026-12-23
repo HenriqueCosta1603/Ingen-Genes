@@ -2,6 +2,7 @@ package com.ingen.ingengenes.client.model;
 
 import com.ingen.ingengenes.InGenGenes;
 import com.ingen.ingengenes.entity.BaseDinoEntity;
+import com.ingen.ingengenes.entity.NewDinos;
 import com.ingen.ingengenes.entity.anim.DinoAnimations;
 import com.ingen.ingengenes.genetics.DinoVariant;
 import net.minecraft.resources.ResourceLocation;
@@ -56,6 +57,14 @@ public class DinoGeoModel<T extends LivingEntity & DinoAnimations.Animated> exte
                 b.setScaleX(head);
                 b.setScaleY(head);
                 b.setScaleZ(head);
+            });
+        }
+        if (NewDinos.answers(species)) {
+            // Lambeosaurus: the crest comes late, a hatchling has only a low bump (set for every age: they all share this model)
+            float crest = Mth.clamp(0.25F + 0.75F * animatable.growth() * animatable.growth(), 0.25F, 1.0F);
+            getBone("crest").ifPresent(b -> {
+                b.setScaleY(crest);
+                b.setScaleZ(0.4F + 0.6F * crest);
             });
         }
         if (animatable.isDinoSleeping()) {

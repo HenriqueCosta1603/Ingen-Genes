@@ -314,6 +314,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         safeGoals.add(new DinoSleepGoal(this));
         safeGoals.add(new DinoCourtshipGoal(this));
         safeGoals.add(new DinoParentGoal(this));
+        if (NewDinos.answers(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoAnswerGoal(this)); // after sleep, courtship and care of the young
         safeGoals.add(new TemptGoal(this, 1.0D, Ingredient.of(foodTag()), false));
         if (NewDinos.stashes(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoStashGoal(this));
         if (temp.diet() != DinoTemperament.Diet.HERBIVORE) safeGoals.add(new DinoCarcassGoal(this));
@@ -841,6 +842,10 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         net.minecraft.sounds.SoundEvent sound;
         if (NewDinos.booms(speciesId())) { // heard from afar
             this.playSound(SoundEvents.NOTE_BLOCK_DIDGERIDOO.value(), 2.5F, com.ingen.ingengenes.entity.ai.DinoBoomGoal.pitch(this));
+            return;
+        }
+        if (NewDinos.answers(speciesId())) {
+            this.playSound(SoundEvents.NOTE_BLOCK_DIDGERIDOO.value(), 2.5F, com.ingen.ingengenes.entity.ai.DinoAnswerGoal.pitch(this));
             return;
         }
         if ("parasaurolophus".equals(speciesId())) {
