@@ -292,6 +292,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (NewDinos.charges(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoChargeGoal(this));
         if (NewDinos.bristles(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoBristleGoal(this));
         if (NewDinos.sweeps(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoSweepGoal(this));
+        if (NewDinos.clamps(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoClampGoal(this));
         if (!flyer && (!flees || temp.hunts())) {
             safeGoals.add(new DinoHuntGoal(this));
         }
@@ -866,10 +867,13 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     /** A hunter stands on it (DinoHuntGoal, NewDinos.pounces); it gets up again when the hunter lets go or dies. */
     public void hold(int ticks) { heldTicks = Math.max(heldTicks, ticks); }
 
-    /** The weight on top keeps it where it is. */
+    /** Its beak is locked on an enemy (DinoClampGoal). */
+    public boolean bitesOn() { return dinoAction() == DinoAnimations.ACT_PIN && NewDinos.clamps(speciesId()); }
+
+    /** The weight on top, or the enemy in its beak, keeps it where it is. */
     @Override
     public void knockback(double strength, double x, double z) {
-        if (!isHeld()) super.knockback(strength, x, z);
+        if (!isHeld() && !bitesOn()) super.knockback(strength, x, z);
     }
 
     /** After the goals had their say, so that the lying pose wins. */
@@ -1120,7 +1124,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     public boolean hurt(DamageSource source, float amount) {
         if (!this.level().isClientSide) {
             setDinoSleeping(false);
-            if (!isHeld()) setDinoAction(DinoAnimations.ACT_NONE);
+            if (!isHeld() && !bitesOn()) setDinoAction(DinoAnimations.ACT_NONE);
         }
         LivingEntity onSpines = biterOnSpines(source);
         if (onSpines != null) amount *= 0.7F;
@@ -1154,7 +1158,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
             this.yBodyRot = Mth.approachDegrees(this.yBodyRot, this.getYRot(), 5.0F);
             return distance;
         }
-        if (this.level().isClientSide && (dinoAction() == DinoAnimations.ACT_DISPLAY || NewDinos.sweeps(speciesId())) && !isDinoSleeping()) {
+        if (this.level().isClientSide && (dinoAction() == DinoAnimations.ACT_DISPLAY || NewDinos.sweeps(speciesId()) || bitesOn()) && !isDinoSleeping()) {
             this.yBodyRot = Mth.approachDegrees(this.yBodyRot, this.getYRot(), 15.0F);
             return distance;
         }

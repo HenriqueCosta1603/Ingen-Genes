@@ -43,7 +43,8 @@ public class DinoFleeGoal extends Goal {
     @Override
     public boolean canUse() {
         if (waryCooldown > 0) waryCooldown--;
-        if (!timid()) return false;
+        if (!timid() || dino.bitesOn()) return false;
+        if (dino.getTarget() != null && DinoClampGoal.faces(dino, dino.getTarget())) return false; // this one it can hold
         if (dino.alarmTicks() > 0 && dino.alarmFrom() != null) {
             threat = dino.alarmFrom();
             predator = scan(true);
@@ -78,6 +79,10 @@ public class DinoFleeGoal extends Goal {
             }
             if (best != null && dino.distanceToSqr(o) >= dino.distanceToSqr(best)) continue;
             if (!dino.getSensing().hasLineOfSight(o)) continue;
+            if (DinoClampGoal.faces(dino, o)) { // small enough for its beak: turns round instead
+                if (o.getTarget() == dino && dino.getTarget() == null && !dino.isDinoSleeping()) dino.setTarget(o);
+                continue;
+            }
             best = o;
         }
         return best;

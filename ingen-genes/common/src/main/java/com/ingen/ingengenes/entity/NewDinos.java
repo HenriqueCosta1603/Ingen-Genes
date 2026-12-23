@@ -113,6 +113,17 @@ public final class NewDinos {
                 .famousFor(SourceType.BONE)
                 .cranes(3.15, 4.32, 9.7)
                 .render(1.2F, 2.4F);
+        dino("protoceratops", Clade.ORNITHISCHIAN)
+                .size(2.2, 0.9, 0.8, 0.70, 0.35)
+                .body(83, 5.0, 5)
+                .armor(2)
+                .egg(EggSize.SMALL, 7000, 0xC8A070, 0x8A4428)
+                .life(Diet.HERBIVORE, Social.HERD, Hunt.NONE, Activity.CATHEMERAL, 45, 45, Defense.STAND)
+                .strike(4, 20)
+                .famousFor(SourceType.BONE)
+                .warns()
+                .clamps()
+                .render(0.46F, 0.6F);
         // </new dinos>
     }
 
@@ -186,6 +197,12 @@ public final class NewDinos {
         return d != null && d.stasher;
     }
 
+    /** Snaps at its enemy and does not let go: small ones are locked in its beak until it is hit (DinoClampGoal). */
+    public static boolean clamps(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.clamper;
+    }
+
     /** Feeds without a step: only the long neck goes from plant to plant (DinoCraneGoal). */
     public static boolean cranes(String id) {
         NewDino d = ALL.get(id);
@@ -210,7 +227,7 @@ public final class NewDinos {
         public Activity activity = Activity.DIURNAL;
         public Defense defense = Defense.STAND;
         public float scale = 1.0F, shadow = 1.0F;
-        public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper, boomer, stasher;
+        public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper, boomer, stasher, clamper;
         @Nullable
         public SourceType signature;
 
@@ -321,6 +338,11 @@ public final class NewDinos {
             this.neckAhead = ahead;
             this.neckUp = up;
             this.neckReach = reach;
+            return this;
+        }
+
+        NewDino clamps() {
+            this.clamper = true;
             return this;
         }
 
