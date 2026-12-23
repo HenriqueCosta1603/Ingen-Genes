@@ -166,7 +166,7 @@ class Coat(G2.Coat):
     # horns (base, tip), row of skin bones, eye, bare skin of the face
     X = {("forest", 1): ((206, 132, 26), (253, 224, 96), (196, 184, 108), (252, 186, 52), (52, 62, 56)), ("forest", 0): ((122, 86, 62), (160, 122, 84), (134, 134, 104), (206, 160, 70), (86, 88, 72)),
          ("desert", 1): ((30, 118, 128), (120, 214, 200), (44, 30, 30), (250, 222, 110), (54, 36, 36)), ("desert", 0): ((140, 98, 74), (178, 138, 104), (120, 92, 76), (212, 170, 88), (146, 114, 94)),
-         ("arctic", 1): ((66, 88, 116), (238, 104, 40), (72, 78, 90), (236, 92, 50), (222, 220, 212)), ("arctic", 0): ((112, 102, 96), (164, 124, 92), (110, 109, 108), (196, 142, 84), (150, 147, 141))}
+         ("arctic", 1): ((66, 88, 116), (238, 104, 40), (72, 78, 90), (232, 158, 62), (222, 220, 212)), ("arctic", 0): ((112, 102, 96), (164, 124, 92), (110, 109, 108), (196, 142, 84), (150, 147, 141))}
     HEADC = {k: (v[0], v[3]) for k, v in X.items()}
 
     def marks(self, s, v, x, y, z):
@@ -210,7 +210,7 @@ class Coat(G2.Coat):
         if key == "skull" and sf:                                                                            # rows y 4.2 - j; the eye right under the brow
             E = {(2, 1): dark, (2, 2): dark, (1, 1): mul(eye, 1.05), (3, 1): eye, (1, 2): mul(eye, .62), (3, 2): mul(eye, .5)}
             if (a, j) in E: return E[(a, j)]
-            if a <= 4 and j <= 3: return mul(self.ramp[2 if self.v != "desert" else 1], .9 if j < 3 else 1.05) if not puf else mul((210, 70, 44), .9)
+            if a <= 4 and j <= 3: return mul(self.ramp[2 if self.v != "desert" else 1], .9 if j < 3 else 1.05) if not puf else mix(skin, self.ramp[2], (.62 if self.male else .5) - (.22 if j == 3 or a == 4 else 0))      # soft grey shade, so that the eye stays small
         if key == "skull" and face == "front" and i in (0, rw - 1) and 1 <= j <= 2: return dark
         if role == "snout":
             if face == "bottom": return mul(MOUTH, .85)
