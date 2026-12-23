@@ -50,7 +50,9 @@ public final class DinoAnimations {
     public static final int ACT_ANGLE = 13;
     /** Reared up at a tree, pulling a branch down with both hands (only species with a "pull" animation, NewDinos.pulls). */
     public static final int ACT_PULL = 14;
-    private static final String[] ACT_NAMES = {"idle", "rest", "sniff", "eat", "drink", "rub", "stalk", "display", "alert", "pin", "drag", "crane", "bask", "angle", "pull"};
+    /** Wading in shallow water, raking the bottom with both hands and sifting it with the bill (only species with a "dredge" animation, NewDinos.dredges). */
+    public static final int ACT_DREDGE = 15;
+    private static final String[] ACT_NAMES = {"idle", "rest", "sniff", "eat", "drink", "rub", "stalk", "display", "alert", "pin", "drag", "crane", "bask", "angle", "pull", "dredge"};
 
     /** What the main controller needs from the entity, without caring which class it is. */
     public interface Animated extends GeoEntity {
