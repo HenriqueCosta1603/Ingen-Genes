@@ -86,6 +86,15 @@ public final class NewDinos {
                 .warns()
                 .sweeps()
                 .render(0.62F, 1.0F);
+        dino("corythosaurus", Clade.ORNITHISCHIAN)
+                .size(7.9, 3.0, 1.6, 0.85, 0.7)
+                .body(3000, 9.5, 7)
+                .egg(EggSize.LARGE, 11500, 0x3C485A, 0xD2622E)
+                .life(Diet.HERBIVORE, Social.HERD, Hunt.NONE, Activity.CATHEMERAL, 45, 40, Defense.FLEE)
+                .strike(7, 26)
+                .famousFor(SourceType.BONE)
+                .booms()
+                .render(0.8F, 1.3F);
         // </new dinos>
     }
 
@@ -147,6 +156,12 @@ public final class NewDinos {
         return d != null && d.sweeper;
     }
 
+    /** Sounds the alarm through its crest when it sees a hunter, for all plant eaters around (DinoBoomGoal). */
+    public static boolean booms(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.boomer;
+    }
+
     private static NewDino dino(String id, Clade clade) {
         NewDino d = new NewDino(id, clade);
         ALL.put(id, d);
@@ -165,7 +180,7 @@ public final class NewDinos {
         public Activity activity = Activity.DIURNAL;
         public Defense defense = Defense.STAND;
         public float scale = 1.0F, shadow = 1.0F;
-        public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper;
+        public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper, boomer;
         @Nullable
         public SourceType signature;
 
@@ -258,6 +273,11 @@ public final class NewDinos {
 
         NewDino sweeps() {
             this.sweeper = true;
+            return this;
+        }
+
+        NewDino booms() {
+            this.boomer = true;
             return this;
         }
 

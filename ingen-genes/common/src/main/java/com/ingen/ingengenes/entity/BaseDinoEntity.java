@@ -169,6 +169,8 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     @Nullable
     private net.minecraft.world.phys.Vec3 alarmFrom;
     private int huntCooldown;
+    /** Until this tick somebody of the herd has the lookout (DinoBoomGoal). */
+    private int quietUntil;
     private boolean youngHungry;
     private int feedTicks;
     private int restAfterMeal;
@@ -285,6 +287,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
                 }
             });
         }
+        if (NewDinos.booms(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoBoomGoal(this));
         safeGoals.add(new DinoFleeGoal(this));
         if (NewDinos.charges(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoChargeGoal(this));
         if (NewDinos.bristles(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoBristleGoal(this));
@@ -618,6 +621,8 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     @Nullable
     public net.minecraft.world.phys.Vec3 alarmFrom() { return alarmFrom; }
     public int huntCooldown() { return huntCooldown; }
+    public boolean mayBoom() { return this.tickCount >= quietUntil; }
+    public void quiet(int ticks) { quietUntil = this.tickCount + ticks; }
     public void setHuntCooldown(int ticks) { huntCooldown = ticks; }
     public int feedTicks() { return feedTicks; }
     public int restAfterMeal() { return restAfterMeal; }
@@ -795,6 +800,10 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         float pitch = Mth.clamp(1.6F - getBbHeight() * 0.25F, 0.5F, 1.8F);
         DinoTemperament temp = temperament();
         net.minecraft.sounds.SoundEvent sound;
+        if (NewDinos.booms(speciesId())) { // heard from afar
+            this.playSound(SoundEvents.NOTE_BLOCK_DIDGERIDOO.value(), 2.5F, com.ingen.ingengenes.entity.ai.DinoBoomGoal.pitch(this));
+            return;
+        }
         if ("parasaurolophus".equals(speciesId())) {
             sound = SoundEvents.NOTE_BLOCK_DIDGERIDOO.value();
         } else if (temp.hunts() && getBbHeight() >= 2.0F) {

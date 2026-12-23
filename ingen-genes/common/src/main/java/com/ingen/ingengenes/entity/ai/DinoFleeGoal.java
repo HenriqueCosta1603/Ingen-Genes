@@ -155,7 +155,12 @@ public class DinoFleeGoal extends Goal {
             double side = (ticks / 8) % 2 == 0 ? 0.8D : -0.8D;
             from = dino.position().subtract(to.add(-to.z * side, 0.0D, to.x * side).scale(6.0D));
         }
-        Vec3 away = DefaultRandomPos.getPosAway(dino, 16, 7, from);
+        Vec3 away = null;
+        if (!small && !wary) { // a big one runs straight, it does not wander from side to side
+            Vec3 far = dino.position().add(dino.position().subtract(threat).multiply(1.0D, 0.0D, 1.0D).normalize().scale(20.0D));
+            away = DefaultRandomPos.getPosTowards(dino, 16, 7, far, Math.PI / 7.0D);
+        }
+        if (away == null) away = DefaultRandomPos.getPosAway(dino, 16, 7, from);
         if (away == null && from != threat) away = DefaultRandomPos.getPosAway(dino, 16, 7, threat);
         if (away == null) away = DefaultRandomPos.getPos(dino, 12, 7); // cornered: anywhere but here
         if (away != null) {
