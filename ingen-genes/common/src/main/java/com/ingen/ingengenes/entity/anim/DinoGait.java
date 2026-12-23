@@ -48,6 +48,7 @@ public final class DinoGait {
         put("euoplocephalus", 0.66F, 2.49F, 0.37F, 0.94F);
         put("ouranosaurus", 1.23F, 4.80F, 0.68F, 0.51F);
         put("suchomimus", 1.91F, 8.12F, 1.24F, 0.45F);
+        put("plateosaurus", 1.30F, 4.87F, 0.81F, 0.49F);
         put("ostrich", 2.20F, 8.38F, 1.57F, 0.45F);
         put("crocodile", 0.54F, 1.62F, 0.39F, 0.54F);
         put("komodo_dragon", 0.61F, 1.81F, 0.44F, 0.45F);

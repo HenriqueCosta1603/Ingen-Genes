@@ -93,7 +93,7 @@ public class DinoEatGoal extends Goal {
             int dy = pos.getY() - dino.blockPosition().getY();
             if (dy <= 1 && (state.is(Blocks.SHORT_GRASS) || state.is(Blocks.TALL_GRASS) || state.is(Blocks.FERN)
                     || state.is(Blocks.LARGE_FERN) || state.is(Blocks.SWEET_BERRY_BUSH))) return true;
-            return dy >= head - 2 && state.is(BlockTags.LEAVES);
+            return dy >= head - 2 && state.is(BlockTags.LEAVES) && !NewDinos.pulls(dino.speciesId()); // that one uses its hands: DinoPullGoal
         });
     }
 
@@ -137,7 +137,7 @@ public class DinoEatGoal extends Goal {
             if (++eating % 15 == 0) dino.playEatSound();
             if (eating >= EAT_TICKS) {
                 if (dino.level() instanceof ServerLevel server) {
-                    server.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, item.getItem()), item.getX(), item.getY() + 0.2D,
+                    server.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, item.getItem().copyWithCount(1)), item.getX(), item.getY() + 0.2D,
                             item.getZ(), 8, 0.2D, 0.1D, 0.2D, 0.05D);
                 }
                 item.getItem().shrink(1);

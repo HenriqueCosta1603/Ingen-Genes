@@ -162,6 +162,16 @@ public final class NewDinos {
                 .famousFor(SourceType.TOOTH)
                 .angles()
                 .render(1.1F, 1.4F);
+        dino("plateosaurus", Clade.SAUROPOD)
+                .size(8.0, 2.4, 1.4, 0.80, 0.5)
+                .body(1800, 6.0, 12)
+                .egg(EggSize.MEDIUM, 11000, 0x7A3E22, 0xE8D6A8)
+                .life(Diet.HERBIVORE, Social.HERD, Hunt.NONE, Activity.CATHEMERAL, 40, 25, Defense.STAND)
+                .strike(7, 24)
+                .famousFor(SourceType.BONE)
+                .pulls()
+                .varies(0.70, 1.20)
+                .render(0.88F, 1.2F);
         // </new dinos>
     }
 
@@ -265,6 +275,20 @@ public final class NewDinos {
         return d != null && d.angler;
     }
 
+    /** Pulls branches down with its hands; some of the leaves fall for the others (DinoPullGoal). */
+    public static boolean pulls(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.puller;
+    }
+
+    /** Size of this animal against the usual one of its species, always the same for one animal (varies). */
+    public static double ownSize(String id, java.util.UUID who) {
+        NewDino d = ALL.get(id);
+        if (d == null || d.smallest == d.largest) return 1.0D;
+        long bits = who.getLeastSignificantBits() * 0x9E3779B97F4A7C15L;
+        return d.smallest + (d.largest - d.smallest) * ((bits >>> 40) / (double) (1 << 24));
+    }
+
     /** Feeds without a step: only the long neck goes from plant to plant (DinoCraneGoal). */
     public static boolean cranes(String id) {
         NewDino d = ALL.get(id);
@@ -289,7 +313,8 @@ public final class NewDinos {
         public Activity activity = Activity.DIURNAL;
         public Defense defense = Defense.STAND;
         public float scale = 1.0F, shadow = 1.0F;
-        public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, boomer, stasher, clamper, basker, loomer, angler;
+        public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, boomer, stasher, clamper, basker, loomer, angler, puller;
+        public double smallest = 1.0D, largest = 1.0D;
         @Nullable
         public SourceType signature;
 
@@ -426,6 +451,18 @@ public final class NewDinos {
 
         NewDino angles() {
             this.angler = true;
+            return this;
+        }
+
+        NewDino pulls() {
+            this.puller = true;
+            return this;
+        }
+
+        /** Grown animals differ in size this much (1 = the size given above). */
+        NewDino varies(double smallest, double largest) {
+            this.smallest = smallest;
+            this.largest = largest;
             return this;
         }
 

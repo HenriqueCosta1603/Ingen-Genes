@@ -159,6 +159,12 @@ public final class DinoSenses {
         return best;
     }
 
+    /** Dry ground to stand on, with room for legs and body. */
+    public static boolean firm(net.minecraft.world.level.Level level, BlockPos pos) {
+        return level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), net.minecraft.core.Direction.UP) && level.getFluidState(pos).isEmpty()
+                && level.getBlockState(pos).getCollisionShape(level, pos).isEmpty() && level.getBlockState(pos.above()).getCollisionShape(level, pos.above()).isEmpty();
+    }
+
     /** Distance (squared) at which the dinosaur counts as "at" something: grows with the body. */
     public static double reachSqr(BaseDinoEntity dino, double extra) {
         double r = dino.getBbWidth() * 0.5D + 1.2D + extra;

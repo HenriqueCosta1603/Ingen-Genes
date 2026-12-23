@@ -310,6 +310,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (NewDinos.basks(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoBaskGoal(this));
         if (NewDinos.cranes(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoCraneGoal(this));
         if (NewDinos.angles(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoAngleGoal(this));
+        if (NewDinos.pulls(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoPullGoal(this));
         safeGoals.add(new DinoEatGoal(this));
         safeGoals.add(new DinoDrinkGoal(this));
         safeGoals.add(new DinoDisputeGoal(this));
@@ -418,7 +419,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         DinoMutation mutation = getMutation();
         AttributeInstance scale = this.getAttribute(Attributes.SCALE);
         if (scale != null) {
-            double size = (gene(DnaGenome.GENE_SIZE) - 50) / 50.0D * 0.15D + mutation.sizeBonus();
+            double size = (gene(DnaGenome.GENE_SIZE) - 50) / 50.0D * 0.15D + mutation.sizeBonus() + NewDinos.ownSize(speciesId(), getUUID()) - 1.0D;
             scale.addOrUpdateTransientModifier(new AttributeModifier(GENE_SIZE_ID, size, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
         }
         AttributeInstance speed = this.getAttribute(Attributes.MOVEMENT_SPEED);
@@ -1180,6 +1181,12 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         return hurt;
     }
 
+    /** Reared up at a tree or fishing at the bank it braces itself: its young running about its feet do not shove it away. */
+    @Override
+    public boolean isPushable() {
+        return dinoAction() != DinoAnimations.ACT_PULL && dinoAction() != DinoAnimations.ACT_ANGLE && super.isPushable();
+    }
+
     /**
      * An animal that turns on the spot to threaten somebody. The game only turns the body of a standing mob after its head,
      * so on the screen the body stayed up to 75 degrees behind the real one: here it follows the real one.
@@ -1190,7 +1197,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
             this.yBodyRot = Mth.approachDegrees(this.yBodyRot, this.getYRot(), 5.0F);
             return distance;
         }
-        if (this.level().isClientSide && (dinoAction() == DinoAnimations.ACT_DISPLAY || dinoAction() == DinoAnimations.ACT_BASK || dinoAction() == DinoAnimations.ACT_ANGLE || NewDinos.sweeps(speciesId()) || bitesOn()) && !isDinoSleeping()) {
+        if (this.level().isClientSide && (dinoAction() == DinoAnimations.ACT_DISPLAY || dinoAction() == DinoAnimations.ACT_BASK || dinoAction() == DinoAnimations.ACT_ANGLE || dinoAction() == DinoAnimations.ACT_PULL || NewDinos.sweeps(speciesId()) || bitesOn()) && !isDinoSleeping()) {
             this.yBodyRot = Mth.approachDegrees(this.yBodyRot, this.getYRot(), 15.0F);
             return distance;
         }

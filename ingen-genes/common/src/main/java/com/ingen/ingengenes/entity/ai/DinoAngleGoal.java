@@ -4,7 +4,6 @@ import com.ingen.ingengenes.entity.BaseDinoEntity;
 import com.ingen.ingengenes.entity.DinoSpecies;
 import com.ingen.ingengenes.entity.anim.DinoAnimations;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -18,7 +17,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameRules;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -85,7 +83,7 @@ public class DinoAngleGoal extends Goal {
                     double a = k * Math.PI / 4.0D;
                     Vec3 s = new Vec3(w.getX() + 0.5D + Math.cos(a) * reach, w.getY() + 1.0D, w.getZ() + 0.5D + Math.sin(a) * reach);
                     double d = dino.position().distanceToSqr(s);
-                    if (d < best && firm(BlockPos.containing(s)) && pond(w)) {
+                    if (d < best && DinoSenses.firm(dino.level(), BlockPos.containing(s)) && pond(w)) {
                         best = d;
                         water = w;
                         stand = s;
@@ -99,12 +97,6 @@ public class DinoAngleGoal extends Goal {
 
     private boolean open(BlockPos pos) {
         return dino.level().getFluidState(pos).is(FluidTags.WATER) && dino.level().getFluidState(pos).isSource() && dino.level().getBlockState(pos.above()).isAir();
-    }
-
-    private boolean firm(BlockPos pos) {
-        Level level = dino.level();
-        return level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP) && level.getFluidState(pos).isEmpty()
-                && level.getBlockState(pos).getCollisionShape(level, pos).isEmpty() && level.getBlockState(pos.above()).getCollisionShape(level, pos.above()).isEmpty();
     }
 
     /** Not a puddle or the ditch of a field: at least half of the 5x5 around it is water. */
