@@ -303,6 +303,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         safeGoals.add(new DinoFleeGoal(this));
         if (NewDinos.charges(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoChargeGoal(this));
         if (NewDinos.bristles(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoBristleGoal(this));
+        if (NewDinos.hunkers(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoHunkerGoal(this));
         if (NewDinos.sweeps(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoSweepGoal(this));
         if (NewDinos.clamps(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoClampGoal(this));
         if (NewDinos.drives(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoDriveGoal(this)); // before the hunt it prepares
@@ -590,6 +591,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
             tickNeeds();
             tickHeld();
             if (NewDinos.treads(speciesId())) tread().tick();
+            if (sower != null) sower.tick();
         }
         if (isDinoSleeping()) {
             this.getNavigation().stop();
@@ -948,7 +950,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     /** The weight on top, or the enemy in its beak, keeps it where it is. */
     @Override
     public void knockback(double strength, double x, double z) {
-        if (!isHeld() && !bitesOn()) super.knockback(strength, x, z);
+        if (!isHeld() && !bitesOn() && !hunkered()) super.knockback(strength, x, z);
     }
 
     /** Warmth of the sun in the hump (DinoBaskGoal), in ticks until it is gone. */
@@ -1045,7 +1047,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
                 mate.setTarget(living);
             }
         }
-        if (!isHeld() && !NewDinos.bristles(speciesId())) triggerAnim(DinoAnimations.ACTION, DinoAnimations.CALL); // calls without lifting its neck: the spines stay on the enemy
+        if (!isHeld() && !NewDinos.bristles(speciesId()) && !NewDinos.hunkers(speciesId())) triggerAnim(DinoAnimations.ACTION, DinoAnimations.CALL); // calls without lifting its neck: the spines stay on the enemy
         callSound();
     }
 
@@ -1220,10 +1222,11 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     public boolean hurt(DamageSource source, float amount) {
         if (!this.level().isClientSide) {
             setDinoSleeping(false);
-            if (!isHeld() && !bitesOn()) setDinoAction(DinoAnimations.ACT_NONE);
+            if (!isHeld() && !bitesOn() && !hunkered()) setDinoAction(DinoAnimations.ACT_NONE);
         }
         LivingEntity onSpines = biterOnSpines(source);
-        if (onSpines != null) amount *= 0.7F;
+        if (hunkered() && source.getEntity() != null && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_ARMOR)) amount *= 0.35F; // nothing but plates to bite on
+        else if (onSpines != null) amount *= 0.7F;
         boolean hurt = super.hurt(source, amount);
         if (hurt && onSpines != null) prick(onSpines, amount);
         if (hurt && !this.level().isClientSide && this.isAlive()) {
@@ -1247,7 +1250,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     /** Reared up at a tree, fishing at the bank or raking in the water it braces itself: its young running about its feet do not shove it away. */
     @Override
     public boolean isPushable() {
-        return dinoAction() != DinoAnimations.ACT_PULL && dinoAction() != DinoAnimations.ACT_ANGLE && dinoAction() != DinoAnimations.ACT_DREDGE && super.isPushable();
+        return !hunkered() && dinoAction() != DinoAnimations.ACT_PULL && dinoAction() != DinoAnimations.ACT_ANGLE && dinoAction() != DinoAnimations.ACT_DREDGE && super.isPushable();
     }
 
     /**
@@ -1306,10 +1309,10 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     /** Whoever bites or punches this animal from the front gets into the spines of its neck; arrows and long arms from behind do not. */
     @Nullable
     private LivingEntity biterOnSpines(DamageSource source) {
-        if (this.level().isClientSide || !NewDinos.bristles(speciesId()) || this.growth() < 0.5F || this.isInvulnerableTo(source)
+        if (this.level().isClientSide || !NewDinos.bristles(speciesId()) && !hunkered() || this.growth() < 0.5F || this.isInvulnerableTo(source)
                 || source.is(net.minecraft.world.damagesource.DamageTypes.THORNS)) return null;
         if (!(source.getDirectEntity() instanceof LivingEntity biter) || biter != source.getEntity() || biter.getType() == this.getType()) return null;
-        return inFront(biter.position(), 60.0F) ? biter : null;
+        return hunkered() || inFront(biter.position(), 60.0F) ? biter : null;
     }
 
     private void prick(LivingEntity biter, float bite) {
@@ -1327,6 +1330,20 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
             pricks = 0;
             expel(from, 200);
         }
+    }
+
+    /** Flat on the ground, armour outside (DinoHunkerGoal, DinoGuardGoal). */
+    public boolean hunkered() {
+        return dinoAction() == DinoAnimations.ACT_DISPLAY && NewDinos.hunkers(speciesId());
+    }
+
+    // ------------------------------------------------------------------ ferns (NewDinos.ferns)
+    @Nullable
+    private com.ingen.ingengenes.entity.ai.DinoSower sower;
+
+    public void ateFern() {
+        if (sower == null) sower = new com.ingen.ingengenes.entity.ai.DinoSower(this);
+        sower.ate();
     }
 
     /** The spines knock together while it threatens. */

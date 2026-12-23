@@ -256,6 +256,17 @@ public final class NewDinos {
                 .famousFor(SourceType.BONE)
                 .answers()
                 .render(0.8F, 1.2F);
+        dino("borealopelta", Clade.ORNITHISCHIAN)
+                .size(5.5, 1.45, 1.4, 0.50, 0.45)
+                .body(1300, 5.6, 8)
+                .armor(14)
+                .egg(EggSize.MEDIUM, 10500, 0x8C4A30, 0xE6D2B4)
+                .life(Diet.HERBIVORE, Social.SOLITARY, Hunt.NONE, Activity.DIURNAL, 25, 15, Defense.STAND)
+                .strike(8, 26)
+                .famousFor(SourceType.BONE)
+                .hunkers()
+                .ferns()
+                .render(0.8F, 1.2F);
         // </new dinos>
     }
 
@@ -333,6 +344,18 @@ public final class NewDinos {
     public static boolean answers(String id) {
         NewDino d = ALL.get(id);
         return d != null && d.answerer;
+    }
+
+    /** Presses itself to the ground when attacked, plates and spines outside, and gets up only to shove (DinoHunkerGoal); its "display" clip is that pose. */
+    public static boolean hunkers(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.hunkerer;
+    }
+
+    /** Eats ferns and nothing else as long as it is not starving, and sows them where it goes (DinoEatGoal, DinoSower). */
+    public static boolean ferns(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.ferner;
     }
 
     /** Drags its kill backwards to a hidden place before it eats (DinoStashGoal). */
@@ -457,7 +480,7 @@ public final class NewDinos {
         public Activity activity = Activity.DIURNAL;
         public Defense defense = Defense.STAND;
         public float scale = 1.0F, shadow = 1.0F;
-        public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, boomer, answerer, stasher, clamper, basker, loomer, angler, puller, dredger, ringer, thief, treader, flaunter, hider, driver;
+        public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, boomer, answerer, hunkerer, ferner, stasher, clamper, basker, loomer, angler, puller, dredger, ringer, thief, treader, flaunter, hider, driver;
         public double smallest = 1.0D, largest = 1.0D;
         @Nullable
         public SourceType signature;
@@ -567,6 +590,16 @@ public final class NewDinos {
 
         NewDino answers() {
             this.answerer = true;
+            return this;
+        }
+
+        NewDino hunkers() {
+            this.hunkerer = true;
+            return this;
+        }
+
+        NewDino ferns() {
+            this.ferner = true;
             return this;
         }
 
