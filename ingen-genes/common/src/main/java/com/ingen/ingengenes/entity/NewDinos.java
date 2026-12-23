@@ -306,6 +306,15 @@ public final class NewDinos {
                 .famousFor(SourceType.TOOTH)
                 .outwits()
                 .render(0.48F, 0.45F);
+        dino("maiasaura", Clade.ORNITHISCHIAN)
+                .size(8.2, 2.7, 1.6, 0.85, 0.5)
+                .body(3200, 9.0, 8)
+                .egg(EggSize.LARGE, 11000, 0x5A3426, 0xE8D8BC)
+                .life(Diet.HERBIVORE, Social.HERD, Hunt.NONE, Activity.DIURNAL, 55, 45, Defense.STAND)
+                .strike(7, 26)
+                .famousFor(SourceType.BONE)
+                .nests()
+                .render(0.8F, 1.3F);
         // </new dinos>
     }
 
@@ -341,6 +350,12 @@ public final class NewDinos {
     public static boolean slashes(String id) {
         NewDino d = ALL.get(id);
         return d != null && d.slasher;
+    }
+
+    /** Builds an earth nest in a colony, keeps the eggs warm and feeds the young (DinoNestGoal). */
+    public static boolean nests(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.nester;
     }
 
     /** Opens wooden doors at night (DinoOutwitGoal) and learns to dodge whoever has hit it (DinoWits). */
@@ -543,7 +558,7 @@ public final class NewDinos {
         public Activity activity = Activity.DIURNAL;
         public Defense defense = Defense.STAND;
         public float scale = 1.0F, shadow = 1.0F;
-        public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, boomer, answerer, hunkerer, ferner, stasher, clamper, basker, loomer, angler, puller, dredger, ringer, thief, treader, flaunter, hider, driver, percher, hoister, locker, outwitter;
+        public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, boomer, answerer, hunkerer, ferner, stasher, clamper, basker, loomer, angler, puller, dredger, ringer, thief, treader, flaunter, hider, driver, percher, hoister, locker, outwitter, nester;
         public double smallest = 1.0D, largest = 1.0D;
         @Nullable
         public SourceType signature;
@@ -622,6 +637,11 @@ public final class NewDinos {
 
         NewDino slashes() {
             this.slasher = true;
+            return this;
+        }
+
+        NewDino nests() {
+            this.nester = true;
             return this;
         }
 

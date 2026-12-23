@@ -49,7 +49,7 @@ def fine(cubes, k=2, at=(0, 0, 0)):
     return cubes
 
 
-def loft(key, p0, p1, s0, s1, role, o=(0, 0), limb=False, xc=0.0, inner=0, wt=.62, wb=.58, hs=.62, up=0.0, diag=0, ot=None, ob=None, side=True, over=.2, **tag):
+def loft(key, p0, p1, s0, s1, role, o=(0, 0), limb=False, xc=0.0, inner=0, wt=.62, wb=.58, hs=.62, up=0.0, diag=0, ot=None, ob=None, side=True, over=.2, tuck=False, **tag):
     """p = (z, y) on the axis (part space), s = (up, down, half width); limb: axis runs down the leg, 'up' is its front."""
     p0, p1 = np.array(p0, float), np.array(p1, float)
     L = np.linalg.norm(p1 - p0)
@@ -132,6 +132,7 @@ def loft(key, p0, p1, s0, s1, role, o=(0, 0), limb=False, xc=0.0, inner=0, wt=.6
             if nr @ (cen - (O + A * mid + X * dx * mid)) < 0: nr = -nr
             W, H = max(1, math.ceil(w - .1)), max(2, round(w * .8))
             cen = cen - nr * (H / 2 - .06)
+            if tuck and lvl == 2: cen = cen - la * (W - w) / 2 - nr * .45     # its upper edge ends inside the flank: no bright ledge
             if limb:
                 R = np.column_stack([la, -fw, nr]); size = (W, Nb, H)
             else:

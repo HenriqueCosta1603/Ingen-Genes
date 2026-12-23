@@ -319,6 +319,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (NewDinos.warns(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoWarnGoal(this));
         safeGoals.add(new DinoSleepGoal(this));
         safeGoals.add(new DinoCourtshipGoal(this));
+        if (NewDinos.nests(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoNestGoal(this)); // before the young follow their mother about
         safeGoals.add(new DinoParentGoal(this));
         if (NewDinos.answers(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoAnswerGoal(this)); // after sleep, courtship and care of the young
         safeGoals.add(new TemptGoal(this, 1.0D, Ingredient.of(foodTag()), false));
@@ -579,6 +580,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     public void aiStep() {
         super.aiStep();
         if (NewDinos.hoists(speciesId())) hoist().tick();
+        if (nesting != null && !this.level().isClientSide && this.isAlive()) nesting.tick();
         if (!this.level().isClientSide) clatter();
         else if (NewDinos.cranes(speciesId())) tickCraneAim();
         if (!this.level().isClientSide && this.growthServer < 1.0F && this.isAlive()) {
@@ -718,6 +720,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
 
     @Override
     public void die(DamageSource source) {
+        if (nesting != null && !this.level().isClientSide) nesting.drop();
         boolean first = !this.isRemoved() && !this.dead;
         super.die(source);
         if (!first || !this.dead || this.level().isClientSide) return;
@@ -831,6 +834,11 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (this.getHealth() < this.getMaxHealth()) this.heal(2.0F);
     }
 
+    /** Gave away some of what it had eaten. */
+    public void share(float amount) {
+        hunger = Math.min(100.0F, hunger + amount);
+    }
+
     public void quench() {
         thirst = 0.0F;
     }
@@ -910,6 +918,15 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
 
     @Nullable
     private com.ingen.ingengenes.entity.ai.DinoWits wits;
+
+    @Nullable
+    private com.ingen.ingengenes.nest.DinoNesting nesting;
+
+    /** The eggs it carries and its nest (NewDinos.nests). */
+    public com.ingen.ingengenes.nest.DinoNesting nesting() {
+        if (nesting == null) nesting = new com.ingen.ingengenes.nest.DinoNesting(this);
+        return nesting;
+    }
 
     /** What it has learned about its attackers (NewDinos.outwits). */
     public com.ingen.ingengenes.entity.ai.DinoWits wits() {
@@ -1320,7 +1337,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
             this.yBodyRot = Mth.approachDegrees(this.yBodyRot, this.getYRot(), 5.0F);
             return distance;
         }
-        if (this.level().isClientSide && (dinoAction() == DinoAnimations.ACT_DISPLAY || dinoAction() == DinoAnimations.ACT_BASK || dinoAction() == DinoAnimations.ACT_ANGLE || dinoAction() == DinoAnimations.ACT_PULL || dinoAction() == DinoAnimations.ACT_DREDGE || dinoAction() == DinoAnimations.ACT_BOW || NewDinos.sweeps(speciesId()) || bitesOn()) && !isDinoSleeping()) {
+        if (this.level().isClientSide && (dinoAction() == DinoAnimations.ACT_DISPLAY || dinoAction() == DinoAnimations.ACT_BASK || dinoAction() == DinoAnimations.ACT_ANGLE || dinoAction() == DinoAnimations.ACT_PULL || dinoAction() == DinoAnimations.ACT_DREDGE || dinoAction() == DinoAnimations.ACT_BOW || NewDinos.sweeps(speciesId()) || NewDinos.nests(speciesId()) || bitesOn()) && !isDinoSleeping()) {
             this.yBodyRot = Mth.approachDegrees(this.yBodyRot, this.getYRot(), 15.0F);
             return distance;
         }
@@ -1457,6 +1474,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (warmth > 0) tag.putInt("InGenWarmth", warmth);
         if (home != null) tag.putLong("InGenHome", home.asLong());
         if (wits != null) wits.save(tag);
+        if (nesting != null) nesting.save(tag);
         if (meat > 0.0F) {
             tag.putFloat("InGenMeat", meat);
             tag.putInt("InGenCarcass", carcassTicks);
@@ -1485,6 +1503,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         rank = tag.getFloat("InGenRank");
         if (tag.contains("InGenHome")) home = net.minecraft.core.BlockPos.of(tag.getLong("InGenHome"));
         if (tag.contains("InGenLessons")) wits().load(tag);
+        if (NewDinos.nests(speciesId())) nesting().load(tag);
         meat = tag.getFloat("InGenMeat");
         carcassTicks = tag.getInt("InGenCarcass");
         stashedBy = tag.contains("InGenStashedBy") ? tag.getString("InGenStashedBy") : null;
@@ -1602,19 +1621,15 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
                     6, 0.4D, 0.3D, 0.4D, 0.0D);
             return;
         }
-        GeneticInheritance.Result child = GeneticInheritance.inherit(mother.genome(), father.genome(),
-                mother.getMutation(), father.getMutation(), level.getRandom());
-        // 2.0.21: inbreeding and the parents' mutations stress the egg
-        int stress = com.ingen.ingengenes.genetics.GeneticStress.ofBreeding(mother.lineageName(), father.lineageName(),
-                mother.lineage(), father.lineage(), mother.getMutation(), father.getMutation());
-        DinoEggData egg = new DinoEggData(speciesId(), child.genome(), mother.lineageName(), father.lineageName(),
-                mother.genome().getSequence(), father.genome().getSequence(), child.mutations(), child.visible().id,
-                Math.max(mother.generation(), father.generation()) + 1, stress);
-        ItemStack stack = DinoEggItem.create(egg);
-        ItemEntity drop = new ItemEntity(level, mother.getX(), mother.getY() + 0.3D, mother.getZ(), stack);
-        drop.setDefaultPickUpDelay();
-        level.addFreshEntity(drop);
-        level.playSound(null, mother.blockPosition(), SoundEvents.SNIFFER_EGG_PLOP, mother.getSoundSource(), 1.0F, 1.0F);
+        if (NewDinos.nests(speciesId())) { // two or three eggs, which go into a nest (DinoNestGoal)
+            for (int i = 2 + level.getRandom().nextInt(2); i > 0; i--) mother.nesting().clutch.add(eggOf(level, mother, father));
+        } else {
+            ItemStack stack = DinoEggItem.create(eggOf(level, mother, father));
+            ItemEntity drop = new ItemEntity(level, mother.getX(), mother.getY() + 0.3D, mother.getZ(), stack);
+            drop.setDefaultPickUpDelay();
+            level.addFreshEntity(drop);
+            level.playSound(null, mother.blockPosition(), SoundEvents.SNIFFER_EGG_PLOP, mother.getSoundSource(), 1.0F, 1.0F);
+        }
 
         ServerPlayer cause = this.getLoveCause();
         if (cause == null) cause = other.getLoveCause();
@@ -1632,6 +1647,18 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         }
         level.sendParticles(ParticleTypes.HEART, mother.getX(), mother.getY() + mother.getBbHeight(), mother.getZ(),
                 6, 0.4D, 0.3D, 0.4D, 0.0D);
+    }
+
+    /** One egg with its own draw of the parents' genes. */
+    private static DinoEggData eggOf(ServerLevel level, BaseDinoEntity mother, BaseDinoEntity father) {
+        GeneticInheritance.Result child = GeneticInheritance.inherit(mother.genome(), father.genome(),
+                mother.getMutation(), father.getMutation(), level.getRandom());
+        // 2.0.21: inbreeding and the parents' mutations stress the egg
+        int stress = com.ingen.ingengenes.genetics.GeneticStress.ofBreeding(mother.lineageName(), father.lineageName(),
+                mother.lineage(), father.lineage(), mother.getMutation(), father.getMutation());
+        return new DinoEggData(mother.speciesId(), child.genome(), mother.lineageName(), father.lineageName(),
+                mother.genome().getSequence(), father.genome().getSequence(), child.mutations(), child.visible().id,
+                Math.max(mother.generation(), father.generation()) + 1, stress);
     }
 
     /**

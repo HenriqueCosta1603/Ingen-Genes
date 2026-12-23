@@ -260,6 +260,7 @@ public final class ModRegistries {
         GeneLabRegistries.registerBlocks(); // 2.0.20
         IncubationRegistries.registerBlocks();
         com.ingen.ingengenes.toy.ToyRegistries.registerBlocks(); // 2.0.23
+        com.ingen.ingengenes.nest.NestRegistries.registerBlocks();
         EFFECTS.register();
         ENTITIES.register();
         com.ingen.ingengenes.toy.ToyRegistries.registerEntities();
@@ -268,11 +269,13 @@ public final class ModRegistries {
         GeneLabRegistries.registerItems();
         IncubationRegistries.registerItems();
         com.ingen.ingengenes.toy.ToyRegistries.registerItems();
+        com.ingen.ingengenes.nest.NestRegistries.registerItems();
         BLOCK_ENTITIES.register();
         LabRegistries.registerRest();
         GeneLabRegistries.registerRest();
         IncubationRegistries.registerRest();
         com.ingen.ingengenes.toy.ToyRegistries.registerRest();
+        com.ingen.ingengenes.nest.NestRegistries.registerRest();
         TABS.register();
         registerGeneAnimalSpawns();
     }

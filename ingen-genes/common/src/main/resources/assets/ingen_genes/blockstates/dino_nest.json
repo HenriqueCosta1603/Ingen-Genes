@@ -1,0 +1,57 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "ingen_genes:block/dino_nest"
+      }
+    },
+    {
+      "when": {
+        "eggs": "1|2|3|4|5"
+      },
+      "apply": {
+        "model": "ingen_genes:block/dino_nest_egg1"
+      }
+    },
+    {
+      "when": {
+        "eggs": "2|3|4|5"
+      },
+      "apply": {
+        "model": "ingen_genes:block/dino_nest_egg2"
+      }
+    },
+    {
+      "when": {
+        "eggs": "3|4|5"
+      },
+      "apply": {
+        "model": "ingen_genes:block/dino_nest_egg3"
+      }
+    },
+    {
+      "when": {
+        "eggs": "4|5"
+      },
+      "apply": {
+        "model": "ingen_genes:block/dino_nest_egg4"
+      }
+    },
+    {
+      "when": {
+        "eggs": "5"
+      },
+      "apply": {
+        "model": "ingen_genes:block/dino_nest_egg5"
+      }
+    },
+    {
+      "when": {
+        "warm": "true"
+      },
+      "apply": {
+        "model": "ingen_genes:block/dino_nest_cover"
+      }
+    }
+  ]
+}

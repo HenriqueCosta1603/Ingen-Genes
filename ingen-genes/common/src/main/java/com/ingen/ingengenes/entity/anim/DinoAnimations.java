@@ -30,6 +30,8 @@ public final class DinoAnimations {
     /** Feels for the latch of a door with both hands and pushes; slips aside from a blow (only species with these animations, NewDinos.outwits). */
     public static final String FIDDLE = "fiddle";
     public static final String DODGE = "dodge";
+    public static final String NEST = "nest";
+    public static final String GIVE = "give";
 
     /** Ticks in which the main controller goes over from one clip to the next; the new clip starts after them. */
     public static final int BLEND = 5;
@@ -129,7 +131,7 @@ public final class DinoAnimations {
 
     private record Anims(RawAnimation idle, RawAnimation walk, RawAnimation run, RawAnimation sleep,
                          RawAnimation fly, RawAnimation attack, RawAnimation[] actions,
-                         RawAnimation play, RawAnimation call, RawAnimation headbutt, RawAnimation leap, RawAnimation snap, RawAnimation fiddle, RawAnimation dodge, RawAnimation dead,
+                         RawAnimation play, RawAnimation call, RawAnimation headbutt, RawAnimation leap, RawAnimation snap, RawAnimation fiddle, RawAnimation dodge, RawAnimation nest, RawAnimation give, RawAnimation dead,
                          RawAnimation[] flight) {}
 
     private static final Map<String, Anims> CACHE = new ConcurrentHashMap<>();
@@ -152,6 +154,8 @@ public final class DinoAnimations {
                 RawAnimation.begin().thenPlay("animation." + s + ".catch"),
                 RawAnimation.begin().thenPlay("animation." + s + ".fiddle"),
                 RawAnimation.begin().thenPlay("animation." + s + ".dodge"),
+                RawAnimation.begin().thenPlay("animation." + s + ".nest"),
+                RawAnimation.begin().thenPlay("animation." + s + ".give"),
                 RawAnimation.begin().thenLoop("animation." + s + ".dead"),
                 new RawAnimation[]{RawAnimation.begin().thenLoop("animation." + s + ".fly"),
                         RawAnimation.begin().thenPlayAndHold("animation." + s + ".takeoff"),
@@ -180,7 +184,9 @@ public final class DinoAnimations {
                 .triggerableAnim(LEAP, anims.leap())
                 .triggerableAnim(CATCH, anims.snap())
                 .triggerableAnim(FIDDLE, anims.fiddle())
-                .triggerableAnim(DODGE, anims.dodge()));
+                .triggerableAnim(DODGE, anims.dodge())
+                .triggerableAnim(NEST, anims.nest())
+                .triggerableAnim(GIVE, anims.give()));
     }
 
     private static float pace(float speed, float natural) {
