@@ -296,6 +296,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         }
         if (NewDinos.booms(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoBoomGoal(this));
         if (NewDinos.looms(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoLoomGoal(this));
+        if (NewDinos.flaunts(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoFlauntGoal(this));
         if (NewDinos.rings(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoRingGoal(this, NewDinos.get(speciesId()).strikeTick));
         if (NewDinos.steals(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoStealGoal(this)); // before fleeing: it keeps its nerve beside a feeding hunter
         safeGoals.add(new DinoFleeGoal(this));
@@ -322,7 +323,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (NewDinos.dredges(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoDredgeGoal(this));
         safeGoals.add(new DinoEatGoal(this));
         safeGoals.add(new DinoDrinkGoal(this));
-        safeGoals.add(new DinoDisputeGoal(this));
+        if (!NewDinos.flaunts(speciesId())) safeGoals.add(new DinoDisputeGoal(this)); // those that flaunt settle it without a blow
         safeGoals.add(new DinoPlayGoal(this));
         safeGoals.add(new DinoCuriosityGoal(this));
         safeGoals.add(new DinoHerdGoal(this));
@@ -1216,7 +1217,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
             this.yBodyRot = Mth.approachDegrees(this.yBodyRot, this.getYRot(), 5.0F);
             return distance;
         }
-        if (this.level().isClientSide && (dinoAction() == DinoAnimations.ACT_DISPLAY || dinoAction() == DinoAnimations.ACT_BASK || dinoAction() == DinoAnimations.ACT_ANGLE || dinoAction() == DinoAnimations.ACT_PULL || dinoAction() == DinoAnimations.ACT_DREDGE || NewDinos.sweeps(speciesId()) || bitesOn()) && !isDinoSleeping()) {
+        if (this.level().isClientSide && (dinoAction() == DinoAnimations.ACT_DISPLAY || dinoAction() == DinoAnimations.ACT_BASK || dinoAction() == DinoAnimations.ACT_ANGLE || dinoAction() == DinoAnimations.ACT_PULL || dinoAction() == DinoAnimations.ACT_DREDGE || dinoAction() == DinoAnimations.ACT_BOW || NewDinos.sweeps(speciesId()) || bitesOn()) && !isDinoSleeping()) {
             this.yBodyRot = Mth.approachDegrees(this.yBodyRot, this.getYRot(), 15.0F);
             return distance;
         }

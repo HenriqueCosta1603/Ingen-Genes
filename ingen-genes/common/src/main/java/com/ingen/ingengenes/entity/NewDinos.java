@@ -211,6 +211,15 @@ public final class NewDinos {
                 .cranes(4.68, 6.5, 11.96)
                 .treads()
                 .render(1.7F, 2.4F);
+        dino("cryolophosaurus", Clade.THEROPOD)
+                .size(6.5, 1.95, 1.2, 0.90, 0.5)
+                .body(460, 9.0, 13)
+                .egg(EggSize.MEDIUM, 10000, 0x4A5A68, 0xE8A83C)
+                .life(Diet.CARNIVORE, Social.SOLITARY, Hunt.AMBUSH, Activity.CATHEMERAL, 50, 35, Defense.FIGHT)
+                .strike(6, 18)
+                .famousFor(SourceType.TOOTH)
+                .flaunts()
+                .render(0.8F, 0.85F);
         // </new dinos>
     }
 
@@ -338,6 +347,12 @@ public final class NewDinos {
         return d != null && d.treader;
     }
 
+    /** Settles quarrels by showing its crest face to face; the lesser one bows and leaves (DinoFlauntGoal). */
+    public static boolean flaunts(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.flaunter;
+    }
+
     /** Pulls branches down with its hands; some of the leaves fall for the others (DinoPullGoal). */
     public static boolean pulls(String id) {
         NewDino d = ALL.get(id);
@@ -376,7 +391,7 @@ public final class NewDinos {
         public Activity activity = Activity.DIURNAL;
         public Defense defense = Defense.STAND;
         public float scale = 1.0F, shadow = 1.0F;
-        public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, boomer, stasher, clamper, basker, loomer, angler, puller, dredger, ringer, thief, treader;
+        public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, boomer, stasher, clamper, basker, loomer, angler, puller, dredger, ringer, thief, treader, flaunter;
         public double smallest = 1.0D, largest = 1.0D;
         @Nullable
         public SourceType signature;
@@ -539,6 +554,11 @@ public final class NewDinos {
 
         NewDino treads() {
             this.treader = true;
+            return this;
+        }
+
+        NewDino flaunts() {
+            this.flaunter = true;
             return this;
         }
 
