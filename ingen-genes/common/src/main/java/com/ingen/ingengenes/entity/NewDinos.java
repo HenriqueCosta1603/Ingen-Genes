@@ -182,6 +182,16 @@ public final class NewDinos {
                 .dredges()
                 .warns()
                 .render(0.95F, 1.8F);
+        dino("pachyrhinosaurus", Clade.ORNITHISCHIAN)
+                .size(7.0, 2.5, 2.1, 0.68, 0.45)
+                .body(3500, 6.8, 14)
+                .armor(5)
+                .egg(EggSize.MEDIUM, 12000, 0x3A2C26, 0xD8C8A0)
+                .life(Diet.HERBIVORE, Social.HERD, Hunt.NONE, Activity.DIURNAL, 25, 35, Defense.STAND)
+                .strike(7, 22)
+                .famousFor(SourceType.BONE)
+                .rings()
+                .render(0.95F, 1.3F);
         // </new dinos>
     }
 
@@ -291,6 +301,12 @@ public final class NewDinos {
         return d != null && d.dredger;
     }
 
+    /** When a hunter comes, the herd closes a ring around its young (DinoRingGoal). */
+    public static boolean rings(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.ringer;
+    }
+
     /** Pulls branches down with its hands; some of the leaves fall for the others (DinoPullGoal). */
     public static boolean pulls(String id) {
         NewDino d = ALL.get(id);
@@ -329,7 +345,7 @@ public final class NewDinos {
         public Activity activity = Activity.DIURNAL;
         public Defense defense = Defense.STAND;
         public float scale = 1.0F, shadow = 1.0F;
-        public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, boomer, stasher, clamper, basker, loomer, angler, puller, dredger;
+        public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, boomer, stasher, clamper, basker, loomer, angler, puller, dredger, ringer;
         public double smallest = 1.0D, largest = 1.0D;
         @Nullable
         public SourceType signature;
@@ -477,6 +493,11 @@ public final class NewDinos {
 
         NewDino dredges() {
             this.dredger = true;
+            return this;
+        }
+
+        NewDino rings() {
+            this.ringer = true;
             return this;
         }
 

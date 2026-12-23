@@ -296,6 +296,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         }
         if (NewDinos.booms(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoBoomGoal(this));
         if (NewDinos.looms(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoLoomGoal(this));
+        if (NewDinos.rings(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoRingGoal(this, NewDinos.get(speciesId()).strikeTick));
         safeGoals.add(new DinoFleeGoal(this));
         if (NewDinos.charges(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoChargeGoal(this));
         if (NewDinos.bristles(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoBristleGoal(this));
@@ -881,7 +882,16 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
 
     private int awedUntil;
 
-    /** Its prey looks bigger than expected (DinoLoomGoal): it stands and hesitates for so many ticks. */
+    /** The ring this animal stands in while the herd defends itself (DinoRingGoal). */
+    @Nullable
+    private com.ingen.ingengenes.entity.ai.DinoRingGoal.Ring ring;
+
+    @Nullable
+    public com.ingen.ingengenes.entity.ai.DinoRingGoal.Ring ring() { return ring; }
+
+    public void setRing(@Nullable com.ingen.ingengenes.entity.ai.DinoRingGoal.Ring ring) { this.ring = ring; }
+
+    /** Its prey looks bigger than expected (DinoLoomGoal, DinoRingGoal): it stands and hesitates for so many ticks. */
     public void awe(int ticks) { awedUntil = this.tickCount + ticks; }
 
     public boolean isAwed() { return awedUntil > this.tickCount; }
