@@ -10,6 +10,7 @@ import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.block.Blocks;
@@ -53,14 +54,19 @@ public class DinoEatGoal extends Goal {
         if (dino.hunger() < 35.0F || dino.getRandom().nextInt(reducedTickDelay(40)) != 0) return false;
         item = findFoodItem();
         plant = null;
-        if (item == null && dino.temperament().eatsPlants()) plant = findPlant();
+        if (item == null && dino.temperament().eatsPlants() && !fromTrees()) plant = findPlant();
         return item != null || plant != null;
+    }
+
+    /** Grown, it leaves the ground to the others: DinoCraneGoal. Its young still eat there. */
+    private boolean fromTrees() {
+        return NewDinos.cranes(dino.speciesId()) && dino.growth() >= 0.8F;
     }
 
     @Nullable
     private ItemEntity findFoodItem() {
         List<ItemEntity> items = dino.level().getEntitiesOfClass(ItemEntity.class, dino.getBoundingBox().inflate(12.0D, 4.0D, 12.0D),
-                e -> e.isAlive() && dino.isFood(e.getItem()));
+                e -> e.isAlive() && dino.isFood(e.getItem()) && !(fromTrees() && (e.getItem().is(ItemTags.LEAVES) || e.getItem().is(ItemTags.SAPLINGS))));
         ItemEntity best = null;
         double bestDist = Double.MAX_VALUE;
         for (ItemEntity e : items) {

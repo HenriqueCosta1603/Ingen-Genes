@@ -1,14 +1,18 @@
 package com.ingen.ingengenes.entity.ai;
 
+import com.ingen.ingengenes.InGenGenes;
 import com.ingen.ingengenes.entity.BaseDinoEntity;
+import com.ingen.ingengenes.entity.DinoSpecies;
 import com.ingen.ingengenes.entity.NewDinos;
 import com.ingen.ingengenes.entity.anim.DinoAnimations;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -18,6 +22,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -28,11 +33,16 @@ import java.util.List;
 
 /**
  * Feeds without taking a step (Mamenchisaurus). Moving a light neck of nine metres costs less than moving sixteen tonnes, so
- * it plants its feet and swings the neck from plant to plant, from the ground to the crowns (Christian et al. 2013 think so of
- * M. youngi). Twigs and fruit that fall while it strips the leaves are food for the small plant eaters below; that part is a
- * guess, taken from the deer that follow monkeys. Where too little is in reach it walks on like any other (DinoEatGoal).
+ * it plants its feet and swings the neck from branch to branch (Christian et al. 2013 think so of M. youngi). It eats from
+ * trees: hungry, it looks for one, walks up to where the neck reaches the crown and stays there. From the ground it only eats
+ * when it is starving and there is no tree far and wide. Twigs and fruit that fall are food for the small plant eaters below;
+ * that part is a guess, taken from the deer that follow monkeys. What counts as a crown is the block tag treetop_food.
  */
 public class DinoCraneGoal extends Goal {
+    /** Every block the neck feeds on in a tree; new trees only have to be added to the tag (or to minecraft:leaves). */
+    public static final TagKey<Block> TREETOP = TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(InGenGenes.MOD_ID, "treetop_food"));
+    private static final int FAR = 24;
+    private static final float STARVING = 85.0F;
     private static final float SIDE = 62.0F;
     private static final float UP = -42.0F;
     private static final float DOWN = 34.0F;
@@ -49,6 +59,10 @@ public class DinoCraneGoal extends Goal {
     private int biting;
     private int ticks;
     private float yaw;
+    /** The tree it walks to, while no crown is in reach. */
+    @Nullable
+    private BlockPos tree;
+    private int nextSearch;
     private float pitch;
 
     public DinoCraneGoal(BaseDinoEntity dino) {
@@ -64,8 +78,42 @@ public class DinoCraneGoal extends Goal {
     @Override
     public boolean canUse() {
         if (dino.growth() < 0.8F || dino.hunger() < 35.0F || !free() || dino.getRandom().nextInt(reducedTickDelay(30)) != 0) return false;
-        meal = menu();
+        tree = null;
+        meal = menu(true);
+        if (meal.size() >= 3) return true;
+        if (dino.tickCount < nextSearch) return false;
+        nextSearch = dino.tickCount + 100;
+        tree = findTree();
+        if (tree != null) return true;
+        if (dino.hunger() < STARVING) return false;
+        meal = menu(false);
         return meal.size() >= 3;
+    }
+
+    /** The nearest crown the neck could reach from the ground below it; one too close to stand off from comes last. */
+    @Nullable
+    private BlockPos findTree() {
+        int low = Mth.ceil(dino.getBbHeight() * 0.5F), top = Mth.floor((NewDinos.get(dino.speciesId()).neckUp + NewDinos.get(dino.speciesId()).neckReach * 0.6D) * size());
+        double off = standOff();
+        BlockPos at = dino.blockPosition();
+        BlockPos best = null;
+        double score = Double.MAX_VALUE;
+        for (BlockPos p : BlockPos.betweenClosed(at.offset(-FAR, low, -FAR), at.offset(FAR, top, FAR))) {
+            double dx = p.getX() + 0.5D - dino.getX(), dz = p.getZ() + 0.5D - dino.getZ();
+            double w = Math.abs(Math.sqrt(dx * dx + dz * dz) - off);
+            if (w >= score) continue;
+            BlockState s = dino.level().getBlockState(p);
+            if (!s.is(TREETOP) || !edible(p, s, true)) continue;
+            best = p.immutable();
+            score = w;
+        }
+        return best;
+    }
+
+    /** From the middle of the body to a branch at the height of the shoulders. */
+    private double standOff() {
+        NewDinos.NewDino d = NewDinos.get(dino.speciesId());
+        return (d.neckAhead + d.neckReach * 0.8D) * size();
     }
 
     private float size() {
@@ -91,7 +139,7 @@ public class DinoCraneGoal extends Goal {
     }
 
     /** Up to six plants spread from one side to the other, high and low as they come. */
-    private List<Spot> menu() {
+    private List<Spot> menu(boolean trees) {
         Vec3 joint = joint();
         double reach = NewDinos.get(dino.speciesId()).neckReach * size();
         int r = Mth.ceil(reach + 1.0D);
@@ -99,7 +147,7 @@ public class DinoCraneGoal extends Goal {
         List<Spot> found = new ArrayList<>();
         for (BlockPos p : BlockPos.betweenClosed(mid.offset(-r, -Mth.ceil(reach * 0.6D), -r), mid.offset(r, Mth.ceil(reach * 0.7D), r))) {
             Spot s = aim(p, joint, reach);
-            if (s != null && edible(p, dino.level().getBlockState(p)) && way(joint, p)) found.add(s);
+            if (s != null && edible(p, dino.level().getBlockState(p), trees) && way(joint, p)) found.add(s);
         }
         List<Spot> out = new ArrayList<>();
         float width = 2.0F * SIDE / COURSES;
@@ -114,15 +162,19 @@ public class DinoCraneGoal extends Goal {
             out.add(pick.get(dino.getRandom().nextInt(pick.size())));
             high = !high;
         }
+        for (int i = 0; i < 24 && out.size() < 4 && out.size() < found.size(); i++) { // one tree alone: several branches of it
+            Spot s = found.get(dino.getRandom().nextInt(found.size()));
+            if (!out.contains(s)) out.add(s);
+        }
         out.sort(Comparator.comparingDouble(Spot::yaw));
         if (dino.getRandom().nextBoolean()) java.util.Collections.reverse(out);
         return out;
     }
 
-    private boolean edible(BlockPos pos, BlockState s) {
-        if (s.is(Blocks.SHORT_GRASS) || s.is(Blocks.TALL_GRASS) || s.is(Blocks.FERN) || s.is(Blocks.LARGE_FERN) || s.is(Blocks.SWEET_BERRY_BUSH)
-                || s.is(Blocks.HAY_BLOCK)) return true;
-        if (!s.is(BlockTags.LEAVES)) return false;
+    private boolean edible(BlockPos pos, BlockState s, boolean trees) {
+        if (!trees && (s.is(Blocks.SHORT_GRASS) || s.is(Blocks.TALL_GRASS) || s.is(Blocks.FERN) || s.is(Blocks.LARGE_FERN) || s.is(Blocks.SWEET_BERRY_BUSH)
+                || s.is(Blocks.HAY_BLOCK))) return true;
+        if (!s.is(TREETOP)) return false;
         for (Direction d : Direction.values()) if (dino.level().isEmptyBlock(pos.relative(d))) return true; // the outside of the crown
         return false;
     }
@@ -133,7 +185,7 @@ public class DinoCraneGoal extends Goal {
         for (int i = 2; i < 10; i++) {
             BlockPos p = BlockPos.containing(from.lerp(end, i / 10.0D));
             BlockState s = dino.level().getBlockState(p);
-            if (!p.equals(to) && !s.is(BlockTags.LEAVES) && s.isCollisionShapeFullBlock(dino.level(), p)) return false;
+            if (!p.equals(to) && !s.is(TREETOP) && s.isCollisionShapeFullBlock(dino.level(), p)) return false;
         }
         return true;
     }
@@ -147,12 +199,46 @@ public class DinoCraneGoal extends Goal {
         pitch = 0.0F;
         dino.getNavigation().stop();
         dino.setYRot(dino.yBodyRot);
-        dino.setDinoAction(DinoAnimations.ACT_CRANE);
+        if (tree == null) dino.setDinoAction(DinoAnimations.ACT_CRANE);
+        else approach();
+    }
+
+    /** To where the crown is just one neck away: up to the tree, or back from it. */
+    private void approach() {
+        double dx = dino.getX() - tree.getX() - 0.5D, dz = dino.getZ() - tree.getZ() - 0.5D, d = Math.max(0.1D, Math.sqrt(dx * dx + dz * dz)), off = standOff();
+        BlockPos to = dino.level().getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(tree.getX() + 0.5D + dx / d * off, dino.getY(), tree.getZ() + 0.5D + dz / d * off));
+        dino.getNavigation().moveTo(to.getX() + 0.5D, to.getY(), to.getZ() + 0.5D, DinoSpecies.STROLL_MULT * 1.4D);
+    }
+
+    /** On the way: stops as soon as there is enough within reach; once there, turns to the tree. */
+    private void walk() {
+        boolean there = dino.getNavigation().isDone();
+        if (!there) dino.getLookControl().setLookAt(tree.getX() + 0.5D, tree.getY() + 0.5D, tree.getZ() + 0.5D);
+        float left = 0.0F;
+        if (there) {
+            float to = (float) (Mth.atan2(tree.getZ() + 0.5D - dino.getZ(), tree.getX() + 0.5D - dino.getX()) * Mth.RAD_TO_DEG) - 90.0F;
+            dino.setYRot(Mth.approachDegrees(dino.getYRot(), to, 2.0F));
+            dino.yBodyRot = dino.getYRot();
+            dino.yHeadRot = dino.getYRot();
+            left = Math.abs(Mth.degreesDifference(dino.getYRot(), to));
+        }
+        if (ticks % 10 != 0 || there && left > 25.0F) return;
+        meal = menu(true);
+        if (meal.size() >= 4 || there && left < 1.0F && !meal.isEmpty()) {
+            tree = null;
+            ticks = 0;
+            yaw = 0.0F;
+            dino.getNavigation().stop();
+            dino.setYRot(dino.yBodyRot);
+            dino.setDinoAction(DinoAnimations.ACT_CRANE);
+        } else if (there && left < 1.0F || ticks > 500) {
+            ticks = 9999; // no luck with this one
+        }
     }
 
     @Override
     public boolean canContinueToUse() {
-        return course < meal.size() && free() && ticks < 900;
+        return (tree != null || course < meal.size()) && free() && ticks < 900;
     }
 
     @Override
@@ -162,8 +248,12 @@ public class DinoCraneGoal extends Goal {
 
     @Override
     public void tick() {
-        if (course >= meal.size()) return;
         ticks++;
+        if (tree != null) {
+            walk();
+            return;
+        }
+        if (course >= meal.size()) return;
         dino.getNavigation().stop();
         dino.setDinoAction(DinoAnimations.ACT_CRANE);
         Spot to = meal.get(course);
@@ -173,7 +263,7 @@ public class DinoCraneGoal extends Goal {
         Vec3 look = dino.getEyePosition().add(Vec3.directionFromRotation(pitch, dino.yBodyRot + yaw).scale(16.0D));
         dino.getLookControl().setLookAt(look.x, look.y, look.z, 90.0F, 90.0F);
         BlockState plant = dino.level().getBlockState(to.pos);
-        if (!edible(to.pos, plant)) {
+        if (!edible(to.pos, plant, false)) {
             next();
             return;
         }
@@ -200,10 +290,10 @@ public class DinoCraneGoal extends Goal {
         dino.feed(plant.is(Blocks.HAY_BLOCK) ? 30.0F : 12.0F);
         if (!(dino.level() instanceof ServerLevel level)) return;
         boolean griefing = level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING);
-        if (plant.is(BlockTags.LEAVES)) { // the crown is never stripped bare, but something always falls
+        if (plant.is(TREETOP)) { // the crown is never stripped bare, but something always falls
             if (dino.getRandom().nextInt(5) >= 2) return;
             List<ItemStack> fall = Block.getDrops(plant, level, pos, null);
-            ItemStack one = fall.isEmpty() ? new ItemStack(plant.getBlock()) : fall.get(0).copyWithCount(1);
+            ItemStack one = fall.isEmpty() || fall.get(0).isEmpty() ? new ItemStack(plant.getBlock()) : fall.get(0).copyWithCount(1);
             BlockPos free = pos;
             for (int i = 0; i < 6 && !level.getBlockState(free).getCollisionShape(level, free).isEmpty(); i++) free = free.below(); // not onto the crown: through it
             ItemEntity item = new ItemEntity(level, free.getX() + 0.5D, free.getY() + 0.5D, free.getZ() + 0.5D, one, 0.0D, 0.0D, 0.0D);
@@ -219,5 +309,7 @@ public class DinoCraneGoal extends Goal {
     public void stop() {
         if (dino.dinoAction() == DinoAnimations.ACT_CRANE) dino.setDinoAction(DinoAnimations.ACT_NONE);
         meal = List.of();
+        tree = null;
+        dino.getNavigation().stop();
     }
 }

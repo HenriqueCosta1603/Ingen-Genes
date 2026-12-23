@@ -12,13 +12,13 @@ import diplo as K67
 SP, HIP, SCALE, QUAD, LIKE = "mamenchisaurus", 41.0, 1.2, True, "diplodocus"
 SHUT = (0, 0, 0); SHUTX = .95; DEADNECK = 40
 FY = [38.0]; ROOM = 34; LENS = 44
-SHOW = ("walk", "run", "crane", "eat", "display", "idle"); LABEL = dict(crane="come sem sair do lugar", eat="come no chão", display="ameaça")
+SHOW = ("walk", "run", "crane", "alert", "display", "idle"); LABEL = dict(crane="come da copa", display="ameaça")
 INFO = dict(clade="SAUROPOD", regions=["forest"], drops=[("minecraft:bone", 5, 10), ("minecraft:leather", 4, 8)], guide="forest",
     parts=dict(skull=2, jaw=2, tooth=5, spine=10, ribcage=4, pelvis=3, tail=4, forelimb=3, hindlimb=3, egg=1),
     java=["size(21.0, 6.0, 3.0, 0.95, 1.0)", "body(16000, 4.0, 18)", "egg(EggSize.LARGE, 18000, 0x5A6A48, 0xC8B070)",
           "life(Diet.HERBIVORE, Social.HERD, Hunt.NONE, Activity.CATHEMERAL, 25, 15, Defense.STAND)", "strike(10, 30)", "famousFor(SourceType.BONE)", "cranes(3.15, 4.32, 9.7)"],
-    pt=("Mamenchissauro", "Jurássico Sup. · Herbívoro", "Quase metade dele é pescoço. Come parado, só movendo o pescoço, e o que cai da copa alimenta outros.\n\nDNA: Floresta. O osso fóssil é 3x mais provável de ser dele."),
-    en=("Mamenchisaurus", "Late Jurassic · Herbivore", "Almost half of it is neck. It feeds without a step, moving only its neck, and what falls down feeds others.\n\nDNA: Forest. Fossil bones are 3x more likely to be his."))
+    pt=("Mamenchissauro", "Jurássico Sup. · Herbívoro", "Quase metade dele é pescoço. Come das copas das árvores sem dar um passo, e o que cai alimenta outros.\n\nDNA: Floresta. O osso fóssil é 3x mais provável de ser dele."),
+    en=("Mamenchisaurus", "Late Jurassic · Herbivore", "Almost half of it is neck. It feeds from the treetops without a step, and what falls down feeds others.\n\nDNA: Forest. Fossil bones are 3x more likely to be his."))
 WALK = (0, .25, .5, .75)
 CYCLE = dict(walk=(2.15, .62, .72, .12, .008, .6, 1.6, 11, WALK), run=(1.20, .72, .60, .15, .014, .9, 1.3, 14, WALK), t=1.9, w=6, fight="stamp")
 # z, y, up, down, half width
