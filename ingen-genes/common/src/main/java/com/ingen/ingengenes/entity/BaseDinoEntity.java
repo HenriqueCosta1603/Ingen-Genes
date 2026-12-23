@@ -297,6 +297,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (NewDinos.booms(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoBoomGoal(this));
         if (NewDinos.looms(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoLoomGoal(this));
         if (NewDinos.rings(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoRingGoal(this, NewDinos.get(speciesId()).strikeTick));
+        if (NewDinos.steals(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoStealGoal(this)); // before fleeing: it keeps its nerve beside a feeding hunter
         safeGoals.add(new DinoFleeGoal(this));
         if (NewDinos.charges(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoChargeGoal(this));
         if (NewDinos.bristles(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoBristleGoal(this));

@@ -25,7 +25,7 @@ public final class DinoAnimations {
     public static final String CALL = "call";
     public static final String HEADBUTT = "headbutt";
     public static final String LEAP = "leap";
-    /** Snaps up a fish and swallows it (only species with a "catch" animation, NewDinos.angles). */
+    /** Snaps up a fish and swallows it, or tears a piece off a body (only species with a "catch" animation, NewDinos.angles and steals). */
     public static final String CATCH = "catch";
 
     /** 2.0.23: looping behaviour poses, synced from the server as an int (BaseDinoEntity#dinoAction). */

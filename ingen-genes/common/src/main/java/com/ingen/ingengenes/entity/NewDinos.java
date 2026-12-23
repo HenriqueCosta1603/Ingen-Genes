@@ -192,6 +192,15 @@ public final class NewDinos {
                 .famousFor(SourceType.BONE)
                 .rings()
                 .render(0.95F, 1.3F);
+        dino("coelophysis", Clade.THEROPOD)
+                .size(3.0, 0.95, 0.6, 0.90, 0.3)
+                .body(20, 10.5, 4)
+                .egg(EggSize.SMALL, 6500, 0x2E8C7C, 0xE8C24C)
+                .life(Diet.CARNIVORE, Social.PACK, Hunt.PACK, Activity.DIURNAL, 70, 60, Defense.FLEE)
+                .strike(4, 14)
+                .famousFor(SourceType.BONE)
+                .steals()
+                .render(0.325F, 0.45F);
         // </new dinos>
     }
 
@@ -307,6 +316,12 @@ public final class NewDinos {
         return d != null && d.ringer;
     }
 
+    /** Waits beside the kill of a bigger hunter, tears a piece off and runs (DinoStealGoal). */
+    public static boolean steals(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.thief;
+    }
+
     /** Pulls branches down with its hands; some of the leaves fall for the others (DinoPullGoal). */
     public static boolean pulls(String id) {
         NewDino d = ALL.get(id);
@@ -345,7 +360,7 @@ public final class NewDinos {
         public Activity activity = Activity.DIURNAL;
         public Defense defense = Defense.STAND;
         public float scale = 1.0F, shadow = 1.0F;
-        public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, boomer, stasher, clamper, basker, loomer, angler, puller, dredger, ringer;
+        public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, boomer, stasher, clamper, basker, loomer, angler, puller, dredger, ringer, thief;
         public double smallest = 1.0D, largest = 1.0D;
         @Nullable
         public SourceType signature;
@@ -498,6 +513,11 @@ public final class NewDinos {
 
         NewDino rings() {
             this.ringer = true;
+            return this;
+        }
+
+        NewDino steals() {
+            this.thief = true;
             return this;
         }
 

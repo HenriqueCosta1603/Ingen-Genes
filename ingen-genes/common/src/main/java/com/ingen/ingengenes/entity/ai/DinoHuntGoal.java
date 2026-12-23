@@ -85,6 +85,10 @@ public class DinoHuntGoal extends Goal {
     @Override
     public boolean canUse() {
         LivingEntity target = dino.getTarget();
+        if (target != null && !target.isAlive()) {
+            dino.setTarget(null); // a target given by a pack mate is nobody else's to clear: it would stare at the place for ever
+            return false;
+        }
         if (dino.growth() < 0.5F && !dino.temperament().hunts()) return false;
         if (target instanceof BaseDinoEntity o && !dino.temperament().hunts() && o.expelledTicks() > 0 && dino.distanceToSqr(o) > 36.0D) return false;
         if (target != null && dino.temperament().hunts() && dino.huntCooldown() > 0 && dino.getLastHurtByMob() != target) {
