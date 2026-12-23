@@ -1,7 +1,7 @@
 """InGen Genes, new dinosaur no. 23 - Nigersaurus taqueti. Few sharp blocks.
-Identity: the lawn mower among the sauropods: a short neck that slopes DOWN from the shoulders, a small head pointing at the ground and a muzzle wider than the skull, cut off straight like the mouth of a vacuum cleaner.
-Small details: one straight row of teeth along the front edge, horny rim round the mouth, long fleshy nostrils, back arched highest over the hips, thin tail ending in a whip, one thumb claw.
-Against the Amargasaurus: no spines or sail, head lower, muzzle twice as wide as the snout behind it. Against the Diplodocus: 9 m instead of 26, neck shorter than the trunk is long and a half.
+Identity: the lawn mower among the sauropods: a short neck that slopes DOWN from the shoulders, a small head pointing at the ground and a broad muzzle with a straight front edge (niger_head.py).
+Small details: a thin row of teeth under the lip, soft nostrils high on the face, back arched highest over the hips, thin tail ending in a whip, one thumb claw.
+Against the Amargasaurus: no spines or sail, head lower, broad square muzzle. Against the Diplodocus: 9 m instead of 26, neck shorter than the trunk is long and a half.
 Measured on the skeleton of Sereno et al. 2007 (PLoS ONE 2(11): e1230, fig. 3A): femur 1 m = 20 px here, top of the hips 2.3 m, fore limb 66 % of the hind limb, neck 130 % of the back, 13 neck vertebrae, about 9 m.
 Fact: more than 500 teeth in 128 columns, all in the front edge of the jaws, each replaced in weeks; soft plants near the ground. Mass 1.9 to 4 t.
 Disputed: head held straight down all day (Sereno et al. 2007, inner ear) or more level like others (Taylor et al. 2009, Marugan-Lobon et al. 2013); here low at rest and raised when alert.
@@ -9,6 +9,7 @@ Guess: colours, the coloured swollen nostrils of the male, grazing side by side,
 from kit67 import *
 from skin import *
 import diplo as K67
+import niger_head as NH
 SP, HIP, SCALE, QUAD, LIKE = "nigersaurus", 35.0, .8, True, "diplodocus"
 SHUT = (0, 0, 0); SHUTX = .95; DEADNECK = 4
 FY = [25.6]
@@ -41,15 +42,7 @@ def build(hip=HIP):
     m.add("body", None, (0, hip, 0), (0, 0, 0), [
         *seg("body", "hip", "t1", "h1", "torso", True, o=(1, 1), diag=3), *seg("body", "belly", "h1", "b1", "torso", True, o=(1, 1), diag=3), *seg("body", "chest", "b1", "b2", "torso", True, o=(1, 1), diag=3), *seg("body", "breast", "b2", "b3", "torso", True, o=(1, 0), diag=1)])
     for i in range(4): bone(f"neck_{i + 1}", f"neck_{i}" if i else "body", seg(f"neck_{i + 1}", f"neck{i + 1}", f"n{i}", f"n{i + 1}", "neck", i < 2, o=(0 if not i else 1.4, 1), ob=5 if not i else 2, ot=2 if not i else 1.6, diag=1 if i < 2 else 0))
-    bone("head", "neck_4", [
-        box("skull", (7, 6, 6), (0, .5, 1.4), (0, 0, 0), "skull"), box("occiput", (5, 5, 3), (0, .2, -2.0), (0, 0, 0), "skull"), box("cheek", (6, 3, 5), (0, -3.2, .8), (0, 0, 0), "cheek"),
-        *pair("brow", (1, 1, 3), (3.4, 2.7, 1.9), (4, 0, 0), "brow"),
-        box("forehead", (4, 3, 7), (0, 1.3, 6.2), (15, 0, 0), "nose"), box("snout", (5, 4, 5), (0, -.7, 6.0), (4, 0, 0), "snout"),
-        *pair("pm_nare", (2, 2, 4), (1.5, 2.2, 6.2), (15, 0, -8), "nare"),
-        box("flare", (8, 4, 2), (0, -1.1, 8.7), (4, 0, 0), "flare"), box("muzzle", (11, 4, 2), (0, -1.5, 10.5), (4, 0, 0), "muzzle"),
-        box("pegs", (10, 2, 1), (0, -2.3, 11.8), (4, 0, 0), "peg", -.05)], (PITCH, 0, 0))
-    for s, k in (("l", 1), ("r", -1)): m.add(f"{s}_lid", "head", (2.65 * k, .9, 1.9), (0, 0, 0), [box(f"{s}_lid", (1, 2, 3), (0, 0, 0), (0, 0, 0), "lid", -.04)])
-    m.add("jaw", "head", (0, -2.8, 1.8), (0, 0, 0), [box("jaw", (5, 2, 7), (0, -1.0, 3.2), (3, 0, 0), "jaw"), box("jawfront", (10, 2, 3), (0, -1.5, 7.9), (3, 0, 0), "jawfront"), box("jawpegs", (9, 1, 1), (0, -1.3, 9.8), (3, 0, 0), "peg", -.05), box("tongue", (3, 1, 5), (0, .1, 4.4), (3, 0, 0), "tongue")])
+    A, B = PIV["neck_4"], PIV["head"]; NH.add(m, "neck_4", (0, B[1] - A[1], B[0] - A[0]), PITCH)                            # the head is a sculpture of its own
     for i in range(1, 6): bone(f"tail_{i}", f"tail_{i - 1}" if i > 1 else "body", seg(f"tail_{i}", f"tail{i}", f"t{i + 1}", f"t{i}", "tail", i < 3, o=(0, 3 if i < 4 else 2)))
     bone("tail_6", "tail_5", [box("whip1", (2, 2, 10), (0, -.3, -4), (-4, 0, 0), "whip", -.1), box("whip2", (1, 1, 11), (0, -.6, -13.6), (2, 0, 0), "whip")])
     for s, k in (("l", 1), ("r", -1)): fore(m, s, k); hind(m, s, k, hip)
@@ -144,6 +137,7 @@ class Coat(K67.Coat):
 
     def texel(self, bone, c, face, i, j, rw, rh):
         r, key = c.role, c.key; sf = face in ("east", "west"); (nx, ny, nz), q, (x, y, z), nr = self.place(bone, c, face, i, j, rw, rh); side = 1 if x > 0 else -1; a = i if side > 0 else rw - 1 - i
+        if bone in ("head", "jaw", "l_lid", "r_lid"): return NH.texel(self, bone, c, face, i, j, rw, rh)
         T = lambda t, amp=.5: self.tone(t, c, face, i, j, x, y, z, amp)
         if r == "torso" or r == "tail" and bone in ("tail_1", "tail_2"):
             s, v = self.spine(bone, y, z); v = max(0, min(1, v))
@@ -156,25 +150,4 @@ class Coat(K67.Coat):
             if hi > 0 and nr[0] * side > -.5: w = max(.40, min(.8, y / 46)); return self.tone(round(interp(self.TONE, w) - (.4 if self.v == "forest" and w > .7 else 0 if self.v == "forest" else self.marks(z, max(.44, w), x, y, z) * .8)), c, face, i, j, x, y, z, .5)
             fold = y % 5 < 1.1 and 8 < y < 16 and vnoise(x, y, z, 4, 3) > .42
             return self.tone(3.1 - .9 * max(0, 1 - y / 14) - (1.0 if fold else 0) + (.8 if nr[0] * side < -.5 else 0), c, face, i, j, x, y, z, .5)
-        if r == "nare":                                                                            # swollen nostril with a dark slit
-            return mul(self.X, .5) if sf and j == 0 and 1 <= a <= 2 else mul(mix(self.ramp[2], self.X, .6), 1.08 if face == "top" else .92)
-        if r == "nose":
-            if sf and j == 1 and 2 <= a <= 3: return mul(self.ramp[0], .55)
-            return mix(self.ramp[2], self.X, .3 if self.male else .35) if face == "top" and nz > .2 else T(2.4, .3)
-        if r == "snout": return MOUTH if face == "bottom" else T(2.6, .3)
-        if r == "flare": return MOUTH if face == "bottom" else T(2.8 if j < 2 else 3.4, .3)
-        if r == "muzzle":                                                                          # horny rim along the straight front edge
-            if face == "bottom": return GUM
-            if face == "front" or sf and a == rw - 1 or face == "top" and False: return mul(self.HORN, (1.25, 1.1, .95, .8)[min(j, 3)])
-            return mix(self.ramp[3], self.HORN, .45)
-        if r == "peg": return (232, 222, 194) if i % 2 == 0 else (150, 128, 102)
-        if r == "jawfront":
-            if face == "top": return GUM if (i + j) % 3 else (226, 214, 186)
-            return mul(self.HORN, 1.05 if j == 0 else .85) if face == "front" else T(4.6, .1)
-        if r == "skull" and face == "top": return T(1.6 if 2 <= i < rw - 2 else 2.4, .9)                    # darker crown
-        if key == "skull" and sf:
-            E = {(2, 2): (16, 11, 10), (3, 2): self.eye, (2, 3): (16, 11, 10), (3, 3): mul(self.eye, .8)}
-            if (a, j) in E: return E[(a, j)]
-            if 1 <= a <= 4 and 1 <= j <= 4 and not (a in (1, 4) and j in (1, 4)): return self.ramp[1]                                   # skin round the eye: just a shade darker than the head
-            return T(2 if j < 2 else 2.8 if j < 5 else 3.6, .2)
         return super().texel(bone, c, face, i, j, rw, rh)

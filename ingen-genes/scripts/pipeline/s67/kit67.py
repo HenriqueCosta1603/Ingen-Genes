@@ -41,6 +41,14 @@ def pair(key, size, cen, rot=(0, 0, 0), role="skin", inflate=0.0, **tag):
     return [box(key + s, size, (cen[0] * k, cen[1], cen[2]), (rot[0], rot[1] * k, rot[2] * k), role, inflate, **tag) for s, k in (("_l", 1), ("_r", -1))]
 
 
+def fine(cubes, k=2, at=(0, 0, 0)):
+    """cubes sculpted k times too large (a head modelled on its own) -> real size, with k x k texels on every model pixel; at = where its origin goes"""
+    for c in cubes:
+        x, y, z = ((o + s / 2) / k + a for o, s, a in zip((c.x, c.y, c.z), (c.w, c.h, c.d), at))
+        c.x, c.y, c.z, c.u, c.inflate = x - c.w / 2, y - c.h / 2, z - c.d / 2, 1 / k, c.inflate / k      # w, h, d stay texels; the centre is the real one
+    return cubes
+
+
 def loft(key, p0, p1, s0, s1, role, o=(0, 0), limb=False, xc=0.0, inner=0, wt=.62, wb=.58, hs=.62, up=0.0, diag=0, ot=None, ob=None, side=True, over=.2, **tag):
     """p = (z, y) on the axis (part space), s = (up, down, half width); limb: axis runs down the leg, 'up' is its front."""
     p0, p1 = np.array(p0, float), np.array(p1, float)
@@ -136,7 +144,7 @@ def loft(key, p0, p1, s0, s1, role, o=(0, 0), limb=False, xc=0.0, inner=0, wt=.6
 # ---- the shared pipeline learns to turn cubes (monkeypatch, sandbox only)
 def _pts(R, t, c):
     cen = np.array([c.x + c.w / 2, -(c.y + c.h / 2), -(c.z + c.d / 2)])
-    e = np.array([c.w, c.h, c.d]) / 2 + c.inflate
+    e = np.array([c.w, c.h, c.d]) / 2 * getattr(c, "u", 1) + c.inflate
     r = getattr(c, "rot", (0, 0, 0))
     Rc = D.Model._rot(*r)
     return {(i, j, k): R @ (Rc @ (e * (2 * i - 1, 2 * j - 1, 2 * k - 1)) + cen) + t for i in (0, 1) for j in (0, 1) for k in (0, 1)}
@@ -180,7 +188,11 @@ def geo_bones(m):
     bones = _gb(m)
     for b in bones[1:]:
         for q, c in zip(b.get("cubes", []), m.parts[b["name"]].cubes):
-            r = getattr(c, "rot", (0, 0, 0))
+            r, u = getattr(c, "rot", (0, 0, 0)), getattr(c, "u", 1)
+            if u != 1:                                               # finer texels: real size + one UV rectangle per face (GeckoLib's own box layout)
+                o, (U, V), w, h, d = q["origin"], c.uv, c.w, c.h, c.d
+                q["origin"] = [round(a + s * (1 - u) / 2, 4) for a, s in zip(o, (w, h, d))]; q["size"] = [w * u, h * u, d * u]
+                q["uv"] = {f: dict(uv=[int(a), int(b)], uv_size=[int(e), int(g)]) for f, a, b, e, g in (("north", U + d, V + d, w, h), ("south", U + 2 * d + w, V + d, w, h), ("east", U, V + d, d, h), ("west", U + d + w, V + d, d, h), ("up", U + d, V, w, d), ("down", U + d + w, V + d, w, -d))}
             if any(abs(v) > 1e-4 for v in r):
                 q["pivot"] = [round(q["origin"][i] + q["size"][i] / 2, 4) for i in range(3)]
                 q["rotation"] = [round(v, 3) for v in r]
@@ -188,6 +200,23 @@ def geo_bones(m):
 
 
 G.geo_bones = geo_bones
+_bb = G.bbmodel
+
+
+def bbmodel(m, png):
+    """Blockbench source: the finer cubes get their real size and face UV"""
+    b = _bb(m, png); K = {c.key: c for n in m.order for c in m.parts[n].cubes if getattr(c, "u", 1) != 1}
+    for e in b["elements"]:
+        c = K.get(e["name"])
+        if c is None: continue
+        g = [s * (1 - c.u) / 2 for s in (c.w, c.h, c.d)]; (U, V), w, h, d = c.uv, c.w, c.h, c.d
+        e["from"], e["to"], e["box_uv"] = [round(a + s, 4) for a, s in zip(e["from"], g)], [round(a - s, 4) for a, s in zip(e["to"], g)], False
+        for f, r in dict(north=(U + d, V + d, U + d + w, V + d + h), south=(U + 2 * d + w, V + d, U + 2 * d + 2 * w, V + d + h), east=(U, V + d, U + d, V + d + h), west=(U + d + w, V + d, U + 2 * d + w, V + d + h),
+                         up=(U + d + w, V + d, U + d, V), down=(U + d + 2 * w, V, U + d + w, V + d)).items(): e["faces"][f]["uv"] = [int(a) for a in r]
+    return b
+
+
+G.bbmodel = bbmodel
 
 
 def coplanar(m, min_area=1.0):

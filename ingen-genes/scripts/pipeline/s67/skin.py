@@ -73,7 +73,7 @@ class Skin:
         nx, ny, nz = P.texel_info(face, i, j, rw, rh)
         R, t = self.W[bone]; Rc = D.Model._rot(*getattr(c, "rot", (0, 0, 0)))
         cen = np.array([c.x + c.w / 2, -(c.y + c.h / 2), -(c.z + c.d / 2)])
-        q = Rc @ np.array([(nx - .5) * c.w, -(ny - .5) * c.h, -(nz - .5) * c.d]) + cen
+        q = Rc @ np.array([(nx - .5) * c.w, -(ny - .5) * c.h, -(nz - .5) * c.d]) * getattr(c, "u", 1) + cen
         p = R @ q + t; nr = R @ Rc @ np.array(P.NORMALS[face], float)
         return (nx, ny, nz), q, (p[0], -p[1] - self.dy, -p[2]), (nr[0], -nr[1], -nr[2])
 
