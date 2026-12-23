@@ -310,6 +310,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (NewDinos.hunkers(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoHunkerGoal(this));
         if (NewDinos.sweeps(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoSweepGoal(this));
         if (NewDinos.clamps(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoClampGoal(this));
+        if (NewDinos.outwits(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoOutwitGoal(this)); // before the hunt: prey behind a fence is seen, but not reached
         if (NewDinos.drives(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoDriveGoal(this)); // before the hunt it prepares
         if (!flyer && (!flees || temp.hunts())) {
             safeGoals.add(new DinoHuntGoal(this));
@@ -907,6 +908,15 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         return hoist;
     }
 
+    @Nullable
+    private com.ingen.ingengenes.entity.ai.DinoWits wits;
+
+    /** What it has learned about its attackers (NewDinos.outwits). */
+    public com.ingen.ingengenes.entity.ai.DinoWits wits() {
+        if (wits == null) wits = new com.ingen.ingengenes.entity.ai.DinoWits(this);
+        return wits;
+    }
+
     private boolean lifting() { return hoist != null && hoist.active(); }
 
     /** What hangs in the jaws does not steer. */
@@ -1269,6 +1279,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
             setDinoSleeping(false);
             if (!isHeld() && !bitesOn() && !hunkered() && !lifting() && !locksHorns()) setDinoAction(DinoAnimations.ACT_NONE);
         }
+        if (wits != null && !this.level().isClientSide && this.isAlive() && wits.dodges(source)) return false;
         LivingEntity onSpines = biterOnSpines(source);
         if (hunkered() && source.getEntity() != null && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_ARMOR)) amount *= 0.35F; // nothing but plates to bite on
         else if (onSpines != null) amount *= 0.7F;
@@ -1287,6 +1298,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
                 corneredUntil = this.tickCount + 200;
                 setTarget(biter);
             }
+            if (NewDinos.outwits(speciesId())) wits().struck(source);
             alertGroup(source.getEntity());
         }
         return hurt;
@@ -1444,6 +1456,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         tag.putFloat("InGenRank", rank);
         if (warmth > 0) tag.putInt("InGenWarmth", warmth);
         if (home != null) tag.putLong("InGenHome", home.asLong());
+        if (wits != null) wits.save(tag);
         if (meat > 0.0F) {
             tag.putFloat("InGenMeat", meat);
             tag.putInt("InGenCarcass", carcassTicks);
@@ -1471,6 +1484,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (tag.contains("InGenBoredom")) boredom = tag.getFloat("InGenBoredom");
         rank = tag.getFloat("InGenRank");
         if (tag.contains("InGenHome")) home = net.minecraft.core.BlockPos.of(tag.getLong("InGenHome"));
+        if (tag.contains("InGenLessons")) wits().load(tag);
         meat = tag.getFloat("InGenMeat");
         carcassTicks = tag.getInt("InGenCarcass");
         stashedBy = tag.contains("InGenStashedBy") ? tag.getString("InGenStashedBy") : null;

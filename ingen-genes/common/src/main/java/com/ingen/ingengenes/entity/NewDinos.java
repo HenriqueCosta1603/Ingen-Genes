@@ -297,6 +297,15 @@ public final class NewDinos {
                 .warns()
                 .locks()
                 .render(0.74F, 1.0F);
+        dino("stenonychosaurus", Clade.THEROPOD)
+                .size(2.5, 1.2, 0.57, 0.88, 0.45)
+                .body(35, 11.5, 5)
+                .egg(EggSize.SMALL, 7000, 0x4E6028, 0xE0D890)
+                .life(Diet.OMNIVORE, Social.PACK, Hunt.PACK, Activity.NOCTURNAL, 75, 70, Defense.FIGHT)
+                .strike(4, 14)
+                .famousFor(SourceType.TOOTH)
+                .outwits()
+                .render(0.48F, 0.45F);
         // </new dinos>
     }
 
@@ -332,6 +341,12 @@ public final class NewDinos {
     public static boolean slashes(String id) {
         NewDino d = ALL.get(id);
         return d != null && d.slasher;
+    }
+
+    /** Opens wooden doors at night (DinoOutwitGoal) and learns to dodge whoever has hit it (DinoWits). */
+    public static boolean outwits(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.outwitter;
     }
 
     /** Locks horns with rivals and shoves; a hunter that comes from the front is caught by the head as well (DinoLockGoal). */
@@ -528,7 +543,7 @@ public final class NewDinos {
         public Activity activity = Activity.DIURNAL;
         public Defense defense = Defense.STAND;
         public float scale = 1.0F, shadow = 1.0F;
-        public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, boomer, answerer, hunkerer, ferner, stasher, clamper, basker, loomer, angler, puller, dredger, ringer, thief, treader, flaunter, hider, driver, percher, hoister, locker;
+        public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, boomer, answerer, hunkerer, ferner, stasher, clamper, basker, loomer, angler, puller, dredger, ringer, thief, treader, flaunter, hider, driver, percher, hoister, locker, outwitter;
         public double smallest = 1.0D, largest = 1.0D;
         @Nullable
         public SourceType signature;
@@ -607,6 +622,11 @@ public final class NewDinos {
 
         NewDino slashes() {
             this.slasher = true;
+            return this;
+        }
+
+        NewDino outwits() {
+            this.outwitter = true;
             return this;
         }
 
