@@ -56,7 +56,9 @@ public final class DinoAnimations {
     public static final int ACT_BOW = 16;
     /** Crouched and dead still in cover (only species with a "hide" animation, NewDinos.hides). */
     public static final int ACT_HIDE = 17;
-    private static final String[] ACT_NAMES = {"idle", "rest", "sniff", "eat", "drink", "rub", "stalk", "display", "alert", "pin", "drag", "crane", "bask", "angle", "pull", "dredge", "bow", "hide"};
+    /** Flat on bent legs, waiting for the prey to come (only species with a "lurk" animation, NewDinos.drives). */
+    public static final int ACT_LURK = 18;
+    private static final String[] ACT_NAMES = {"idle", "rest", "sniff", "eat", "drink", "rub", "stalk", "display", "alert", "pin", "drag", "crane", "bask", "angle", "pull", "dredge", "bow", "hide", "lurk"};
 
     /** What the main controller needs from the entity, without caring which class it is. */
     public interface Animated extends GeoEntity {

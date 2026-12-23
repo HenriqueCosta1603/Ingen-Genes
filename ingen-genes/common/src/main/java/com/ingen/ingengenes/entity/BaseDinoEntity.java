@@ -305,6 +305,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (NewDinos.bristles(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoBristleGoal(this));
         if (NewDinos.sweeps(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoSweepGoal(this));
         if (NewDinos.clamps(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoClampGoal(this));
+        if (NewDinos.drives(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoDriveGoal(this)); // before the hunt it prepares
         if (!flyer && (!flees || temp.hunts())) {
             safeGoals.add(new DinoHuntGoal(this));
         }
@@ -886,6 +887,21 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
 
     private int awedUntil;
     private int concealedUntil;
+
+    /** The family hunt it takes part in (DinoDriveGoal). */
+    @org.jetbrains.annotations.Nullable
+    private com.ingen.ingengenes.entity.ai.DinoDriveGoal.Plan drive;
+
+    @org.jetbrains.annotations.Nullable
+    public com.ingen.ingengenes.entity.ai.DinoDriveGoal.Plan drive() { return drive; }
+
+    public void setDrive(com.ingen.ingengenes.entity.ai.DinoDriveGoal.Plan plan) { this.drive = plan; }
+
+    /** Crouched, or keeping its distance on purpose: goes unnoticed most of the time. */
+    public boolean sneaks() {
+        return dinoAction() == com.ingen.ingengenes.entity.anim.DinoAnimations.ACT_STALK || drive != null && drive.against(getTarget()) && drive.secret();
+    }
+
 
     /** The ring this animal stands in while the herd defends itself (DinoRingGoal). */
     @Nullable

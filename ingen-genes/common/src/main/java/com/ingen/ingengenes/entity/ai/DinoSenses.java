@@ -66,7 +66,7 @@ public final class DinoSenses {
         if (hunter.temperament().hunt() == DinoTemperament.Hunt.PACK) k = Math.min(4.0D, k + 0.6D * mates(hunter, 16.0D).size());
         // the two of a pair of big slicers take prey that one alone leaves in peace
         // and so do pouncers: one holds while the other bites
-        else if ((NewDinos.slashes(hunter.speciesId()) || NewDinos.pounces(hunter.speciesId())) && !mates(hunter, 20.0D).isEmpty()) k += 0.8D;
+        else if ((NewDinos.slashes(hunter.speciesId()) || NewDinos.pounces(hunter.speciesId()) || NewDinos.drives(hunter.speciesId())) && !mates(hunter, 20.0D).isEmpty()) k += 0.8D;
         return own * k;
     }
 

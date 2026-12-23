@@ -56,7 +56,7 @@ public class DinoHideGoal extends Goal {
             if (best != null && dino.distanceToSqr(o) >= dino.distanceToSqr(best)) continue;
             if (mustSee) {
                 // a crouched stalker goes unnoticed most of the time, as in DinoFleeGoal
-                if (o.dinoAction() == DinoAnimations.ACT_STALK && dino.distanceToSqr(o) > 64.0D && dino.getRandom().nextInt(4) != 0) continue;
+                if (o.sneaks() && dino.distanceToSqr(o) > 64.0D && dino.getRandom().nextInt(4) != 0) continue;
                 if (!dino.getSensing().hasLineOfSight(o)) continue;
             }
             if (o.getTarget() == null && !o.hungry() && dino.distanceToSqr(o) > 144.0D) continue; // full and far off: no reason to stop feeding

@@ -122,7 +122,7 @@ public class DinoHuntGoal extends Goal {
         prey = target;
         double burst = burstDistance();
         phase = style() == DinoTemperament.Hunt.AMBUSH && target != null && dino.distanceToSqr(target) > burst * burst
-                && !(dino.getLastHurtByMob() == target) ? Phase.STALK : Phase.CHASE;
+                && !(dino.getLastHurtByMob() == target) && !(dino.drive() != null && dino.drive().against(target)) ? Phase.STALK : Phase.CHASE;
         dino.setAggressive(phase == Phase.CHASE);
         if (target != null && pouncer()) { // its mate creeps up as well, without a sound
             for (BaseDinoEntity mate : DinoSenses.mates(dino, 20.0D)) {

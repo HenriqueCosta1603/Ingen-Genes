@@ -72,7 +72,7 @@ public class DinoFleeGoal extends Goal {
             if (hunting != (o.getTarget() != null)) continue;
             if (hunting) {
                 boolean mine = o.getTarget() == dino || o.getTarget().getType() == dino.getType();
-                boolean stalks = o.dinoAction() == DinoAnimations.ACT_STALK;
+                boolean stalks = o.sneaks();
                 // a crouched stalker goes unnoticed most of the time, even close by
                 if (stalks && (dino.distanceToSqr(o) > 144.0D || dino.getRandom().nextInt(5) != 0)) continue;
                 if (!mine && dino.distanceToSqr(o) > 144.0D) continue;

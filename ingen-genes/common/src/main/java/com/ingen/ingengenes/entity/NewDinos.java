@@ -229,6 +229,15 @@ public final class NewDinos {
                 .famousFor(SourceType.BONE)
                 .hides()
                 .render(0.4F, 0.4F);
+        dino("yutyrannus", Clade.THEROPOD)
+                .size(8.0, 2.4, 1.5, 0.98, 0.55)
+                .body(1300, 8.6, 13)
+                .egg(EggSize.LARGE, 12000, 0x2C2F37, 0xC8804A)
+                .life(Diet.CARNIVORE, Social.PACK, Hunt.AMBUSH, Activity.DIURNAL, 45, 40, Defense.FIGHT)
+                .strike(6, 18)
+                .famousFor(SourceType.SKIN_FEATHER)
+                .drives()
+                .render(1.0F, 1.1F);
         // </new dinos>
     }
 
@@ -368,6 +377,12 @@ public final class NewDinos {
         return d != null && d.hider;
     }
 
+    /** Hunts in a family: one scares the prey towards the others, that lie in wait (DinoDriveGoal). */
+    public static boolean drives(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.driver;
+    }
+
     /** Pulls branches down with its hands; some of the leaves fall for the others (DinoPullGoal). */
     public static boolean pulls(String id) {
         NewDino d = ALL.get(id);
@@ -406,7 +421,7 @@ public final class NewDinos {
         public Activity activity = Activity.DIURNAL;
         public Defense defense = Defense.STAND;
         public float scale = 1.0F, shadow = 1.0F;
-        public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, boomer, stasher, clamper, basker, loomer, angler, puller, dredger, ringer, thief, treader, flaunter, hider;
+        public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, boomer, stasher, clamper, basker, loomer, angler, puller, dredger, ringer, thief, treader, flaunter, hider, driver;
         public double smallest = 1.0D, largest = 1.0D;
         @Nullable
         public SourceType signature;
@@ -574,6 +589,11 @@ public final class NewDinos {
 
         NewDino flaunts() {
             this.flaunter = true;
+            return this;
+        }
+
+        NewDino drives() {
+            this.driver = true;
             return this;
         }
 
