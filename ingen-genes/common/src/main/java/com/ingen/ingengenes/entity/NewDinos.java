@@ -315,6 +315,15 @@ public final class NewDinos {
                 .famousFor(SourceType.BONE)
                 .nests()
                 .render(0.8F, 1.3F);
+        dino("acrocanthosaurus", Clade.THEROPOD)
+                .size(11.5, 3.4, 2.3, 0.90, 0.8)
+                .body(6000, 7.4, 26)
+                .egg(EggSize.LARGE, 15000, 0x8E7F52, 0x2A2A1E)
+                .life(Diet.CARNIVORE, Social.PAIR, Hunt.AMBUSH, Activity.DIURNAL, 45, 25, Defense.FIGHT)
+                .strike(7, 22)
+                .famousFor(SourceType.FOOTPRINT)
+                .hooks()
+                .render(1.0F, 1.5F);
         // </new dinos>
     }
 
@@ -374,6 +383,12 @@ public final class NewDinos {
     public static boolean hoists(String id) {
         NewDino d = ALL.get(id);
         return d != null && d.hoister;
+    }
+
+    /** Hooks its claws into prey that it has bitten and holds on; what struggles bleeds more (DinoHook). */
+    public static boolean hooks(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.hooker;
     }
 
     /** Rakes the ground, then runs at its enemy with the head down (DinoChargeGoal); its "stalk" animation is that gallop. */
@@ -558,7 +573,7 @@ public final class NewDinos {
         public Activity activity = Activity.DIURNAL;
         public Defense defense = Defense.STAND;
         public float scale = 1.0F, shadow = 1.0F;
-        public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, boomer, answerer, hunkerer, ferner, stasher, clamper, basker, loomer, angler, puller, dredger, ringer, thief, treader, flaunter, hider, driver, percher, hoister, locker, outwitter, nester;
+        public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, boomer, answerer, hunkerer, ferner, stasher, clamper, basker, loomer, angler, puller, dredger, ringer, thief, treader, flaunter, hider, driver, percher, hoister, hooker, locker, outwitter, nester;
         public double smallest = 1.0D, largest = 1.0D;
         @Nullable
         public SourceType signature;
@@ -657,6 +672,11 @@ public final class NewDinos {
 
         NewDino hoists() {
             this.hoister = true;
+            return this;
+        }
+
+        NewDino hooks() {
+            this.hooker = true;
             return this;
         }
 

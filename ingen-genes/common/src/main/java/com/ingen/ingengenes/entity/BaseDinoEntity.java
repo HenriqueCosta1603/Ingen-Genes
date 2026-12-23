@@ -580,6 +580,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     public void aiStep() {
         super.aiStep();
         if (NewDinos.hoists(speciesId())) hoist().tick();
+        if (NewDinos.hooks(speciesId()) && !this.level().isClientSide) hook().tick();
         if (nesting != null && !this.level().isClientSide && this.isAlive()) nesting.tick();
         if (!this.level().isClientSide) clatter();
         else if (NewDinos.cranes(speciesId())) tickCraneAim();
@@ -917,6 +918,15 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     }
 
     @Nullable
+    private com.ingen.ingengenes.entity.ai.DinoHook hook;
+
+    /** Holding on to prey with jaws and claws (NewDinos.hooks). */
+    public com.ingen.ingengenes.entity.ai.DinoHook hook() {
+        if (hook == null) hook = new com.ingen.ingengenes.entity.ai.DinoHook(this);
+        return hook;
+    }
+
+    @Nullable
     private com.ingen.ingengenes.entity.ai.DinoWits wits;
 
     @Nullable
@@ -934,7 +944,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         return wits;
     }
 
-    private boolean lifting() { return hoist != null && hoist.active(); }
+    private boolean lifting() { return hoist != null && hoist.active() || hook != null && hook.active(); }
 
     /** What hangs in the jaws does not steer. */
     @Override

@@ -74,7 +74,11 @@ public final class DinoAnimations {
     public static final int ACT_LOCK = 21;
     /** The same for the other one: all turns mirrored, so that the horns stay in each other. */
     public static final int ACT_LOCKB = 22;
-    private static final String[] ACT_NAMES = {"idle", "rest", "sniff", "eat", "drink", "rub", "stalk", "display", "alert", "pin", "drag", "crane", "bask", "angle", "pull", "dredge", "bow", "hide", "lurk", "hoist", "haul", "lock", "lockb"};
+    /** Bent over prey that is held under the chest with jaws and claws (only species with a "hook" animation, NewDinos.hooks). */
+    public static final int ACT_HOOK = 23;
+    /** Upright on the flank of bigger prey, both hands in its hide, dragged along (only species with a "cling" animation, NewDinos.hooks). */
+    public static final int ACT_CLING = 24;
+    private static final String[] ACT_NAMES = {"idle", "rest", "sniff", "eat", "drink", "rub", "stalk", "display", "alert", "pin", "drag", "crane", "bask", "angle", "pull", "dredge", "bow", "hide", "lurk", "hoist", "haul", "lock", "lockb", "hook", "cling"};
 
     /** What the main controller needs from the entity, without caring which class it is. */
     public interface Animated extends GeoEntity {
@@ -207,7 +211,7 @@ public final class DinoAnimations {
         }
         float amount = state.getLimbSwingAmount();
         int action = entity.dinoAction();
-        if (action == ACT_HOIST || action == ACT_HAUL || action == ACT_LOCK || action == ACT_LOCKB) {
+        if (action == ACT_HOIST || action == ACT_HAUL || action == ACT_LOCK || action == ACT_LOCKB || action == ACT_HOOK || action == ACT_CLING) {
             return state.setAndContinue(anims.actions()[action]); // at once, even out of a run: two animals move by the same clock
         }
         float speed = entity.groundSpeed();

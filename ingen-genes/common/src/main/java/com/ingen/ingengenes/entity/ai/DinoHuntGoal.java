@@ -175,7 +175,7 @@ public class DinoHuntGoal extends Goal {
             biteIn = 0;
             return;
         }
-        if (dino.hoist().active()) { // has something in its jaws
+        if (dino.hoist().active() || dino.hook().active()) { // has something in its jaws
             biteIn = 0;
             burstTicks = 0;
             repath = 0;
@@ -198,7 +198,10 @@ public class DinoHuntGoal extends Goal {
         if (biteIn > 0 && --biteIn == 0) {
             if (inReach(target, 1.5D)) {
                 dino.swing(InteractionHand.MAIN_HAND);
-                if (dino.doHurtTarget(target) && slicer()) cut(target);
+                if (dino.doHurtTarget(target)) {
+                    if (slicer()) cut(target);
+                    if (dino.hook().begin(target)) return;
+                }
             }
             if (NewDinos.treads(dino.speciesId())) dino.tread().stomp(target);
             if (!target.isAlive()) return;
@@ -226,7 +229,7 @@ public class DinoHuntGoal extends Goal {
             case AMBUSH -> {
                 if (phase == Phase.STALK) {
                     dino.setDinoAction(DinoAnimations.ACT_STALK);
-                    speed = DinoSpecies.STROLL_MULT * (slicer() ? 1.5D : 0.8D); // long legs: as fast as its creeping step really is
+                    speed = DinoSpecies.STROLL_MULT * (slicer() || NewDinos.hooks(dino.speciesId()) ? 1.5D : 0.8D); // long legs: as fast as its creeping step really is
                     double burst = burstDistance();
                     if (dist < burst * burst || chaseTicks > 500 || dino.hurtTime > 0 || slicer() && bleeds(target)) { // or its partner has struck already
                         phase = Phase.CHASE;
