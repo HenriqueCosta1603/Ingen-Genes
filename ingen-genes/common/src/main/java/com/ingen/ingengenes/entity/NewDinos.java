@@ -220,6 +220,15 @@ public final class NewDinos {
                 .famousFor(SourceType.TOOTH)
                 .flaunts()
                 .render(0.8F, 0.85F);
+        dino("psittacosaurus", Clade.ORNITHISCHIAN)
+                .size(2.0, 0.75, 0.55, 0.80, 0.25)
+                .body(20, 9.0, 3)
+                .egg(EggSize.SMALL, 6000, 0x6A4630, 0xE4CFA4)
+                .life(Diet.HERBIVORE, Social.HERD, Hunt.NONE, Activity.DIURNAL, 60, 60, Defense.FLEE)
+                .strike(4, 14)
+                .famousFor(SourceType.BONE)
+                .hides()
+                .render(0.4F, 0.4F);
         // </new dinos>
     }
 
@@ -353,6 +362,12 @@ public final class NewDinos {
         return d != null && d.flaunter;
     }
 
+    /** Freezes in cover when it sees a hunter, which then loses sight of it (DinoHideGoal). */
+    public static boolean hides(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.hider;
+    }
+
     /** Pulls branches down with its hands; some of the leaves fall for the others (DinoPullGoal). */
     public static boolean pulls(String id) {
         NewDino d = ALL.get(id);
@@ -391,7 +406,7 @@ public final class NewDinos {
         public Activity activity = Activity.DIURNAL;
         public Defense defense = Defense.STAND;
         public float scale = 1.0F, shadow = 1.0F;
-        public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, boomer, stasher, clamper, basker, loomer, angler, puller, dredger, ringer, thief, treader, flaunter;
+        public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, boomer, stasher, clamper, basker, loomer, angler, puller, dredger, ringer, thief, treader, flaunter, hider;
         public double smallest = 1.0D, largest = 1.0D;
         @Nullable
         public SourceType signature;
@@ -559,6 +574,11 @@ public final class NewDinos {
 
         NewDino flaunts() {
             this.flaunter = true;
+            return this;
+        }
+
+        NewDino hides() {
+            this.hider = true;
             return this;
         }
 

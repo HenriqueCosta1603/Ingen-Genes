@@ -49,7 +49,7 @@ public final class DinoSenses {
         double factor = temp.hunt() == DinoTemperament.Hunt.PACK ? 3.0D : 0.8D;
         double limit = Math.max(0.3D, area(hunter) * factor);
         if (e instanceof BaseDinoEntity other) {
-            return other.getType() != hunter.getType() && other.bodyMass() + guardMass(hunter, other) <= preyMass(hunter, other);
+            return other.getType() != hunter.getType() && !other.concealedFrom(hunter) && other.bodyMass() + guardMass(hunter, other) <= preyMass(hunter, other);
         }
         return e instanceof Animal && !(e instanceof WaterAnimal) && area(e) <= limit;
     }

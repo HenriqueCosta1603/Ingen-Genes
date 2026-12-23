@@ -296,6 +296,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         }
         if (NewDinos.booms(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoBoomGoal(this));
         if (NewDinos.looms(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoLoomGoal(this));
+        if (NewDinos.hides(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoHideGoal(this)); // before fleeing: runs only when that fails
         if (NewDinos.flaunts(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoFlauntGoal(this));
         if (NewDinos.rings(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoRingGoal(this, NewDinos.get(speciesId()).strikeTick));
         if (NewDinos.steals(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoStealGoal(this)); // before fleeing: it keeps its nerve beside a feeding hunter
@@ -884,6 +885,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     public void hold(int ticks) { heldTicks = Math.max(heldTicks, ticks); }
 
     private int awedUntil;
+    private int concealedUntil;
 
     /** The ring this animal stands in while the herd defends itself (DinoRingGoal). */
     @Nullable
@@ -898,6 +900,16 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     public void awe(int ticks) { awedUntil = this.tickCount + ticks; }
 
     public boolean isAwed() { return awedUntil > this.tickCount; }
+
+    /** Keeps still in cover (DinoHideGoal). */
+    public void conceal(int ticks) { concealedUntil = this.tickCount + ticks; }
+
+    public boolean isConcealed() { return concealedUntil > this.tickCount; }
+
+    /** A hunter does not make it out, unless it stands right beside it or is one of the few with better eyes. */
+    public boolean concealedFrom(BaseDinoEntity hunter) {
+        return isConcealed() && this.distanceToSqr(hunter) > 20.0D && Math.floorMod(hunter.getId() * 31 + this.getId() * 17, 5) != 0;
+    }
 
     /** Its beak is locked on an enemy (DinoClampGoal). */
     public boolean bitesOn() { return dinoAction() == DinoAnimations.ACT_PIN && NewDinos.clamps(speciesId()); }
