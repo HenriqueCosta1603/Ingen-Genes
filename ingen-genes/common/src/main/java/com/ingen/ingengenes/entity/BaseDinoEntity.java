@@ -289,6 +289,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
             });
         }
         if (NewDinos.booms(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoBoomGoal(this));
+        if (NewDinos.looms(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoLoomGoal(this));
         safeGoals.add(new DinoFleeGoal(this));
         if (NewDinos.charges(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoChargeGoal(this));
         if (NewDinos.bristles(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoBristleGoal(this));
@@ -868,6 +869,13 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
 
     /** A hunter stands on it (DinoHuntGoal, NewDinos.pounces); it gets up again when the hunter lets go or dies. */
     public void hold(int ticks) { heldTicks = Math.max(heldTicks, ticks); }
+
+    private int awedUntil;
+
+    /** Its prey looks bigger than expected (DinoLoomGoal): it stands and hesitates for so many ticks. */
+    public void awe(int ticks) { awedUntil = this.tickCount + ticks; }
+
+    public boolean isAwed() { return awedUntil > this.tickCount; }
 
     /** Its beak is locked on an enemy (DinoClampGoal). */
     public boolean bitesOn() { return dinoAction() == DinoAnimations.ACT_PIN && NewDinos.clamps(speciesId()); }

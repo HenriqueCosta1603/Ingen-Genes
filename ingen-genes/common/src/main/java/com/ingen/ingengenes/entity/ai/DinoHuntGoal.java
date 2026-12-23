@@ -152,7 +152,8 @@ public class DinoHuntGoal extends Goal {
             dino.setHuntCooldown(400 + dino.getRandom().nextInt(400));
         }
         dino.setAggressive(false);
-        if (dino.dinoAction() == DinoAnimations.ACT_STALK || dino.dinoAction() == DinoAnimations.ACT_PIN) dino.setDinoAction(DinoAnimations.ACT_NONE);
+        if (dino.dinoAction() == DinoAnimations.ACT_STALK || dino.dinoAction() == DinoAnimations.ACT_PIN
+                || dino.dinoAction() == DinoAnimations.ACT_ALERT) dino.setDinoAction(DinoAnimations.ACT_NONE);
         dino.getNavigation().stop();
     }
 
@@ -171,6 +172,14 @@ public class DinoHuntGoal extends Goal {
             return;
         }
         dino.getLookControl().setLookAt(target, 30.0F, 30.0F);
+        if (dino.isAwed() && pinTicks == 0 && leaping == 0) { // the prey shows its sail: is it really that big?
+            biteIn = 0;
+            repath = 0;
+            dino.getNavigation().stop();
+            dino.setDinoAction(DinoAnimations.ACT_ALERT);
+            return;
+        }
+        if (dino.dinoAction() == DinoAnimations.ACT_ALERT) dino.setDinoAction(DinoAnimations.ACT_NONE);
         double dist = dino.distanceToSqr(target);
         chaseTicks++;
         if (attackCooldown > 0) attackCooldown--;

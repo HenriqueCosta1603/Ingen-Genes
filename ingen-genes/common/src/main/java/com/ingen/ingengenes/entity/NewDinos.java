@@ -144,6 +144,15 @@ public final class NewDinos {
                 .warns()
                 .clubs()
                 .render(0.76F, 1.3F);
+        dino("ouranosaurus", Clade.ORNITHISCHIAN)
+                .size(7.5, 2.9, 1.5, 0.57, 0.6)
+                .body(2200, 7.0, 9)
+                .egg(EggSize.LARGE, 11000, 0x7A5A3C, 0x3C8C8C)
+                .life(Diet.HERBIVORE, Social.HERD, Hunt.NONE, Activity.DIURNAL, 40, 35, Defense.FLEE)
+                .strike(7, 24)
+                .famousFor(SourceType.BONE)
+                .looms()
+                .render(0.8F, 1.3F);
         // </new dinos>
     }
 
@@ -235,6 +244,12 @@ public final class NewDinos {
         return d != null && d.basker;
     }
 
+    /** Turns its side to a hunter so that the sail makes it look huge; the hunter hesitates and may leave (DinoLoomGoal). */
+    public static boolean looms(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.loomer;
+    }
+
     /** Feeds without a step: only the long neck goes from plant to plant (DinoCraneGoal). */
     public static boolean cranes(String id) {
         NewDino d = ALL.get(id);
@@ -259,7 +274,7 @@ public final class NewDinos {
         public Activity activity = Activity.DIURNAL;
         public Defense defense = Defense.STAND;
         public float scale = 1.0F, shadow = 1.0F;
-        public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, boomer, stasher, clamper, basker;
+        public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, boomer, stasher, clamper, basker, loomer;
         @Nullable
         public SourceType signature;
 
@@ -386,6 +401,11 @@ public final class NewDinos {
 
         NewDino basks() {
             this.basker = true;
+            return this;
+        }
+
+        NewDino looms() {
+            this.loomer = true;
             return this;
         }
 
