@@ -119,6 +119,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     private static final ResourceLocation SEX_HEALTH_MODIFIER_ID = rl("sexual_dimorphism_health");
     private static final ResourceLocation GENE_SIZE_ID = rl("gene_size");
     private static final ResourceLocation GENE_SPEED_ID = rl("gene_speed");
+    private static final ResourceLocation WARM_SPEED_ID = rl("warm_speed");
     /** 2.0.20: skin gene (120) gives natural armour, night vision gene (140) a longer sight range. */
     private static final ResourceLocation GENE_SKIN_ID = rl("gene_skin");
     private static final ResourceLocation GENE_NIGHT_ID = rl("gene_night_vision");
@@ -305,6 +306,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (NewDinos.stashes(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoStashGoal(this));
         if (temp.diet() != DinoTemperament.Diet.HERBIVORE) safeGoals.add(new DinoCarcassGoal(this));
         if (temp.hunts() && !flyer) safeGoals.add(new DinoTerritoryGoal(this));
+        if (NewDinos.basks(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoBaskGoal(this));
         if (NewDinos.cranes(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoCraneGoal(this));
         safeGoals.add(new DinoEatGoal(this));
         safeGoals.add(new DinoDrinkGoal(this));
@@ -876,6 +878,26 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (!isHeld() && !bitesOn()) super.knockback(strength, x, z);
     }
 
+    /** Warmth of the sun in the hump (DinoBaskGoal), in ticks until it is gone. */
+    public static final int WARM_FULL = 6000;
+    private int warmth;
+    public int warmth() { return warmth; }
+    public boolean isWarm() { return warmth > 600; }
+
+    public void warm(int ticks) {
+        boolean was = isWarm();
+        warmth = Mth.clamp(warmth + ticks, 0, WARM_FULL);
+        if (was != isWarm()) applyWarmth();
+    }
+
+    /** A fifth faster while warm (the ground speed is the square of the attribute). */
+    private void applyWarmth() {
+        AttributeInstance speed = this.getAttribute(Attributes.MOVEMENT_SPEED);
+        if (speed == null) return;
+        if (isWarm()) speed.addOrUpdateTransientModifier(new AttributeModifier(WARM_SPEED_ID, Math.sqrt(1.2D) - 1.0D, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+        else speed.removeModifier(WARM_SPEED_ID);
+    }
+
     /** After the goals had their say, so that the lying pose wins. */
     private void tickHeld() {
         if (heldTicks <= 0) return;
@@ -894,6 +916,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (territoryCooldown > 0) territoryCooldown--;
         if (expelledTicks > 0) expelledTicks--;
         if (this.tickCount % 20 != 0) return;
+        if (warmth > 0) warm(isInWaterOrRain() ? -120 : -20);
         float rate = isDinoSleeping() ? 0.5F : 1.0F;
         // 2.0.57: 60 = hungry, after DinoSpecies#hungryHours (1 game hour = 50 s); small bodies, so hatchlings, sooner
         double hours = species().hungryHours(temperament().diet()) * Math.max(0.25D, Math.pow(getAgeScale(), 0.75D));
@@ -1158,7 +1181,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
             this.yBodyRot = Mth.approachDegrees(this.yBodyRot, this.getYRot(), 5.0F);
             return distance;
         }
-        if (this.level().isClientSide && (dinoAction() == DinoAnimations.ACT_DISPLAY || NewDinos.sweeps(speciesId()) || bitesOn()) && !isDinoSleeping()) {
+        if (this.level().isClientSide && (dinoAction() == DinoAnimations.ACT_DISPLAY || dinoAction() == DinoAnimations.ACT_BASK || NewDinos.sweeps(speciesId()) || bitesOn()) && !isDinoSleeping()) {
             this.yBodyRot = Mth.approachDegrees(this.yBodyRot, this.getYRot(), 15.0F);
             return distance;
         }
@@ -1269,6 +1292,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         tag.putFloat("InGenThirst", thirst);
         tag.putFloat("InGenBoredom", boredom);
         tag.putFloat("InGenRank", rank);
+        if (warmth > 0) tag.putInt("InGenWarmth", warmth);
         if (home != null) tag.putLong("InGenHome", home.asLong());
         if (meat > 0.0F) {
             tag.putFloat("InGenMeat", meat);
@@ -1301,6 +1325,8 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         carcassTicks = tag.getInt("InGenCarcass");
         stashedBy = tag.contains("InGenStashedBy") ? tag.getString("InGenStashedBy") : null;
         applyGenomeTraits();
+        warmth = tag.getInt("InGenWarmth");
+        applyWarmth();
         // 2.0.57: base attributes are saved with the animal; dinosaurs from older worlds get the new speed and strength
         float health = this.getHealth() / Math.max(1.0F, this.getMaxHealth());
         setBase(Attributes.MAX_HEALTH, species().health());

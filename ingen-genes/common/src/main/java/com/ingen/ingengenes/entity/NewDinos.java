@@ -124,6 +124,15 @@ public final class NewDinos {
                 .warns()
                 .clamps()
                 .render(0.46F, 0.6F);
+        dino("concavenator", Clade.THEROPOD)
+                .size(5.9, 2.0, 1.2, 0.92, 0.45)
+                .body(380, 9.0, 12)
+                .egg(EggSize.MEDIUM, 9500, 0x5A5A38, 0xC84428)
+                .life(Diet.CARNIVORE, Social.SOLITARY, Hunt.AMBUSH, Activity.DIURNAL, 45, 30, Defense.FIGHT)
+                .strike(6, 20)
+                .famousFor(SourceType.BONE)
+                .basks()
+                .render(0.76F, 0.85F);
         // </new dinos>
     }
 
@@ -203,6 +212,12 @@ public final class NewDinos {
         return d != null && d.clamper;
     }
 
+    /** Turns its flank to the low sun; once warm it is faster (DinoBaskGoal). */
+    public static boolean basks(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.basker;
+    }
+
     /** Feeds without a step: only the long neck goes from plant to plant (DinoCraneGoal). */
     public static boolean cranes(String id) {
         NewDino d = ALL.get(id);
@@ -227,7 +242,7 @@ public final class NewDinos {
         public Activity activity = Activity.DIURNAL;
         public Defense defense = Defense.STAND;
         public float scale = 1.0F, shadow = 1.0F;
-        public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper, boomer, stasher, clamper;
+        public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper, boomer, stasher, clamper, basker;
         @Nullable
         public SourceType signature;
 
@@ -343,6 +358,11 @@ public final class NewDinos {
 
         NewDino clamps() {
             this.clamper = true;
+            return this;
+        }
+
+        NewDino basks() {
+            this.basker = true;
             return this;
         }
 

@@ -214,7 +214,7 @@ public class DinoHuntGoal extends Goal {
                 } else {
                     speed = DinoSpecies.RUN_MULT;
                     burstTicks++;
-                    if (burstTicks > 100 && !dino.isWithinMeleeAttackRange(target)) {
+                    if (burstTicks > (dino.isWarm() ? 160 : 100) && !dino.isWithinMeleeAttackRange(target)) {
                         if (pouncer() && mateOn(target)) burstTicks = 0; // does not leave its mate alone with the prey
                         else gaveUp = true;
                     }
