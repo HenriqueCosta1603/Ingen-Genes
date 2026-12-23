@@ -95,6 +95,15 @@ public final class NewDinos {
                 .famousFor(SourceType.BONE)
                 .booms()
                 .render(0.8F, 1.3F);
+        dino("ceratosaurus", Clade.THEROPOD)
+                .size(6.0, 2.1, 1.3, 0.88, 0.5)
+                .body(600, 8.0, 15)
+                .egg(EggSize.MEDIUM, 10500, 0x2C3428, 0xE0B848)
+                .life(Diet.CARNIVORE, Social.SOLITARY, Hunt.AMBUSH, Activity.CATHEMERAL, 45, 30, Defense.FIGHT)
+                .strike(6, 20)
+                .famousFor(SourceType.TOOTH)
+                .stashes()
+                .render(0.76F, 0.95F);
         // </new dinos>
     }
 
@@ -162,6 +171,12 @@ public final class NewDinos {
         return d != null && d.boomer;
     }
 
+    /** Drags its kill backwards to a hidden place before it eats (DinoStashGoal). */
+    public static boolean stashes(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.stasher;
+    }
+
     private static NewDino dino(String id, Clade clade) {
         NewDino d = new NewDino(id, clade);
         ALL.put(id, d);
@@ -180,7 +195,7 @@ public final class NewDinos {
         public Activity activity = Activity.DIURNAL;
         public Defense defense = Defense.STAND;
         public float scale = 1.0F, shadow = 1.0F;
-        public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper, boomer;
+        public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper, boomer, stasher;
         @Nullable
         public SourceType signature;
 
@@ -278,6 +293,11 @@ public final class NewDinos {
 
         NewDino booms() {
             this.boomer = true;
+            return this;
+        }
+
+        NewDino stashes() {
+            this.stasher = true;
             return this;
         }
 

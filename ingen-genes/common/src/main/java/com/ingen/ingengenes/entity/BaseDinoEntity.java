@@ -301,6 +301,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         safeGoals.add(new DinoCourtshipGoal(this));
         safeGoals.add(new DinoParentGoal(this));
         safeGoals.add(new TemptGoal(this, 1.0D, Ingredient.of(foodTag()), false));
+        if (NewDinos.stashes(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoStashGoal(this));
         if (temp.diet() != DinoTemperament.Diet.HERBIVORE) safeGoals.add(new DinoCarcassGoal(this));
         if (temp.hunts() && !flyer) safeGoals.add(new DinoTerritoryGoal(this));
         safeGoals.add(new DinoEatGoal(this));
@@ -728,6 +729,22 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         BaseDinoEntity k = kill;
         kill = null;
         return k != null && !k.isRemoved() && k.meat() > 0.0F ? k : null;
+    }
+
+    /** The body it just killed, still to be eaten (null when there is none). */
+    @Nullable
+    public BaseDinoEntity freshKill() { return kill != null && !kill.isRemoved() && kill.meat() > 0.0F ? kill : null; }
+    public void setKill(BaseDinoEntity body) { kill = body; }
+
+    /** Species that hid this dead body (DinoStashGoal), or null. */
+    @Nullable
+    private String stashedBy;
+    public boolean isStashed() { return stashedBy != null; }
+    public void stash(String species) { stashedBy = species; }
+
+    /** Other meat eaters only find a hidden body when they come across it. */
+    public boolean hiddenFrom(BaseDinoEntity eater) {
+        return stashedBy != null && !stashedBy.equals(eater.speciesId()) && this.distanceToSqr(eater) > 49.0D;
     }
 
     /** Who gives way to whom: body mass first, then aggression gene, contests won and health. */
@@ -1231,6 +1248,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (meat > 0.0F) {
             tag.putFloat("InGenMeat", meat);
             tag.putInt("InGenCarcass", carcassTicks);
+            if (stashedBy != null) tag.putString("InGenStashedBy", stashedBy);
         }
     }
 
@@ -1256,6 +1274,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (tag.contains("InGenHome")) home = net.minecraft.core.BlockPos.of(tag.getLong("InGenHome"));
         meat = tag.getFloat("InGenMeat");
         carcassTicks = tag.getInt("InGenCarcass");
+        stashedBy = tag.contains("InGenStashedBy") ? tag.getString("InGenStashedBy") : null;
         applyGenomeTraits();
         // 2.0.57: base attributes are saved with the animal; dinosaurs from older worlds get the new speed and strength
         float health = this.getHealth() / Math.max(1.0F, this.getMaxHealth());

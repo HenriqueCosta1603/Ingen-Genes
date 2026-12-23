@@ -119,7 +119,7 @@ public final class DinoSenses {
         if (dino.temperament().diet() == DinoTemperament.Diet.HERBIVORE) return null;
         BaseDinoEntity best = null;
         for (BaseDinoEntity b : dino.level().getEntitiesOfClass(BaseDinoEntity.class, dino.getBoundingBox().inflate(radius, 8.0D, radius),
-                b -> b != dino && b.meat() > 0.0F && (b.getType() != dino.getType() || dino.starving()))) {
+                b -> b != dino && b.meat() > 0.0F && (b.getType() != dino.getType() || dino.starving()) && !b.hiddenFrom(dino))) {
             if (best == null || dino.distanceToSqr(b) < dino.distanceToSqr(best)) best = b;
         }
         return best;

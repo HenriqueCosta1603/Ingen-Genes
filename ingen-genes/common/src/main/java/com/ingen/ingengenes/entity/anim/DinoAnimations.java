@@ -38,7 +38,9 @@ public final class DinoAnimations {
     public static final int ACT_ALERT = 8;
     /** 2.0.57: standing on the prey, holding it with the sickle claws (only species with a "pin" animation). */
     public static final int ACT_PIN = 9;
-    private static final String[] ACT_NAMES = {"idle", "rest", "sniff", "eat", "drink", "rub", "stalk", "display", "alert", "pin"};
+    /** Walking backwards with a body in the jaws (only species with a "drag" animation, NewDinos.stashes). */
+    public static final int ACT_DRAG = 10;
+    private static final String[] ACT_NAMES = {"idle", "rest", "sniff", "eat", "drink", "rub", "stalk", "display", "alert", "pin", "drag"};
 
     /** What the main controller needs from the entity, without caring which class it is. */
     public interface Animated extends GeoEntity {
@@ -165,6 +167,10 @@ public final class DinoAnimations {
                 if (action == ACT_STALK) {
                     state.setControllerSpeed(pace(speed, DinoGait.stalk(entity.speciesId()) * size));
                     return state.setAndContinue(anims.actions()[ACT_STALK]);
+                }
+                if (action == ACT_DRAG) {
+                    state.setControllerSpeed(pace(speed, walk));
+                    return state.setAndContinue(anims.actions()[ACT_DRAG]);
                 }
                 boolean run = speed > DinoGait.change(entity.speciesId()) * size;
                 state.setControllerSpeed(pace(speed, run ? DinoGait.run(entity.speciesId()) * size : walk));
