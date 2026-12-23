@@ -21,6 +21,7 @@ import java.util.EnumSet;
  *   <li>PACK (raptors, compys): calls the pack onto the same prey and each one comes in from a side.</li>
  *   <li>FISHER (spinosaurids, dimorphodon): short dashes at fish.</li>
  *   <li>slicers (Giganotosaurus): an ambush, one cut that bleeds, then they keep away until the prey is weaker.</li>
+ *   <li>pouncers (Utahraptor): an ambush that ends in a long leap; the prey falls and is held down, by two if it is big.</li>
  *   <li>none (herbivores that stand their ground): a short defensive charge.</li>
  * </ul>
  */
@@ -115,6 +116,11 @@ public class DinoHuntGoal extends Goal {
         phase = style() == DinoTemperament.Hunt.AMBUSH && target != null && dino.distanceToSqr(target) > burst * burst
                 && !(dino.getLastHurtByMob() == target) ? Phase.STALK : Phase.CHASE;
         dino.setAggressive(phase == Phase.CHASE);
+        if (target != null && pouncer()) { // its mate creeps up as well, without a sound
+            for (BaseDinoEntity mate : DinoSenses.mates(dino, 20.0D)) {
+                if (mate.getTarget() == null && !mate.isDinoSleeping() && mate.growth() >= 0.5F) mate.setTarget(target);
+            }
+        }
         if (target != null && (style() == DinoTemperament.Hunt.PACK || slicer() && (!(target instanceof BaseDinoEntity o) || o.bodyMass() > dino.bodyMass() * 0.8D))) {
             // the one who found the prey calls the pack
             dino.triggerAnim(DinoAnimations.ACTION, DinoAnimations.CALL);
@@ -156,6 +162,10 @@ public class DinoHuntGoal extends Goal {
         LivingEntity target = dino.getTarget();
         if (target == null) return;
         prey = target;
+        if (dino.isHeld()) { // lies under the hunter
+            biteIn = 0;
+            return;
+        }
         dino.getLookControl().setLookAt(target, 30.0F, 30.0F);
         double dist = dino.distanceToSqr(target);
         chaseTicks++;
@@ -307,9 +317,24 @@ public class DinoHuntGoal extends Goal {
         return true;
     }
 
+    private boolean pouncer() {
+        return NewDinos.pounces(dino.speciesId());
+    }
+
+    /** Heaviest prey (kg) it can keep on the ground: 1.5 times its own mass, and as much again for each mate that is on it too. */
+    private double holds(LivingEntity target) {
+        double k = 1.5D;
+        if (pouncer()) {
+            for (BaseDinoEntity mate : DinoSenses.mates(dino, 10.0D)) {
+                if (mate.getTarget() == target && mate.growth() >= 0.5F && mate.distanceToSqr(target) < 81.0D) k += 1.5D;
+            }
+        }
+        return dino.bodyMass() * k;
+    }
+
     private boolean leapsAndPins() {
         // 2.0.61: also the Velociraptor, found locked in combat with a Protoceratops
-        return ("deinonychus".equals(dino.speciesId()) || "velociraptor".equals(dino.speciesId())) && dino.growth() >= 0.5F;
+        return (pouncer() || "deinonychus".equals(dino.speciesId()) || "velociraptor".equals(dino.speciesId())) && dino.growth() >= 0.5F;
     }
 
     /** Melee range ignores the height, so a raptor in the air would fly over a small animal without touching it. */
@@ -323,11 +348,14 @@ public class DinoHuntGoal extends Goal {
             pinTicks--;
             dino.getNavigation().stop();
             boolean held = dino.isWithinMeleeAttackRange(target) || onTopOf(target);
+            // a blow from outside, or from a player who fights back, may shake it off
+            if (pouncer() && dino.hurtTime > 0 && dino.hurtTime == dino.hurtDuration - 1 && dino.getRandom().nextInt(5) < 2) held = false;
             if (dino.dinoAction() != DinoAnimations.ACT_PIN) dino.setDinoAction(DinoAnimations.ACT_PIN); // being hit resets it
             if (held) {
                 target.addEffect(new net.minecraft.world.effect.MobEffectInstance(
                         net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 10, 5, false, false), dino);
-                if (pinTicks % 20 == 10 && biteIn == 0) {
+                if (pouncer() && target instanceof BaseDinoEntity down) down.hold(5);
+                if (pinTicks % (pouncer() ? 30 : 20) == 10 && biteIn == 0) {
                     dino.swing(InteractionHand.MAIN_HAND);
                     dino.doHurtTarget(target);
                 }
@@ -343,13 +371,14 @@ public class DinoHuntGoal extends Goal {
             leaping--;
             if (leaping < 18 && onTopOf(target)) {
                 leaping = 0;
-                dino.swing(InteractionHand.MAIN_HAND);
-                dino.doHurtTarget(target);
                 double prey = target instanceof BaseDinoEntity other ? other.bodyMass()
                         : 130.0D * target.getBbWidth() * target.getBbWidth() * target.getBbHeight();
-                // only prey of about its own size can be held down
-                if (target.isAlive() && prey <= dino.bodyMass() * 1.5D) {
-                    pinTicks = 60;
+                // only prey of about its own size can be held down; it falls before it can cry out or bite back
+                if (pouncer() && prey <= holds(target)) knockDown(target);
+                dino.swing(InteractionHand.MAIN_HAND);
+                dino.doHurtTarget(target);
+                if (target.isAlive() && prey <= holds(target)) {
+                    pinTicks = pouncer() ? 90 : 60;
                     dino.setDeltaMovement(dino.getDeltaMovement().x * 0.2D, -0.3D, dino.getDeltaMovement().z * 0.2D);
                     dino.setDinoAction(DinoAnimations.ACT_PIN);
                 }
@@ -359,20 +388,35 @@ public class DinoHuntGoal extends Goal {
             }
             return true;
         }
-        if (leapCooldown <= 0 && dino.onGround() && !dino.isInWater() && dist > 6.0D && dist < 25.0D
+        if (leapCooldown <= 0 && dino.onGround() && !dino.isInWater() && dist > 6.0D && dist < (pouncer() ? 64.0D : 25.0D)
                 && Math.abs(target.getY() - dino.getY()) < 2.0D && dino.getSensing().hasLineOfSight(target)) {
             Vec3 to = target.position().add(target.getDeltaMovement().scale(9.0D)).subtract(dino.position());
             Vec3 flat = new Vec3(to.x, 0.0D, to.z);
-            double power = Math.min(1.1D, flat.length() * 0.22D);
+            double power = pouncer() ? Math.min(1.4D, flat.length() * 0.18D) : Math.min(1.1D, flat.length() * 0.22D);
             Vec3 jump = flat.normalize().scale(power);
             dino.getNavigation().stop();
             dino.setDeltaMovement(jump.x, 0.42D, jump.z);
             dino.hasImpulse = true;
             dino.triggerAnim(DinoAnimations.ACTION, DinoAnimations.LEAP);
             leaping = 20;
-            leapCooldown = 100;
+            leapCooldown = pouncer() ? 160 : 100;
             return true;
         }
         return false;
+    }
+
+    /** The weight of the hunter lands on the prey: it goes down in a cloud of dust. */
+    private void knockDown(LivingEntity target) {
+        if (target instanceof BaseDinoEntity down) down.hold(10);
+        target.setDeltaMovement(dino.getDeltaMovement().multiply(0.25D, 0.0D, 0.25D));
+        dino.playSound(net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.0F, 0.6F);
+        if (dino.level() instanceof net.minecraft.server.level.ServerLevel server) {
+            net.minecraft.world.level.block.state.BlockState ground = server.getBlockState(target.getOnPos());
+            if (!ground.isAir()) {
+                double r = target.getBbWidth() * 0.6D;
+                server.sendParticles(new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.BLOCK, ground),
+                        target.getX(), target.getY() + 0.1D, target.getZ(), 30, r, 0.1D, r, 0.15D);
+            }
+        }
     }
 }

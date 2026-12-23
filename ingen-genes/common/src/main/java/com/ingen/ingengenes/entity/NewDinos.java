@@ -65,6 +65,15 @@ public final class NewDinos {
                 .warns()
                 .bristles()
                 .render(1.0F, 1.6F);
+        dino("utahraptor", Clade.THEROPOD)
+                .size(6.0, 2.4, 1.3, 0.90, 1.0)
+                .body(480, 7.0, 12)
+                .egg(EggSize.MEDIUM, 9500, 0x4C3221, 0xCE963E)
+                .life(Diet.CARNIVORE, Social.PACK, Hunt.AMBUSH, Activity.CATHEMERAL, 60, 45, Defense.FIGHT)
+                .strike(7, 22)
+                .famousFor(SourceType.BONE)
+                .pounces()
+                .render(0.76F, 1.1F);
         // </new dinos>
     }
 
@@ -114,6 +123,12 @@ public final class NewDinos {
         return d != null && d.bristler;
     }
 
+    /** Waits in ambush, leaps from afar, knocks the prey down and holds it under its feet; two together hold bigger prey (DinoHuntGoal). */
+    public static boolean pounces(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.pouncer;
+    }
+
     private static NewDino dino(String id, Clade clade) {
         NewDino d = new NewDino(id, clade);
         ALL.put(id, d);
@@ -132,7 +147,7 @@ public final class NewDinos {
         public Activity activity = Activity.DIURNAL;
         public Defense defense = Defense.STAND;
         public float scale = 1.0F, shadow = 1.0F;
-        public boolean browser, warner, slasher, charger, bristler;
+        public boolean browser, warner, slasher, charger, bristler, pouncer;
         @Nullable
         public SourceType signature;
 
@@ -215,6 +230,11 @@ public final class NewDinos {
 
         NewDino bristles() {
             this.bristler = true;
+            return this;
+        }
+
+        NewDino pounces() {
+            this.pouncer = true;
             return this;
         }
 

@@ -561,6 +561,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (!this.level().isClientSide && this.isAlive()) {
             aberrantBehaviour();
             tickNeeds();
+            tickHeld();
         }
         if (isDinoSleeping()) {
             this.getNavigation().stop();
@@ -654,6 +655,8 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     @Nullable
     private net.minecraft.core.BlockPos home;
     private int expelledTicks;
+    /** Knocked down and held by a pouncing hunter: lies on its side of the fight, cannot walk or bite. */
+    private int heldTicks;
     @Nullable
     private net.minecraft.world.phys.Vec3 expelledFrom;
     private int territoryCooldown;
@@ -829,6 +832,25 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         return sentinelDay == day;
     }
 
+    public boolean isHeld() { return heldTicks > 0; }
+
+    /** A hunter stands on it (DinoHuntGoal, NewDinos.pounces); it gets up again when the hunter lets go or dies. */
+    public void hold(int ticks) { heldTicks = Math.max(heldTicks, ticks); }
+
+    /** The weight on top keeps it where it is. */
+    @Override
+    public void knockback(double strength, double x, double z) {
+        if (!isHeld()) super.knockback(strength, x, z);
+    }
+
+    /** After the goals had their say, so that the lying pose wins. */
+    private void tickHeld() {
+        if (heldTicks <= 0) return;
+        if (isDinoSleeping()) setDinoSleeping(false);
+        this.getNavigation().stop();
+        setDinoAction(--heldTicks > 0 && isAlive() ? DinoAnimations.ACT_REST : DinoAnimations.ACT_NONE);
+    }
+
     /** Needs grow once a second; sleep slows hunger and thirst and stops boredom. */
     private void tickNeeds() {
         if (alarmTicks > 0) alarmTicks--;
@@ -894,7 +916,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
                 mate.setTarget(living);
             }
         }
-        if (!NewDinos.bristles(speciesId())) triggerAnim(DinoAnimations.ACTION, DinoAnimations.CALL); // calls without lifting its neck: the spines stay on the enemy
+        if (!isHeld() && !NewDinos.bristles(speciesId())) triggerAnim(DinoAnimations.ACTION, DinoAnimations.CALL); // calls without lifting its neck: the spines stay on the enemy
         callSound();
     }
 
@@ -1069,7 +1091,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     public boolean hurt(DamageSource source, float amount) {
         if (!this.level().isClientSide) {
             setDinoSleeping(false);
-            setDinoAction(DinoAnimations.ACT_NONE);
+            if (!isHeld()) setDinoAction(DinoAnimations.ACT_NONE);
         }
         LivingEntity onSpines = biterOnSpines(source);
         if (onSpines != null) amount *= 0.7F;
@@ -1140,6 +1162,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
 
     @Override
     public boolean doHurtTarget(Entity target) {
+        if (isHeld()) return false;
         return super.doHurtTarget(target); // 2.0.57: DinoHuntGoal starts the animation, the damage comes with the bite
     }
 
