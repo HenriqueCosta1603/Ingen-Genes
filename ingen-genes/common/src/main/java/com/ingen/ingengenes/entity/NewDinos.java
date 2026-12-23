@@ -267,6 +267,15 @@ public final class NewDinos {
                 .hunkers()
                 .ferns()
                 .render(0.8F, 1.2F);
+        dino("archaeopteryx", Clade.THEROPOD)
+                .size(0.5, 0.26, 0.25, 0.85, 0.3)
+                .body(0.9, 5.5, 1)
+                .egg(EggSize.SMALL, 4500, 0x22201F, 0xC8B89A)
+                .life(Diet.CARNIVORE, Social.SOLITARY, Hunt.NONE, Activity.DIURNAL, 80, 45, Defense.FLEE)
+                .strike(3, 12)
+                .famousFor(SourceType.SKIN_FEATHER)
+                .perches()
+                .render(0.1235F, 0.1F);
         // </new dinos>
     }
 
@@ -424,6 +433,12 @@ public final class NewDinos {
         return d != null && d.hider;
     }
 
+    /** Flutters up into trees in short bursts, sleeps and keeps watch there and glides down again (DinoPerchGoal). */
+    public static boolean perches(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.percher;
+    }
+
     /** Hunts in a family: one scares the prey towards the others, that lie in wait (DinoDriveGoal). */
     public static boolean drives(String id) {
         NewDino d = ALL.get(id);
@@ -480,7 +495,7 @@ public final class NewDinos {
         public Activity activity = Activity.DIURNAL;
         public Defense defense = Defense.STAND;
         public float scale = 1.0F, shadow = 1.0F;
-        public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, boomer, answerer, hunkerer, ferner, stasher, clamper, basker, loomer, angler, puller, dredger, ringer, thief, treader, flaunter, hider, driver;
+        public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, boomer, answerer, hunkerer, ferner, stasher, clamper, basker, loomer, angler, puller, dredger, ringer, thief, treader, flaunter, hider, driver, percher;
         public double smallest = 1.0D, largest = 1.0D;
         @Nullable
         public SourceType signature;
@@ -673,6 +688,11 @@ public final class NewDinos {
 
         NewDino drives() {
             this.driver = true;
+            return this;
+        }
+
+        NewDino perches() {
+            this.percher = true;
             return this;
         }
 

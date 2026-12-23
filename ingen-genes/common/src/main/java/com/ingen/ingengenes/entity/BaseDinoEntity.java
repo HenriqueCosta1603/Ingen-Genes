@@ -131,6 +131,8 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     /** 2.0.19: the dimorphodon glides like the microraptor (short wings; no true flight yet). */
     private static final Set<String> GLIDERS = Set.of("microraptor", "dimorphodon", "pteranodon");
     private int glideTicks;
+
+    private boolean glides() { return GLIDERS.contains(speciesId()) || NewDinos.perches(speciesId()); }
     private static final Set<String> CARNIVORES = Set.of("velociraptor", "deinonychus", "dilophosaurus", "tyrannosaurus",
             "carnotaurus", "compsognathus", "microraptor", "allosaurus");
     private static final Set<String> PISCIVORES = Set.of("spinosaurus", "baryonyx", "dimorphodon", "pteranodon");
@@ -300,6 +302,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (NewDinos.flaunts(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoFlauntGoal(this));
         if (NewDinos.rings(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoRingGoal(this, NewDinos.get(speciesId()).strikeTick));
         if (NewDinos.steals(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoStealGoal(this)); // before fleeing: it keeps its nerve beside a feeding hunter
+        if (NewDinos.perches(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoPerchGoal(this)); // before fleeing: a tree is safer than running
         safeGoals.add(new DinoFleeGoal(this));
         if (NewDinos.charges(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoChargeGoal(this));
         if (NewDinos.bristles(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoBristleGoal(this));
@@ -596,14 +599,14 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (isDinoSleeping()) {
             this.getNavigation().stop();
         }
-        if (this.level().isClientSide && flyer()) flightAttitude();
+        if (this.level().isClientSide && winged()) flightAttitude();
         // 2.0.44: client side, opens the wings while it is really falling (position based: motion is not reliably synced)
-        if (this.level().isClientSide && GLIDERS.contains(speciesId())) {
+        if (this.level().isClientSide && glides()) {
             boolean falling = !this.onGround() && !this.isInWater() && !this.isPassenger() && this.yo - this.getY() > 0.04D;
             this.glideTicks = falling ? 5 : Math.max(0, this.glideTicks - 1);
         }
         // 2.0.11: Microraptor glides on its four feathered wings instead of falling
-        if (GLIDERS.contains(speciesId()) && this.isAlive() && flight() == FLIGHT_NONE && !this.onGround() && this.getDeltaMovement().y < -0.08D) {
+        if (glides() && this.isAlive() && flight() == FLIGHT_NONE && !this.onGround() && this.getDeltaMovement().y < -0.08D) {
             this.setDeltaMovement(this.getDeltaMovement().multiply(1.0D, 0.6D, 1.0D));
             this.resetFallDistance();
         }
@@ -1151,6 +1154,9 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
 
     public boolean flyer() { return species().clade() == DinoSpecies.Clade.PTEROSAUR; }
 
+    /** The pterosaurs and those that only flutter from the ground to a tree (NewDinos.perches). */
+    public boolean winged() { return flyer() || NewDinos.perches(speciesId()); }
+
     @Override
     public int flight() { return this.entityData.get(DATA_FLIGHT); }
 
@@ -1178,7 +1184,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
 
     @Override
     public boolean causeFallDamage(float distance, float multiplier, DamageSource source) {
-        return !flyer() && super.causeFallDamage(distance, multiplier, source);
+        return !winged() && super.causeFallDamage(distance, multiplier, source);
     }
 
     private void flightAttitude() {
