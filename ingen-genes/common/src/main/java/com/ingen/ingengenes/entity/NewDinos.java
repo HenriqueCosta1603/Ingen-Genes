@@ -201,6 +201,16 @@ public final class NewDinos {
                 .famousFor(SourceType.BONE)
                 .steals()
                 .render(0.325F, 0.45F);
+        dino("argentinosaurus", Clade.SAUROPOD)
+                .size(33.0, 8.4, 4.4, 0.95, 1.0)
+                .body(73000, 2.4, 40)
+                .egg(EggSize.MEDIUM, 21000, 0xCBB48E, 0x8E6A48)
+                .life(Diet.HERBIVORE, Social.HERD, Hunt.NONE, Activity.CATHEMERAL, 15, 8, Defense.STAND)
+                .strike(17, 40)
+                .famousFor(SourceType.BONE)
+                .cranes(4.68, 6.5, 11.96)
+                .treads()
+                .render(1.7F, 2.4F);
         // </new dinos>
     }
 
@@ -322,6 +332,12 @@ public final class NewDinos {
         return d != null && d.thief;
     }
 
+    /** So heavy that the ground shakes under its feet: small animals make way and its stamp throws hunters over (DinoTread). */
+    public static boolean treads(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.treader;
+    }
+
     /** Pulls branches down with its hands; some of the leaves fall for the others (DinoPullGoal). */
     public static boolean pulls(String id) {
         NewDino d = ALL.get(id);
@@ -360,7 +376,7 @@ public final class NewDinos {
         public Activity activity = Activity.DIURNAL;
         public Defense defense = Defense.STAND;
         public float scale = 1.0F, shadow = 1.0F;
-        public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, boomer, stasher, clamper, basker, loomer, angler, puller, dredger, ringer, thief;
+        public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, boomer, stasher, clamper, basker, loomer, angler, puller, dredger, ringer, thief, treader;
         public double smallest = 1.0D, largest = 1.0D;
         @Nullable
         public SourceType signature;
@@ -518,6 +534,11 @@ public final class NewDinos {
 
         NewDino steals() {
             this.thief = true;
+            return this;
+        }
+
+        NewDino treads() {
+            this.treader = true;
             return this;
         }
 

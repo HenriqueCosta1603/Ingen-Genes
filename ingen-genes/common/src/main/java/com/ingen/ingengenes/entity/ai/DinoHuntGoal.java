@@ -188,9 +188,12 @@ public class DinoHuntGoal extends Goal {
         chaseTicks++;
         if (attackCooldown > 0) attackCooldown--;
         if (leapCooldown > 0) leapCooldown--;
-        if (biteIn > 0 && --biteIn == 0 && inReach(target, 1.5D)) {
-            dino.swing(InteractionHand.MAIN_HAND);
-            if (dino.doHurtTarget(target) && slicer()) cut(target);
+        if (biteIn > 0 && --biteIn == 0) {
+            if (inReach(target, 1.5D)) {
+                dino.swing(InteractionHand.MAIN_HAND);
+                if (dino.doHurtTarget(target) && slicer()) cut(target);
+            }
+            if (NewDinos.treads(dino.speciesId())) dino.tread().stomp(target);
             if (!target.isAlive()) return;
         }
         // 2.0.59: not worth it any more - badly hurt, or the herd closed its ranks around the prey

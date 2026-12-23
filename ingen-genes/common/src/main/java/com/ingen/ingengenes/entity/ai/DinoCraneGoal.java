@@ -231,7 +231,7 @@ public class DinoCraneGoal extends Goal {
             dino.getNavigation().stop();
             dino.setYRot(dino.yBodyRot);
             dino.setDinoAction(DinoAnimations.ACT_CRANE);
-        } else if (there && left < 1.0F || ticks > 500) {
+        } else if (there && left < 1.0F || ticks > 800) {
             ticks = 9999; // no luck with this one
         }
     }

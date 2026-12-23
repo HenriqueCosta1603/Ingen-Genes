@@ -584,6 +584,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
             aberrantBehaviour();
             tickNeeds();
             tickHeld();
+            if (NewDinos.treads(speciesId())) tread().tick();
         }
         if (isDinoSleeping()) {
             this.getNavigation().stop();
@@ -1235,6 +1236,15 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     private void tickCraneAim() {
         craneAimO = craneAim;
         craneAim = Mth.approach(craneAim, dinoAction() == DinoAnimations.ACT_CRANE && !isDinoSleeping() ? 1.0F : 0.0F, 0.08F);
+    }
+
+    // ------------------------------------------------------------------ the weight of a giant (NewDinos.treads)
+    @Nullable
+    private com.ingen.ingengenes.entity.ai.DinoTread tread;
+
+    public com.ingen.ingengenes.entity.ai.DinoTread tread() {
+        if (tread == null) tread = new com.ingen.ingengenes.entity.ai.DinoTread(this);
+        return tread;
     }
 
     // ------------------------------------------------------------------ spines (NewDinos.bristles)
