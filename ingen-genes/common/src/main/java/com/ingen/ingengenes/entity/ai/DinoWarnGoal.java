@@ -1,6 +1,7 @@
 package com.ingen.ingengenes.entity.ai;
 
 import com.ingen.ingengenes.entity.BaseDinoEntity;
+import com.ingen.ingengenes.entity.NewDinos;
 import com.ingen.ingengenes.entity.anim.DinoAnimations;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -30,7 +31,9 @@ public class DinoWarnGoal extends Goal {
     }
 
     private double range() {
-        return dino.getBbWidth() * 0.5D + 4.0D;
+        double trunk = dino.getBbWidth() * 0.5D + 4.0D;
+        // a long neck: count from the nose, not from the trunk
+        return NewDinos.bristles(dino.speciesId()) ? trunk + 2.5D : trunk;
     }
 
     private boolean bothers(@Nullable Player p, double range) {

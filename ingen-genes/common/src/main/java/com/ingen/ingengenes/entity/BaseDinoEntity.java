@@ -287,6 +287,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         }
         safeGoals.add(new DinoFleeGoal(this));
         if (NewDinos.charges(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoChargeGoal(this));
+        if (NewDinos.bristles(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoBristleGoal(this));
         if (!flyer && (!flees || temp.hunts())) {
             safeGoals.add(new DinoHuntGoal(this));
         }
@@ -545,6 +546,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     @Override
     public void aiStep() {
         super.aiStep();
+        if (!this.level().isClientSide) clatter();
         if (!this.level().isClientSide && this.growthServer < 1.0F && this.isAlive()) {
             this.growthServer = Math.min(1.0F, this.growthServer + 1.0F / ticksToAdult());
             if (this.tickCount % 40 == 0 || this.growthServer >= 1.0F) {
@@ -892,7 +894,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
                 mate.setTarget(living);
             }
         }
-        triggerAnim(DinoAnimations.ACTION, DinoAnimations.CALL);
+        if (!NewDinos.bristles(speciesId())) triggerAnim(DinoAnimations.ACTION, DinoAnimations.CALL); // calls without lifting its neck: the spines stay on the enemy
         callSound();
     }
 
@@ -1069,7 +1071,10 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
             setDinoSleeping(false);
             setDinoAction(DinoAnimations.ACT_NONE);
         }
+        LivingEntity onSpines = biterOnSpines(source);
+        if (onSpines != null) amount *= 0.7F;
         boolean hurt = super.hurt(source, amount);
+        if (hurt && onSpines != null) prick(onSpines, amount);
         if (hurt && !this.level().isClientSide && this.isAlive()) {
             // 2.0.61: hit while already retreating, by something lighter: cornered, it turns round and fights
             if (expelledTicks > 0 && this.growth() >= 0.5F && source.getEntity() instanceof BaseDinoEntity other && other.bodyMass() < this.bodyMass()) {
@@ -1086,6 +1091,51 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
             alertGroup(source.getEntity());
         }
         return hurt;
+    }
+
+    // ------------------------------------------------------------------ spines (NewDinos.bristles)
+    private static final int PRICKS_TO_LEAVE = 3;
+    private int pricks;
+    private int prickedAt;
+
+    /** Is that place ahead of the body, within so many degrees to either side? */
+    public boolean inFront(net.minecraft.world.phys.Vec3 pos, float degrees) {
+        double dx = pos.x - this.getX(), dz = pos.z - this.getZ();
+        float yaw = (float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90.0F;
+        return Math.abs(Mth.wrapDegrees(yaw - this.yBodyRot)) <= degrees;
+    }
+
+    /** Whoever bites or punches this animal from the front gets into the spines of its neck; arrows and long arms from behind do not. */
+    @Nullable
+    private LivingEntity biterOnSpines(DamageSource source) {
+        if (this.level().isClientSide || !NewDinos.bristles(speciesId()) || this.growth() < 0.5F || this.isInvulnerableTo(source)
+                || source.is(net.minecraft.world.damagesource.DamageTypes.THORNS)) return null;
+        if (!(source.getDirectEntity() instanceof LivingEntity biter) || biter != source.getEntity() || biter.getType() == this.getType()) return null;
+        return inFront(biter.position(), 60.0F) ? biter : null;
+    }
+
+    private void prick(LivingEntity biter, float bite) {
+        if (biter instanceof Player p && p.isCreative()) return;
+        biter.hurt(this.damageSources().thorns(this), Mth.clamp(bite * 0.35F, 2.0F, 8.0F));
+        this.playSound(net.minecraft.sounds.SoundEvents.THORNS_HIT, 1.0F, 0.8F);
+        if (biter instanceof BaseDinoEntity hunter) hunter.pricked(this.position());
+    }
+
+    /** A predator that keeps getting spines in its mouth lets go. */
+    private void pricked(net.minecraft.world.phys.Vec3 from) {
+        pricks = this.tickCount - prickedAt > 400 ? 1 : pricks + 1;
+        prickedAt = this.tickCount;
+        if (pricks >= PRICKS_TO_LEAVE && this.isAlive()) {
+            pricks = 0;
+            expel(from, 200);
+        }
+    }
+
+    /** The spines knock together while it threatens. */
+    private void clatter() {
+        if (dinoAction() == DinoAnimations.ACT_DISPLAY && this.tickCount % 5 == 0 && NewDinos.bristles(speciesId())) {
+            this.playSound(net.minecraft.sounds.SoundEvents.BONE_BLOCK_HIT, 0.5F, 1.5F + this.random.nextFloat() * 0.4F);
+        }
     }
 
     @Override

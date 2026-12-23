@@ -55,6 +55,16 @@ public final class NewDinos {
                 .warns()
                 .charges()
                 .render(0.8F, 1.1F);
+        dino("amargasaurus", Clade.SAUROPOD)
+                .size(10.0, 2.6, 1.9, 0.80, 0.7)
+                .body(3000, 5.0, 12)
+                .egg(EggSize.LARGE, 14000, 0x5C6A3C, 0xD8702C)
+                .life(Diet.HERBIVORE, Social.HERD, Hunt.NONE, Activity.DIURNAL, 30, 25, Defense.STAND)
+                .strike(8, 26)
+                .famousFor(SourceType.BONE)
+                .warns()
+                .bristles()
+                .render(1.0F, 1.6F);
         // </new dinos>
     }
 
@@ -98,6 +108,12 @@ public final class NewDinos {
         return d != null && d.charger;
     }
 
+    /** Bows its neck so that the spines point at the enemy, and pricks whoever bites from the front (DinoBristleGoal, BaseDinoEntity#hurt). */
+    public static boolean bristles(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.bristler;
+    }
+
     private static NewDino dino(String id, Clade clade) {
         NewDino d = new NewDino(id, clade);
         ALL.put(id, d);
@@ -116,7 +132,7 @@ public final class NewDinos {
         public Activity activity = Activity.DIURNAL;
         public Defense defense = Defense.STAND;
         public float scale = 1.0F, shadow = 1.0F;
-        public boolean browser, warner, slasher, charger;
+        public boolean browser, warner, slasher, charger, bristler;
         @Nullable
         public SourceType signature;
 
@@ -194,6 +210,11 @@ public final class NewDinos {
 
         NewDino slashes() {
             this.slasher = true;
+            return this;
+        }
+
+        NewDino bristles() {
+            this.bristler = true;
             return this;
         }
 
