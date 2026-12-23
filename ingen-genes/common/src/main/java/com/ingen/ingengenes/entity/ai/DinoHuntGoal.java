@@ -87,6 +87,10 @@ public class DinoHuntGoal extends Goal {
         LivingEntity target = dino.getTarget();
         if (dino.growth() < 0.5F && !dino.temperament().hunts()) return false;
         if (target instanceof BaseDinoEntity o && !dino.temperament().hunts() && o.expelledTicks() > 0 && dino.distanceToSqr(o) > 36.0D) return false;
+        if (target != null && dino.temperament().hunts() && dino.huntCooldown() > 0 && dino.getLastHurtByMob() != target) {
+            dino.setTarget(null); // still resting from the last hunt: with a target it may not chase it would only stand and stare
+            return false;
+        }
         return target != null && target.isAlive() && !dino.isDinoSleeping() && dino.expelledTicks() <= 0
                 && (dino.huntCooldown() <= 0 || dino.getLastHurtByMob() == target) // it can always fight back
                 && !(target instanceof Player p && (p.isCreative() || p.isSpectator()));
@@ -118,7 +122,7 @@ public class DinoHuntGoal extends Goal {
         dino.setAggressive(phase == Phase.CHASE);
         if (target != null && pouncer()) { // its mate creeps up as well, without a sound
             for (BaseDinoEntity mate : DinoSenses.mates(dino, 20.0D)) {
-                if (mate.getTarget() == null && !mate.isDinoSleeping() && mate.growth() >= 0.5F) mate.setTarget(target);
+                if (mate.getTarget() == null && mate.huntCooldown() <= 0 && !mate.isDinoSleeping() && mate.growth() >= 0.5F) mate.setTarget(target);
             }
         }
         if (target != null && (style() == DinoTemperament.Hunt.PACK || slicer() && (!(target instanceof BaseDinoEntity o) || o.bodyMass() > dino.bodyMass() * 0.8D))) {
@@ -126,7 +130,7 @@ public class DinoHuntGoal extends Goal {
             dino.triggerAnim(DinoAnimations.ACTION, DinoAnimations.CALL);
             dino.callSound();
             for (BaseDinoEntity mate : DinoSenses.mates(dino, 16.0D)) {
-                if (mate.getTarget() == null && !mate.isDinoSleeping() && mate.growth() >= 0.35F) {
+                if (mate.getTarget() == null && mate.huntCooldown() <= 0 && !mate.isDinoSleeping() && mate.growth() >= 0.35F) {
                     mate.setTarget(target);
                 }
             }
@@ -210,7 +214,10 @@ public class DinoHuntGoal extends Goal {
                 } else {
                     speed = DinoSpecies.RUN_MULT;
                     burstTicks++;
-                    if (burstTicks > 100 && !dino.isWithinMeleeAttackRange(target)) gaveUp = true;
+                    if (burstTicks > 100 && !dino.isWithinMeleeAttackRange(target)) {
+                        if (pouncer() && mateOn(target)) burstTicks = 0; // does not leave its mate alone with the prey
+                        else gaveUp = true;
+                    }
                 }
             }
             case PURSUIT -> {
@@ -319,6 +326,13 @@ public class DinoHuntGoal extends Goal {
 
     private boolean pouncer() {
         return NewDinos.pounces(dino.speciesId());
+    }
+
+    private boolean mateOn(LivingEntity target) {
+        for (BaseDinoEntity mate : DinoSenses.mates(dino, 20.0D)) {
+            if (mate.getTarget() == target && mate.huntCooldown() <= 0 && mate.distanceToSqr(target) < 36.0D) return true;
+        }
+        return false;
     }
 
     /** Heaviest prey (kg) it can keep on the ground: 1.5 times its own mass, and as much again for each mate that is on it too. */

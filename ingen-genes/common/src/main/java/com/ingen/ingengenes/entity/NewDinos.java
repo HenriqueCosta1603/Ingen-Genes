@@ -73,7 +73,7 @@ public final class NewDinos {
                 .strike(7, 22)
                 .famousFor(SourceType.BONE)
                 .pounces()
-                .render(0.76F, 1.1F);
+                .render(0.76F, 0.9F);
         // </new dinos>
     }
 
