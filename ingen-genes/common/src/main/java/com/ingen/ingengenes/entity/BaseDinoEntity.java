@@ -576,6 +576,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     @Override
     public void aiStep() {
         super.aiStep();
+        if (NewDinos.hoists(speciesId())) hoist().tick();
         if (!this.level().isClientSide) clatter();
         else if (NewDinos.cranes(speciesId())) tickCraneAim();
         if (!this.level().isClientSide && this.growthServer < 1.0F && this.isAlive()) {
@@ -896,6 +897,40 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     /** A hunter stands on it (DinoHuntGoal, NewDinos.pounces); it gets up again when the hunter lets go or dies. */
     public void hold(int ticks) { heldTicks = Math.max(heldTicks, ticks); }
 
+    @Nullable
+    private com.ingen.ingengenes.entity.ai.DinoHoist hoist;
+
+    /** Lifting prey in its jaws (NewDinos.hoists). */
+    public com.ingen.ingengenes.entity.ai.DinoHoist hoist() {
+        if (hoist == null) hoist = new com.ingen.ingengenes.entity.ai.DinoHoist(this);
+        return hoist;
+    }
+
+    private boolean lifting() { return hoist != null && hoist.active(); }
+
+    /** What hangs in the jaws does not steer. */
+    @Override
+    @Nullable
+    public LivingEntity getControllingPassenger() {
+        return NewDinos.hoists(speciesId()) ? null : super.getControllingPassenger();
+    }
+
+    /** What it holds in its jaws hangs there crosswise. */
+    @Override
+    protected void positionRider(net.minecraft.world.entity.Entity rider, net.minecraft.world.entity.Entity.MoveFunction move) {
+        if (!NewDinos.hoists(speciesId()) || !com.ingen.ingengenes.entity.ai.DinoHoist.posed(this)) {
+            super.positionRider(rider, move);
+            return;
+        }
+        net.minecraft.world.phys.Vec3 at = hoist().jaws();
+        move.accept(rider, at.x, at.y - rider.getBbHeight() * 0.68D, at.z);
+        if (rider instanceof LivingEntity body && !(rider instanceof Player)) {
+            body.setYRot(this.yBodyRot + 90.0F);
+            body.yBodyRot = body.getYRot();
+            body.yHeadRot = body.getYRot();
+        }
+    }
+
     private int awedUntil;
     private int concealedUntil;
 
@@ -953,7 +988,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     /** The weight on top, or the enemy in its beak, keeps it where it is. */
     @Override
     public void knockback(double strength, double x, double z) {
-        if (!isHeld() && !bitesOn() && !hunkered()) super.knockback(strength, x, z);
+        if (!isHeld() && !bitesOn() && !hunkered() && !lifting()) super.knockback(strength, x, z);
     }
 
     /** Warmth of the sun in the hump (DinoBaskGoal), in ticks until it is gone. */
@@ -1228,7 +1263,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     public boolean hurt(DamageSource source, float amount) {
         if (!this.level().isClientSide) {
             setDinoSleeping(false);
-            if (!isHeld() && !bitesOn() && !hunkered()) setDinoAction(DinoAnimations.ACT_NONE);
+            if (!isHeld() && !bitesOn() && !hunkered() && !lifting()) setDinoAction(DinoAnimations.ACT_NONE);
         }
         LivingEntity onSpines = biterOnSpines(source);
         if (hunkered() && source.getEntity() != null && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_ARMOR)) amount *= 0.35F; // nothing but plates to bite on

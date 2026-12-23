@@ -276,6 +276,16 @@ public final class NewDinos {
                 .famousFor(SourceType.SKIN_FEATHER)
                 .perches()
                 .render(0.1235F, 0.1F);
+        dino("carcharodontosaurus", Clade.THEROPOD)
+                .size(12.2, 3.9, 2.4, 0.90, 0.8)
+                .body(6200, 7.2, 26)
+                .egg(EggSize.LARGE, 15000, 0xB07A3C, 0x241C18)
+                .life(Diet.CARNIVORE, Social.PAIR, Hunt.AMBUSH, Activity.DIURNAL, 45, 25, Defense.FIGHT)
+                .strike(7, 22)
+                .famousFor(SourceType.TOOTH)
+                .slashes()
+                .hoists()
+                .render(1.0F, 1.6F);
         // </new dinos>
     }
 
@@ -311,6 +321,12 @@ public final class NewDinos {
     public static boolean slashes(String id) {
         NewDino d = ALL.get(id);
         return d != null && d.slasher;
+    }
+
+    /** Lifts light prey in its jaws, shakes it and throws it, heavier prey together with its partner (DinoHoist). */
+    public static boolean hoists(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.hoister;
     }
 
     /** Rakes the ground, then runs at its enemy with the head down (DinoChargeGoal); its "stalk" animation is that gallop. */
@@ -495,7 +511,7 @@ public final class NewDinos {
         public Activity activity = Activity.DIURNAL;
         public Defense defense = Defense.STAND;
         public float scale = 1.0F, shadow = 1.0F;
-        public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, boomer, answerer, hunkerer, ferner, stasher, clamper, basker, loomer, angler, puller, dredger, ringer, thief, treader, flaunter, hider, driver, percher;
+        public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, boomer, answerer, hunkerer, ferner, stasher, clamper, basker, loomer, angler, puller, dredger, ringer, thief, treader, flaunter, hider, driver, percher, hoister;
         public double smallest = 1.0D, largest = 1.0D;
         @Nullable
         public SourceType signature;
@@ -574,6 +590,11 @@ public final class NewDinos {
 
         NewDino slashes() {
             this.slasher = true;
+            return this;
+        }
+
+        NewDino hoists() {
+            this.hoister = true;
             return this;
         }
 

@@ -28,6 +28,9 @@ public final class DinoAnimations {
     /** Snaps up a fish and swallows it, or tears a piece off a body (only species with a "catch" animation, NewDinos.angles and steals). */
     public static final String CATCH = "catch";
 
+    /** Ticks in which the main controller goes over from one clip to the next; the new clip starts after them. */
+    public static final int BLEND = 5;
+
     /** 2.0.23: looping behaviour poses, synced from the server as an int (BaseDinoEntity#dinoAction). */
     public static final int ACT_NONE = 0;
     public static final int ACT_REST = 1;
@@ -58,7 +61,11 @@ public final class DinoAnimations {
     public static final int ACT_HIDE = 17;
     /** Flat on bent legs, waiting for the prey to come (only species with a "lurk" animation, NewDinos.drives). */
     public static final int ACT_LURK = 18;
-    private static final String[] ACT_NAMES = {"idle", "rest", "sniff", "eat", "drink", "rub", "stalk", "display", "alert", "pin", "drag", "crane", "bask", "angle", "pull", "dredge", "bow", "hide", "lurk"};
+    /** Lifting the prey in the jaws, shaking and throwing it (only species with a "hoist" animation, NewDinos.hoists). */
+    public static final int ACT_HOIST = 19;
+    /** The same as the partner on the other side of the prey: all turns mirrored ("haul" animation). */
+    public static final int ACT_HAUL = 20;
+    private static final String[] ACT_NAMES = {"idle", "rest", "sniff", "eat", "drink", "rub", "stalk", "display", "alert", "pin", "drag", "crane", "bask", "angle", "pull", "dredge", "bow", "hide", "lurk", "hoist", "haul"};
 
     /** What the main controller needs from the entity, without caring which class it is. */
     public interface Animated extends GeoEntity {
@@ -155,7 +162,7 @@ public final class DinoAnimations {
 
     public static <T extends LivingEntity & Animated> void register(T entity, AnimatableManager.ControllerRegistrar controllers) {
         Anims anims = of(entity.speciesId());
-        controllers.add(new AnimationController<>(entity, MAIN, 5, state -> main(entity, anims, state)));
+        controllers.add(new AnimationController<>(entity, MAIN, BLEND, state -> main(entity, anims, state)));
         controllers.add(new AnimationController<>(entity, ACTION, 2, state -> PlayState.STOP)
                 .triggerableAnim(ATTACK, anims.attack())
                 .triggerableAnim(PLAY, anims.play())
@@ -183,6 +190,9 @@ public final class DinoAnimations {
         }
         float amount = state.getLimbSwingAmount();
         int action = entity.dinoAction();
+        if (action == ACT_HOIST || action == ACT_HAUL) {
+            return state.setAndContinue(anims.actions()[action]); // at once, even out of a run: the prey hangs in the jaws by the same clock
+        }
         float speed = entity.groundSpeed();
         if (speed >= 0.0F) {
             // 2.0.57: the legs follow the real speed, so the feet neither slide nor spin

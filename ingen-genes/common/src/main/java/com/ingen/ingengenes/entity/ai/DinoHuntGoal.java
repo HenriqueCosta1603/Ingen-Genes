@@ -175,6 +175,13 @@ public class DinoHuntGoal extends Goal {
             biteIn = 0;
             return;
         }
+        if (dino.hoist().active()) { // has something in its jaws
+            biteIn = 0;
+            burstTicks = 0;
+            repath = 0;
+            dino.getNavigation().stop();
+            return;
+        }
         dino.getLookControl().setLookAt(target, 30.0F, 30.0F);
         if (dino.isAwed() && pinTicks == 0 && leaping == 0) { // the prey shows its sail: is it really that big?
             biteIn = 0;
@@ -278,7 +285,7 @@ public class DinoHuntGoal extends Goal {
                 phase = Phase.CHASE;
                 dino.setDinoAction(DinoAnimations.ACT_NONE);
             }
-            bite();
+            if (!dino.hoist().begin(target)) bite();
         }
     }
 
