@@ -153,6 +153,15 @@ public final class NewDinos {
                 .famousFor(SourceType.BONE)
                 .looms()
                 .render(0.8F, 1.3F);
+        dino("suchomimus", Clade.THEROPOD)
+                .size(10.3, 3.1, 1.7, 0.86, 0.6)
+                .body(3000, 7.5, 16)
+                .egg(EggSize.LARGE, 12500, 0x4A4C3A, 0xD0A440)
+                .life(Diet.PISCIVORE, Social.SOLITARY, Hunt.FISHER, Activity.DIURNAL, 40, 20, Defense.FIGHT)
+                .strike(6, 24)
+                .famousFor(SourceType.TOOTH)
+                .angles()
+                .render(1.1F, 1.4F);
         // </new dinos>
     }
 
@@ -250,6 +259,12 @@ public final class NewDinos {
         return d != null && d.loomer;
     }
 
+    /** Fishes standing still at the edge of the water, like a heron (DinoAngleGoal). */
+    public static boolean angles(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.angler;
+    }
+
     /** Feeds without a step: only the long neck goes from plant to plant (DinoCraneGoal). */
     public static boolean cranes(String id) {
         NewDino d = ALL.get(id);
@@ -274,7 +289,7 @@ public final class NewDinos {
         public Activity activity = Activity.DIURNAL;
         public Defense defense = Defense.STAND;
         public float scale = 1.0F, shadow = 1.0F;
-        public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, boomer, stasher, clamper, basker, loomer;
+        public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, boomer, stasher, clamper, basker, loomer, angler;
         @Nullable
         public SourceType signature;
 
@@ -406,6 +421,11 @@ public final class NewDinos {
 
         NewDino looms() {
             this.loomer = true;
+            return this;
+        }
+
+        NewDino angles() {
+            this.angler = true;
             return this;
         }
 

@@ -46,7 +46,7 @@ def lids(mk):
 
 def lift(mk):
     for n, a in mk.A.items():
-        if n in ("rest", "sleep", "dead"): continue
+        if n in ("rest", "sleep", "dead") or n in getattr(M, "DIPS", ()): continue                             # DIPS: the snout goes into the water
         for t, v in a["bones"]["root"]["position"].items():
             rot, pos = BA.pose_from_anim(a, float(t)); lo = min(float(-p[1]) for b in mk.m.order if "sickle" not in b for c in mk.m.parts[b].cubes for p in BA.corners(mk.m, b, c, rot, pos).values())      # the sickle claw goes into the prey
             if lo < -.05: v[1] = round(v[1] - lo, 2)

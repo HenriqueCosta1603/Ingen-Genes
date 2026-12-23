@@ -25,6 +25,8 @@ public final class DinoAnimations {
     public static final String CALL = "call";
     public static final String HEADBUTT = "headbutt";
     public static final String LEAP = "leap";
+    /** Snaps up a fish and swallows it (only species with a "catch" animation, NewDinos.angles). */
+    public static final String CATCH = "catch";
 
     /** 2.0.23: looping behaviour poses, synced from the server as an int (BaseDinoEntity#dinoAction). */
     public static final int ACT_NONE = 0;
@@ -44,7 +46,9 @@ public final class DinoAnimations {
     public static final int ACT_CRANE = 11;
     /** Standing with the hump leaned to the sun at its left (only species with a "bask" animation, NewDinos.basks). */
     public static final int ACT_BASK = 12;
-    private static final String[] ACT_NAMES = {"idle", "rest", "sniff", "eat", "drink", "rub", "stalk", "display", "alert", "pin", "drag", "crane", "bask"};
+    /** Standing still at the edge of the water with the snout in it (only species with an "angle" animation, NewDinos.angles). */
+    public static final int ACT_ANGLE = 13;
+    private static final String[] ACT_NAMES = {"idle", "rest", "sniff", "eat", "drink", "rub", "stalk", "display", "alert", "pin", "drag", "crane", "bask", "angle"};
 
     /** What the main controller needs from the entity, without caring which class it is. */
     public interface Animated extends GeoEntity {
@@ -101,7 +105,7 @@ public final class DinoAnimations {
 
     private record Anims(RawAnimation idle, RawAnimation walk, RawAnimation run, RawAnimation sleep,
                          RawAnimation fly, RawAnimation attack, RawAnimation[] actions,
-                         RawAnimation play, RawAnimation call, RawAnimation headbutt, RawAnimation leap, RawAnimation dead,
+                         RawAnimation play, RawAnimation call, RawAnimation headbutt, RawAnimation leap, RawAnimation snap, RawAnimation dead,
                          RawAnimation[] flight) {}
 
     private static final Map<String, Anims> CACHE = new ConcurrentHashMap<>();
@@ -121,6 +125,7 @@ public final class DinoAnimations {
                 RawAnimation.begin().thenPlay("animation." + s + ".call"),
                 RawAnimation.begin().thenPlay("animation." + s + ".headbutt"),
                 RawAnimation.begin().thenPlay("animation." + s + ".leap"),
+                RawAnimation.begin().thenPlay("animation." + s + ".catch"),
                 RawAnimation.begin().thenLoop("animation." + s + ".dead"),
                 new RawAnimation[]{RawAnimation.begin().thenLoop("animation." + s + ".fly"),
                         RawAnimation.begin().thenPlayAndHold("animation." + s + ".takeoff"),
@@ -146,7 +151,8 @@ public final class DinoAnimations {
                 .triggerableAnim(PLAY, anims.play())
                 .triggerableAnim(CALL, anims.call())
                 .triggerableAnim(HEADBUTT, anims.headbutt())
-                .triggerableAnim(LEAP, anims.leap()));
+                .triggerableAnim(LEAP, anims.leap())
+                .triggerableAnim(CATCH, anims.snap()));
     }
 
     private static float pace(float speed, float natural) {
