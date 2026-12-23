@@ -10,11 +10,12 @@ M.build.__defaults__ = (hip,)
 Q4 = getattr(M, "QUAD", 0)
 if Q4: import gen_herbivores62 as A
 else: import gen_theropods61 as A
-OLD = (HERE / "antes/java/DinoRenderDefs.java").read_text(encoding="utf-8"); num = lambda k: float(re.search(rf'{k}\.put\("{SP}", ([\d.]+)F\)', OLD)[1])
+NEW = not (HERE / f"antes/assets/geo/entity/{SP}.geo.json").exists()                          # species the mod has never had: nothing to match
+OLD = "" if NEW else (HERE / "antes/java/DinoRenderDefs.java").read_text(encoding="utf-8"); num = lambda k: float(re.search(rf'{k}\.put\("{SP}", ([\d.]+)F\)', OLD)[1])
 if hasattr(M, "CYCLE"): A.C[SP] = M.CYCLE
-oh = next(b for b in json.load(open(HERE / f"antes/assets/geo/entity/{SP}.geo.json"))["minecraft:geometry"][0]["bones"] if b["name"] == ("bl_upper" if Q4 else "l_thigh"))["pivot"][1]
-k = num("SCALE") * num("STRETCH") * oh / (SC * (m0.parts["bl_upper"].pivot[1] if Q4 else hip))
-A.DEFS = re.sub(rf'STRETCH\.put\("{SP}", [\d.]+F\)', f'STRETCH.put("{SP}", 1.0F)', re.sub(rf'SCALE\.put\("{SP}", [\d.]+F\)', f'SCALE.put("{SP}", {SC}F)', OLD))
+oh = 0 if NEW else next(b for b in json.load(open(HERE / f"antes/assets/geo/entity/{SP}.geo.json"))["minecraft:geometry"][0]["bones"] if b["name"] == ("bl_upper" if Q4 else "l_thigh"))["pivot"][1]
+k = 1.0 if NEW else num("SCALE") * num("STRETCH") * oh / (SC * (m0.parts["bl_upper"].pivot[1] if Q4 else hip))
+A.DEFS = re.sub(rf'STRETCH\.put\("{SP}", [\d.]+F\)', f'STRETCH.put("{SP}", 1.0F)', re.sub(rf'SCALE\.put\("{SP}", [\d.]+F\)', f'SCALE.put("{SP}", {SC}F)', OLD)) if not NEW else f'SCALE.put("{SP}", {SC}F); STRETCH.put("{SP}", 1.0F);'
 
 
 def dead(m):
@@ -36,6 +37,7 @@ def lids(mk):
         elif n in ("idle", "rest", "alert"):
             for t in ((.11, .37, .40, .71, .93) if T * .03 > .23 else (.11, .37, .71, .93)): k.update({f"{T * t - .10:.3f}": [0, 0, 0], f"{T * t:.3f}": SHUT, f"{T * t + .12:.3f}": [0, 0, 0]})
             k = dict(sorted(k.items(), key=lambda e: float(e[0])))
+        elif n in getattr(M, "LIDS", {}): k = {"0": [0, 0, 0], **{f"{T * t:.3f}": SHUT if shut else [0, 0, 0] for t, shut in M.LIDS[n]}}        # shut on purpose, e.g. while it strikes
         X = getattr(M, "SHUTX", 0)
         for s in "lr":
             sg = 1 if LX[s] > 0 else -1; hit = lambda v: 1 if n in ("sleep", "dead") or v is SHUT else 0
@@ -44,14 +46,14 @@ def lids(mk):
 
 def lift(mk):
     for n, a in mk.A.items():
-        if n in ("rest", "sleep", "dead"): continue
+        if n in ("rest", "sleep", "dead") or n in getattr(M, "DIPS", ()): continue                             # DIPS: the snout goes into the water
         for t, v in a["bones"]["root"]["position"].items():
             rot, pos = BA.pose_from_anim(a, float(t)); lo = min(float(-p[1]) for b in mk.m.order if "sickle" not in b for c in mk.m.parts[b].cubes for p in BA.corners(mk.m, b, c, rot, pos).values())      # the sickle claw goes into the prey
             if lo < -.05: v[1] = round(v[1] - lo, 2)
 
 
 if __name__ == "__main__":
-    mk = (__import__("gen_light63").Light if getattr(M, "LIGHT", 0) else A.Maker)(SP); mk.sp = getattr(M, "LIKE", SP)
+    mk = M.maker(SP) if hasattr(M, "maker") else (__import__("gen_light63").Light if getattr(M, "LIGHT", 0) else A.Maker)(SP); mk.sp = getattr(M, "LIKE", SP)
     for g in [g for g in ("walk", "run", "stalk") if g in mk.c]: c = list(mk.c[g]); [c.__setitem__(*e) for e in getattr(M, "GAIT", {}).get(g, {}).items()]; c[1] *= k; mk.c[g] = tuple(c)
     lows = mk.make(); lift(mk)
     if hasattr(M, "post") and mod != "trex": M.post(mk)

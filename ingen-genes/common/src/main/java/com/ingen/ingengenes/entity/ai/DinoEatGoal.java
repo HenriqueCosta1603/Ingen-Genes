@@ -2,6 +2,7 @@ package com.ingen.ingengenes.entity.ai;
 
 import com.ingen.ingengenes.entity.BaseDinoEntity;
 import com.ingen.ingengenes.entity.DinoSpecies;
+import com.ingen.ingengenes.entity.NewDinos;
 import com.ingen.ingengenes.entity.anim.DinoAnimations;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -9,6 +10,7 @@ import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.block.Blocks;
@@ -52,14 +54,19 @@ public class DinoEatGoal extends Goal {
         if (dino.hunger() < 35.0F || dino.getRandom().nextInt(reducedTickDelay(40)) != 0) return false;
         item = findFoodItem();
         plant = null;
-        if (item == null && dino.temperament().eatsPlants()) plant = findPlant();
+        if (item == null && dino.temperament().eatsPlants() && !fromTrees()) plant = findPlant();
         return item != null || plant != null;
+    }
+
+    /** Grown, it leaves the ground to the others: DinoCraneGoal. Its young still eat there. */
+    private boolean fromTrees() {
+        return NewDinos.cranes(dino.speciesId()) && dino.growth() >= 0.8F;
     }
 
     @Nullable
     private ItemEntity findFoodItem() {
         List<ItemEntity> items = dino.level().getEntitiesOfClass(ItemEntity.class, dino.getBoundingBox().inflate(12.0D, 4.0D, 12.0D),
-                e -> e.isAlive() && dino.isFood(e.getItem()));
+                e -> e.isAlive() && dino.isFood(e.getItem()) && !(fromTrees() && (e.getItem().is(ItemTags.LEAVES) || e.getItem().is(ItemTags.SAPLINGS))));
         ItemEntity best = null;
         double bestDist = Double.MAX_VALUE;
         for (ItemEntity e : items) {
@@ -76,12 +83,17 @@ public class DinoEatGoal extends Goal {
     @Nullable
     private BlockPos findPlant() {
         int head = (int) Math.ceil(dino.getEyeHeight());
+        if (NewDinos.browses(dino.speciesId())) {
+            BlockPos leaves = DinoSenses.findBlock(dino, 10, 1, head + 1, (pos, state) ->
+                    pos.getY() - dino.blockPosition().getY() >= head - 3 && state.is(BlockTags.LEAVES));
+            if (leaves != null) return leaves;
+        }
         return DinoSenses.findBlock(dino, 8, 1, Math.max(1, head), (pos, state) -> {
             if (state.is(Blocks.HAY_BLOCK)) return true;
             int dy = pos.getY() - dino.blockPosition().getY();
             if (dy <= 1 && (state.is(Blocks.SHORT_GRASS) || state.is(Blocks.TALL_GRASS) || state.is(Blocks.FERN)
                     || state.is(Blocks.LARGE_FERN) || state.is(Blocks.SWEET_BERRY_BUSH))) return true;
-            return dy >= head - 2 && state.is(BlockTags.LEAVES);
+            return dy >= head - 2 && state.is(BlockTags.LEAVES) && !NewDinos.pulls(dino.speciesId()); // that one uses its hands: DinoPullGoal
         });
     }
 
@@ -121,11 +133,11 @@ public class DinoEatGoal extends Goal {
                 return;
             }
             dino.getNavigation().stop();
-            dino.setDinoAction(DinoAnimations.ACT_EAT);
+            dino.setDinoAction(eatLow());
             if (++eating % 15 == 0) dino.playEatSound();
             if (eating >= EAT_TICKS) {
                 if (dino.level() instanceof ServerLevel server) {
-                    server.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, item.getItem()), item.getX(), item.getY() + 0.2D,
+                    server.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, item.getItem().copyWithCount(1)), item.getX(), item.getY() + 0.2D,
                             item.getZ(), 8, 0.2D, 0.1D, 0.2D, 0.05D);
                 }
                 item.getItem().shrink(1);
@@ -146,7 +158,8 @@ public class DinoEatGoal extends Goal {
         }
         dino.getNavigation().stop();
         BlockState state = dino.level().getBlockState(plant);
-        dino.setDinoAction(state.is(BlockTags.LEAVES) && plant.getY() > dino.getY() + 1 ? DinoAnimations.ACT_SNIFF : DinoAnimations.ACT_EAT);
+        boolean high = state.is(BlockTags.LEAVES) && plant.getY() > dino.getY() + 1;
+        dino.setDinoAction(high ? eatHigh() : eatLow());
         if (++eating % 15 == 0) {
             dino.playEatSound();
             if (dino.level() instanceof ServerLevel server) {
@@ -169,6 +182,15 @@ public class DinoEatGoal extends Goal {
             }
             eating = EAT_TICKS + 1;
         }
+    }
+
+    /** The clip that reaches the ground, and the one that reaches a branch: an arm browser has them the other way round. */
+    private int eatLow() {
+        return NewDinos.browses(dino.speciesId()) ? DinoAnimations.ACT_SNIFF : DinoAnimations.ACT_EAT;
+    }
+
+    private int eatHigh() {
+        return NewDinos.browses(dino.speciesId()) ? DinoAnimations.ACT_EAT : DinoAnimations.ACT_SNIFF;
     }
 
     private boolean griefing() {

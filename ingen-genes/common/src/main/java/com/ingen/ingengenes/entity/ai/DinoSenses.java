@@ -2,6 +2,7 @@ package com.ingen.ingengenes.entity.ai;
 
 import com.ingen.ingengenes.entity.BaseDinoEntity;
 import com.ingen.ingengenes.entity.GeneAnimalEntity;
+import com.ingen.ingengenes.entity.NewDinos;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.TamableAnimal;
@@ -48,7 +49,7 @@ public final class DinoSenses {
         double factor = temp.hunt() == DinoTemperament.Hunt.PACK ? 3.0D : 0.8D;
         double limit = Math.max(0.3D, area(hunter) * factor);
         if (e instanceof BaseDinoEntity other) {
-            return other.getType() != hunter.getType() && other.bodyMass() + guardMass(hunter, other) <= preyMass(hunter, other);
+            return other.getType() != hunter.getType() && !other.concealedFrom(hunter) && other.bodyMass() + guardMass(hunter, other) <= preyMass(hunter, other);
         }
         return e instanceof Animal && !(e instanceof WaterAnimal) && area(e) <= limit;
     }
@@ -63,6 +64,9 @@ public final class DinoSenses {
         if (prey.temperament().defense() == DinoTemperament.Defense.FIGHT) return own * 0.35D;
         double k = hunter.starving() ? 1.6D : 1.2D; // 2.0.59: starving animals take risks
         if (hunter.temperament().hunt() == DinoTemperament.Hunt.PACK) k = Math.min(4.0D, k + 0.6D * mates(hunter, 16.0D).size());
+        // the two of a pair of big slicers take prey that one alone leaves in peace
+        // and so do pouncers: one holds while the other bites
+        else if ((NewDinos.slashes(hunter.speciesId()) || NewDinos.pounces(hunter.speciesId()) || NewDinos.drives(hunter.speciesId())) && !mates(hunter, 20.0D).isEmpty()) k += 0.8D;
         return own * k;
     }
 
@@ -115,7 +119,7 @@ public final class DinoSenses {
         if (dino.temperament().diet() == DinoTemperament.Diet.HERBIVORE) return null;
         BaseDinoEntity best = null;
         for (BaseDinoEntity b : dino.level().getEntitiesOfClass(BaseDinoEntity.class, dino.getBoundingBox().inflate(radius, 8.0D, radius),
-                b -> b != dino && b.meat() > 0.0F && (b.getType() != dino.getType() || dino.starving()))) {
+                b -> b != dino && b.meat() > 0.0F && (b.getType() != dino.getType() || dino.starving()) && !b.hiddenFrom(dino))) {
             if (best == null || dino.distanceToSqr(b) < dino.distanceToSqr(best)) best = b;
         }
         return best;
@@ -153,6 +157,12 @@ public final class DinoSenses {
             }
         }
         return best;
+    }
+
+    /** Dry ground to stand on, with room for legs and body. */
+    public static boolean firm(net.minecraft.world.level.Level level, BlockPos pos) {
+        return level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), net.minecraft.core.Direction.UP) && level.getFluidState(pos).isEmpty()
+                && level.getBlockState(pos).getCollisionShape(level, pos).isEmpty() && level.getBlockState(pos.above()).getCollisionShape(level, pos.above()).isEmpty();
     }
 
     /** Distance (squared) at which the dinosaur counts as "at" something: grows with the body. */

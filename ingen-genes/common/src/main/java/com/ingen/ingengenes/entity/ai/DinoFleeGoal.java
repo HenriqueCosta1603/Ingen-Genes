@@ -43,7 +43,8 @@ public class DinoFleeGoal extends Goal {
     @Override
     public boolean canUse() {
         if (waryCooldown > 0) waryCooldown--;
-        if (!timid()) return false;
+        if (!timid() || dino.bitesOn()) return false;
+        if (dino.getTarget() != null && DinoClampGoal.faces(dino, dino.getTarget())) return false; // this one it can hold
         if (dino.alarmTicks() > 0 && dino.alarmFrom() != null) {
             threat = dino.alarmFrom();
             predator = scan(true);
@@ -71,13 +72,17 @@ public class DinoFleeGoal extends Goal {
             if (hunting != (o.getTarget() != null)) continue;
             if (hunting) {
                 boolean mine = o.getTarget() == dino || o.getTarget().getType() == dino.getType();
-                boolean stalks = o.dinoAction() == DinoAnimations.ACT_STALK;
+                boolean stalks = o.sneaks();
                 // a crouched stalker goes unnoticed most of the time, even close by
                 if (stalks && (dino.distanceToSqr(o) > 144.0D || dino.getRandom().nextInt(5) != 0)) continue;
                 if (!mine && dino.distanceToSqr(o) > 144.0D) continue;
             }
             if (best != null && dino.distanceToSqr(o) >= dino.distanceToSqr(best)) continue;
             if (!dino.getSensing().hasLineOfSight(o)) continue;
+            if (DinoClampGoal.faces(dino, o)) { // small enough for its beak: turns round instead
+                if (o.getTarget() == dino && dino.getTarget() == null && !dino.isDinoSleeping()) dino.setTarget(o);
+                continue;
+            }
             best = o;
         }
         return best;
@@ -155,7 +160,12 @@ public class DinoFleeGoal extends Goal {
             double side = (ticks / 8) % 2 == 0 ? 0.8D : -0.8D;
             from = dino.position().subtract(to.add(-to.z * side, 0.0D, to.x * side).scale(6.0D));
         }
-        Vec3 away = DefaultRandomPos.getPosAway(dino, 16, 7, from);
+        Vec3 away = null;
+        if (!small && !wary) { // a big one runs straight, it does not wander from side to side
+            Vec3 far = dino.position().add(dino.position().subtract(threat).multiply(1.0D, 0.0D, 1.0D).normalize().scale(20.0D));
+            away = DefaultRandomPos.getPosTowards(dino, 16, 7, far, Math.PI / 7.0D);
+        }
+        if (away == null) away = DefaultRandomPos.getPosAway(dino, 16, 7, from);
         if (away == null && from != threat) away = DefaultRandomPos.getPosAway(dino, 16, 7, threat);
         if (away == null) away = DefaultRandomPos.getPos(dino, 12, 7); // cornered: anywhere but here
         if (away != null) {

@@ -5,6 +5,7 @@ import com.ingen.ingengenes.block.DnaExtractorBlock;
 import com.ingen.ingengenes.block.entity.DnaExtractorBlockEntity;
 import com.ingen.ingengenes.entity.BaseDinoEntity;
 import com.ingen.ingengenes.entity.DinoSpecies;
+import com.ingen.ingengenes.entity.NewDinos;
 import com.ingen.ingengenes.entity.GeneAnimalEntity;
 import com.ingen.ingengenes.lab.GeneAnimal;
 import com.ingen.ingengenes.block.RegionalOreBlock;
@@ -40,6 +41,12 @@ public final class ModRegistries {
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(InGenGenes.MOD_ID, Registries.BLOCK_ENTITY_TYPE);
     public static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(InGenGenes.MOD_ID, Registries.ENTITY_TYPE);
     public static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(InGenGenes.MOD_ID, Registries.CREATIVE_MODE_TAB);
+
+    public static final DeferredRegister<net.minecraft.world.effect.MobEffect> EFFECTS = DeferredRegister.create(InGenGenes.MOD_ID, Registries.MOB_EFFECT);
+
+    /** Wound of a slicing bite (new dinosaurs with slashes()). */
+    public static final RegistrySupplier<net.minecraft.world.effect.MobEffect> BLEEDING = EFFECTS.register("bleeding",
+            com.ingen.ingengenes.effect.BleedingEffect::new);
 
     // Blocks & Ores
     public static final RegistrySupplier<Block> DNA_EXTRACTOR = BLOCKS.register("dna_extractor",
@@ -117,6 +124,12 @@ public final class ModRegistries {
     /** 2.0.60: a full InGen creature (genome, needs, behaviour) that flies; see DinoFlyGoal. */
     public static final RegistrySupplier<EntityType<BaseDinoEntity>> PTERANODON = registerDino("pteranodon");
 
+    /** The 100 new dinosaurs (NewDinos), by species id; the loaders give them attributes and renderers. */
+    public static final java.util.Map<String, RegistrySupplier<EntityType<BaseDinoEntity>>> NEW_DINOS = new java.util.LinkedHashMap<>();
+    static {
+        for (NewDinos.NewDino d : NewDinos.all()) NEW_DINOS.put(d.id, registerDino(d.id));
+    }
+
     // Spawn eggs (one per species) -------------------------------------------------------------
     public static final RegistrySupplier<Item> VELOCIRAPTOR_EGG = egg("velociraptor", VELOCIRAPTOR, 0x544638, 0xB05428);
     public static final RegistrySupplier<Item> DEINONYCHUS_EGG = egg("deinonychus", DEINONYCHUS, 0x5C382C, 0xDA7028);
@@ -179,6 +192,9 @@ public final class ModRegistries {
         InGenCatalog.add(InGenCatalog.Category.DINOSAURS, IGUANODON_EGG);
         InGenCatalog.add(InGenCatalog.Category.DINOSAURS, DIPLODOCUS_EGG);
         InGenCatalog.add(InGenCatalog.Category.DINOSAURS, DIMORPHODON_EGG);
+        for (NewDinos.NewDino d : NewDinos.all()) {
+            InGenCatalog.add(InGenCatalog.Category.DINOSAURS, egg(d.id, NEW_DINOS.get(d.id), d.eggColor, d.eggSpots));
+        }
         InGenCatalog.add(InGenCatalog.Category.GENETICS, OSTRICH_EGG);
         InGenCatalog.add(InGenCatalog.Category.GENETICS, CROCODILE_EGG);
         InGenCatalog.add(InGenCatalog.Category.GENETICS, KOMODO_DRAGON_EGG);
@@ -244,6 +260,7 @@ public final class ModRegistries {
         GeneLabRegistries.registerBlocks(); // 2.0.20
         IncubationRegistries.registerBlocks();
         com.ingen.ingengenes.toy.ToyRegistries.registerBlocks(); // 2.0.23
+        EFFECTS.register();
         ENTITIES.register();
         com.ingen.ingengenes.toy.ToyRegistries.registerEntities();
         ITEMS.register();

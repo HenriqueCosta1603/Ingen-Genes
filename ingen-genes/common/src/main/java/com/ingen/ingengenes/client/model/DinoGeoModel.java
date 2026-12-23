@@ -69,11 +69,32 @@ public class DinoGeoModel<T extends LivingEntity & DinoAnimations.Animated> exte
         // Every animation keys the head bone, so it is reset each frame and adding here never accumulates.
         float yaw = Mth.clamp(data.netHeadYaw(), -70.0F, 70.0F) * Mth.DEG_TO_RAD;
         float pitch = Mth.clamp(data.headPitch(), -45.0F, 45.0F) * Mth.DEG_TO_RAD;
+        float aim = animatable.craneAim(state.getPartialTick());
+        float rest = 1.0F - aim;
         getBone("head").ifPresent(b -> {
-            b.setRotX(b.getRotX() + pitch * 0.6F);
-            b.setRotY(b.getRotY() + yaw * 0.55F);
+            b.setRotX(b.getRotX() + pitch * 0.6F * rest);
+            b.setRotY(b.getRotY() + yaw * 0.55F * rest);
         });
-        getBone("neck_1").ifPresent(b -> b.setRotY(b.getRotY() + yaw * 0.15F));
+        getBone("neck_1").ifPresent(b -> b.setRotY(b.getRotY() + yaw * 0.15F * rest));
+        if (aim > 0.0F) aimNeck(pitch * aim, yaw * aim);
         getBone("neck").ifPresent(b -> b.setRotY(b.getRotY() + yaw * 0.15F));
+    }
+
+    // shares of the angle each joint takes, so that the line from the first joint to the mouth turns by just that angle
+    private static final float[] AIM_PITCH = {0.5F, 0.4F, 0.22F};
+    private static final float[] AIM_YAW = {0.435F, 0.326F, 0.217F, 0.163F, 0.163F};
+
+    /** Points the whole neck of the "crane" clip, which holds it level: every joint turns about the true vertical, however far the ones before it are bent. */
+    private void aimNeck(float pitch, float yaw) {
+        float bent = 0.0F;
+        for (int i = 0; i < AIM_YAW.length; i++) {
+            var bone = getBone("neck_" + (i + 1)).orElse(null);
+            if (bone == null) return;
+            float turn = yaw * AIM_YAW[i];
+            bone.setRotY(bone.getRotY() + turn * Mth.cos(bent));
+            bone.setRotZ(bone.getRotZ() - turn * Mth.sin(bent));
+            if (i < AIM_PITCH.length) bone.setRotX(bone.getRotX() + pitch * AIM_PITCH[i]);
+            bent += bone.getRotX();
+        }
     }
 }

@@ -25,6 +25,8 @@ public final class DinoAnimations {
     public static final String CALL = "call";
     public static final String HEADBUTT = "headbutt";
     public static final String LEAP = "leap";
+    /** Snaps up a fish and swallows it, or tears a piece off a body (only species with a "catch" animation, NewDinos.angles and steals). */
+    public static final String CATCH = "catch";
 
     /** 2.0.23: looping behaviour poses, synced from the server as an int (BaseDinoEntity#dinoAction). */
     public static final int ACT_NONE = 0;
@@ -38,7 +40,25 @@ public final class DinoAnimations {
     public static final int ACT_ALERT = 8;
     /** 2.0.57: standing on the prey, holding it with the sickle claws (only species with a "pin" animation). */
     public static final int ACT_PIN = 9;
-    private static final String[] ACT_NAMES = {"idle", "rest", "sniff", "eat", "drink", "rub", "stalk", "display", "alert", "pin"};
+    /** Walking backwards with a body in the jaws (only species with a "drag" animation, NewDinos.stashes). */
+    public static final int ACT_DRAG = 10;
+    /** Standing still with the neck held out level; the model points it at the plant being eaten (only species with a "crane" animation, NewDinos.cranes). */
+    public static final int ACT_CRANE = 11;
+    /** Standing with the hump leaned to the sun at its left (only species with a "bask" animation, NewDinos.basks). */
+    public static final int ACT_BASK = 12;
+    /** Standing still at the edge of the water with the snout in it (only species with an "angle" animation, NewDinos.angles). */
+    public static final int ACT_ANGLE = 13;
+    /** Reared up at a tree, pulling a branch down with both hands (only species with a "pull" animation, NewDinos.pulls). */
+    public static final int ACT_PULL = 14;
+    /** Wading in shallow water, raking the bottom with both hands and sifting it with the bill (only species with a "dredge" animation, NewDinos.dredges). */
+    public static final int ACT_DREDGE = 15;
+    /** Chest and head low, face turned away: it gives in (only species with a "bow" animation, NewDinos.flaunts). */
+    public static final int ACT_BOW = 16;
+    /** Crouched and dead still in cover (only species with a "hide" animation, NewDinos.hides). */
+    public static final int ACT_HIDE = 17;
+    /** Flat on bent legs, waiting for the prey to come (only species with a "lurk" animation, NewDinos.drives). */
+    public static final int ACT_LURK = 18;
+    private static final String[] ACT_NAMES = {"idle", "rest", "sniff", "eat", "drink", "rub", "stalk", "display", "alert", "pin", "drag", "crane", "bask", "angle", "pull", "dredge", "bow", "hide", "lurk"};
 
     /** What the main controller needs from the entity, without caring which class it is. */
     public interface Animated extends GeoEntity {
@@ -72,6 +92,11 @@ public final class DinoAnimations {
             return ACT_NONE;
         }
 
+        /** How far the neck has gone over to being aimed by the head angles (ACT_CRANE): 0 = not, 1 = wholly. */
+        default float craneAim(float partialTick) {
+            return 0.0F;
+        }
+
         /** 0 = hatchling, 1 = adult. */
         default float growth() {
             return 1.0F;
@@ -90,7 +115,7 @@ public final class DinoAnimations {
 
     private record Anims(RawAnimation idle, RawAnimation walk, RawAnimation run, RawAnimation sleep,
                          RawAnimation fly, RawAnimation attack, RawAnimation[] actions,
-                         RawAnimation play, RawAnimation call, RawAnimation headbutt, RawAnimation leap, RawAnimation dead,
+                         RawAnimation play, RawAnimation call, RawAnimation headbutt, RawAnimation leap, RawAnimation snap, RawAnimation dead,
                          RawAnimation[] flight) {}
 
     private static final Map<String, Anims> CACHE = new ConcurrentHashMap<>();
@@ -110,6 +135,7 @@ public final class DinoAnimations {
                 RawAnimation.begin().thenPlay("animation." + s + ".call"),
                 RawAnimation.begin().thenPlay("animation." + s + ".headbutt"),
                 RawAnimation.begin().thenPlay("animation." + s + ".leap"),
+                RawAnimation.begin().thenPlay("animation." + s + ".catch"),
                 RawAnimation.begin().thenLoop("animation." + s + ".dead"),
                 new RawAnimation[]{RawAnimation.begin().thenLoop("animation." + s + ".fly"),
                         RawAnimation.begin().thenPlayAndHold("animation." + s + ".takeoff"),
@@ -135,7 +161,8 @@ public final class DinoAnimations {
                 .triggerableAnim(PLAY, anims.play())
                 .triggerableAnim(CALL, anims.call())
                 .triggerableAnim(HEADBUTT, anims.headbutt())
-                .triggerableAnim(LEAP, anims.leap()));
+                .triggerableAnim(LEAP, anims.leap())
+                .triggerableAnim(CATCH, anims.snap()));
     }
 
     private static float pace(float speed, float natural) {
@@ -165,6 +192,10 @@ public final class DinoAnimations {
                 if (action == ACT_STALK) {
                     state.setControllerSpeed(pace(speed, DinoGait.stalk(entity.speciesId()) * size));
                     return state.setAndContinue(anims.actions()[ACT_STALK]);
+                }
+                if (action == ACT_DRAG) {
+                    state.setControllerSpeed(pace(speed, walk));
+                    return state.setAndContinue(anims.actions()[ACT_DRAG]);
                 }
                 boolean run = speed > DinoGait.change(entity.speciesId()) * size;
                 state.setControllerSpeed(pace(speed, run ? DinoGait.run(entity.speciesId()) * size : walk));

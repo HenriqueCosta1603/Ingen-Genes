@@ -46,7 +46,7 @@ public class DinoTerritoryGoal extends Goal {
             mode = Mode.EXPELLED;
             return true;
         }
-        if (dino.growth() < 1.0F || dino.getTarget() != null || dino.isLeashed() || dino.eatingFrom() != null) return false;
+        if (dino.growth() < 1.0F || dino.getTarget() != null || dino.isLeashed() || dino.eatingFrom() != null || dino.isAwed()) return false;
         if (dino.territoryCooldown() <= 0 && dino.getRandom().nextInt(reducedTickDelay(60)) == 0) {
             BaseDinoEntity best = null;
             for (BaseDinoEntity o : dino.level().getEntitiesOfClass(BaseDinoEntity.class,
@@ -91,7 +91,7 @@ public class DinoTerritoryGoal extends Goal {
             case EXPELLED -> dino.expelledTicks() > 0;
             case RETURN -> !dino.getNavigation().isDone() && ticks < 400;
             default -> intruder != null && intruder.isAlive() && ticks < 260
-                    && (mode == Mode.THREAT || intruder.expelledTicks() > 0);
+                    && !dino.isAwed() && (mode == Mode.THREAT || intruder.expelledTicks() > 0);
         };
     }
 

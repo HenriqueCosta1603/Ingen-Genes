@@ -63,7 +63,7 @@ public class DinoGuardGoal extends Goal {
         ticks = 0;
         posted = false;
         dino.setDinoSleeping(false);
-        dino.triggerAnim(DinoAnimations.ACTION, DinoAnimations.CALL);
+        if (!com.ingen.ingengenes.entity.NewDinos.bristles(dino.speciesId())) dino.triggerAnim(DinoAnimations.ACTION, DinoAnimations.CALL);
         dino.callSound();
         for (BaseDinoEntity mate : DinoSenses.mates(dino, 20.0D)) {
             if (mate.growth() < 0.5F) {
@@ -82,8 +82,8 @@ public class DinoGuardGoal extends Goal {
     @Override
     public void tick() {
         ticks++;
-        dino.getLookControl().setLookAt(threat, 30.0F, 30.0F);
-        double reach = (dino.getBbWidth() + threat.getBbWidth()) * 0.5D + 4.0D;
+        if (!posted || !com.ingen.ingengenes.entity.NewDinos.sweeps(dino.speciesId())) dino.getLookControl().setLookAt(threat, 30.0F, 30.0F);
+        double reach = (dino.getBbWidth() + threat.getBbWidth()) * 0.5D + (com.ingen.ingengenes.entity.NewDinos.charges(dino.speciesId()) ? 7.0D : 4.0D); // room for the run-up
         if (dino.distanceToSqr(threat) < reach * reach && ticks > 20) {
             dino.setDinoAction(DinoAnimations.ACT_NONE);
             dino.setTarget(threat);
@@ -99,14 +99,18 @@ public class DinoGuardGoal extends Goal {
         }
         posted = true;
         dino.getNavigation().stop();
-        // turn the whole body, horns first
-        Vec3 to = threat.position().subtract(dino.position());
-        float yaw = (float) (Math.atan2(to.z, to.x) * 180.0D / Math.PI) - 90.0F;
-        dino.setYRot(net.minecraft.util.Mth.approachDegrees(dino.getYRot(), yaw, 6.0F));
-        dino.yBodyRot = dino.getYRot();
+        // turn the whole body, weapon first: horns, or the spikes of the tail
+        if (com.ingen.ingengenes.entity.NewDinos.sweeps(dino.speciesId())) {
+            DinoSweepGoal.turnBack(dino, threat.position(), 6.0F);
+        } else {
+            Vec3 to = threat.position().subtract(dino.position());
+            float yaw = (float) (Math.atan2(to.z, to.x) * 180.0D / Math.PI) - 90.0F;
+            dino.setYRot(net.minecraft.util.Mth.approachDegrees(dino.getYRot(), yaw, 6.0F));
+            dino.yBodyRot = dino.getYRot();
+        }
         dino.setDinoAction(DinoAnimations.ACT_DISPLAY);
         if (ticks % 80 == 0) {
-            dino.triggerAnim(DinoAnimations.ACTION, DinoAnimations.CALL);
+            if (!com.ingen.ingengenes.entity.NewDinos.bristles(dino.speciesId())) dino.triggerAnim(DinoAnimations.ACTION, DinoAnimations.CALL);
             dino.callSound();
         }
         if (ticks % 40 == 0) {

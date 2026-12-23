@@ -1,12 +1,13 @@
 """Rotatable-cube kit (InGen Genes 2.0.67 test): model_dsl cubes that carry their own rotation, plus loft(): one body
 segment between two cross-sections out of 4 to 8 turned boxes, so outlines taper without steps. Works in a sandbox: nothing here writes
 into the mod."""
-import math, sys
+import math, os, sys
 from pathlib import Path
 import numpy as np
-HERE = Path(__file__).resolve().parent
-PIPE = HERE.parent / "ingen-genes/scripts/pipeline" if (HERE.parent / "ingen-genes").exists() else HERE.parent      # works in the workshop folder and in scripts/pipeline/s67
-sys.path[:0] = [str(HERE), str(PIPE / "s26"), str(PIPE)]
+CODE = Path(__file__).resolve().parent
+HERE = Path(os.environ.get("INGEN_WORK", CODE))                       # where assets/, out/ and antes/ are
+PIPE = CODE.parent / "ingen-genes/scripts/pipeline" if (CODE.parent / "ingen-genes").exists() else CODE.parent      # works in the workshop folder and in scripts/pipeline/s67
+sys.path[:0] = [str(CODE), str(PIPE / "s26"), str(PIPE)]
 import model_dsl as D
 import geckolib_export as G
 import blender_audit as BA

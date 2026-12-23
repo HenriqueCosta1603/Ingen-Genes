@@ -19,10 +19,13 @@ def low(a):
 if __name__ == "__main__":
     mod = sys.argv[1]; M = importlib.import_module(mod); m, h = M.fit(); g = lambda p: json.load(open(p, encoding="utf-8"))
     B = lambda d: {b["name"]: b.get("parent") for b in d["minecraft:geometry"][0]["bones"]}
-    o, n = B(g(RES / f"geo/entity/{M.SP}.geo.json")), B(g(HERE / f"assets/geo/entity/{M.SP}.geo.json"))
+    OLD = (RES / f"geo/entity/{M.SP}.geo.json").exists()                                   # a species the mod has never had is checked against the Gallimimus: same bones, same clips
+    if not OLD: RES, M_SP = PIPE.parents[1] / "common/src/main/resources/assets/ingen_genes", "gallimimus"
+    else: M_SP = M.SP
+    o, n = B(g(RES / f"geo/entity/{M_SP}.geo.json")), B(g(HERE / f"assets/geo/entity/{M.SP}.geo.json"))
     print("bones missing or re-parented:", {b for b in o if b not in n or n[b] != o[b]}, "| new:", set(n) - set(o))
-    A = g(HERE / f"assets/animations/entity/{M.SP}.animation.json")["animations"]; O = g(RES / f"animations/entity/{M.SP}.animation.json")["animations"]
-    print("animations missing:", set(O) - set(A), "| length changed:", {k for k in O if k in A and abs(O[k]["animation_length"] - A[k]["animation_length"]) > .01})
+    A = g(HERE / f"assets/animations/entity/{M.SP}.animation.json")["animations"]; O = {k.replace(M_SP, M.SP): v for k, v in g(RES / f"animations/entity/{M_SP}.animation.json")["animations"].items()}
+    print("animations missing:", set(O) - set(A), "| length changed:", {k for k in O if OLD and k in A and abs(O[k]["animation_length"] - A[k]["animation_length"]) > .01})
     U = {}
     for b in m.order:
         for c in m.parts[b].cubes:
@@ -30,7 +33,7 @@ if __name__ == "__main__":
                 for i in range(w):
                     for j in range(hh): U.setdefault((c.uv[0] + u + i, c.uv[1] + v + j), set()).add(c.key)
     print("uv overlaps:", sum(len(s) > 1 for s in U.values()))
-    for t in sorted((RES / f"textures/entity/{M.SP}").glob("*.png")):
-        q = HERE / f"assets/textures/entity/{M.SP}/{t.name}"; im = Image.open(q).load(); e = {next(iter(s)) for p, s in U.items() if im[p][3] == 0}; print(t.name, "ok" if q.exists() else "MISSING", "unpainted:", sorted(e))
+    for t in sorted((RES / f"textures/entity/{M_SP}").glob("*.png")):
+        q = HERE / f"assets/textures/entity/{M.SP}/{t.name}"; im = Image.open(q).load(); e = {next(iter(s)) for p, s in U.items() if im[p][3] == 0} - {c.key for b in m.order for c in m.parts[b].cubes if c.role in getattr(M, "CUTOUT", ())}; print(t.name, "ok" if q.exists() else "MISSING", "unpainted:", sorted(e))
     with Pool(5) as p:
         for r in p.imap(low, [(mod, k) for k in A]): print(*r)

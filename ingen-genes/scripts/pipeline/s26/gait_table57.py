@@ -16,8 +16,10 @@ ROOT = HERE.parent.parent.parent
 AS = ROOT / "common/src/main/resources/assets/ingen_genes"
 J = ROOT / "common/src/main/java/com/ingen/ingengenes"
 defs = (J / "client/model/DinoRenderDefs.java").read_text(encoding="utf-8")
-num = lambda k, s: float(re.search(rf'{k}\.put\("{s}", ([\d.]+)F\)', defs)[1])      # noqa: E731
+NEW = (J / "entity/NewDinos.java").read_text(encoding="utf-8")                        # the 100 new dinosaurs keep their scale there
+num = lambda k, s: ({"SCALE": float(new[1]), "STRETCH": 1.0}[k]) if (new := re.search(rf'dino\("{s}"[^;]*?\.render\(([\d.]+)F', NEW)) else float(re.search(rf'{k}\.put\("{s}", ([\d.]+)F\)', defs)[1])      # noqa: E731
 species = re.findall(r'add\("(\w+)"', (J / "entity/DinoSpecies.java").read_text(encoding="utf-8"))
+species += re.findall(r'^        dino\("(\w+)"', NEW, re.M)
 species += [a for a in re.findall(r'^    [A-Z_]+\("(\w+)", DnaGenome', (J / "lab/GeneAnimal.java").read_text(encoding="utf-8"), re.M)]      # 2.0.67: living animals
 
 

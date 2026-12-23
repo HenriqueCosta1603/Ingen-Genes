@@ -1,11 +1,12 @@
 """Blender: blender -b --factory-startup --python render67.py -- jobs.json      jobs: [{obj, out, cam:[from],target:[..],lens|ortho, res:[w,h]}]
 One light and one ground for every job."""
-import bpy, json, math, sys
+import bpy, json, math, os, sys
 from mathutils import Vector
 J = json.load(open(sys.argv[sys.argv.index("--") + 1]))
 for o in list(bpy.data.objects): bpy.data.objects.remove(o, do_unlink=True)
 sc = bpy.context.scene
 sc.render.engine = "BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in [e.identifier for e in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items] else "BLENDER_EEVEE"
+if os.environ.get("INGEN_CYCLES"): sc.render.engine, sc.cycles.samples, sc.cycles.use_denoising, sc.cycles.max_bounces = "CYCLES", J.get("samples", 24), True, 3          # no graphics card (cloud)
 sc.view_settings.view_transform = "Standard"
 try: sc.eevee.taa_render_samples = J.get("samples", 24)
 except Exception: pass

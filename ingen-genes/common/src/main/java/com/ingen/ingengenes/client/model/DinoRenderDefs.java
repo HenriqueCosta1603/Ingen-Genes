@@ -1,5 +1,7 @@
 package com.ingen.ingengenes.client.model;
 
+import com.ingen.ingengenes.entity.NewDinos;
+
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -103,7 +105,7 @@ public final class DinoRenderDefs {
 
     private DinoRenderDefs() {}
 
-    public static float renderScale(String species) { return SCALE.getOrDefault(species, 1.0F); }
-    public static float shadow(String species) { return SHADOW.getOrDefault(species, 0.6F); }
+    public static float renderScale(String species) { NewDinos.NewDino d = NewDinos.get(species); return d != null ? d.scale : SCALE.getOrDefault(species, 1.0F); }
+    public static float shadow(String species) { NewDinos.NewDino d = NewDinos.get(species); return d != null ? d.shadow : SHADOW.getOrDefault(species, 0.6F); }
     public static float stretch(String species) { return STRETCH.getOrDefault(species, 1.0F); }
 }
