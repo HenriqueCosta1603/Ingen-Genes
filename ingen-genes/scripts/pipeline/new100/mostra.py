@@ -16,11 +16,21 @@ def blender(jobs, samples, tag):
     if "ALL_DONE" not in r.stdout: raise SystemExit(r.stdout[-1500:] + r.stderr[-1500:])
 
 
+def aim(rot, pitch, yaw):
+    """the neck of the crane clip pointed at a plant, as DinoGeoModel#aimNeck does it in the game"""
+    bent = 0
+    for k, w in enumerate((.435, .326, .217, .163, .163)):
+        r = rot[f"neck_{k + 1}"] = list(rot[f"neck_{k + 1}"]); b = math.radians(bent)
+        r[1] += yaw * w * math.cos(b); r[2] -= yaw * w * math.sin(b); r[0] += pitch * (.5, .4, .22, 0, 0)[k]; bent += r[0]
+
+
 def cell(a):
     mod, n, t, tex, k = a; M = importlib.import_module(mod)
-    if not C: C.update(names={**NAMES, **getattr(M, "LABEL", {})}, m=M.fit()[0], A=json.load(open(HERE / f"assets/animations/entity/{M.SP}.animation.json"))["animations"], im=Image.open(HERE / f"assets/textures/entity/{M.SP}/{tex}.png")); C["v"] = views(C["m"])["q"]
-    an = C["A"][f"animation.{M.SP}.{n}"]; L = an["animation_length"]; V = {**C["v"], "lens": 36}; V["target"] = [V["target"][0], V["target"][1], V["target"][2] * 1.05]
-    i = shot(faces(C["m"], *BA.pose_from_anim(an, t % L if an.get("loop") else min(t % (L + .5), L - .001))), C["im"], **V, res=(CW, CH)); ImageDraw.Draw(i).text((8, 6), C["names"].get(n, n), font=font(15), fill=(20, 20, 24)); return i
+    if not C: C.update(names={**NAMES, **getattr(M, "LABEL", {})}, m=M.fit()[0], A=json.load(open(HERE / f"assets/animations/entity/{M.SP}.animation.json"))["animations"], im=Image.open(HERE / f"assets/textures/entity/{M.SP}/{tex}.png")); C["v"] = views(C["m"], room=getattr(M, "ROOM", 0))["q"]
+    an = C["A"][f"animation.{M.SP}.{n}"]; L = an["animation_length"]; V = {**C["v"], "lens": getattr(M, "LENS", 36)}; V["target"] = [V["target"][0], V["target"][1], V["target"][2] * 1.05]
+    rot, pos = BA.pose_from_anim(an, t % L if an.get("loop") else min(t % (L + .5), L - .001))
+    if n == "crane": aim(rot, 14 * math.cos(2 * math.pi * t / SEC) - 4, 48 * math.sin(2 * math.pi * t / SEC))
+    i = shot(faces(C["m"], rot, pos), C["im"], **V, res=(CW, CH)); ImageDraw.Draw(i).text((8, 6), C["names"].get(n, n), font=font(15), fill=(20, 20, 24)); return i
 
 
 if __name__ == "__main__":

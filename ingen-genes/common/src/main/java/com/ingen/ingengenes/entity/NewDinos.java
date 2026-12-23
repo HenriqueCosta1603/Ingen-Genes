@@ -104,6 +104,15 @@ public final class NewDinos {
                 .famousFor(SourceType.TOOTH)
                 .stashes()
                 .render(0.76F, 0.95F);
+        dino("mamenchisaurus", Clade.SAUROPOD)
+                .size(21.0, 6.0, 3.0, 0.95, 1.0)
+                .body(16000, 4.0, 18)
+                .egg(EggSize.LARGE, 18000, 0x5A6A48, 0xC8B070)
+                .life(Diet.HERBIVORE, Social.HERD, Hunt.NONE, Activity.CATHEMERAL, 25, 15, Defense.STAND)
+                .strike(10, 30)
+                .famousFor(SourceType.BONE)
+                .cranes(3.15, 4.32, 9.7)
+                .render(1.2F, 2.4F);
         // </new dinos>
     }
 
@@ -177,6 +186,12 @@ public final class NewDinos {
         return d != null && d.stasher;
     }
 
+    /** Feeds without a step: only the long neck goes from plant to plant (DinoCraneGoal). */
+    public static boolean cranes(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.neckReach > 0.0D;
+    }
+
     private static NewDino dino(String id, Clade clade) {
         NewDino d = new NewDino(id, clade);
         ALL.put(id, d);
@@ -186,7 +201,7 @@ public final class NewDinos {
     public static final class NewDino {
         public final String id;
         public final Clade clade;
-        public double length, height, width, eye, hatchling, topSpeed, health, damage, mass, armor;
+        public double length, height, width, eye, hatchling, neckAhead, neckUp, neckReach, topSpeed, health, damage, mass, armor;
         public EggSize egg = EggSize.MEDIUM;
         public int incubation = 9000, curiosity = 40, playfulness = 30, strikeTick = 4, strikePause = 20, eggColor, eggSpots;
         public Diet diet = Diet.HERBIVORE;
@@ -298,6 +313,14 @@ public final class NewDinos {
 
         NewDino stashes() {
             this.stasher = true;
+            return this;
+        }
+
+        /** Metres of the adult: where the neck starts, ahead of the middle and above the ground, and from there to the mouth (anim.py prints them). */
+        NewDino cranes(double ahead, double up, double reach) {
+            this.neckAhead = ahead;
+            this.neckUp = up;
+            this.neckReach = reach;
             return this;
         }
 

@@ -21,8 +21,9 @@ def clay(m):
     return im
 
 
-def views(m, k=1 / 16):
-    lo, hi = (np.array(v) * k for v in m.bounds()); c = (lo + hi) / 2; L, Ht = hi[2] - lo[2], hi[1]     # x, y up, z forward -> Blender x, -z, y
+def views(m, k=1 / 16, room=0):
+    """room = pixels kept free ahead of the animal, for clips in which it stretches out"""
+    lo, hi = (np.array(v) * k for v in m.bounds()); hi[2] += room * k; c = (lo + hi) / 2; L, Ht = hi[2] - lo[2], hi[1]     # x, y up, z forward -> Blender x, -z, y
     H = [p for n in m.order if n in ("head", "jaw") for q in m.parts[n].cubes for p in m.cube_corners(n, q).values()]
     H = np.array(H) * k; h0, h1 = H.min(0), H.max(0); hc = (h0 + h1) / 2; hc = np.array([0, hc[2], -hc[1]]); r = np.linalg.norm(h1 - h0)
     cy, cz = -c[2], Ht / 2; d = max(L, Ht * 1.8)

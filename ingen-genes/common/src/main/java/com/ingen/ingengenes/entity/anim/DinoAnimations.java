@@ -40,7 +40,9 @@ public final class DinoAnimations {
     public static final int ACT_PIN = 9;
     /** Walking backwards with a body in the jaws (only species with a "drag" animation, NewDinos.stashes). */
     public static final int ACT_DRAG = 10;
-    private static final String[] ACT_NAMES = {"idle", "rest", "sniff", "eat", "drink", "rub", "stalk", "display", "alert", "pin", "drag"};
+    /** Standing still with the neck held out level; the model points it at the plant being eaten (only species with a "crane" animation, NewDinos.cranes). */
+    public static final int ACT_CRANE = 11;
+    private static final String[] ACT_NAMES = {"idle", "rest", "sniff", "eat", "drink", "rub", "stalk", "display", "alert", "pin", "drag", "crane"};
 
     /** What the main controller needs from the entity, without caring which class it is. */
     public interface Animated extends GeoEntity {
@@ -72,6 +74,11 @@ public final class DinoAnimations {
         /** 2.0.23: current looping behaviour pose (ACT_*); 0 = none. */
         default int dinoAction() {
             return ACT_NONE;
+        }
+
+        /** How far the neck has gone over to being aimed by the head angles (ACT_CRANE): 0 = not, 1 = wholly. */
+        default float craneAim(float partialTick) {
+            return 0.0F;
         }
 
         /** 0 = hatchling, 1 = adult. */

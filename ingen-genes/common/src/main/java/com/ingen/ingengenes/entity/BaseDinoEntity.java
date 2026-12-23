@@ -304,6 +304,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (NewDinos.stashes(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoStashGoal(this));
         if (temp.diet() != DinoTemperament.Diet.HERBIVORE) safeGoals.add(new DinoCarcassGoal(this));
         if (temp.hunts() && !flyer) safeGoals.add(new DinoTerritoryGoal(this));
+        if (NewDinos.cranes(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoCraneGoal(this));
         safeGoals.add(new DinoEatGoal(this));
         safeGoals.add(new DinoDrinkGoal(this));
         safeGoals.add(new DinoDisputeGoal(this));
@@ -552,6 +553,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     public void aiStep() {
         super.aiStep();
         if (!this.level().isClientSide) clatter();
+        else if (NewDinos.cranes(speciesId())) tickCraneAim();
         if (!this.level().isClientSide && this.growthServer < 1.0F && this.isAlive()) {
             this.growthServer = Math.min(1.0F, this.growthServer + 1.0F / ticksToAdult());
             if (this.tickCount % 40 == 0 || this.growthServer >= 1.0F) {
@@ -1148,11 +1150,30 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
      */
     @Override
     protected float tickHeadTurn(float yaw, float distance) {
+        if (dinoAction() == DinoAnimations.ACT_CRANE && !isDinoSleeping()) { // the body stands, only the neck turns
+            this.yBodyRot = Mth.approachDegrees(this.yBodyRot, this.getYRot(), 5.0F);
+            return distance;
+        }
         if (this.level().isClientSide && (dinoAction() == DinoAnimations.ACT_DISPLAY || NewDinos.sweeps(speciesId())) && !isDinoSleeping()) {
             this.yBodyRot = Mth.approachDegrees(this.yBodyRot, this.getYRot(), 15.0F);
             return distance;
         }
         return super.tickHeadTurn(yaw, distance);
+    }
+
+    // ------------------------------------------------------------------ neck aimed at what it eats (NewDinos.cranes)
+    private float craneAim;
+    private float craneAimO;
+
+    @Override
+    public float craneAim(float partialTick) {
+        float a = Mth.lerp(partialTick, craneAimO, craneAim);
+        return a * a * (3.0F - 2.0F * a);
+    }
+
+    private void tickCraneAim() {
+        craneAimO = craneAim;
+        craneAim = Mth.approach(craneAim, dinoAction() == DinoAnimations.ACT_CRANE && !isDinoSleeping() ? 1.0F : 0.0F, 0.08F);
     }
 
     // ------------------------------------------------------------------ spines (NewDinos.bristles)
