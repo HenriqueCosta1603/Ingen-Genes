@@ -71,10 +71,13 @@ def measure(s, cyc):
     return k * sum(out) / len(out) if out else None
 
 
+SINKS = {"gigantspinosaurus": .66}      # the long spine of the shoulder goes into the ground: the body does not lie on top of it
+
+
 def half_width(s):
     """half the width of trunk and thighs in model blocks: how high a body lying on its side has to be lifted"""
     geo = json.loads((AS / f"geo/entity/{s}.geo.json").read_text(encoding="utf-8"))["minecraft:geometry"][0]["bones"]
-    return max(max(abs(c["origin"][0]), abs(c["origin"][0] + c["size"][0])) for b in geo if b["name"] in ("body", "l_thigh", "r_thigh")
+    return SINKS.get(s) or max(max(abs(c["origin"][0]), abs(c["origin"][0] + c["size"][0])) for b in geo if b["name"] in ("body", "l_thigh", "r_thigh")
                for c in b.get("cubes", [])) / 16
 
 

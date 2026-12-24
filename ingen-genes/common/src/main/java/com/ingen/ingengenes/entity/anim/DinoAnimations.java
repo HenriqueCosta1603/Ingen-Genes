@@ -32,6 +32,9 @@ public final class DinoAnimations {
     public static final String DODGE = "dodge";
     public static final String NEST = "nest";
     public static final String GIVE = "give";
+    /** Throws the shoulder with its long spine sideways, to its right and to its left (only species with these animations, NewDinos.flanks). */
+    public static final String SHOVE = "shove";
+    public static final String SHOVEB = "shoveb";
 
     /** Ticks in which the main controller goes over from one clip to the next; the new clip starts after them. */
     public static final int BLEND = 5;
@@ -78,7 +81,11 @@ public final class DinoAnimations {
     public static final int ACT_HOOK = 23;
     /** Upright on the flank of bigger prey, both hands in its hide, dragged along (only species with a "cling" animation, NewDinos.hooks). */
     public static final int ACT_CLING = 24;
-    private static final String[] ACT_NAMES = {"idle", "rest", "sniff", "eat", "drink", "rub", "stalk", "display", "alert", "pin", "drag", "crane", "bask", "angle", "pull", "dredge", "bow", "hide", "lurk", "hoist", "haul", "lock", "lockb", "hook", "cling"};
+    /** Side on to an enemy at its right, the spine of the shoulder pointed at it (only species with a "flank" animation, NewDinos.flanks). */
+    public static final int ACT_FLANK = 25;
+    /** The same with the enemy at its left. */
+    public static final int ACT_FLANKB = 26;
+    private static final String[] ACT_NAMES = {"idle", "rest", "sniff", "eat", "drink", "rub", "stalk", "display", "alert", "pin", "drag", "crane", "bask", "angle", "pull", "dredge", "bow", "hide", "lurk", "hoist", "haul", "lock", "lockb", "hook", "cling", "flank", "flankb"};
 
     /** What the main controller needs from the entity, without caring which class it is. */
     public interface Animated extends GeoEntity {
@@ -135,7 +142,7 @@ public final class DinoAnimations {
 
     private record Anims(RawAnimation idle, RawAnimation walk, RawAnimation run, RawAnimation sleep,
                          RawAnimation fly, RawAnimation attack, RawAnimation[] actions,
-                         RawAnimation play, RawAnimation call, RawAnimation headbutt, RawAnimation leap, RawAnimation snap, RawAnimation fiddle, RawAnimation dodge, RawAnimation nest, RawAnimation give, RawAnimation dead,
+                         RawAnimation play, RawAnimation call, RawAnimation headbutt, RawAnimation leap, RawAnimation snap, RawAnimation fiddle, RawAnimation dodge, RawAnimation nest, RawAnimation give, RawAnimation shove, RawAnimation shoveb, RawAnimation dead,
                          RawAnimation[] flight) {}
 
     private static final Map<String, Anims> CACHE = new ConcurrentHashMap<>();
@@ -160,6 +167,8 @@ public final class DinoAnimations {
                 RawAnimation.begin().thenPlay("animation." + s + ".dodge"),
                 RawAnimation.begin().thenPlay("animation." + s + ".nest"),
                 RawAnimation.begin().thenPlay("animation." + s + ".give"),
+                RawAnimation.begin().thenPlay("animation." + s + ".shove"),
+                RawAnimation.begin().thenPlay("animation." + s + ".shoveb"),
                 RawAnimation.begin().thenLoop("animation." + s + ".dead"),
                 new RawAnimation[]{RawAnimation.begin().thenLoop("animation." + s + ".fly"),
                         RawAnimation.begin().thenPlayAndHold("animation." + s + ".takeoff"),
@@ -190,7 +199,9 @@ public final class DinoAnimations {
                 .triggerableAnim(FIDDLE, anims.fiddle())
                 .triggerableAnim(DODGE, anims.dodge())
                 .triggerableAnim(NEST, anims.nest())
-                .triggerableAnim(GIVE, anims.give()));
+                .triggerableAnim(GIVE, anims.give())
+                .triggerableAnim(SHOVE, anims.shove())
+                .triggerableAnim(SHOVEB, anims.shoveb()));
     }
 
     private static float pace(float speed, float natural) {
@@ -211,7 +222,7 @@ public final class DinoAnimations {
         }
         float amount = state.getLimbSwingAmount();
         int action = entity.dinoAction();
-        if (action == ACT_HOIST || action == ACT_HAUL || action == ACT_LOCK || action == ACT_LOCKB || action == ACT_HOOK || action == ACT_CLING) {
+        if (action == ACT_HOIST || action == ACT_HAUL || action == ACT_LOCK || action == ACT_LOCKB || action == ACT_HOOK || action == ACT_CLING || action == ACT_FLANK || action == ACT_FLANKB) {
             return state.setAndContinue(anims.actions()[action]); // at once, even out of a run: two animals move by the same clock
         }
         float speed = entity.groundSpeed();

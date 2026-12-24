@@ -303,6 +303,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (NewDinos.rings(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoRingGoal(this, NewDinos.get(speciesId()).strikeTick));
         if (NewDinos.steals(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoStealGoal(this)); // before fleeing: it keeps its nerve beside a feeding hunter
         if (NewDinos.perches(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoPerchGoal(this)); // before fleeing: a tree is safer than running
+        if (NewDinos.flanks(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoFlankGoal(this)); // before fleeing: the young run behind the grown ones
         safeGoals.add(new DinoFleeGoal(this));
         if (NewDinos.locks(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoLockGoal(this)); // before the plain blow of DinoHuntGoal
         if (NewDinos.charges(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoChargeGoal(this));
@@ -315,7 +316,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (!flyer && (!flees || temp.hunts())) {
             safeGoals.add(new DinoHuntGoal(this));
         }
-        if (temp.defense() == DinoTemperament.Defense.STAND) safeGoals.add(new DinoGuardGoal(this));
+        if (temp.defense() == DinoTemperament.Defense.STAND && !NewDinos.flanks(speciesId())) safeGoals.add(new DinoGuardGoal(this));
         if (NewDinos.warns(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoWarnGoal(this));
         safeGoals.add(new DinoSleepGoal(this));
         safeGoals.add(new DinoCourtshipGoal(this));
@@ -1026,6 +1027,18 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     /** Head to head with a rival or a hunter (DinoLockGoal). */
     public boolean locksHorns() { return dinoAction() == DinoAnimations.ACT_LOCK || dinoAction() == DinoAnimations.ACT_LOCKB; }
 
+    /** Side on to an enemy, the spine of the shoulder pointed at it (DinoFlankGoal). */
+    public boolean flanking() { return dinoAction() == DinoAnimations.ACT_FLANK || dinoAction() == DinoAnimations.ACT_FLANKB; }
+
+    @Nullable
+    private LivingEntity flankFoe;
+
+    /** Whom it keeps away from its young; null = nobody. */
+    @Nullable
+    public LivingEntity flankFoe() { return flankFoe; }
+
+    public void setFlankFoe(@Nullable LivingEntity foe) { flankFoe = foe; }
+
     /** The weight on top, or the enemy in its beak, keeps it where it is. */
     @Override
     public void knockback(double strength, double x, double z) {
@@ -1304,7 +1317,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     public boolean hurt(DamageSource source, float amount) {
         if (!this.level().isClientSide) {
             setDinoSleeping(false);
-            if (!isHeld() && !bitesOn() && !hunkered() && !lifting() && !locksHorns()) setDinoAction(DinoAnimations.ACT_NONE);
+            if (!isHeld() && !bitesOn() && !hunkered() && !lifting() && !locksHorns() && !flanking()) setDinoAction(DinoAnimations.ACT_NONE);
         }
         if (wits != null && !this.level().isClientSide && this.isAlive() && wits.dodges(source)) return false;
         LivingEntity onSpines = biterOnSpines(source);
@@ -1347,7 +1360,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
             this.yBodyRot = Mth.approachDegrees(this.yBodyRot, this.getYRot(), 5.0F);
             return distance;
         }
-        if (this.level().isClientSide && (dinoAction() == DinoAnimations.ACT_DISPLAY || dinoAction() == DinoAnimations.ACT_BASK || dinoAction() == DinoAnimations.ACT_ANGLE || dinoAction() == DinoAnimations.ACT_PULL || dinoAction() == DinoAnimations.ACT_DREDGE || dinoAction() == DinoAnimations.ACT_BOW || NewDinos.sweeps(speciesId()) || NewDinos.nests(speciesId()) || bitesOn()) && !isDinoSleeping()) {
+        if (this.level().isClientSide && (dinoAction() == DinoAnimations.ACT_DISPLAY || dinoAction() == DinoAnimations.ACT_BASK || dinoAction() == DinoAnimations.ACT_ANGLE || dinoAction() == DinoAnimations.ACT_PULL || dinoAction() == DinoAnimations.ACT_DREDGE || dinoAction() == DinoAnimations.ACT_BOW || NewDinos.sweeps(speciesId()) || NewDinos.nests(speciesId()) || flanking() || bitesOn()) && !isDinoSleeping()) {
             this.yBodyRot = Mth.approachDegrees(this.yBodyRot, this.getYRot(), 15.0F);
             return distance;
         }
@@ -1390,12 +1403,13 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         return Math.abs(Mth.wrapDegrees(yaw - this.yBodyRot)) <= degrees;
     }
 
-    /** Whoever bites or punches this animal from the front gets into the spines of its neck; arrows and long arms from behind do not. */
+    /** Whoever bites or punches this animal from the front gets into the spines of its neck (or from the side into those of its shoulders); arrows and long arms from behind do not. */
     @Nullable
     private LivingEntity biterOnSpines(DamageSource source) {
-        if (this.level().isClientSide || !NewDinos.bristles(speciesId()) && !hunkered() || this.growth() < 0.5F || this.isInvulnerableTo(source)
+        if (this.level().isClientSide || !NewDinos.bristles(speciesId()) && !hunkered() && !flanking() || this.growth() < 0.5F || this.isInvulnerableTo(source)
                 || source.is(net.minecraft.world.damagesource.DamageTypes.THORNS)) return null;
         if (!(source.getDirectEntity() instanceof LivingEntity biter) || biter != source.getEntity() || biter.getType() == this.getType()) return null;
+        if (flanking()) return !inFront(biter.position(), 50.0F) && inFront(biter.position(), 130.0F) ? biter : null; // over the flanks, not at head and tail
         return hunkered() || inFront(biter.position(), 60.0F) ? biter : null;
     }
 

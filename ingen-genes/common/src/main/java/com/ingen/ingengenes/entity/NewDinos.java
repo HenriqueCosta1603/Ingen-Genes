@@ -324,6 +324,16 @@ public final class NewDinos {
                 .famousFor(SourceType.FOOTPRINT)
                 .hooks()
                 .render(1.0F, 1.5F);
+        dino("gigantspinosaurus", Clade.ORNITHISCHIAN)
+                .size(4.2, 1.75, 1.4, 0.50, 0.45)
+                .body(700, 5.5, 13)
+                .armor(5)
+                .egg(EggSize.MEDIUM, 9000, 0x8A3A20, 0xECD6B4)
+                .life(Diet.HERBIVORE, Social.HERD, Hunt.NONE, Activity.DIURNAL, 30, 22, Defense.STAND)
+                .strike(7, 22)
+                .famousFor(SourceType.BONE)
+                .flanks()
+                .render(0.585F, 1.1F);
         // </new dinos>
     }
 
@@ -383,6 +393,12 @@ public final class NewDinos {
     public static boolean hoists(String id) {
         NewDino d = ALL.get(id);
         return d != null && d.hoister;
+    }
+
+    /** Stands side on between its young and an enemy and drives the spine of its shoulder in (DinoFlankGoal). */
+    public static boolean flanks(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.flanker;
     }
 
     /** Hooks its claws into prey that it has bitten and holds on; what struggles bleeds more (DinoHook). */
@@ -573,7 +589,7 @@ public final class NewDinos {
         public Activity activity = Activity.DIURNAL;
         public Defense defense = Defense.STAND;
         public float scale = 1.0F, shadow = 1.0F;
-        public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, boomer, answerer, hunkerer, ferner, stasher, clamper, basker, loomer, angler, puller, dredger, ringer, thief, treader, flaunter, hider, driver, percher, hoister, hooker, locker, outwitter, nester;
+        public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, boomer, answerer, hunkerer, ferner, stasher, clamper, basker, loomer, angler, puller, dredger, ringer, thief, treader, flaunter, hider, driver, percher, hoister, hooker, flanker, locker, outwitter, nester;
         public double smallest = 1.0D, largest = 1.0D;
         @Nullable
         public SourceType signature;
@@ -672,6 +688,11 @@ public final class NewDinos {
 
         NewDino hoists() {
             this.hoister = true;
+            return this;
+        }
+
+        NewDino flanks() {
+            this.flanker = true;
             return this;
         }
 
