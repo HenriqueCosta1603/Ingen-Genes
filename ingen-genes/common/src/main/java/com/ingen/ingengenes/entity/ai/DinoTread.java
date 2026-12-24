@@ -1,6 +1,7 @@
 package com.ingen.ingengenes.entity.ai;
 
 import com.ingen.ingengenes.entity.BaseDinoEntity;
+import com.ingen.ingengenes.entity.NewDinos;
 import com.ingen.ingengenes.entity.anim.DinoAnimations;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -21,7 +22,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The weight of a giant (Argentinosaurus, NewDinos.treads): every footfall is heard and raises dust, leaves come down from the
+ * The weight of a giant (Argentinosaurus, Patagotitan, NewDinos.treads): every footfall is heard and raises dust, leaves come down from the
  * trees it passes, small animals step out of its way, and when it stamps at a hunter the ground throws the others off their
  * feet too. How strongly the ground shook is a guess; that small animals keep clear of the feet is taken from elephants.
  */
@@ -65,7 +66,9 @@ public final class DinoTread {
         if (walked < PACE * size) return;
         walked = 0.0D;
         foot = (foot + 1) % 4; // hind left, fore left, hind right, fore right
-        thud(level, foot(foot % 2 == 1, foot < 2 ? 1.0D : -1.0D), 0.35F, 8);
+        Vec3 print = foot(foot % 2 == 1, foot < 2 ? 1.0D : -1.0D);
+        thud(level, print, 0.35F, 8);
+        if (NewDinos.trails(dino.speciesId())) dino.trail().wear(level, print);
         shakeLeaves(level);
     }
 

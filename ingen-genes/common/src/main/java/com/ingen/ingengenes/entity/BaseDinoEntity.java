@@ -321,6 +321,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (NewDinos.warns(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoWarnGoal(this));
         safeGoals.add(new DinoSleepGoal(this));
         safeGoals.add(new DinoCourtshipGoal(this));
+        if (NewDinos.trails(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoTrailGoal(this)); // before the young follow their mother: they walk in the file
         if (NewDinos.nests(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoNestGoal(this)); // before the young follow their mother about
         safeGoals.add(new DinoParentGoal(this));
         if (NewDinos.answers(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoAnswerGoal(this)); // after sleep, courtship and care of the young
@@ -1416,6 +1417,15 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         return tread;
     }
 
+    // ------------------------------------------------------------------ the way to the water (NewDinos.trails)
+    @Nullable
+    private com.ingen.ingengenes.entity.ai.DinoTrail trail;
+
+    public com.ingen.ingengenes.entity.ai.DinoTrail trail() {
+        if (trail == null) trail = new com.ingen.ingengenes.entity.ai.DinoTrail();
+        return trail;
+    }
+
     // ------------------------------------------------------------------ spines (NewDinos.bristles)
     private static final int PRICKS_TO_LEAVE = 3;
     private int pricks;
@@ -1524,6 +1534,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (home != null) tag.putLong("InGenHome", home.asLong());
         if (wits != null) wits.save(tag);
         if (nesting != null) nesting.save(tag);
+        if (trail != null) trail.save(tag);
         if (meat > 0.0F) {
             tag.putFloat("InGenMeat", meat);
             tag.putInt("InGenCarcass", carcassTicks);
@@ -1553,6 +1564,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (tag.contains("InGenHome")) home = net.minecraft.core.BlockPos.of(tag.getLong("InGenHome"));
         if (tag.contains("InGenLessons")) wits().load(tag);
         if (NewDinos.nests(speciesId())) nesting().load(tag);
+        if (NewDinos.trails(speciesId())) trail().load(tag);
         meat = tag.getFloat("InGenMeat");
         carcassTicks = tag.getInt("InGenCarcass");
         stashedBy = tag.contains("InGenStashedBy") ? tag.getString("InGenStashedBy") : null;

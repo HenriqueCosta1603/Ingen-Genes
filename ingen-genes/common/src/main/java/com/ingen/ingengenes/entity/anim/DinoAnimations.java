@@ -91,7 +91,9 @@ public final class DinoAnimations {
     public static final int ACT_FLANKB = 26;
     /** Head high, testing the wind after a run (only species with a "scent" animation, NewDinos.stampedes). */
     public static final int ACT_SCENT = 27;
-    private static final String[] ACT_NAMES = {"idle", "rest", "sniff", "eat", "drink", "rub", "stalk", "display", "alert", "pin", "drag", "crane", "bask", "angle", "pull", "dredge", "bow", "hide", "lurk", "hoist", "haul", "lock", "lockb", "hook", "cling", "flank", "flankb", "scent"};
+    /** Neck up, looking back at the herd before it sets off (only species with a "muster" animation, NewDinos.trails). */
+    public static final int ACT_MUSTER = 28;
+    private static final String[] ACT_NAMES = {"idle", "rest", "sniff", "eat", "drink", "rub", "stalk", "display", "alert", "pin", "drag", "crane", "bask", "angle", "pull", "dredge", "bow", "hide", "lurk", "hoist", "haul", "lock", "lockb", "hook", "cling", "flank", "flankb", "scent", "muster"};
 
     /** What the main controller needs from the entity, without caring which class it is. */
     public interface Animated extends GeoEntity {

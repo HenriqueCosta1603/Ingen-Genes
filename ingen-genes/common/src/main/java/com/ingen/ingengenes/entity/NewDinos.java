@@ -352,6 +352,17 @@ public final class NewDinos {
                 .famousFor(SourceType.TOOTH)
                 .plucks()
                 .render(0.245F, 0.45F);
+        dino("patagotitan", Clade.SAUROPOD)
+                .size(28.0, 7.4, 3.6, 0.95, 1.0)
+                .body(57000, 2.6, 38)
+                .egg(EggSize.MEDIUM, 21000, 0xC9BFA6, 0x7A6450)
+                .life(Diet.HERBIVORE, Social.HERD, Hunt.NONE, Activity.CATHEMERAL, 14, 9, Defense.STAND)
+                .strike(16, 38)
+                .famousFor(SourceType.BONE)
+                .cranes(4.5, 5.62, 10.53)
+                .treads()
+                .trails()
+                .render(1.6F, 2.4F);
         // </new dinos>
     }
 
@@ -417,6 +428,12 @@ public final class NewDinos {
     public static boolean plucks(String id) {
         NewDino d = ALL.get(id);
         return d != null && d.plucker;
+    }
+
+    /** The herd keeps one watering place, walks there and back in single file and wears a trail (DinoTrailGoal). */
+    public static boolean trails(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.trailer;
     }
 
     /** The whole herd bolts as one, runs over what is small and outlasts its hunters (DinoStampedeGoal). */
@@ -619,7 +636,7 @@ public final class NewDinos {
         public Activity activity = Activity.DIURNAL;
         public Defense defense = Defense.STAND;
         public float scale = 1.0F, shadow = 1.0F;
-        public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, boomer, answerer, hunkerer, ferner, stasher, clamper, basker, loomer, angler, puller, dredger, ringer, thief, treader, flaunter, hider, driver, percher, hoister, hooker, flanker, stampeder, plucker, locker, outwitter, nester;
+        public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, boomer, answerer, hunkerer, ferner, stasher, clamper, basker, loomer, angler, puller, dredger, ringer, thief, treader, flaunter, hider, driver, percher, hoister, hooker, flanker, stampeder, plucker, trailer, locker, outwitter, nester;
         public double smallest = 1.0D, largest = 1.0D;
         @Nullable
         public SourceType signature;
@@ -723,6 +740,11 @@ public final class NewDinos {
 
         NewDino plucks() {
             this.plucker = true;
+            return this;
+        }
+
+        NewDino trails() {
+            this.trailer = true;
             return this;
         }
 
