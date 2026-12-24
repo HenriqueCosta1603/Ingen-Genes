@@ -2,6 +2,7 @@ package com.ingen.ingengenes.entity.ai;
 
 import com.ingen.ingengenes.entity.BaseDinoEntity;
 import com.ingen.ingengenes.entity.DinoSpecies;
+import com.ingen.ingengenes.entity.NewDinos;
 import com.ingen.ingengenes.entity.anim.DinoAnimations;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -28,9 +29,6 @@ import java.util.EnumSet;
  * An adult does it for hungry young of its kind too, when it is not hungry itself. The tree keeps its leaves.
  */
 public class DinoPullGoal extends Goal {
-    /** Place of the snout in the animation, in blocks for an animal of the usual size. */
-    private static final double AHEAD = 2.0D;
-    private static final double HEIGHT = 4.0D;
     private static final int WALK = 500;
     private static final int CLIP = 100;
     /** Ticks into the clip at which the branch is jerked down. */
@@ -38,6 +36,8 @@ public class DinoPullGoal extends Goal {
     private static final int RISE = 6;
 
     private final BaseDinoEntity dino;
+    /** Place of the snout or the hands in the animation, in blocks for an animal of the usual size. */
+    private final double reach, height;
     @Nullable
     private BlockPos leaves;
     @Nullable
@@ -48,6 +48,9 @@ public class DinoPullGoal extends Goal {
 
     public DinoPullGoal(BaseDinoEntity dino) {
         this.dino = dino;
+        NewDinos.NewDino d = NewDinos.get(dino.speciesId());
+        this.reach = d == null ? 2.0D : d.pullAhead;
+        this.height = d == null ? 4.0D : d.pullHigh;
         this.setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
     }
 
@@ -74,8 +77,8 @@ public class DinoPullGoal extends Goal {
     private boolean findPlace() {
         leaves = null;
         stand = null;
-        double size = dino.getAgeScale() * dino.getScale(), ahead = AHEAD * size, best = Double.MAX_VALUE;
-        int high = Mth.floor(HEIGHT * size);
+        double size = dino.getAgeScale() * dino.getScale(), ahead = reach * size, best = Double.MAX_VALUE;
+        int high = Mth.floor(height * size);
         BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
         BlockPos o = dino.blockPosition();
         for (int dx = -14; dx <= 14; dx++) {

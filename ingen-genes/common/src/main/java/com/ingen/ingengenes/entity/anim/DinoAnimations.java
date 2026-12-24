@@ -101,7 +101,11 @@ public final class DinoAnimations {
     public static final int ACT_PANT = 30;
     /** Neck stretched up, snapping at falling leaves (only species with a "reach" animation, NewDinos.escorts). */
     public static final int ACT_REACH = 31;
-    private static final String[] ACT_NAMES = {"idle", "rest", "sniff", "eat", "drink", "rub", "stalk", "display", "alert", "pin", "drag", "crane", "bask", "angle", "pull", "dredge", "bow", "hide", "lurk", "hoist", "haul", "lock", "lockb", "hook", "cling", "flank", "flankb", "scent", "muster", "brace", "pant", "reach"};
+    /** Limping with a dragging wing, looking back at the hunter (only species with a "feign" animation, NewDinos.feigns). */
+    public static final int ACT_FEIGN = 32;
+    /** Ground speed of that clip in m/s. */
+    private static final float FEIGN_PACE = 2.19F;
+    private static final String[] ACT_NAMES = {"idle", "rest", "sniff", "eat", "drink", "rub", "stalk", "display", "alert", "pin", "drag", "crane", "bask", "angle", "pull", "dredge", "bow", "hide", "lurk", "hoist", "haul", "lock", "lockb", "hook", "cling", "flank", "flankb", "scent", "muster", "brace", "pant", "reach", "feign"};
 
     /** What the main controller needs from the entity, without caring which class it is. */
     public interface Animated extends GeoEntity {
@@ -256,6 +260,10 @@ public final class DinoAnimations {
                 if (action == ACT_STALK) {
                     state.setControllerSpeed(pace(speed, DinoGait.stalk(entity.speciesId()) * size));
                     return state.setAndContinue(anims.actions()[ACT_STALK]);
+                }
+                if (action == ACT_FEIGN) {
+                    state.setControllerSpeed(pace(speed, FEIGN_PACE * size));
+                    return state.setAndContinue(anims.actions()[ACT_FEIGN]);
                 }
                 if (action == ACT_DRAG) {
                     state.setControllerSpeed(pace(speed, walk));

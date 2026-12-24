@@ -403,6 +403,16 @@ public final class NewDinos {
                 .sweeps()
                 .escorts()
                 .render(0.8F, 1.2F);
+        dino("struthiomimus", Clade.THEROPOD)
+                .size(4.25, 1.9, 0.85, 0.92, 0.45)
+                .body(150, 16.0, 6)
+                .egg(EggSize.MEDIUM, 9000, 0xD9CDB2, 0x7C6A52)
+                .life(Diet.OMNIVORE, Social.HERD, Hunt.NONE, Activity.DIURNAL, 55, 45, Defense.FLEE)
+                .strike(6, 20)
+                .famousFor(SourceType.BONE)
+                .feigns()
+                .pulls(1.5, 2.2)
+                .render(0.4F, 0.7F);
         // </new dinos>
     }
 
@@ -662,6 +672,12 @@ public final class NewDinos {
         return d == null ? 0.0D : d.mouthAhead;
     }
 
+    /** Plays the cripple to lead a hunter away from its young (DinoFeignGoal). */
+    public static boolean feigns(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.feigner;
+    }
+
     /** Pulls branches down with its hands; some of the leaves fall for the others (DinoPullGoal). */
     public static boolean pulls(String id) {
         NewDino d = ALL.get(id);
@@ -700,8 +716,8 @@ public final class NewDinos {
         public Activity activity = Activity.DIURNAL;
         public Defense defense = Defense.STAND;
         public float scale = 1.0F, shadow = 1.0F;
-        public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, boomer, answerer, hunkerer, ferner, stasher, clamper, basker, loomer, angler, puller, dredger, ringer, thief, treader, flaunter, hider, driver, percher, hoister, hooker, flanker, stampeder, plucker, jinker, trailer, climber, relayer, escort, locker, outwitter, nester;
-        public double smallest = 1.0D, largest = 1.0D;
+        public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, boomer, answerer, hunkerer, ferner, stasher, clamper, basker, loomer, angler, puller, dredger, ringer, thief, treader, flaunter, hider, driver, percher, hoister, hooker, flanker, stampeder, plucker, jinker, trailer, climber, relayer, escort, feigner, locker, outwitter, nester;
+        public double smallest = 1.0D, largest = 1.0D, pullAhead, pullHigh;
         @Nullable
         public SourceType signature;
 
@@ -927,7 +943,19 @@ public final class NewDinos {
         }
 
         NewDino pulls() {
+            return pulls(2.0D, 4.0D);
+        }
+
+        /** Place of the hands in the "pull" animation, in blocks ahead of the hips and above the ground. */
+        NewDino pulls(double ahead, double high) {
             this.puller = true;
+            this.pullAhead = ahead;
+            this.pullHigh = high;
+            return this;
+        }
+
+        NewDino feigns() {
+            this.feigner = true;
             return this;
         }
 

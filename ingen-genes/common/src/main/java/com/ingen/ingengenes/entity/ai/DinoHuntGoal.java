@@ -286,6 +286,16 @@ public class DinoHuntGoal extends Goal {
             if (tired > 60) speed *= Math.max(0.7D, 1.0D - (tired - 60) * 0.004D);
             if (tired > 200) gaveUp = true;
         }
+        if (target instanceof BaseDinoEntity o && o.isBait() && dino.temperament().hunts() && dist > 9.0D) { // lame, it seems: no need to hurry
+            if (phase == Phase.STALK) {
+                phase = Phase.CHASE;
+                dino.setDinoAction(DinoAnimations.ACT_NONE);
+            }
+            speed = DinoFeignGoal.trot(dino, o);
+            burstTicks = 0;
+            gaveUp = false;
+            dino.setAggressive(false);
+        }
         if (dino.relay() != null && dino.relay().against(target)) speed *= dino.relay().pace(dino);
         if (biteIn > 0 && style() == DinoTemperament.Hunt.NONE) {
             dino.getNavigation().stop(); // 2.0.62: stands firm for the horns, the tail or the hooves
