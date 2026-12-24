@@ -319,6 +319,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         }
         if (temp.defense() == DinoTemperament.Defense.STAND && !NewDinos.flanks(speciesId())) safeGoals.add(new DinoGuardGoal(this));
         if (NewDinos.warns(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoWarnGoal(this));
+        if (NewDinos.climbs(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoRefugeGoal(this)); // before sleep: a storm wakes them
         safeGoals.add(new DinoSleepGoal(this));
         safeGoals.add(new DinoCourtshipGoal(this));
         if (NewDinos.trails(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoTrailGoal(this)); // before the young follow their mother: they walk in the file
@@ -1060,6 +1061,15 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     public com.ingen.ingengenes.entity.ai.DinoStampedeGoal.Run stampede() { return stampede; }
 
     public void setStampede(@Nullable com.ingen.ingengenes.entity.ai.DinoStampedeGoal.Run run) { stampede = run; }
+
+    @Nullable
+    private com.ingen.ingengenes.entity.ai.DinoRefugeGoal.Refuge refuge;
+
+    /** The high ground on which it stands out a storm with its herd; null = none (DinoRefugeGoal). */
+    @Nullable
+    public com.ingen.ingengenes.entity.ai.DinoRefugeGoal.Refuge refuge() { return refuge; }
+
+    public void setRefuge(@Nullable com.ingen.ingengenes.entity.ai.DinoRefugeGoal.Refuge r) { refuge = r; }
 
     /** Runs with its herd: whoever is behind it gets tired first. */
     public boolean outlasts() { return stampede != null; }
