@@ -432,6 +432,16 @@ public final class NewDinos {
                 .famousFor(SourceType.TOOTH)
                 .prunes(6.78, 4.12, 5.78, 1.24)
                 .render(1.2F, 2.4F);
+        dino("gastonia", Clade.ORNITHISCHIAN)
+                .size(5.0, 1.35, 1.45, 0.46, 0.42)
+                .body(1900, 5.2, 9)
+                .armor(15)
+                .egg(EggSize.MEDIUM, 10800, 0xB08E5A, 0x3E2E24)
+                .life(Diet.HERBIVORE, Social.HERD, Hunt.NONE, Activity.DIURNAL, 20, 18, Defense.STAND)
+                .strike(9, 40)
+                .famousFor(SourceType.BONE)
+                .shears()
+                .render(0.8F, 1.2F);
         // </new dinos>
     }
 
@@ -575,6 +585,12 @@ public final class NewDinos {
     public static boolean clubs(String id) {
         NewDino d = ALL.get(id);
         return d != null && d.clubber;
+    }
+
+    /** The blades of its tail shut against its flank like scissors: the same stand as sweeps(), but it holds one leg and cuts it, and whoever leaps on its back is spiked (DinoSweepGoal). */
+    public static boolean shears(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.shearer;
     }
 
     /** Sounds the alarm through its crest when it sees a hunter, for all plant eaters around (DinoBoomGoal). */
@@ -747,7 +763,7 @@ public final class NewDinos {
         public Activity activity = Activity.DIURNAL;
         public Defense defense = Defense.STAND;
         public float scale = 1.0F, shadow = 1.0F;
-        public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, boomer, answerer, hunkerer, ferner, stasher, clamper, basker, loomer, angler, puller, dredger, ringer, thief, treader, flaunter, hider, driver, percher, hoister, hooker, flanker, stampeder, plucker, jinker, trailer, climber, relayer, escort, feigner, devourer, pruner, locker, outwitter, nester;
+        public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, shearer, boomer, answerer, hunkerer, ferner, stasher, clamper, basker, loomer, angler, puller, dredger, ringer, thief, treader, flaunter, hider, driver, percher, hoister, hooker, flanker, stampeder, plucker, jinker, trailer, climber, relayer, escort, feigner, devourer, pruner, locker, outwitter, nester;
         public double smallest = 1.0D, largest = 1.0D, pullAhead, pullHigh;
         public double hookSpot, hookReach;
         public double pruneAhead, pruneHigh, cropAhead, cropHigh;
@@ -917,6 +933,12 @@ public final class NewDinos {
         NewDino clubs() {
             this.sweeper = true;
             this.clubber = true;
+            return this;
+        }
+
+        NewDino shears() {
+            this.sweeper = true;
+            this.shearer = true;
             return this;
         }
 

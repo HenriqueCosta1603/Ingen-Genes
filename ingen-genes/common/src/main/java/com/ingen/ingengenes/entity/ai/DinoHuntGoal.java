@@ -92,7 +92,7 @@ public class DinoHuntGoal extends Goal {
             return false;
         }
         if (dino.growth() < 0.5F && !dino.temperament().hunts()) return false;
-        if (target instanceof BaseDinoEntity o && !dino.temperament().hunts() && o.expelledTicks() > 0 && dino.distanceToSqr(o) > 36.0D) return false;
+        if (target instanceof BaseDinoEntity o && !dino.temperament().hunts() && o.expelledTicks() > 0 && (dino.distanceToSqr(o) > 36.0D || NewDinos.shears(dino.speciesId()))) return false;
         if (target != null && dino.temperament().hunts() && dino.huntCooldown() > 0 && dino.getLastHurtByMob() != target) {
             dino.setTarget(null); // still resting from the last hunt: with a target it may not chase it would only stand and stare
             return false;
@@ -437,6 +437,10 @@ public class DinoHuntGoal extends Goal {
             leaping--;
             if (leaping < 18 && onTopOf(target)) {
                 leaping = 0;
+                if (DinoSweepGoal.spikes(target, dino)) {
+                    attackCooldown = 40;
+                    return true;
+                }
                 double prey = target instanceof BaseDinoEntity other ? other.bodyMass()
                         : 130.0D * target.getBbWidth() * target.getBbWidth() * target.getBbHeight();
                 // only prey of about its own size can be held down; it falls before it can cry out or bite back
