@@ -222,7 +222,7 @@ public class DinoHuntGoal extends Goal {
             boolean hurt = dino.hurtTime > 0 && DinoSenses.guarded(other) ? dino.getHealth() < dino.getMaxHealth() * 0.65F
                     : dino.getHealth() < dino.getMaxHealth() * 0.35F && target.getHealth() > dino.getHealth() * 0.5F;
             if (dino.cornered() || DinoSenses.outweighs(dino, other)) hurt = false; // 2.0.61
-            if (hurt || chaseTicks % 20 == 0 && dino.getLastHurtByMob() != target && !(slicer() && bleeds(target)) && !DinoSenses.isPrey(dino, other)) {
+            if (hurt || chaseTicks % 20 == 0 && dino.getLastHurtByMob() != target && !(slicer() && bleeds(target)) && !(dino.relay() != null && dino.relay().against(target)) && !DinoSenses.isPrey(dino, other)) {
                 gaveUp = true;
                 if (hurt || dist < 225.0D && DinoSenses.guarded(other)) dino.expel(target.position(), 160);
                 return;
@@ -286,6 +286,7 @@ public class DinoHuntGoal extends Goal {
             if (tired > 60) speed *= Math.max(0.7D, 1.0D - (tired - 60) * 0.004D);
             if (tired > 200) gaveUp = true;
         }
+        if (dino.relay() != null && dino.relay().against(target)) speed *= dino.relay().pace(dino);
         if (biteIn > 0 && style() == DinoTemperament.Hunt.NONE) {
             dino.getNavigation().stop(); // 2.0.62: stands firm for the horns, the tail or the hooves
             repath = 0;

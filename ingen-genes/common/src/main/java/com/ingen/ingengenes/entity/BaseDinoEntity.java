@@ -313,6 +313,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (NewDinos.sweeps(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoSweepGoal(this));
         if (NewDinos.clamps(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoClampGoal(this));
         if (NewDinos.outwits(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoOutwitGoal(this)); // before the hunt: prey behind a fence is seen, but not reached
+        if (NewDinos.relays(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoRelayGoal(this)); // before the hunt: only the one in front hunts
         if (NewDinos.drives(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoDriveGoal(this)); // before the hunt it prepares
         if (!flyer && (!flees || temp.hunts())) {
             safeGoals.add(new DinoHuntGoal(this));
@@ -1061,6 +1062,15 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     public com.ingen.ingengenes.entity.ai.DinoStampedeGoal.Run stampede() { return stampede; }
 
     public void setStampede(@Nullable com.ingen.ingengenes.entity.ai.DinoStampedeGoal.Run run) { stampede = run; }
+
+    @Nullable
+    private com.ingen.ingengenes.entity.ai.DinoRelayGoal.Relay relay;
+
+    /** The hunt in which it takes turns with its pack; null = none (DinoRelayGoal). */
+    @Nullable
+    public com.ingen.ingengenes.entity.ai.DinoRelayGoal.Relay relay() { return relay; }
+
+    public void setRelay(@Nullable com.ingen.ingengenes.entity.ai.DinoRelayGoal.Relay r) { relay = r; }
 
     @Nullable
     private com.ingen.ingengenes.entity.ai.DinoRefugeGoal.Refuge refuge;
