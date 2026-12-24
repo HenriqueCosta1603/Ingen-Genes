@@ -35,6 +35,8 @@ public class DinoHuntGoal extends Goal {
     private int attackCooldown;
     private int repath;
     private boolean gaveUp;
+    /** Ticks behind a herd that does not tire. */
+    private int tired;
     /** 2.0.57: ticks until the bite that is already being played lands (0 = none). */
     private int biteIn;
 
@@ -115,6 +117,7 @@ public class DinoHuntGoal extends Goal {
         burstTicks = 0;
         repath = 0;
         gaveUp = false;
+        tired = 0;
         biteIn = 0;
         leaping = 0;
         pinTicks = 0;
@@ -152,6 +155,7 @@ public class DinoHuntGoal extends Goal {
         }
         prey = null;
         if (gaveUp) {
+            if (tired > 60) dino.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 200, 1, false, false)); // out of breath
             dino.setTarget(null);
             dino.setHuntCooldown(400 + dino.getRandom().nextInt(400));
         }
@@ -270,6 +274,11 @@ public class DinoHuntGoal extends Goal {
                 // 2.0.59: the predator is running away, that is all it wanted
                 if (dist > 36.0D && target instanceof BaseDinoEntity o && o.expelledTicks() > 0) gaveUp = true;
             }
+        }
+        if (phase == Phase.CHASE && dino.temperament().hunts() && target instanceof BaseDinoEntity o && o.outlasts()) {
+            tired++; // the sprint is the hunter's, the long run is the herd's (DinoStampedeGoal)
+            if (tired > 60) speed *= Math.max(0.7D, 1.0D - (tired - 60) * 0.004D);
+            if (tired > 200) gaveUp = true;
         }
         if (biteIn > 0 && style() == DinoTemperament.Hunt.NONE) {
             dino.getNavigation().stop(); // 2.0.62: stands firm for the horns, the tail or the hooves

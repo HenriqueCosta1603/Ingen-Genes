@@ -304,6 +304,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (NewDinos.steals(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoStealGoal(this)); // before fleeing: it keeps its nerve beside a feeding hunter
         if (NewDinos.perches(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoPerchGoal(this)); // before fleeing: a tree is safer than running
         if (NewDinos.flanks(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoFlankGoal(this)); // before fleeing: the young run behind the grown ones
+        if (NewDinos.stampedes(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoStampedeGoal(this)); // before fleeing: the herd runs as one
         safeGoals.add(new DinoFleeGoal(this));
         if (NewDinos.locks(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoLockGoal(this)); // before the plain blow of DinoHuntGoal
         if (NewDinos.charges(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoChargeGoal(this));
@@ -1031,6 +1032,18 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     public boolean flanking() { return dinoAction() == DinoAnimations.ACT_FLANK || dinoAction() == DinoAnimations.ACT_FLANKB; }
 
     @Nullable
+    private com.ingen.ingengenes.entity.ai.DinoStampedeGoal.Run stampede;
+
+    /** The run it shares with its herd; null = none (DinoStampedeGoal). */
+    @Nullable
+    public com.ingen.ingengenes.entity.ai.DinoStampedeGoal.Run stampede() { return stampede; }
+
+    public void setStampede(@Nullable com.ingen.ingengenes.entity.ai.DinoStampedeGoal.Run run) { stampede = run; }
+
+    /** Runs with its herd: whoever is behind it gets tired first. */
+    public boolean outlasts() { return stampede != null; }
+
+    @Nullable
     private LivingEntity flankFoe;
 
     /** Whom it keeps away from its young; null = nobody. */
@@ -1139,7 +1152,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
                 mate.setTarget(living);
             }
         }
-        if (!isHeld() && !NewDinos.bristles(speciesId()) && !NewDinos.hunkers(speciesId())) triggerAnim(DinoAnimations.ACTION, DinoAnimations.CALL); // calls without lifting its neck: the spines stay on the enemy
+        if (!isHeld() && !NewDinos.bristles(speciesId()) && !NewDinos.hunkers(speciesId()) && !NewDinos.stampedes(speciesId())) triggerAnim(DinoAnimations.ACTION, DinoAnimations.CALL); // calls without lifting its neck: the spines stay on the enemy
         callSound();
     }
 
