@@ -338,6 +338,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (NewDinos.cranes(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoCraneGoal(this));
         if (NewDinos.angles(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoAngleGoal(this));
         if (NewDinos.pulls(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoPullGoal(this));
+        if (NewDinos.prunes(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoPruneGoal(this));
         if (NewDinos.dredges(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoDredgeGoal(this));
         if (NewDinos.mows(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoMowGoal(this));
         if (NewDinos.plucks(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoPluckGoal(this));
@@ -1438,10 +1439,11 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     }
 
     /** Reared up at a tree, fishing at the bank or raking in the water it braces itself: its young running about its feet do not shove it away. */
-    /** One that picks berries (DinoPluckGoal) knows its way round the thorns. */
+    /** One that picks berries (DinoPluckGoal) knows its way round the thorns; one that chews cactus (DinoPruneGoal) does not feel them. */
     @Override
     public boolean isInvulnerableTo(DamageSource source) {
-        return NewDinos.plucks(speciesId()) && source.is(net.minecraft.world.damagesource.DamageTypes.SWEET_BERRY_BUSH) || super.isInvulnerableTo(source);
+        return NewDinos.plucks(speciesId()) && source.is(net.minecraft.world.damagesource.DamageTypes.SWEET_BERRY_BUSH)
+                || NewDinos.prunes(speciesId()) && source.is(net.minecraft.world.damagesource.DamageTypes.CACTUS) || super.isInvulnerableTo(source);
     }
 
     @Override
@@ -1451,7 +1453,11 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
 
     @Override
     public boolean isPushable() {
-        return !hunkered() && dinoAction() != DinoAnimations.ACT_PULL && dinoAction() != DinoAnimations.ACT_ANGLE && dinoAction() != DinoAnimations.ACT_DREDGE && super.isPushable();
+        return !hunkered() && dinoAction() != DinoAnimations.ACT_PULL && dinoAction() != DinoAnimations.ACT_ANGLE && dinoAction() != DinoAnimations.ACT_DREDGE && !pruning() && super.isPushable();
+    }
+
+    private boolean pruning() {
+        return dinoAction() == DinoAnimations.ACT_CRUNCH || dinoAction() == DinoAnimations.ACT_CROP;
     }
 
     /**
@@ -1464,7 +1470,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
             this.yBodyRot = Mth.approachDegrees(this.yBodyRot, this.getYRot(), 5.0F);
             return distance;
         }
-        if (this.level().isClientSide && (dinoAction() == DinoAnimations.ACT_DISPLAY || dinoAction() == DinoAnimations.ACT_BASK || dinoAction() == DinoAnimations.ACT_ANGLE || dinoAction() == DinoAnimations.ACT_PULL || dinoAction() == DinoAnimations.ACT_DREDGE || dinoAction() == DinoAnimations.ACT_BOW || dinoAction() == DinoAnimations.ACT_COWER || NewDinos.sweeps(speciesId()) || NewDinos.nests(speciesId()) || flanking() || bitesOn()) && !isDinoSleeping()) {
+        if (this.level().isClientSide && (dinoAction() == DinoAnimations.ACT_DISPLAY || dinoAction() == DinoAnimations.ACT_BASK || dinoAction() == DinoAnimations.ACT_ANGLE || dinoAction() == DinoAnimations.ACT_PULL || dinoAction() == DinoAnimations.ACT_DREDGE || dinoAction() == DinoAnimations.ACT_BOW || dinoAction() == DinoAnimations.ACT_COWER || NewDinos.sweeps(speciesId()) || NewDinos.nests(speciesId()) || pruning() || flanking() || bitesOn()) && !isDinoSleeping()) {
             this.yBodyRot = Mth.approachDegrees(this.yBodyRot, this.getYRot(), 15.0F);
             return distance;
         }

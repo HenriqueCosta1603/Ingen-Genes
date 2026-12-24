@@ -423,6 +423,15 @@ public final class NewDinos {
                 .hooks(2.2, 2.1)
                 .devours()
                 .render(0.56F, 1.5F);
+        dino("camarasaurus", Clade.SAUROPOD)
+                .size(14.0, 5.6, 2.6, 0.93, 1.0)
+                .body(14000, 4.6, 20)
+                .egg(EggSize.MEDIUM, 17000, 0xB98A62, 0x4A3A34)
+                .life(Diet.HERBIVORE, Social.HERD, Hunt.NONE, Activity.DIURNAL, 30, 22, Defense.STAND)
+                .strike(16, 36)
+                .famousFor(SourceType.TOOTH)
+                .prunes(6.78, 4.12, 5.78, 1.24)
+                .render(1.2F, 2.4F);
         // </new dinos>
     }
 
@@ -694,6 +703,12 @@ public final class NewDinos {
         return d != null && d.devourer;
     }
 
+    /** Bites whole branches off and eats tough low plants, cactus too; the soft leaves are left to its young (DinoPruneGoal). */
+    public static boolean prunes(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.pruner;
+    }
+
     /** Pulls branches down with its hands; some of the leaves fall for the others (DinoPullGoal). */
     public static boolean pulls(String id) {
         NewDino d = ALL.get(id);
@@ -732,9 +747,10 @@ public final class NewDinos {
         public Activity activity = Activity.DIURNAL;
         public Defense defense = Defense.STAND;
         public float scale = 1.0F, shadow = 1.0F;
-        public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, boomer, answerer, hunkerer, ferner, stasher, clamper, basker, loomer, angler, puller, dredger, ringer, thief, treader, flaunter, hider, driver, percher, hoister, hooker, flanker, stampeder, plucker, jinker, trailer, climber, relayer, escort, feigner, devourer, locker, outwitter, nester;
+        public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, boomer, answerer, hunkerer, ferner, stasher, clamper, basker, loomer, angler, puller, dredger, ringer, thief, treader, flaunter, hider, driver, percher, hoister, hooker, flanker, stampeder, plucker, jinker, trailer, climber, relayer, escort, feigner, devourer, pruner, locker, outwitter, nester;
         public double smallest = 1.0D, largest = 1.0D, pullAhead, pullHigh;
         public double hookSpot, hookReach;
+        public double pruneAhead, pruneHigh, cropAhead, cropHigh;
         @Nullable
         public SourceType signature;
 
@@ -971,6 +987,16 @@ public final class NewDinos {
             this.puller = true;
             this.pullAhead = ahead;
             this.pullHigh = high;
+            return this;
+        }
+
+        /** Place of the mouth in the "crunch" and the "crop" animation, in blocks ahead of the hips and above the ground. */
+        NewDino prunes(double ahead, double high, double lowAhead, double lowHigh) {
+            this.pruner = true;
+            this.pruneAhead = ahead;
+            this.pruneHigh = high;
+            this.cropAhead = lowAhead;
+            this.cropHigh = lowHigh;
             return this;
         }
 

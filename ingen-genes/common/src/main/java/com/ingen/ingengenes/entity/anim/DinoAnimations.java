@@ -105,9 +105,12 @@ public final class DinoAnimations {
     public static final int ACT_FEIGN = 32;
     /** 33: pressed to the ground before a bigger one of its kind (DinoDevourGoal). */
     public static final int ACT_COWER = 33;
+    /** 34: crushes a branch between its jaws and twists it off; 35: the same with a cactus or another tough low plant (only species with these animations, NewDinos.prunes). */
+    public static final int ACT_CRUNCH = 34;
+    public static final int ACT_CROP = 35;
     /** Ground speed of that clip in m/s. */
     private static final float FEIGN_PACE = 2.19F;
-    private static final String[] ACT_NAMES = {"idle", "rest", "sniff", "eat", "drink", "rub", "stalk", "display", "alert", "pin", "drag", "crane", "bask", "angle", "pull", "dredge", "bow", "hide", "lurk", "hoist", "haul", "lock", "lockb", "hook", "cling", "flank", "flankb", "scent", "muster", "brace", "pant", "reach", "feign", "cower"};
+    private static final String[] ACT_NAMES = {"idle", "rest", "sniff", "eat", "drink", "rub", "stalk", "display", "alert", "pin", "drag", "crane", "bask", "angle", "pull", "dredge", "bow", "hide", "lurk", "hoist", "haul", "lock", "lockb", "hook", "cling", "flank", "flankb", "scent", "muster", "brace", "pant", "reach", "feign", "cower", "crunch", "crop"};
 
     /** What the main controller needs from the entity, without caring which class it is. */
     public interface Animated extends GeoEntity {

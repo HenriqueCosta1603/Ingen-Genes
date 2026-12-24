@@ -58,9 +58,9 @@ public class DinoEatGoal extends Goal {
         return item != null || plant != null;
     }
 
-    /** Grown, it leaves the ground to the others: DinoCraneGoal. Its young still eat there. */
+    /** Grown, it leaves the ground to the others: DinoCraneGoal, DinoPruneGoal. Its young still eat there. */
     private boolean fromTrees() {
-        return NewDinos.cranes(dino.speciesId()) && dino.growth() >= 0.8F;
+        return NewDinos.cranes(dino.speciesId()) && dino.growth() >= 0.8F || NewDinos.prunes(dino.speciesId()) && dino.growth() >= 0.6F && !dino.starving();
     }
 
     @Nullable
