@@ -322,7 +322,7 @@ public final class NewDinos {
                 .life(Diet.CARNIVORE, Social.PAIR, Hunt.AMBUSH, Activity.DIURNAL, 45, 25, Defense.FIGHT)
                 .strike(7, 22)
                 .famousFor(SourceType.FOOTPRINT)
-                .hooks()
+                .hooks(2.9, 2.6)
                 .render(1.0F, 1.5F);
         dino("gigantspinosaurus", Clade.ORNITHISCHIAN)
                 .size(4.2, 1.75, 1.4, 0.50, 0.45)
@@ -413,6 +413,16 @@ public final class NewDinos {
                 .feigns()
                 .pulls(1.5, 2.2)
                 .render(0.4F, 0.7F);
+        dino("majungasaurus", Clade.THEROPOD)
+                .size(6.4, 1.75, 1.35, 0.95, 0.65)
+                .body(1100, 6.6, 14)
+                .egg(EggSize.MEDIUM, 11000, 0x8A5A34, 0xE6D2A2)
+                .life(Diet.CARNIVORE, Social.SOLITARY, Hunt.AMBUSH, Activity.DIURNAL, 60, 35, Defense.FIGHT)
+                .strike(6, 20)
+                .famousFor(SourceType.TOOTH)
+                .hooks(2.2, 2.1)
+                .devours()
+                .render(0.56F, 1.5F);
         // </new dinos>
     }
 
@@ -678,6 +688,12 @@ public final class NewDinos {
         return d != null && d.feigner;
     }
 
+    /** Short of food it hunts and eats the smaller ones of its own kind (DinoDevourGoal). */
+    public static boolean devours(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.devourer;
+    }
+
     /** Pulls branches down with its hands; some of the leaves fall for the others (DinoPullGoal). */
     public static boolean pulls(String id) {
         NewDino d = ALL.get(id);
@@ -716,8 +732,9 @@ public final class NewDinos {
         public Activity activity = Activity.DIURNAL;
         public Defense defense = Defense.STAND;
         public float scale = 1.0F, shadow = 1.0F;
-        public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, boomer, answerer, hunkerer, ferner, stasher, clamper, basker, loomer, angler, puller, dredger, ringer, thief, treader, flaunter, hider, driver, percher, hoister, hooker, flanker, stampeder, plucker, jinker, trailer, climber, relayer, escort, feigner, locker, outwitter, nester;
+        public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, boomer, answerer, hunkerer, ferner, stasher, clamper, basker, loomer, angler, puller, dredger, ringer, thief, treader, flaunter, hider, driver, percher, hoister, hooker, flanker, stampeder, plucker, jinker, trailer, climber, relayer, escort, feigner, devourer, locker, outwitter, nester;
         public double smallest = 1.0D, largest = 1.0D, pullAhead, pullHigh;
+        public double hookSpot, hookReach;
         @Nullable
         public SourceType signature;
 
@@ -858,8 +875,11 @@ public final class NewDinos {
             return this;
         }
 
-        NewDino hooks() {
+        /** Both in blocks from the feet of an adult, measured on the model: middle of the prey held in the "hook" clip, grip in the "cling" clip. */
+        NewDino hooks(double spot, double reach) {
             this.hooker = true;
+            this.hookSpot = spot;
+            this.hookReach = reach;
             return this;
         }
 
@@ -951,6 +971,11 @@ public final class NewDinos {
             this.puller = true;
             this.pullAhead = ahead;
             this.pullHigh = high;
+            return this;
+        }
+
+        NewDino devours() {
+            this.devourer = true;
             return this;
         }
 

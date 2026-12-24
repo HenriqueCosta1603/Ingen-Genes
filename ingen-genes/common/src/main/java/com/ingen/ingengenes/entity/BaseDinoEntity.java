@@ -306,6 +306,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (NewDinos.flanks(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoFlankGoal(this)); // before fleeing: the young run behind the grown ones
         if (NewDinos.stampedes(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoStampedeGoal(this)); // before fleeing: the herd runs as one
         if (NewDinos.feigns(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoFeignGoal(this)); // before fleeing: one stays to lead the hunter away
+        if (NewDinos.devours(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoDevourGoal(this)); // before the hunt and before minding its own business
         safeGoals.add(new DinoFleeGoal(this));
         if (NewDinos.locks(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoLockGoal(this)); // before the plain blow of DinoHuntGoal
         if (NewDinos.charges(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoChargeGoal(this));
@@ -914,6 +915,23 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
 
     public boolean isHeld() { return heldTicks > 0; }
 
+    /** The bigger one of its own kind that stands before it (DinoDevourGoal); it has to say so every tick. */
+    @Nullable
+    private BaseDinoEntity bully;
+    private int bulliedUntil;
+    private boolean cowersLow;
+
+    @Nullable
+    public BaseDinoEntity cowersFrom() { return bully != null && bully.isAlive() && bulliedUntil > this.tickCount ? bully : null; }
+    /** Already pressed to the ground, not only watching the other one come. */
+    public boolean cowersLow() { return cowersLow; }
+
+    public void cower(@Nullable BaseDinoEntity from, boolean low) {
+        bully = from;
+        bulliedUntil = this.tickCount + 5;
+        cowersLow = low;
+    }
+
     /** A hunter stands on it (DinoHuntGoal, NewDinos.pounces); it gets up again when the hunter lets go or dies. */
     public void hold(int ticks) { heldTicks = Math.max(heldTicks, ticks); }
 
@@ -1446,7 +1464,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
             this.yBodyRot = Mth.approachDegrees(this.yBodyRot, this.getYRot(), 5.0F);
             return distance;
         }
-        if (this.level().isClientSide && (dinoAction() == DinoAnimations.ACT_DISPLAY || dinoAction() == DinoAnimations.ACT_BASK || dinoAction() == DinoAnimations.ACT_ANGLE || dinoAction() == DinoAnimations.ACT_PULL || dinoAction() == DinoAnimations.ACT_DREDGE || dinoAction() == DinoAnimations.ACT_BOW || NewDinos.sweeps(speciesId()) || NewDinos.nests(speciesId()) || flanking() || bitesOn()) && !isDinoSleeping()) {
+        if (this.level().isClientSide && (dinoAction() == DinoAnimations.ACT_DISPLAY || dinoAction() == DinoAnimations.ACT_BASK || dinoAction() == DinoAnimations.ACT_ANGLE || dinoAction() == DinoAnimations.ACT_PULL || dinoAction() == DinoAnimations.ACT_DREDGE || dinoAction() == DinoAnimations.ACT_BOW || dinoAction() == DinoAnimations.ACT_COWER || NewDinos.sweeps(speciesId()) || NewDinos.nests(speciesId()) || flanking() || bitesOn()) && !isDinoSleeping()) {
             this.yBodyRot = Mth.approachDegrees(this.yBodyRot, this.getYRot(), 15.0F);
             return distance;
         }

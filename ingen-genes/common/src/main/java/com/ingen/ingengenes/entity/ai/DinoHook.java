@@ -23,6 +23,7 @@ import org.jetbrains.annotations.Nullable;
  * forward for prey, but it bent hard and its curved claws pointed back at the chest. So the jaws catch first, then the claws hook in,
  * and prey that struggles drives them deeper itself. Here a landed bite turns into that grip:
  * prey of up to half its own mass is held under the chest, bigger prey is clung to from the side while it drags the hunter along.
+ * The Majungasaurus holds with the jaws alone: short, high skull, stiff snout and a neck built to brace it (Sampson and Witmer 2007).
  * Prey that keeps still loses little; every struggle wounds it and makes it bleed, but it is also the only way to tear loose.
  */
 public final class DinoHook {
@@ -34,10 +35,6 @@ public final class DinoHook {
     private static final int HOLD_TICKS = 120;
     private static final int CLING_TICKS = 160;
     private static final int PAUSE = 160;
-    /** Middle of the prey under the chest in the "hook" clip, blocks ahead of the feet of an adult (measured on the model). */
-    private static final double SPOT = 2.9D;
-    /** From the feet to the claws in the "cling" clip. */
-    private static final double REACH = 2.6D;
 
     private final BaseDinoEntity dino;
     @Nullable
@@ -126,7 +123,8 @@ public final class DinoHook {
     }
 
     private double spot() {
-        return (clings ? REACH : SPOT) * size();
+        NewDinos.NewDino d = NewDinos.get(dino.speciesId());
+        return d == null ? 0.0D : (clings ? d.hookReach : d.hookSpot) * size();
     }
 
     private void hold() {
