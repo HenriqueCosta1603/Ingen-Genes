@@ -363,6 +363,15 @@ public final class NewDinos {
                 .treads()
                 .trails()
                 .render(1.6F, 2.4F);
+        dino("sinosauropteryx", Clade.THEROPOD)
+                .size(1.0, 0.42, 0.34, 0.88, 0.2)
+                .body(0.9, 9.6, 2)
+                .egg(EggSize.SMALL, 6000, 0xE6D8BE, 0xB4683C)
+                .life(Diet.CARNIVORE, Social.PAIR, Hunt.PURSUIT, Activity.DIURNAL, 60, 60, Defense.FLEE)
+                .strike(4, 12)
+                .famousFor(SourceType.SKIN_FEATHER)
+                .jinks()
+                .render(0.12F, 0.22F);
         // </new dinos>
     }
 
@@ -422,6 +431,12 @@ public final class NewDinos {
     public static boolean hoists(String id) {
         NewDino d = ALL.get(id);
         return d != null && d.hoister;
+    }
+
+    /** Throws itself aside in flight; blows from behind mostly catch its ringed tail (DinoJink). */
+    public static boolean jinks(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.jinker;
     }
 
     /** Takes silverfish out of stone, berries from bushes and grubs from the ground with its front teeth (DinoPluckGoal). */
@@ -636,7 +651,7 @@ public final class NewDinos {
         public Activity activity = Activity.DIURNAL;
         public Defense defense = Defense.STAND;
         public float scale = 1.0F, shadow = 1.0F;
-        public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, boomer, answerer, hunkerer, ferner, stasher, clamper, basker, loomer, angler, puller, dredger, ringer, thief, treader, flaunter, hider, driver, percher, hoister, hooker, flanker, stampeder, plucker, trailer, locker, outwitter, nester;
+        public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, boomer, answerer, hunkerer, ferner, stasher, clamper, basker, loomer, angler, puller, dredger, ringer, thief, treader, flaunter, hider, driver, percher, hoister, hooker, flanker, stampeder, plucker, jinker, trailer, locker, outwitter, nester;
         public double smallest = 1.0D, largest = 1.0D;
         @Nullable
         public SourceType signature;
@@ -740,6 +755,11 @@ public final class NewDinos {
 
         NewDino plucks() {
             this.plucker = true;
+            return this;
+        }
+
+        NewDino jinks() {
+            this.jinker = true;
             return this;
         }
 

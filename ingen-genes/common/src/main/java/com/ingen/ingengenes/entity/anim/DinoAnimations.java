@@ -39,6 +39,8 @@ public final class DinoAnimations {
     public static final String STARTLE = "startle";
     /** Listens, pushes the front teeth into the ground or a crack, twists, pulls and swallows (only species with a "pluck" animation, NewDinos.plucks). */
     public static final String PLUCK = "pluck";
+    /** Throws the body to one side and the tail to the other (only species with a "jink" animation, NewDinos.jinks). */
+    public static final String JINK = "jink";
 
     /** Ticks in which the main controller goes over from one clip to the next; the new clip starts after them. */
     public static final int BLEND = 5;
@@ -150,7 +152,7 @@ public final class DinoAnimations {
 
     private record Anims(RawAnimation idle, RawAnimation walk, RawAnimation run, RawAnimation sleep,
                          RawAnimation fly, RawAnimation attack, RawAnimation[] actions,
-                         RawAnimation play, RawAnimation call, RawAnimation headbutt, RawAnimation leap, RawAnimation snap, RawAnimation fiddle, RawAnimation dodge, RawAnimation nest, RawAnimation give, RawAnimation shove, RawAnimation shoveb, RawAnimation startle, RawAnimation pluck, RawAnimation dead,
+                         RawAnimation play, RawAnimation call, RawAnimation headbutt, RawAnimation leap, RawAnimation snap, RawAnimation fiddle, RawAnimation dodge, RawAnimation nest, RawAnimation give, RawAnimation shove, RawAnimation shoveb, RawAnimation startle, RawAnimation pluck, RawAnimation jink, RawAnimation dead,
                          RawAnimation[] flight) {}
 
     private static final Map<String, Anims> CACHE = new ConcurrentHashMap<>();
@@ -179,6 +181,7 @@ public final class DinoAnimations {
                 RawAnimation.begin().thenPlay("animation." + s + ".shoveb"),
                 RawAnimation.begin().thenPlay("animation." + s + ".startle"),
                 RawAnimation.begin().thenPlay("animation." + s + ".pluck"),
+                RawAnimation.begin().thenPlay("animation." + s + ".jink"),
                 RawAnimation.begin().thenLoop("animation." + s + ".dead"),
                 new RawAnimation[]{RawAnimation.begin().thenLoop("animation." + s + ".fly"),
                         RawAnimation.begin().thenPlayAndHold("animation." + s + ".takeoff"),
@@ -213,7 +216,8 @@ public final class DinoAnimations {
                 .triggerableAnim(SHOVE, anims.shove())
                 .triggerableAnim(SHOVEB, anims.shoveb())
                 .triggerableAnim(STARTLE, anims.startle())
-                .triggerableAnim(PLUCK, anims.pluck()));
+                .triggerableAnim(PLUCK, anims.pluck())
+                .triggerableAnim(JINK, anims.jink()));
     }
 
     private static float pace(float speed, float natural) {

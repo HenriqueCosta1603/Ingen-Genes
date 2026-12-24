@@ -195,6 +195,12 @@ public class DinoHuntGoal extends Goal {
             return;
         }
         if (dino.dinoAction() == DinoAnimations.ACT_ALERT) dino.setDinoAction(DinoAnimations.ACT_NONE);
+        if (dino.gagged() && pinTicks == 0 && leaping == 0) { // caught the tail: a mouthful of down instead of meat
+            biteIn = 0;
+            repath = 0;
+            dino.getNavigation().stop();
+            return;
+        }
         double dist = dino.distanceToSqr(target);
         chaseTicks++;
         if (attackCooldown > 0) attackCooldown--;

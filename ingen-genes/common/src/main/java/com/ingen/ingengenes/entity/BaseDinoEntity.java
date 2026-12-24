@@ -942,6 +942,25 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         return nesting;
     }
 
+    @Nullable
+    private com.ingen.ingengenes.entity.ai.DinoJink jink;
+    private int gaggedUntil;
+
+    /** Leaps aside and lets the tail take the bite (NewDinos.jinks). */
+    public com.ingen.ingengenes.entity.ai.DinoJink jink() {
+        if (jink == null) jink = new com.ingen.ingengenes.entity.ai.DinoJink(this);
+        return jink;
+    }
+
+    /** Bit into feathers instead of meat: stands and shakes them off for so many ticks (DinoHuntGoal waits). */
+    public void gag(int ticks) {
+        gaggedUntil = this.tickCount + ticks;
+    }
+
+    public boolean gagged() {
+        return this.tickCount < gaggedUntil;
+    }
+
     /** What it has learned about its attackers (NewDinos.outwits). */
     public com.ingen.ingengenes.entity.ai.DinoWits wits() {
         if (wits == null) wits = new com.ingen.ingengenes.entity.ai.DinoWits(this);
@@ -1335,6 +1354,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
             if (!isHeld() && !bitesOn() && !hunkered() && !lifting() && !locksHorns() && !flanking()) setDinoAction(DinoAnimations.ACT_NONE);
         }
         if (wits != null && !this.level().isClientSide && this.isAlive() && wits.dodges(source)) return false;
+        if (NewDinos.jinks(speciesId()) && !this.level().isClientSide && this.isAlive()) amount = jink().take(source, amount);
         LivingEntity onSpines = biterOnSpines(source);
         if (hunkered() && source.getEntity() != null && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_ARMOR)) amount *= 0.35F; // nothing but plates to bite on
         else if (onSpines != null) amount *= 0.7F;
