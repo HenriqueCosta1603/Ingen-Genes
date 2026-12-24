@@ -392,6 +392,17 @@ public final class NewDinos {
                 .famousFor(SourceType.TOOTH)
                 .relays()
                 .render(0.8F, 1.5F);
+        dino("miragaia", Clade.ORNITHISCHIAN)
+                .size(6.5, 2.4, 1.7, 0.50, 0.45)
+                .body(2000, 5.6, 14)
+                .armor(4)
+                .egg(EggSize.LARGE, 10000, 0x4E6A34, 0xD8D49A)
+                .life(Diet.HERBIVORE, Social.HERD, Hunt.NONE, Activity.DIURNAL, 30, 24, Defense.STAND)
+                .strike(7, 24)
+                .famousFor(SourceType.BONE)
+                .sweeps()
+                .escorts()
+                .render(0.8F, 1.2F);
         // </new dinos>
     }
 
@@ -463,6 +474,12 @@ public final class NewDinos {
     public static boolean plucks(String id) {
         NewDino d = ALL.get(id);
         return d != null && d.plucker;
+    }
+
+    /** Keeps company with long-necked giants, eats what they drop and guards their young (DinoEscortGoal). */
+    public static boolean escorts(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.escort;
     }
 
     /** The pack takes turns behind running prey until it can no more (DinoRelayGoal). */
@@ -683,7 +700,7 @@ public final class NewDinos {
         public Activity activity = Activity.DIURNAL;
         public Defense defense = Defense.STAND;
         public float scale = 1.0F, shadow = 1.0F;
-        public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, boomer, answerer, hunkerer, ferner, stasher, clamper, basker, loomer, angler, puller, dredger, ringer, thief, treader, flaunter, hider, driver, percher, hoister, hooker, flanker, stampeder, plucker, jinker, trailer, climber, relayer, locker, outwitter, nester;
+        public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, boomer, answerer, hunkerer, ferner, stasher, clamper, basker, loomer, angler, puller, dredger, ringer, thief, treader, flaunter, hider, driver, percher, hoister, hooker, flanker, stampeder, plucker, jinker, trailer, climber, relayer, escort, locker, outwitter, nester;
         public double smallest = 1.0D, largest = 1.0D;
         @Nullable
         public SourceType signature;
@@ -792,6 +809,11 @@ public final class NewDinos {
 
         NewDino jinks() {
             this.jinker = true;
+            return this;
+        }
+
+        NewDino escorts() {
+            this.escort = true;
             return this;
         }
 

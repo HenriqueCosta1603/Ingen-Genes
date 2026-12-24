@@ -79,7 +79,14 @@ public final class DinoSenses {
         for (BaseDinoEntity m : mates(prey, 10.0D)) {
             if (m.growth() >= 0.8F && m.temperament().defense() != DinoTemperament.Defense.FLEE) sum += m.bodyMass();
         }
+        for (BaseDinoEntity m : allies(prey)) sum += m.bodyMass();
         return sum * (hunter.starving() ? 0.2D : 0.5D);
+    }
+
+    /** Animals of another species that stand up for this one: its escort, or the giants it escorts (DinoEscortGoal). */
+    private static List<BaseDinoEntity> allies(BaseDinoEntity prey) {
+        return prey.level().getEntitiesOfClass(BaseDinoEntity.class, prey.getBoundingBox().inflate(12.0D), o -> o.isAlive() && o.growth() >= 0.8F && !o.isDinoSleeping()
+                && (o.ward() != null && o.ward().getType() == prey.getType() || prey.ward() != null && prey.ward().getType() == o.getType()));
     }
 
     /** 2.0.61: heavier than the other with its herd: no reason to run from it. */
@@ -94,7 +101,7 @@ public final class DinoSenses {
         for (BaseDinoEntity m : mates(prey, 10.0D)) {
             if (m.growth() >= 0.8F && m.temperament().defense() != DinoTemperament.Defense.FLEE) return true;
         }
-        return false;
+        return !allies(prey).isEmpty();
     }
 
     /** 2.0.59: is this predator big enough (with its pack) to take that animal, whoever stands next to it? */

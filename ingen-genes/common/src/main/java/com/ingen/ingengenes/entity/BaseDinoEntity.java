@@ -311,6 +311,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (NewDinos.bristles(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoBristleGoal(this));
         if (NewDinos.hunkers(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoHunkerGoal(this));
         if (NewDinos.sweeps(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoSweepGoal(this));
+        if (NewDinos.escorts(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoEscortGoal(this, true)); // after the blow of the tail, which it only prepares
         if (NewDinos.clamps(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoClampGoal(this));
         if (NewDinos.outwits(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoOutwitGoal(this)); // before the hunt: prey behind a fence is seen, but not reached
         if (NewDinos.relays(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoRelayGoal(this)); // before the hunt: only the one in front hunts
@@ -338,6 +339,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (NewDinos.dredges(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoDredgeGoal(this));
         if (NewDinos.mows(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoMowGoal(this));
         if (NewDinos.plucks(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoPluckGoal(this));
+        if (NewDinos.escorts(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoEscortGoal(this, false));
         safeGoals.add(new DinoEatGoal(this));
         safeGoals.add(new DinoDrinkGoal(this));
         if (!NewDinos.flaunts(speciesId()) && !NewDinos.locks(speciesId())) safeGoals.add(new DinoDisputeGoal(this)); // those that flaunt or wrestle have their own way
@@ -1064,6 +1066,15 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     public void setStampede(@Nullable com.ingen.ingengenes.entity.ai.DinoStampedeGoal.Run run) { stampede = run; }
 
     @Nullable
+    private BaseDinoEntity ward;
+
+    /** The giant this animal keeps company with; null = none (DinoEscortGoal). */
+    @Nullable
+    public BaseDinoEntity ward() { return ward; }
+
+    public void setWard(@Nullable BaseDinoEntity w) { ward = w; }
+
+    @Nullable
     private com.ingen.ingengenes.entity.ai.DinoRelayGoal.Relay relay;
 
     /** The hunt in which it takes turns with its pack; null = none (DinoRelayGoal). */
@@ -1395,6 +1406,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
             }
             if (NewDinos.outwits(speciesId())) wits().struck(source);
             alertGroup(source.getEntity());
+            if (ward() != null) com.ingen.ingengenes.entity.ai.DinoEscortGoal.calledBy(this, source.getEntity());
         }
         return hurt;
     }

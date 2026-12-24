@@ -157,7 +157,8 @@ public class DinoSweepGoal extends Goal {
     }
 
     private boolean foeOfHerd(Mob m) {
-        return m.getTarget() != null && m.getTarget().getType() == dino.getType();
+        return m.getTarget() != null && (m.getTarget().getType() == dino.getType()
+                || dino.ward() != null && m.getTarget().getType() == dino.ward().getType()); // or of the giants it walks with
     }
 
     private void sweep() {
