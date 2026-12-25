@@ -71,7 +71,7 @@ def measure(s, cyc):
     return k * sum(out) / len(out) if out else None
 
 
-SINKS = {"gigantspinosaurus": .66, "gastonia": .70}      #  the long spine of the shoulder goes into the ground: the body does not lie on top of it
+SINKS = {"gigantspinosaurus": .66, "gastonia": .70, "sauropelta": .66}      #  the long spine of the shoulder goes into the ground: the body does not lie on top of it
 
 
 def half_width(s):

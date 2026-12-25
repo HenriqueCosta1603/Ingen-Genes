@@ -25,6 +25,9 @@ public class DinoCarcassGoal extends Goal {
     private static final int BITE_EVERY = 15;
     /** Hunger points per bite: an empty stomach is full after about 15 seconds. */
     private static final float BITE = 5.0F;
+    /** An opened body (DinoRipGoal) gives that much more with every bite. */
+    private static final float OPENED = 1.6F;
+    private static final int GIVE_UP = 1200;
 
     private final BaseDinoEntity dino;
     @Nullable
@@ -52,14 +55,14 @@ public class DinoCarcassGoal extends Goal {
         }
         if (dino.hunger() < 35.0F || dino.getRandom().nextInt(reducedTickDelay(20)) != 0) return false;
         carcass = DinoSenses.findCarcass(dino, 40.0D);
-        return carcass != null;
+        return carcass != null && !DinoRipGoal.scraps(dino, carcass);
     }
 
     @Override
     public boolean canContinueToUse() {
         return carcass != null && !carcass.isRemoved() && carcass.meat() > 0.0F && dino.hunger() > 2.0F
                 && dino.getTarget() == null && !dino.isDinoSleeping() && dino.alarmTicks() <= 0 && dino.expelledTicks() <= 0
-                && waited < 1200 && (eating > 0 || ticks - waited < 600);
+                && waited < GIVE_UP && (eating > 0 || ticks - waited < 600);
     }
 
     @Override
@@ -94,6 +97,10 @@ public class DinoCarcassGoal extends Goal {
         dino.getLookControl().setLookAt(carcass, 30.0F, 30.0F);
         BaseDinoEntity boss = superior();
         if (boss != null) {
+            if (ticks % 10 == 0 && DinoRipGoal.scraps(dino, carcass)) { // DinoEatGoal takes over
+                waited = GIVE_UP;
+                return;
+            }
             if (dino.eatingFrom() != null) {
                 dino.setEatingFrom(null);
                 dino.retreatFrom(boss.position());
@@ -125,11 +132,12 @@ public class DinoCarcassGoal extends Goal {
 
     private void bite() {
         dino.playEatSound();
-        float got = carcass.eatMeat(dino, BITE);
+        float bite = carcass.timesOpened() > 0 ? BITE * OPENED : BITE;
+        float got = carcass.eatMeat(dino, bite);
         dino.feed(got);
         if (!young(dino)) {
             for (BaseDinoEntity baby : DinoSenses.mates(dino, 16.0D)) {
-                if (young(baby) && baby.hunger() > 10.0F) baby.feed(carcass.eatMeat(baby, BITE));
+                if (young(baby) && baby.hunger() > 10.0F) baby.feed(carcass.eatMeat(baby, bite));
             }
         }
         if (dino.level() instanceof ServerLevel server) {

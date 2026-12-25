@@ -261,6 +261,7 @@ public final class ModRegistries {
         IncubationRegistries.registerBlocks();
         com.ingen.ingengenes.toy.ToyRegistries.registerBlocks(); // 2.0.23
         com.ingen.ingengenes.nest.NestRegistries.registerBlocks();
+        com.ingen.ingengenes.track.TrackRegistries.registerBlocks();
         EFFECTS.register();
         ENTITIES.register();
         com.ingen.ingengenes.toy.ToyRegistries.registerEntities();

@@ -1,5 +1,5 @@
 """mostra.py <module>   pictures for the approval of a finished animal, in $INGEN_WORK/out: <sp>_corpo.png (whole body + head), <sp>_variantes.png
-(two sexes, three regions) and <sp>_animacoes.gif (six clips at real speed). Blender's Python module (bpy) and Cycles: no graphics card needed."""
+(two sexes, three regions) and one <sp>_anim_<clip>.gif for each main clip in SHOW (three or four), played whole at real speed. Blender's Python module (bpy) and Cycles: no graphics card needed."""
 import importlib, json, os, shutil, subprocess, sys
 from multiprocessing import Pool
 from PIL import ImageDraw, ImageFont
@@ -7,7 +7,7 @@ from kit67 import *
 from view import *
 font = lambda n: ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", n)
 NAMES = dict(walk="anda", run="corre", eat="come", display="ameaça", attack="ataca", call="chama", idle="parado", rest="descansa", sleep="dorme", play="brinca", drink="bebe", headbutt="disputa", stalk="espreita", alert="atento")
-FPS, SEC, CW, CH, C = 12, 5, 400, 280, {}
+FPS, SEC, CW, CH, C = 20, 3, 720, 460, {}       # SEC: a short clip is repeated whole until it has lasted this long
 
 
 def blender(jobs, samples, tag):
@@ -26,11 +26,13 @@ def aim(rot, pitch, yaw):
 
 def cell(a):
     mod, n, t, tex, k = a; M = importlib.import_module(mod)
-    if not C: C.update(names={**NAMES, **getattr(M, "LABEL", {})}, m=M.fit()[0], A=json.load(open(HERE / f"assets/animations/entity/{M.SP}.animation.json"))["animations"], im=Image.open(HERE / f"assets/textures/entity/{M.SP}/{tex}.png")); C["v"] = views(C["m"], room=getattr(M, "ROOM", 0))["q"]
-    an = C["A"][f"animation.{M.SP}.{n}"]; L = an["animation_length"]; V = {**C["v"], "lens": getattr(M, "LENS", 36)}; V["target"] = [V["target"][0], V["target"][1], V["target"][2] * 1.05]
+    if not C: C.update(names={**NAMES, **getattr(M, "LABEL", {})}, m=M.fit()[0], A=json.load(open(HERE / f"assets/animations/entity/{M.SP}.animation.json"))["animations"], im=Image.open(HERE / f"assets/textures/entity/{M.SP}/{tex}.png").convert("RGBA")); C["v"] = views(C["m"], room=getattr(M, "ROOM", 0))["q"]
+    an = C["A"][f"animation.{M.SP}.{n}"]; L = an["animation_length"]; V = {**C["v"], "lens": getattr(M, "LENS", 50)}; V["target"] = [V["target"][0], V["target"][1], V["target"][2] * 1.05 * getattr(M, "LIFT", 1)]
     rot, pos = BA.pose_from_anim(an, t % L if an.get("loop") else min(t % (L + .5), L - .001))
-    if n == "crane": aim(rot, 12 * math.cos(2 * math.pi * t / SEC) - 22, 48 * math.sin(2 * math.pi * t / SEC))
-    i = shot(faces(C["m"], rot, pos), C["im"], **V, res=(CW, CH)); ImageDraw.Draw(i).text((8, 6), C["names"].get(n, n), font=font(15), fill=(20, 20, 24)); return i
+    if n == "crane": aim(rot, 12 * math.cos(2 * math.pi * t / L) - 22, 48 * math.sin(2 * math.pi * t / L))
+    im = C["im"]
+    if n == "blush": im = im.copy(); im.alpha_composite(Image.open(HERE / f"assets/textures/entity/{M.SP}/blush/{tex}.png"))      # the frill full of blood, as BlushLayer draws it
+    i = shot(faces(C["m"], rot, pos), im, **V, res=(CW, CH)); ImageDraw.Draw(i).text((12, 8), C["names"].get(n, n), font=font(22), fill=(20, 20, 24)); return i
 
 
 if __name__ == "__main__":
@@ -48,8 +50,8 @@ if __name__ == "__main__":
         for k, (s, v) in enumerate(A): i = Image.open(J[k]["out"]).convert("RGB"); ImageDraw.Draw(i).text((14, 10), f"{W[s]}, {W[v]}", font=font(24), fill=(20, 20, 24)); S.paste(i, (k % 3 * 740, k // 3 * 460))
         S.save(OUT / f"{sp}_variantes.png")
     if "animacoes" in want:
-        N = getattr(M, "SHOW", ("walk", "run", "eat", "display", "attack", "call")); F = FPS * SEC
-        with Pool(3) as p: I = p.map(cell, [(mod, n, k / FPS, "male_forest", 0) for k in range(F) for n in N], 6)
-        G_ = []
-        for k in range(F): S = Image.new("RGB", (CW * 3, CH * 2)); [S.paste(I[k * 6 + q], (q % 3 * CW, q // 3 * CH)) for q in range(6)]; G_.append(S)
-        P0 = G_[0].quantize(200, dither=0); Q = [g.quantize(palette=P0, dither=0) for g in G_]; Q[0].save(OUT / f"{sp}_animacoes.gif", save_all=True, append_images=Q[1:], duration=round(1000 / FPS), loop=0, optimize=False)
+        AN = json.load(open(HERE / f"assets/animations/entity/{sp}.animation.json"))["animations"]
+        for n in getattr(M, "SHOW", ("walk", "run", "attack"))[:4]:
+            an = AN[f"animation.{sp}.{n}"]; L = an["animation_length"] + (0 if an.get("loop") else .5); T = L * max(1, math.ceil(SEC / L)); F = round(T * FPS)      # whole turns only, so that the GIF starts over without a jump
+            with Pool(3) as p: I = p.map(cell, [(mod, n, k * T / F, "male_forest", 0) for k in range(F)], 6)
+            P0 = I[0].quantize(200, dither=0); Q = [g.quantize(palette=P0, dither=0) for g in I]; Q[0].save(OUT / f"{sp}_anim_{n}.gif", save_all=True, append_images=Q[1:], duration=round(1000 / FPS), loop=0, optimize=False)

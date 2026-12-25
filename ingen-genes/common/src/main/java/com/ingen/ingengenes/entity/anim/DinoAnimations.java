@@ -39,8 +39,13 @@ public final class DinoAnimations {
     public static final String STARTLE = "startle";
     /** Listens, pushes the front teeth into the ground or a crack, twists, pulls and swallows (only species with a "pluck" animation, NewDinos.plucks). */
     public static final String PLUCK = "pluck";
+    /** Leans on a trunk, hooks it open with the claws and laps up what comes out (only species with a "termites" animation, NewDinos.termites). */
+    public static final String TERMITES = "termites";
     /** Throws the body to one side and the tail to the other (only species with a "jink" animation, NewDinos.jinks). */
     public static final String JINK = "jink";
+    /** Lunges into the water with the jaws bowed outwards and lifts out what is in them; brings it up again for its young (NewDinos.scoops). */
+    public static final String SCOOP = "scoop";
+    public static final String DISGORGE = "disgorge";
 
     /** Ticks in which the main controller goes over from one clip to the next; the new clip starts after them. */
     public static final int BLEND = 5;
@@ -110,9 +115,44 @@ public final class DinoAnimations {
     public static final int ACT_CROP = 35;
     /** Crest up, bill open (DinoSingGoal). */
     public static final int ACT_SING = 36;
-    /** Ground speed of that clip in m/s. */
+    /** 37: rakes the earth away with its hands (DinoRootGoal). */
+    public static final int ACT_DIG = 37;
+    /** 38: head low over the water, one foot shakes in the mud (DinoStirGoal). */
+    public static final int ACT_STIR = 38;
+    /** 39: chin on the chest, so that the frill stands upright towards the other one, full of blood (DinoBlushGoal). */
+    public static final int ACT_BLUSH = 39;
+    /** 40: head down to its hatchling, feels it, takes it in the jaws and lifts it; 41: walks with it; 42: lays it down (DinoCradleGoal). */
+    public static final int ACT_NUZZLE = 40;
+    public static final int ACT_CARRY = 41;
+    public static final int ACT_LAY = 42;
+    /** 43: rubs its cheek along that of its mate (DinoCourtshipGoal). */
+    public static final int ACT_CARESS = 43;
+    /** 44: picks up a stone and swallows it (DinoGizzardGoal). */
+    public static final int ACT_GULP = 44;
+    /** 45: opens wings and tail fan to scare insects out of the grass (DinoFlushGoal). */
+    public static final int ACT_FLUSH = 45;
+    /** 46: tears a piece out of a big body and flings it aside (DinoRipGoal). */
+    public static final int ACT_RIP = 46;
+    /** 47: digs for water with the horn of the nose (DinoDelveGoal). */
+    public static final int ACT_DELVE = 47;
+    /** 48: snout slanting down, just over the water, waiting for fish (DinoScoopGoal). */
+    public static final int ACT_WATCH = 48;
+    /** 49: dances face to face with its mate (DinoPairGoal). */
+    public static final int ACT_DANCE = 49;
+    /** 50: strokes its dead mate with the bill (DinoPairGoal). */
+    public static final int ACT_MOURN = 50;
+    /** Lies down and bathes in dust (DinoDustGoal). */
+    public static final int ACT_DUSTBATH = 51;
+    /** Walks along a trail with the snout over the ground (DinoTrackGoal). */
+    public static final int ACT_TRACK = 52;
+    /** Neck beside neck with another, nibbling (DinoGroomGoal). */
+    public static final int ACT_GROOM = 53;
+    /** Jaws locked on one end of something, hauling (DinoTugGoal); throws up what came off and swallows it. */
+    public static final int ACT_TUG = 54;
+    public static final int ACT_TOSS = 55;
+    /** Ground speed of the feign clip in m/s. */
     private static final float FEIGN_PACE = 2.19F;
-    private static final String[] ACT_NAMES = {"idle", "rest", "sniff", "eat", "drink", "rub", "stalk", "display", "alert", "pin", "drag", "crane", "bask", "angle", "pull", "dredge", "bow", "hide", "lurk", "hoist", "haul", "lock", "lockb", "hook", "cling", "flank", "flankb", "scent", "muster", "brace", "pant", "reach", "feign", "cower", "crunch", "crop", "sing"};
+    private static final String[] ACT_NAMES = {"idle", "rest", "sniff", "eat", "drink", "rub", "stalk", "display", "alert", "pin", "drag", "crane", "bask", "angle", "pull", "dredge", "bow", "hide", "lurk", "hoist", "haul", "lock", "lockb", "hook", "cling", "flank", "flankb", "scent", "muster", "brace", "pant", "reach", "feign", "cower", "crunch", "crop", "sing", "dig", "stir", "blush", "nuzzle", "carry", "lay", "caress", "gulp", "flush", "rip", "delve", "watch", "dance", "mourn", "dustbath", "track", "groom", "tug", "toss"};
 
     /** What the main controller needs from the entity, without caring which class it is. */
     public interface Animated extends GeoEntity {
@@ -169,7 +209,7 @@ public final class DinoAnimations {
 
     private record Anims(RawAnimation idle, RawAnimation walk, RawAnimation run, RawAnimation sleep,
                          RawAnimation fly, RawAnimation attack, RawAnimation[] actions,
-                         RawAnimation play, RawAnimation call, RawAnimation headbutt, RawAnimation leap, RawAnimation snap, RawAnimation fiddle, RawAnimation dodge, RawAnimation nest, RawAnimation give, RawAnimation shove, RawAnimation shoveb, RawAnimation startle, RawAnimation pluck, RawAnimation jink, RawAnimation dead,
+                         RawAnimation play, RawAnimation call, RawAnimation headbutt, RawAnimation leap, RawAnimation snap, RawAnimation fiddle, RawAnimation dodge, RawAnimation nest, RawAnimation give, RawAnimation shove, RawAnimation shoveb, RawAnimation startle, RawAnimation pluck, RawAnimation termites, RawAnimation jink, RawAnimation scoop, RawAnimation disgorge, RawAnimation dead,
                          RawAnimation[] flight) {}
 
     private static final Map<String, Anims> CACHE = new ConcurrentHashMap<>();
@@ -198,7 +238,10 @@ public final class DinoAnimations {
                 RawAnimation.begin().thenPlay("animation." + s + ".shoveb"),
                 RawAnimation.begin().thenPlay("animation." + s + ".startle"),
                 RawAnimation.begin().thenPlay("animation." + s + ".pluck"),
+                RawAnimation.begin().thenPlay("animation." + s + ".termites"),
                 RawAnimation.begin().thenPlay("animation." + s + ".jink"),
+                RawAnimation.begin().thenPlay("animation." + s + ".scoop"),
+                RawAnimation.begin().thenPlay("animation." + s + ".disgorge"),
                 RawAnimation.begin().thenLoop("animation." + s + ".dead"),
                 new RawAnimation[]{RawAnimation.begin().thenLoop("animation." + s + ".fly"),
                         RawAnimation.begin().thenPlayAndHold("animation." + s + ".takeoff"),
@@ -234,7 +277,10 @@ public final class DinoAnimations {
                 .triggerableAnim(SHOVEB, anims.shoveb())
                 .triggerableAnim(STARTLE, anims.startle())
                 .triggerableAnim(PLUCK, anims.pluck())
-                .triggerableAnim(JINK, anims.jink()));
+                .triggerableAnim(TERMITES, anims.termites())
+                .triggerableAnim(JINK, anims.jink())
+                .triggerableAnim(SCOOP, anims.scoop())
+                .triggerableAnim(DISGORGE, anims.disgorge()));
     }
 
     private static float pace(float speed, float natural) {
@@ -255,7 +301,7 @@ public final class DinoAnimations {
         }
         float amount = state.getLimbSwingAmount();
         int action = entity.dinoAction();
-        if (action == ACT_HOIST || action == ACT_HAUL || action == ACT_LOCK || action == ACT_LOCKB || action == ACT_HOOK || action == ACT_CLING || action == ACT_FLANK || action == ACT_FLANKB) {
+        if (action == ACT_HOIST || action == ACT_HAUL || action == ACT_LOCK || action == ACT_LOCKB || action == ACT_HOOK || action == ACT_CLING || action == ACT_FLANK || action == ACT_FLANKB || action == ACT_NUZZLE || action == ACT_LAY) {
             return state.setAndContinue(anims.actions()[action]); // at once, even out of a run: two animals move by the same clock
         }
         float speed = entity.groundSpeed();
@@ -276,6 +322,14 @@ public final class DinoAnimations {
                     state.setControllerSpeed(pace(speed, walk));
                     return state.setAndContinue(anims.actions()[ACT_DRAG]);
                 }
+                if (action == ACT_TRACK) {
+                    state.setControllerSpeed(pace(speed, walk));
+                    return state.setAndContinue(anims.actions()[ACT_TRACK]);
+                }
+                if (action == ACT_CARRY) {
+                    state.setControllerSpeed(pace(speed, walk));
+                    return state.setAndContinue(anims.actions()[ACT_CARRY]);
+                }
                 boolean run = speed > DinoGait.change(entity.speciesId()) * size;
                 state.setControllerSpeed(pace(speed, run ? DinoGait.run(entity.speciesId()) * size : walk));
                 return state.setAndContinue(run ? anims.run() : anims.walk());
@@ -292,6 +346,7 @@ public final class DinoAnimations {
             return state.setAndContinue(run ? anims.run() : anims.walk());
         }
         if (action > ACT_NONE && action < ACT_NAMES.length) {
+            if (action == ACT_CARRY || action == ACT_TRACK) state.setControllerSpeed(0.05F); // waits in the middle of a step
             return state.setAndContinue(anims.actions()[action]);
         }
         return state.setAndContinue(anims.idle());

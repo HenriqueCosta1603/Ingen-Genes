@@ -38,11 +38,14 @@ public final class DinoSenses {
      */
     public static boolean isPrey(BaseDinoEntity hunter, LivingEntity e) {
         if (e == hunter || !e.isAlive() || e instanceof Player || e instanceof GeneAnimalEntity) return false;
+        if (e.getVehicle() instanceof BaseDinoEntity parent && parent.getType() == e.getType()) return false; // in the jaws of its parent (DinoCradleGoal)
         if (e.hasCustomName() || (e instanceof net.minecraft.world.entity.Mob m && m.isLeashed())) return false;
         if (e instanceof TamableAnimal t && t.isTame()) return false;
         if (e instanceof AbstractHorse h && h.isTamed()) return false;
         DinoTemperament temp = hunter.temperament();
         if (temp.hunt() == DinoTemperament.Hunt.FISHER) {
+            // a tooth of Irritator (or a close relative) was found stuck in the neck of a pterosaur: a small one on the ground will do
+            if (e instanceof BaseDinoEntity o && NewDinos.scoops(hunter.speciesId())) return o.flyer() && !o.isDinoFlying() && o.isAlive() && o.bodyMass() <= hunter.bodyMass() * 0.1D;
             return e instanceof WaterAnimal && !(e instanceof Dolphin) && e.isInWater()
                     && area(e) <= Math.max(0.5D, area(hunter) * 0.6D);
         }
