@@ -308,6 +308,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (NewDinos.stampedes(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoStampedeGoal(this)); // before fleeing: the herd runs as one
         if (NewDinos.feigns(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoFeignGoal(this)); // before fleeing: one stays to lead the hunter away
         if (NewDinos.devours(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoDevourGoal(this)); // before the hunt and before minding its own business
+        if (NewDinos.blushes(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoBlushGoal(this)); // before the fight: only when the trick fails
         safeGoals.add(new DinoFleeGoal(this));
         if (NewDinos.locks(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoLockGoal(this)); // before the plain blow of DinoHuntGoal
         if (NewDinos.charges(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoChargeGoal(this));
@@ -599,6 +600,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (nesting != null && !this.level().isClientSide && this.isAlive()) nesting.tick();
         if (!this.level().isClientSide) clatter();
         else if (NewDinos.cranes(speciesId())) tickCraneAim();
+        else if (NewDinos.blushes(speciesId())) tickBlush();
         if (!this.level().isClientSide && this.growthServer < 1.0F && this.isAlive()) {
             this.growthServer = Math.min(1.0F, this.growthServer + 1.0F / ticksToAdult());
             if (this.tickCount % 40 == 0 || this.growthServer >= 1.0F) {
@@ -1263,7 +1265,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
                 mate.setTarget(living);
             }
         }
-        if (!isHeld() && !NewDinos.bristles(speciesId()) && !NewDinos.hunkers(speciesId()) && !NewDinos.stampedes(speciesId())) triggerAnim(DinoAnimations.ACTION, DinoAnimations.CALL); // calls without lifting its neck: the spines stay on the enemy
+        if (!isHeld() && !NewDinos.bristles(speciesId()) && !NewDinos.hunkers(speciesId()) && !NewDinos.blushes(speciesId()) && !NewDinos.stampedes(speciesId())) triggerAnim(DinoAnimations.ACTION, DinoAnimations.CALL); // calls without lifting its neck: the spines stay on the enemy
         callSound();
     }
 
@@ -1502,7 +1504,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
             this.yBodyRot = Mth.approachDegrees(this.yBodyRot, this.getYRot(), 5.0F);
             return distance;
         }
-        if (this.level().isClientSide && (dinoAction() == DinoAnimations.ACT_DISPLAY || dinoAction() == DinoAnimations.ACT_BASK || dinoAction() == DinoAnimations.ACT_ANGLE || dinoAction() == DinoAnimations.ACT_PULL || dinoAction() == DinoAnimations.ACT_DREDGE || dinoAction() == DinoAnimations.ACT_BOW || dinoAction() == DinoAnimations.ACT_COWER || dinoAction() == DinoAnimations.ACT_SING || dinoAction() == DinoAnimations.ACT_DIG || dinoAction() == DinoAnimations.ACT_STIR || NewDinos.sweeps(speciesId()) || NewDinos.nests(speciesId()) || pruning() || flanking() || bitesOn()) && !isDinoSleeping()) {
+        if (this.level().isClientSide && (dinoAction() == DinoAnimations.ACT_DISPLAY || dinoAction() == DinoAnimations.ACT_BASK || dinoAction() == DinoAnimations.ACT_ANGLE || dinoAction() == DinoAnimations.ACT_PULL || dinoAction() == DinoAnimations.ACT_DREDGE || dinoAction() == DinoAnimations.ACT_BOW || dinoAction() == DinoAnimations.ACT_COWER || dinoAction() == DinoAnimations.ACT_SING || dinoAction() == DinoAnimations.ACT_DIG || dinoAction() == DinoAnimations.ACT_STIR || dinoAction() == DinoAnimations.ACT_BLUSH || NewDinos.sweeps(speciesId()) || NewDinos.nests(speciesId()) || pruning() || flanking() || bitesOn()) && !isDinoSleeping()) {
             this.yBodyRot = Mth.approachDegrees(this.yBodyRot, this.getYRot(), 15.0F);
             return distance;
         }
@@ -1522,6 +1524,35 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     private void tickCraneAim() {
         craneAimO = craneAim;
         craneAim = Mth.approach(craneAim, dinoAction() == DinoAnimations.ACT_CRANE && !isDinoSleeping() ? 1.0F : 0.0F, 0.08F);
+    }
+
+    // ------------------------------------------------------------------ blood in the frill (NewDinos.blushes)
+    private float blush;
+    private float blushO;
+    /** How often this hunter has already jumped back from false eyes, and until when it remembers. */
+    private int fooledTimes;
+    private long fooledUntil;
+
+    /** 0 = pale, 1 = the false eyes burn; only on the client. */
+    public float blush(float partialTick) {
+        float a = Mth.lerp(partialTick, blushO, blush);
+        return a * a * (3.0F - 2.0F * a);
+    }
+
+    private void tickBlush() {
+        blushO = blush;
+        int act = isDinoSleeping() || isDeadOrDying() || growth() < 0.8F ? DinoAnimations.ACT_NONE : dinoAction();
+        float full = act == DinoAnimations.ACT_BLUSH ? 1.0F : act == DinoAnimations.ACT_DISPLAY ? 0.7F : 0.0F; // a mere warning brings up less colour
+        blush = blush < full ? Math.min(full, blush + 0.09F) : Math.max(full, blush - 0.03F);                  // it shoots in and drains slowly
+    }
+
+    public int fooledTimes() {
+        return this.level().getGameTime() < fooledUntil ? fooledTimes : 0;
+    }
+
+    public void fooledAgain() {
+        fooledTimes = fooledTimes() + 1;
+        fooledUntil = this.level().getGameTime() + 24000L;
     }
 
     // ------------------------------------------------------------------ the weight of a giant (NewDinos.treads)
@@ -1654,6 +1685,10 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (warmth > 0) tag.putInt("InGenWarmth", warmth);
         if (home != null) tag.putLong("InGenHome", home.asLong());
         if (wits != null) wits.save(tag);
+        if (fooledTimes() > 0) {
+            tag.putInt("InGenFooled", fooledTimes);
+            tag.putLong("InGenFooledUntil", fooledUntil);
+        }
         if (nesting != null) nesting.save(tag);
         if (trail != null) trail.save(tag);
         if (meat > 0.0F) {
@@ -1678,6 +1713,8 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (tag.contains("InGenMutation")) this.entityData.set(DATA_MUTATION, tag.getString("InGenMutation"));
         if (tag.contains("InGenLineage")) this.entityData.set(DATA_LINEAGE, tag.getString("InGenLineage"));
         this.generation = tag.getInt("InGenGeneration");
+        this.fooledTimes = tag.getInt("InGenFooled");
+        this.fooledUntil = tag.getLong("InGenFooledUntil");
         if (tag.contains("InGenHunger")) hunger = tag.getFloat("InGenHunger");
         if (tag.contains("InGenThirst")) thirst = tag.getFloat("InGenThirst");
         if (tag.contains("InGenBoredom")) boredom = tag.getFloat("InGenBoredom");

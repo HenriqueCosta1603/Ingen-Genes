@@ -54,6 +54,7 @@ public class DinoEntityRenderer<T extends LivingEntity & DinoAnimations.Animated
             this.baseShadow = Math.min(4.0F, spec.width() * 0.6F);
             this.hatchlingScale = spec.hatchlingScale();
         }
+        if (com.ingen.ingengenes.entity.NewDinos.blushes(species)) addRenderLayer(new BlushLayer<>(this));
         this.shadowRadius = baseShadow;
         // 2.0.12: real height; horizontal stretch towards the real length (see DinoRenderDefs.stretch)
         float scale = DinoRenderDefs.renderScale(species);

@@ -102,6 +102,8 @@ def one(a):
     import importlib
     mod, v, male = a; M = importlib.import_module(mod); m, h = M.fit(); d = HERE / "assets/textures/entity" / M.SP; d.mkdir(parents=True, exist_ok=True)
     M.Coat(m, h, v, male).paint().save(d / f"{'male' if male else 'female'}_{v}.png")
+    if hasattr(M.Coat, "lit"):                                                                # second picture that the game lays over the first: the frill full of blood (Chasmosaurus)
+        k = M.Coat(m, h, v, male); k.lit = True; (d / "blush").mkdir(exist_ok=True); k.paint().save(d / f"blush/{'male' if male else 'female'}_{v}.png")
 
 
 if __name__ == "__main__":

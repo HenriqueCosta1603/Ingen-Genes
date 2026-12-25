@@ -2,11 +2,14 @@ package com.ingen.ingengenes.entity.goal;
 
 import com.ingen.ingengenes.entity.BaseDinoEntity;
 import com.ingen.ingengenes.entity.DinoSpecies;
+import com.ingen.ingengenes.entity.NewDinos;
 import com.ingen.ingengenes.entity.anim.DinoAnimations;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.EnumSet;
@@ -46,6 +49,7 @@ public class DinoCourtshipGoal extends Goal {
 
     @Override
     public void stop() {
+        if (dino.dinoAction() == DinoAnimations.ACT_BLUSH) dino.setDinoAction(DinoAnimations.ACT_NONE);
         partner = null;
         display = 0;
     }
@@ -56,7 +60,7 @@ public class DinoCourtshipGoal extends Goal {
     }
 
     private double meetDistance() {
-        double w = dino.getBbWidth();
+        double w = dino.getBbWidth() * (NewDinos.blushes(dino.speciesId()) ? 2.4D : 1.0D); // a long frill needs room to bow, and to be seen
         return (w + 2.0D) * (w + 2.0D);
     }
 
@@ -70,6 +74,12 @@ public class DinoCourtshipGoal extends Goal {
         }
         dino.getNavigation().stop();
         display++;
+        if (dino.isMale() && NewDinos.blushes(dino.speciesId())) { // Chasmosaurus: he bows and shows her the colours of his frill
+            Vec3 to = partner.position().subtract(dino.position());
+            dino.setYRot(Mth.approachDegrees(dino.getYRot(), (float) (Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90.0F, 9.0F));
+            dino.yBodyRot = dino.yHeadRot = dino.getYRot();
+            dino.setDinoAction(DinoAnimations.ACT_BLUSH);
+        }
         if (dino.level() instanceof ServerLevel server) {
             if (dino.isMale() && display % 30 == 1) {
                 // 2.0.62: plant-eaters call; their attack would be a tail swing at the partner
