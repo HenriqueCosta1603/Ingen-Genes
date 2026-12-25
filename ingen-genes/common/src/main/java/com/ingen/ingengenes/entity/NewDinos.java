@@ -614,6 +614,16 @@ public final class NewDinos {
                 .tugs(3.65)
                 .noses(7.4)
                 .render(0.9F, 1.8F);
+        dino("dryosaurus", Clade.ORNITHISCHIAN)
+                .size(3.0, 1.15, 0.62, 0.90, 0.35)
+                .body(100, 13.5, 5)
+                .egg(EggSize.SMALL, 7500, 0x8A5230, 0xF2EAD6)
+                .life(Diet.HERBIVORE, Social.HERD, Hunt.NONE, Activity.DIURNAL, 60, 60, Defense.FLEE)
+                .strike(6, 20)
+                .famousFor(SourceType.BONE)
+                .flags()
+                .noses(3.15)
+                .render(0.3F, 0.55F);
         // </new dinos>
     }
 
@@ -715,6 +725,12 @@ public final class NewDinos {
     public static boolean trails(String id) {
         NewDino d = ALL.get(id);
         return d != null && d.trailer;
+    }
+
+    /** Flees with the white side of its tail up; when the tail drops, the hunter loses it (DinoFlagGoal). Its young run after anything white (DinoFollowWhiteGoal); needs the clips flag, startle and jink. */
+    public static boolean flags(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.flagger;
     }
 
     /** The whole herd bolts as one, runs over what is small and outlasts its hunters (DinoStampedeGoal). */
@@ -1071,7 +1087,7 @@ public final class NewDinos {
         public Activity activity = Activity.DIURNAL;
         public Defense defense = Defense.STAND;
         public float scale = 1.0F, shadow = 1.0F;
-        public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, shearer, boomer, answerer, singer, hunkerer, ferner, stasher, clamper, basker, loomer, angler, puller, dredger, ringer, thief, treader, flaunter, hider, driver, percher, hoister, hooker, flanker, stampeder, plucker, jinker, trailer, climber, relayer, escort, feigner, devourer, pruner, locker, outwitter, nester, rooter, stirrer, blusher, cradler, scarred, grinder, dueller, rattler, flusher, ripper, delver, smasher, scooper, pairer, duster, tracker;
+        public boolean flagger, browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, shearer, boomer, answerer, singer, hunkerer, ferner, stasher, clamper, basker, loomer, angler, puller, dredger, ringer, thief, treader, flaunter, hider, driver, percher, hoister, hooker, flanker, stampeder, plucker, jinker, trailer, climber, relayer, escort, feigner, devourer, pruner, locker, outwitter, nester, rooter, stirrer, blusher, cradler, scarred, grinder, dueller, rattler, flusher, ripper, delver, smasher, scooper, pairer, duster, tracker;
         public double smallest = 1.0D, largest = 1.0D, pullAhead, pullHigh;
         public double hookSpot, hookReach;
         public double pruneAhead, pruneHigh, cropAhead, cropHigh, grindAhead, ripReach, delveAhead, scoopAhead, pairAhead, noses, termiteReach, groomAhead, groomAside, tugReach;
@@ -1317,6 +1333,11 @@ public final class NewDinos {
 
         NewDino trails() {
             this.trailer = true;
+            return this;
+        }
+
+        NewDino flags() {
+            this.flagger = true;
             return this;
         }
 

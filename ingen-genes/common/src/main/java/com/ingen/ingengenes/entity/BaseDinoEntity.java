@@ -314,6 +314,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (NewDinos.perches(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoPerchGoal(this)); // before fleeing: a tree is safer than running
         if (NewDinos.flanks(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoFlankGoal(this)); // before fleeing: the young run behind the grown ones
         if (NewDinos.stampedes(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoStampedeGoal(this)); // before fleeing: the herd runs as one
+        if (NewDinos.flags(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoFlagGoal(this)); // before fleeing: plain running is what is left when the trick is spent
         if (NewDinos.feigns(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoFeignGoal(this)); // before fleeing: one stays to lead the hunter away
         if (NewDinos.devours(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoDevourGoal(this)); // before the hunt and before minding its own business
         if (NewDinos.blushes(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoBlushGoal(this)); // before the fight: only when the trick fails
@@ -341,6 +342,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (NewDinos.pairs(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoPairGoal(this));
         if (NewDinos.trails(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoTrailGoal(this)); // before the young follow their mother: they walk in the file
         if (NewDinos.nests(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoNestGoal(this)); // before the young follow their mother about
+        if (NewDinos.flags(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoFollowWhiteGoal(this)); // before the young follow their mother
         safeGoals.add(new DinoParentGoal(this));
         if (NewDinos.sings(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoSingGoal(this));
         if (NewDinos.answers(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoAnswerGoal(this)); // after sleep, courtship and care of the young
@@ -1145,6 +1147,22 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     public void awe(int ticks) { awedUntil = this.tickCount + ticks; }
 
     public boolean isAwed() { return awedUntil > this.tickCount; }
+
+    @Nullable
+    private com.ingen.ingengenes.entity.ai.DinoFlagGoal.Decoy decoy;
+    private long fooledAt = -24000L;
+
+    /** It runs after a white tail that is no longer there; null = it knows where its prey is (DinoFlagGoal). */
+    @Nullable
+    public com.ingen.ingengenes.entity.ai.DinoFlagGoal.Decoy decoy() { return decoy != null && level().getGameTime() < decoy.until() + 20L ? decoy : null; } // runs out by itself when the hunt ended some other way
+
+    /** Game time of the last time that happened. */
+    public long fooledAt() { return fooledAt; }
+
+    public void lose(@Nullable com.ingen.ingengenes.entity.ai.DinoFlagGoal.Decoy d) {
+        decoy = d;
+        if (d != null) fooledAt = d.since();
+    }
 
     /** Keeps still in cover (DinoHideGoal). */
     public void conceal(int ticks) { concealedUntil = this.tickCount + ticks; }

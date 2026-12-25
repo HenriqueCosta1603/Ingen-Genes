@@ -150,9 +150,11 @@ public final class DinoAnimations {
     /** Jaws locked on one end of something, hauling (DinoTugGoal); throws up what came off and swallows it. */
     public static final int ACT_TUG = 54;
     public static final int ACT_TOSS = 55;
+    /** Running with the tail up, white side out (DinoFlagGoal). */
+    public static final int ACT_FLAG = 56;
     /** Ground speed of the feign clip in m/s. */
     private static final float FEIGN_PACE = 2.19F;
-    private static final String[] ACT_NAMES = {"idle", "rest", "sniff", "eat", "drink", "rub", "stalk", "display", "alert", "pin", "drag", "crane", "bask", "angle", "pull", "dredge", "bow", "hide", "lurk", "hoist", "haul", "lock", "lockb", "hook", "cling", "flank", "flankb", "scent", "muster", "brace", "pant", "reach", "feign", "cower", "crunch", "crop", "sing", "dig", "stir", "blush", "nuzzle", "carry", "lay", "caress", "gulp", "flush", "rip", "delve", "watch", "dance", "mourn", "dustbath", "track", "groom", "tug", "toss"};
+    private static final String[] ACT_NAMES = {"idle", "rest", "sniff", "eat", "drink", "rub", "stalk", "display", "alert", "pin", "drag", "crane", "bask", "angle", "pull", "dredge", "bow", "hide", "lurk", "hoist", "haul", "lock", "lockb", "hook", "cling", "flank", "flankb", "scent", "muster", "brace", "pant", "reach", "feign", "cower", "crunch", "crop", "sing", "dig", "stir", "blush", "nuzzle", "carry", "lay", "caress", "gulp", "flush", "rip", "delve", "watch", "dance", "mourn", "dustbath", "track", "groom", "tug", "toss", "flag"};
 
     /** What the main controller needs from the entity, without caring which class it is. */
     public interface Animated extends GeoEntity {
@@ -332,7 +334,7 @@ public final class DinoAnimations {
                 }
                 boolean run = speed > DinoGait.change(entity.speciesId()) * size;
                 state.setControllerSpeed(pace(speed, run ? DinoGait.run(entity.speciesId()) * size : walk));
-                return state.setAndContinue(run ? anims.run() : anims.walk());
+                return state.setAndContinue(run ? action == ACT_FLAG ? anims.actions()[ACT_FLAG] : anims.run() : anims.walk());
             }
         } else if (state.isMoving() || amount > 0.08F) {
             if (action == ACT_STALK) {
@@ -347,7 +349,7 @@ public final class DinoAnimations {
         }
         if (action > ACT_NONE && action < ACT_NAMES.length) {
             if (action == ACT_CARRY || action == ACT_TRACK) state.setControllerSpeed(0.05F); // waits in the middle of a step
-            return state.setAndContinue(anims.actions()[action]);
+            return state.setAndContinue(anims.actions()[action == ACT_FLAG ? ACT_ALERT : action]); // ACT_FLAG is a run
         }
         return state.setAndContinue(anims.idle());
     }
