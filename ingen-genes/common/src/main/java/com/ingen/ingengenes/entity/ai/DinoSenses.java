@@ -44,6 +44,8 @@ public final class DinoSenses {
         if (e instanceof AbstractHorse h && h.isTamed()) return false;
         DinoTemperament temp = hunter.temperament();
         if (temp.hunt() == DinoTemperament.Hunt.FISHER) {
+            // a tooth of Irritator (or a close relative) was found stuck in the neck of a pterosaur: a small one on the ground will do
+            if (e instanceof BaseDinoEntity o && NewDinos.scoops(hunter.speciesId())) return o.flyer() && !o.isDinoFlying() && o.isAlive() && o.bodyMass() <= hunter.bodyMass() * 0.1D;
             return e instanceof WaterAnimal && !(e instanceof Dolphin) && e.isInWater()
                     && area(e) <= Math.max(0.5D, area(hunter) * 0.6D);
         }

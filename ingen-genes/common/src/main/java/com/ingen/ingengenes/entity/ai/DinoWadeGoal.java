@@ -11,7 +11,7 @@ import net.minecraft.world.entity.ai.goal.FloatGoal;
  */
 public class DinoWadeGoal extends FloatGoal {
     private static final double SHOULDER = 0.46D;
-    /** On longer legs, for its height (NewDinos.stirs). */
+    /** On longer legs, for its height (NewDinos.stirs, scoops). */
     private static final double LONG_LEGS = 0.52D;
 
     private final BaseDinoEntity dino;
@@ -23,7 +23,7 @@ public class DinoWadeGoal extends FloatGoal {
 
     /** Can this animal stand in water of that depth? */
     static boolean stands(BaseDinoEntity dino, double depth) {
-        return depth <= dino.getBbHeight() * (NewDinos.stirs(dino.speciesId()) ? LONG_LEGS : SHOULDER);
+        return depth <= dino.getBbHeight() * (NewDinos.stirs(dino.speciesId()) || NewDinos.scoops(dino.speciesId()) ? LONG_LEGS : SHOULDER);
     }
 
     @Override
