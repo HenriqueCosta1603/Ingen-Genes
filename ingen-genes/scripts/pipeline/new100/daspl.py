@@ -13,7 +13,7 @@ import trex as T67
 import daspl_head as CH
 SP, HIP, SCALE = "daspletosaurus", 43.0, .8
 SHUT = (0, 0, 0); SHUTX = 1.0; PITCH = 13
-SHOW = ("walk", "run", "attack", "nuzzle", "carry", "caress", "headbutt", "display"); LABEL = dict(attack="mordida", nuzzle="pega o filhote", carry="leva na boca", caress="carinho do casal", headbutt="mordida na cara", display="ameaça")
+SHOW = ("walk", "run", "headbutt"); LABEL = dict(attack="mordida", nuzzle="pega o filhote", carry="leva na boca", caress="carinho do casal", headbutt="mordida na cara", display="ameaça")
 INFO = dict(clade="THEROPOD", regions=["badlands"], drops=[("minecraft:bone", 3, 7), ("minecraft:leather", 2, 5)], guide="forest",
     parts=dict(skull=5, jaw=5, tooth=8, claw=4, spine=5, ribcage=4, pelvis=4, tail=4, hindlimb=5, forelimb=2, egg=1),
     java=["size(8.9, 2.7, 1.9, 0.95, 0.95)", "body(2800, 8.0, 21)", "egg(EggSize.LARGE, 13000, 0x3A2A22, 0xD8CDB4)",

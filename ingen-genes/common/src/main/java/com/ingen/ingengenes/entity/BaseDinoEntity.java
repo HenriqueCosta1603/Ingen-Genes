@@ -350,6 +350,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (NewDinos.roots(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoRootGoal(this));
         if (NewDinos.plucks(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoPluckGoal(this));
         if (NewDinos.escorts(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoEscortGoal(this, false));
+        if (NewDinos.grinds(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoGizzardGoal(this));
         safeGoals.add(new DinoEatGoal(this));
         safeGoals.add(new DinoDrinkGoal(this));
         if (!NewDinos.flaunts(speciesId()) && !NewDinos.locks(speciesId())) safeGoals.add(new DinoDisputeGoal(this)); // those that flaunt or wrestle have their own way
@@ -776,6 +777,8 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         this.getNavigation().stop();
         // the /kill command and the void leave nothing behind
         if (source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) return;
+        if (grit > 0 && this.level().getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_DOMOBLOOT)) this.spawnAtLocation(new ItemStack(net.minecraft.world.item.Items.FLINT, grit));
+        grit = 0;
         meat = (float) edibleMass();
         carcassTicks = (int) Mth.clamp(6000.0D * Math.pow(bodyMass() / 75.0D, 0.25D), 1200.0D, 24000.0D);
     }
@@ -1224,7 +1227,12 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         float rate = isDinoSleeping() ? 0.5F : 1.0F;
         // 2.0.57: 60 = hungry, after DinoSpecies#hungryHours (1 game hour = 50 s); small bodies, so hatchlings, sooner
         double hours = species().hungryHours(temperament().diet()) * Math.max(0.25D, Math.pow(getAgeScale(), 0.75D));
+        if (grit > 0) {
+            grind();
+            rate *= 1.0F - 0.12F * grit;
+        }
         hunger = Math.min(100.0F, hunger + rate * (float) (60.0D / (hours * 50.0D)));
+        if (grit > 0) rate = isDinoSleeping() ? 0.5F : 1.0F; // thirst is not spared
         if (this.tickCount % 100 == 0) youngHungry = checkYoung();
         thirst = Math.min(100.0F, thirst + rate * 20.0F / 240.0F);
         if (!isDinoSleeping()) {
@@ -1515,7 +1523,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
             this.yBodyRot = Mth.approachDegrees(this.yBodyRot, this.getYRot(), 5.0F);
             return distance;
         }
-        if (this.level().isClientSide && (dinoAction() == DinoAnimations.ACT_DISPLAY || dinoAction() == DinoAnimations.ACT_BASK || dinoAction() == DinoAnimations.ACT_ANGLE || dinoAction() == DinoAnimations.ACT_PULL || dinoAction() == DinoAnimations.ACT_DREDGE || dinoAction() == DinoAnimations.ACT_BOW || dinoAction() == DinoAnimations.ACT_COWER || dinoAction() == DinoAnimations.ACT_SING || dinoAction() == DinoAnimations.ACT_DIG || dinoAction() == DinoAnimations.ACT_STIR || dinoAction() == DinoAnimations.ACT_BLUSH || dinoAction() == DinoAnimations.ACT_CARESS || com.ingen.ingengenes.entity.ai.DinoCradleGoal.posed(this) || NewDinos.sweeps(speciesId()) || NewDinos.nests(speciesId()) || pruning() || flanking() || bitesOn()) && !isDinoSleeping()) {
+        if (this.level().isClientSide && (dinoAction() == DinoAnimations.ACT_DISPLAY || dinoAction() == DinoAnimations.ACT_BASK || dinoAction() == DinoAnimations.ACT_ANGLE || dinoAction() == DinoAnimations.ACT_PULL || dinoAction() == DinoAnimations.ACT_DREDGE || dinoAction() == DinoAnimations.ACT_BOW || dinoAction() == DinoAnimations.ACT_COWER || dinoAction() == DinoAnimations.ACT_SING || dinoAction() == DinoAnimations.ACT_DIG || dinoAction() == DinoAnimations.ACT_STIR || dinoAction() == DinoAnimations.ACT_BLUSH || dinoAction() == DinoAnimations.ACT_CARESS || dinoAction() == DinoAnimations.ACT_GULP || com.ingen.ingengenes.entity.ai.DinoCradleGoal.posed(this) || NewDinos.sweeps(speciesId()) || NewDinos.nests(speciesId()) || pruning() || flanking() || bitesOn()) && !isDinoSleeping()) {
             this.yBodyRot = Mth.approachDegrees(this.yBodyRot, this.getYRot(), 15.0F);
             return distance;
         }
@@ -1562,6 +1570,26 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     public int scars() { return this.entityData.get(DATA_SCARS); }
 
     public void setScars(int n) { this.entityData.set(DATA_SCARS, Mth.clamp(n, 0, MOST_SCARS)); }
+
+    // ------------------------------------------------------------------ stones in the belly (NewDinos.grinds)
+    public static final int MOST_GRIT = 3;
+    /** Seconds until a stone is worn away: half a day. */
+    private static final int GRIT_LASTS = 600;
+    private int grit;
+    private int gritWorn;
+
+    /** 0 to 3 stones in its belly (DinoGizzardGoal). */
+    public int grit() { return grit; }
+
+    public void setGrit(int n) { grit = Mth.clamp(n, 0, MOST_GRIT); }
+
+    /** Once a second: they rub on each other, to be heard close by after a meal. */
+    private void grind() {
+        if (restAfterMeal > 0 && !isDinoSleeping() && this.random.nextInt(4) == 0) this.playSound(net.minecraft.sounds.SoundEvents.GRINDSTONE_USE, 0.15F, 0.5F);
+        if (++gritWorn < GRIT_LASTS) return;
+        gritWorn = 0;
+        grit--;
+    }
 
     // ------------------------------------------------------------------ blood in the frill (NewDinos.blushes)
     private float blush;
@@ -1720,6 +1748,10 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         tag.putFloat("InGenBoredom", boredom);
         tag.putFloat("InGenRank", rank);
         if (scars() > 0) tag.putInt("InGenScars", scars());
+        if (grit > 0) {
+            tag.putInt("InGenGrit", grit);
+            tag.putInt("InGenGritWorn", gritWorn);
+        }
         if (warmth > 0) tag.putInt("InGenWarmth", warmth);
         if (home != null) tag.putLong("InGenHome", home.asLong());
         if (wits != null) wits.save(tag);
@@ -1752,6 +1784,8 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (tag.contains("InGenLineage")) this.entityData.set(DATA_LINEAGE, tag.getString("InGenLineage"));
         this.generation = tag.getInt("InGenGeneration");
         setScars(tag.getInt("InGenScars"));
+        setGrit(tag.getInt("InGenGrit"));
+        gritWorn = tag.getInt("InGenGritWorn");
         this.fooledTimes = tag.getInt("InGenFooled");
         this.fooledUntil = tag.getLong("InGenFooledUntil");
         if (tag.contains("InGenHunger")) hunger = tag.getFloat("InGenHunger");

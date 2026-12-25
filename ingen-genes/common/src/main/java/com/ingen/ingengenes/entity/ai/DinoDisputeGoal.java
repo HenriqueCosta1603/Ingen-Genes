@@ -28,9 +28,16 @@ public class DinoDisputeGoal extends Goal {
     /** From middle to middle when both have the snout of the other one between their teeth (NewDinos.scars, measured on the Daspletosaurus). */
     private static final double GRIP = 6.6D;
 
+    /** Side by side, head to tail, the club of each reaches the shoulder of the other (NewDinos.duels, measured on the Shunosaurus): distance and angle of the rival, counted from straight ahead to the left. */
+    private static final double FLANK = 3.3D;
+    private static final float ASIDE = 111.5F;
+    private static final int SWING = 17;
+
     private final BaseDinoEntity dino;
+    private int thud;
     private int ticks;
     private int clashes;
+    private int shuffling;
     private boolean leader;
     @Nullable
     private Vec3 retreat;
@@ -73,6 +80,8 @@ public class DinoDisputeGoal extends Goal {
     public void start() {
         ticks = 0;
         clashes = 0;
+        thud = 0;
+        shuffling = 0;
         retreat = null;
     }
 
@@ -100,13 +109,16 @@ public class DinoDisputeGoal extends Goal {
         if (rival == null) return;
         dino.getLookControl().setLookAt(rival, 30.0F, 30.0F);
         boolean bites = NewDinos.scars(dino.speciesId());
-        double face = bites ? GRIP + 0.2D : dino.getBbWidth() + 1.5D;
+        boolean duels = NewDinos.duels(dino.speciesId());
+        double face = bites ? GRIP + 0.2D : duels ? FLANK * size() + 0.8D : dino.getBbWidth() + 1.5D;
         if (dino.distanceToSqr(rival) > face * face) {
             if (ticks % 10 == 1) dino.getNavigation().moveTo(rival, DinoSpecies.STROLL_MULT * 1.2D);
             return;
         }
         dino.getNavigation().stop();
         if (bites) stand(rival);
+        if (duels && !beside(rival)) return;
+        if (thud > 0 && --thud == 0) thud(rival);
         if (!leader) {
             dino.setDinoAction(DinoAnimations.ACT_DISPLAY);
             return;
@@ -126,7 +138,7 @@ public class DinoDisputeGoal extends Goal {
             if (ticks >= DISPLAY) clashes = 1;
             return;
         }
-        if (ticks % (bites ? 40 : 25) == 0) {
+        if (ticks % (bites ? 40 : duels ? 46 : 25) == 0) {
             clash(rival);
             clashes++;
             if (clashes > 3 + dino.getRandom().nextInt(2)) decide(rival);
@@ -142,7 +154,44 @@ public class DinoDisputeGoal extends Goal {
         if (to.length() < GRIP - 0.2D) dino.setDeltaMovement(to.normalize().scale(-0.07D).add(0.0D, dino.getDeltaMovement().y, 0.0D));
     }
 
+    private double size() {
+        return dino.getAgeScale() * dino.getScale();
+    }
+
+    /** Turns its left side to the rival, who does the same, so that they end up head to tail. False until it stands. */
+    private boolean beside(BaseDinoEntity rival) {
+        Vec3 to = rival.position().subtract(dino.position()).multiply(1.0D, 0.0D, 1.0D);
+        float yaw = (float) (Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90.0F + ASIDE;
+        dino.setYRot(Mth.approachDegrees(dino.getYRot(), yaw, 5.0F));
+        dino.yBodyRot = dino.yHeadRot = dino.getYRot();
+        dino.setXRot(0.0F);
+        double off = to.length() - FLANK * size();
+        if (Math.abs(off) > 0.15D) dino.setDeltaMovement(to.normalize().scale(Mth.clamp(off, -0.05D, 0.05D)).add(0.0D, dino.getDeltaMovement().y, 0.0D));
+        boolean there = Math.abs(Mth.degreesDifference(dino.getYRot(), yaw)) < 12.0F && Math.abs(off) < 0.5D;
+        if (!there && ticks < DISPLAY) ticks--; // the contest begins when both stand
+        if (there || ++shuffling > 200) return true;
+        return false;
+    }
+
+    /** The clubs land. */
+    private void thud(BaseDinoEntity rival) {
+        dino.playSound(SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.2F, 0.5F);
+        dino.playSound(SoundEvents.BONE_BLOCK_HIT, 1.0F, 0.6F);
+        if (!(dino.level() instanceof ServerLevel server)) return;
+        Vec3 mid = dino.position().add(rival.position()).scale(0.5D), along = Vec3.directionFromRotation(0.0F, dino.getYRot()).scale(2.4D * size());
+        for (int k = -1; k <= 1; k += 2) server.sendParticles(ParticleTypes.CRIT, mid.x + along.x * k, dino.getY() + 1.8D * size(), mid.z + along.z * k, 6, 0.2D, 0.2D, 0.2D, 0.1D);
+    }
+
     private void clash(BaseDinoEntity rival) {
+        if (NewDinos.duels(dino.speciesId())) {
+            dino.setDinoAction(DinoAnimations.ACT_NONE);
+            rival.setDinoAction(DinoAnimations.ACT_NONE);
+            dino.triggerAnim(DinoAnimations.ACTION, DinoAnimations.HEADBUTT);
+            rival.triggerAnim(DinoAnimations.ACTION, DinoAnimations.HEADBUTT);
+            dino.playSound(SoundEvents.PLAYER_ATTACK_SWEEP, 1.0F, 0.5F);
+            thud = SWING;
+            return;
+        }
         if (NewDinos.scars(dino.speciesId())) { // they seize each other by the face and wrench (Brown, Currie and Therrien 2021)
             dino.triggerAnim(DinoAnimations.ACTION, DinoAnimations.HEADBUTT);
             rival.triggerAnim(DinoAnimations.ACTION, DinoAnimations.HEADBUTT);

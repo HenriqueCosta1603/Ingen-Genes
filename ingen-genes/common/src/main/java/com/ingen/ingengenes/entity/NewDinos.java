@@ -492,6 +492,17 @@ public final class NewDinos {
                 .cradles()
                 .scars()
                 .render(0.8F, 1.6F);
+        dino("shunosaurus", Clade.SAUROPOD)
+                .size(9.5, 3.4, 2.0, 0.8, 0.8)
+                .body(3000, 5.5, 18)
+                .egg(EggSize.MEDIUM, 13000, 0x9A4A26, 0x2A2020)
+                .life(Diet.HERBIVORE, Social.HERD, Hunt.NONE, Activity.DIURNAL, 30, 20, Defense.STAND)
+                .strike(10, 26)
+                .famousFor(SourceType.BONE)
+                .sweeps()
+                .duels()
+                .grinds()
+                .render(0.9F, 2.4F);
         // </new dinos>
     }
 
@@ -617,6 +628,18 @@ public final class NewDinos {
     public static boolean cradles(String id) {
         NewDino d = ALL.get(id);
         return d != null && d.cradler;
+    }
+
+    /** Swallows stones that grind its food (DinoGizzardGoal); needs the clip gulp. */
+    public static boolean grinds(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.grinder;
+    }
+
+    /** Rivals stand side by side, head to tail, and hit each other's flank with the club of the tail (DinoDisputeGoal); needs the clip headbutt. */
+    public static boolean duels(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.dueller;
     }
 
     /** Rivals bite each other in the face and keep the marks for life (DinoDisputeGoal); needs the clip headbutt and the textures scar/1 to scar/3. */
@@ -855,7 +878,7 @@ public final class NewDinos {
         public Activity activity = Activity.DIURNAL;
         public Defense defense = Defense.STAND;
         public float scale = 1.0F, shadow = 1.0F;
-        public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, shearer, boomer, answerer, singer, hunkerer, ferner, stasher, clamper, basker, loomer, angler, puller, dredger, ringer, thief, treader, flaunter, hider, driver, percher, hoister, hooker, flanker, stampeder, plucker, jinker, trailer, climber, relayer, escort, feigner, devourer, pruner, locker, outwitter, nester, rooter, stirrer, blusher, cradler, scarred, rattler;
+        public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, shearer, boomer, answerer, singer, hunkerer, ferner, stasher, clamper, basker, loomer, angler, puller, dredger, ringer, thief, treader, flaunter, hider, driver, percher, hoister, hooker, flanker, stampeder, plucker, jinker, trailer, climber, relayer, escort, feigner, devourer, pruner, locker, outwitter, nester, rooter, stirrer, blusher, cradler, scarred, grinder, dueller, rattler;
         public double smallest = 1.0D, largest = 1.0D, pullAhead, pullHigh;
         public double hookSpot, hookReach;
         public double pruneAhead, pruneHigh, cropAhead, cropHigh;
@@ -961,6 +984,16 @@ public final class NewDinos {
 
         NewDino cradles() {
             this.cradler = true;
+            return this;
+        }
+
+        NewDino grinds() {
+            this.grinder = true;
+            return this;
+        }
+
+        NewDino duels() {
+            this.dueller = true;
             return this;
         }
 
