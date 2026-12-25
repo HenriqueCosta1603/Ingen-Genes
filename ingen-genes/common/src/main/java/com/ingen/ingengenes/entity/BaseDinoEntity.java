@@ -347,6 +347,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (NewDinos.stashes(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoStashGoal(this));
         if (NewDinos.rips(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoRipGoal(this)); // before it eats
         if (temp.diet() != DinoTemperament.Diet.HERBIVORE) safeGoals.add(new DinoCarcassGoal(this));
+        if (NewDinos.tracks(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoTrackGoal(this)); // no prey in sight, no carcass near
         if (temp.hunts() && !flyer) safeGoals.add(new DinoTerritoryGoal(this));
         if (NewDinos.basks(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoBaskGoal(this));
         if (NewDinos.cranes(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoCraneGoal(this));
@@ -636,6 +637,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
             aberrantBehaviour();
             tickNeeds();
             tickHeld();
+            tracks().tick();
             if (NewDinos.treads(speciesId())) tread().tick();
             if (sower != null) sower.tick();
         }
@@ -1715,6 +1717,15 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     public void fooledAgain() {
         fooledTimes = fooledTimes() + 1;
         fooledUntil = this.level().getGameTime() + 24000L;
+    }
+
+    // ------------------------------------------------------------------ footprints and trail (every dinosaur; NewDinos.tracks reads them)
+    @Nullable
+    private com.ingen.ingengenes.entity.ai.DinoTracks tracks;
+
+    public com.ingen.ingengenes.entity.ai.DinoTracks tracks() {
+        if (tracks == null) tracks = new com.ingen.ingengenes.entity.ai.DinoTracks(this);
+        return tracks;
     }
 
     // ------------------------------------------------------------------ the weight of a giant (NewDinos.treads)

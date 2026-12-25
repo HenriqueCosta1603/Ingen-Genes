@@ -73,6 +73,7 @@ public final class InGenGenesFabricClient implements ClientModInitializer {
         MenuRegistry.registerScreenFactory(IncubationRegistries.INCUBATOR_MEDIUM_MENU.get(), IncubatorScreen::new);
         MenuRegistry.registerScreenFactory(IncubationRegistries.INCUBATOR_LARGE_MENU.get(), IncubatorScreen::new);
         // 2.0.68: machines, storage and incubators (block and item)
+        net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putBlock(com.ingen.ingengenes.track.TrackRegistries.FOOTPRINT.get(), net.minecraft.client.renderer.RenderType.translucent()); // NeoForge reads it from the model
         MachineClient.registerRenderers(BlockEntityRendererRegistry::register);
         for (var item : MachineItemRenderer.items()) {
             BuiltinItemRendererRegistry.INSTANCE.register(item, (stack, mode, pose, buffers, light, overlay) ->
