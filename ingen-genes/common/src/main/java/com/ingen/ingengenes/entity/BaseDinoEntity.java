@@ -359,6 +359,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (NewDinos.mows(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoMowGoal(this));
         if (NewDinos.roots(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoRootGoal(this));
         if (NewDinos.plucks(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoPluckGoal(this));
+        if (NewDinos.termites(speciesId()) > 0.0D) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoTermiteGoal(this));
         if (NewDinos.escorts(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoEscortGoal(this, false));
         if (NewDinos.flushes(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoFlushGoal(this));
         if (NewDinos.grinds(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoGizzardGoal(this));

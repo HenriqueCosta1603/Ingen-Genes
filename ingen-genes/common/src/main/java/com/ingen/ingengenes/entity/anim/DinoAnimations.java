@@ -39,6 +39,8 @@ public final class DinoAnimations {
     public static final String STARTLE = "startle";
     /** Listens, pushes the front teeth into the ground or a crack, twists, pulls and swallows (only species with a "pluck" animation, NewDinos.plucks). */
     public static final String PLUCK = "pluck";
+    /** Leans on a trunk, hooks it open with the claws and laps up what comes out (only species with a "termites" animation, NewDinos.termites). */
+    public static final String TERMITES = "termites";
     /** Throws the body to one side and the tail to the other (only species with a "jink" animation, NewDinos.jinks). */
     public static final String JINK = "jink";
     /** Lunges into the water with the jaws bowed outwards and lifts out what is in them; brings it up again for its young (NewDinos.scoops). */
@@ -200,7 +202,7 @@ public final class DinoAnimations {
 
     private record Anims(RawAnimation idle, RawAnimation walk, RawAnimation run, RawAnimation sleep,
                          RawAnimation fly, RawAnimation attack, RawAnimation[] actions,
-                         RawAnimation play, RawAnimation call, RawAnimation headbutt, RawAnimation leap, RawAnimation snap, RawAnimation fiddle, RawAnimation dodge, RawAnimation nest, RawAnimation give, RawAnimation shove, RawAnimation shoveb, RawAnimation startle, RawAnimation pluck, RawAnimation jink, RawAnimation scoop, RawAnimation disgorge, RawAnimation dead,
+                         RawAnimation play, RawAnimation call, RawAnimation headbutt, RawAnimation leap, RawAnimation snap, RawAnimation fiddle, RawAnimation dodge, RawAnimation nest, RawAnimation give, RawAnimation shove, RawAnimation shoveb, RawAnimation startle, RawAnimation pluck, RawAnimation termites, RawAnimation jink, RawAnimation scoop, RawAnimation disgorge, RawAnimation dead,
                          RawAnimation[] flight) {}
 
     private static final Map<String, Anims> CACHE = new ConcurrentHashMap<>();
@@ -229,6 +231,7 @@ public final class DinoAnimations {
                 RawAnimation.begin().thenPlay("animation." + s + ".shoveb"),
                 RawAnimation.begin().thenPlay("animation." + s + ".startle"),
                 RawAnimation.begin().thenPlay("animation." + s + ".pluck"),
+                RawAnimation.begin().thenPlay("animation." + s + ".termites"),
                 RawAnimation.begin().thenPlay("animation." + s + ".jink"),
                 RawAnimation.begin().thenPlay("animation." + s + ".scoop"),
                 RawAnimation.begin().thenPlay("animation." + s + ".disgorge"),
@@ -267,6 +270,7 @@ public final class DinoAnimations {
                 .triggerableAnim(SHOVEB, anims.shoveb())
                 .triggerableAnim(STARTLE, anims.startle())
                 .triggerableAnim(PLUCK, anims.pluck())
+                .triggerableAnim(TERMITES, anims.termites())
                 .triggerableAnim(JINK, anims.jink())
                 .triggerableAnim(SCOOP, anims.scoop())
                 .triggerableAnim(DISGORGE, anims.disgorge()));

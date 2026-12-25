@@ -573,6 +573,15 @@ public final class NewDinos {
                 .dusts()
                 .noses(4.9)
                 .render(0.8F, 1.2F);
+        dino("mononykus", Clade.THEROPOD)
+                .size(1.1, 0.58, 0.36, 0.90, 0.2)
+                .body(3.5, 11.0, 1)
+                .egg(EggSize.SMALL, 6000, 0xD8C6A2, 0x8A5A36)
+                .life(Diet.OMNIVORE, Social.PAIR, Hunt.NONE, Activity.NOCTURNAL, 65, 45, Defense.FLEE)
+                .strike(4, 12)
+                .famousFor(SourceType.BONE)
+                .termites(0.78)
+                .render(0.12F, 0.22F);
         // </new dinos>
     }
 
@@ -638,6 +647,12 @@ public final class NewDinos {
     public static boolean jinks(String id) {
         NewDino d = ALL.get(id);
         return d != null && d.jinker;
+    }
+
+    /** Opens logs, dead bushes and banks of earth with its claws and laps up the termites (DinoTermiteGoal): reach of the claws in widths of the body; 0 = does not. */
+    public static double termites(String id) {
+        NewDino d = ALL.get(id);
+        return d == null ? 0.0D : d.termiteReach;
     }
 
     /** Takes silverfish out of stone, berries from bushes and grubs from the ground with its front teeth (DinoPluckGoal). */
@@ -1004,7 +1019,7 @@ public final class NewDinos {
         public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, shearer, boomer, answerer, singer, hunkerer, ferner, stasher, clamper, basker, loomer, angler, puller, dredger, ringer, thief, treader, flaunter, hider, driver, percher, hoister, hooker, flanker, stampeder, plucker, jinker, trailer, climber, relayer, escort, feigner, devourer, pruner, locker, outwitter, nester, rooter, stirrer, blusher, cradler, scarred, grinder, dueller, rattler, flusher, ripper, delver, smasher, scooper, pairer, duster;
         public double smallest = 1.0D, largest = 1.0D, pullAhead, pullHigh;
         public double hookSpot, hookReach;
-        public double pruneAhead, pruneHigh, cropAhead, cropHigh, grindAhead, ripReach, delveAhead, scoopAhead, pairAhead, noses;
+        public double pruneAhead, pruneHigh, cropAhead, cropHigh, grindAhead, ripReach, delveAhead, scoopAhead, pairAhead, noses, termiteReach;
         @Nullable
         public SourceType signature;
 
@@ -1193,6 +1208,12 @@ public final class NewDinos {
 
         NewDino rattles() {
             this.rattler = true;
+            return this;
+        }
+
+        /** Place of the claws in the "termites" animation, in widths of the body ahead of the hips. */
+        NewDino termites(double reach) {
+            this.termiteReach = reach;
             return this;
         }
 
