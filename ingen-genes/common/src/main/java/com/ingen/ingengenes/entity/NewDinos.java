@@ -442,6 +442,15 @@ public final class NewDinos {
                 .famousFor(SourceType.BONE)
                 .shears()
                 .render(0.8F, 1.2F);
+        dino("tsintaosaurus", Clade.ORNITHISCHIAN)
+                .size(8.3, 2.7, 1.7, 0.85, 0.7)
+                .body(2500, 9.0, 7)
+                .egg(EggSize.LARGE, 11500, 0x3A3436, 0xC96A4A)
+                .life(Diet.HERBIVORE, Social.HERD, Hunt.NONE, Activity.DIURNAL, 55, 45, Defense.FLEE)
+                .strike(7, 26)
+                .famousFor(SourceType.TOOTH)
+                .sings()
+                .render(0.8F, 1.3F);
         // </new dinos>
     }
 
@@ -605,6 +614,12 @@ public final class NewDinos {
         return d != null && d.answerer;
     }
 
+    /** Sings with two voices in a choir at dawn and dusk and repeats tunes played on note blocks (DinoSingGoal). */
+    public static boolean sings(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.singer;
+    }
+
     /** Presses itself to the ground when attacked, plates and spines outside, and gets up only to shove (DinoHunkerGoal); its "display" clip is that pose. */
     public static boolean hunkers(String id) {
         NewDino d = ALL.get(id);
@@ -763,7 +778,7 @@ public final class NewDinos {
         public Activity activity = Activity.DIURNAL;
         public Defense defense = Defense.STAND;
         public float scale = 1.0F, shadow = 1.0F;
-        public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, shearer, boomer, answerer, hunkerer, ferner, stasher, clamper, basker, loomer, angler, puller, dredger, ringer, thief, treader, flaunter, hider, driver, percher, hoister, hooker, flanker, stampeder, plucker, jinker, trailer, climber, relayer, escort, feigner, devourer, pruner, locker, outwitter, nester;
+        public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, shearer, boomer, answerer, singer, hunkerer, ferner, stasher, clamper, basker, loomer, angler, puller, dredger, ringer, thief, treader, flaunter, hider, driver, percher, hoister, hooker, flanker, stampeder, plucker, jinker, trailer, climber, relayer, escort, feigner, devourer, pruner, locker, outwitter, nester;
         public double smallest = 1.0D, largest = 1.0D, pullAhead, pullHigh;
         public double hookSpot, hookReach;
         public double pruneAhead, pruneHigh, cropAhead, cropHigh;
@@ -944,6 +959,11 @@ public final class NewDinos {
 
         NewDino booms() {
             this.boomer = true;
+            return this;
+        }
+
+        NewDino sings() {
+            this.singer = true;
             return this;
         }
 

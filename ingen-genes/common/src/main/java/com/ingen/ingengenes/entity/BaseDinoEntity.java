@@ -329,6 +329,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (NewDinos.trails(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoTrailGoal(this)); // before the young follow their mother: they walk in the file
         if (NewDinos.nests(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoNestGoal(this)); // before the young follow their mother about
         safeGoals.add(new DinoParentGoal(this));
+        if (NewDinos.sings(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoSingGoal(this));
         if (NewDinos.answers(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoAnswerGoal(this)); // after sleep, courtship and care of the young
         safeGoals.add(new TemptGoal(this, 1.0D, Ingredient.of(foodTag()), false));
         if (NewDinos.stashes(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoStashGoal(this));
@@ -667,6 +668,30 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     @Nullable
     public net.minecraft.world.phys.Vec3 alarmFrom() { return alarmFrom; }
     public int huntCooldown() { return huntCooldown; }
+    @Nullable
+    private com.ingen.ingengenes.entity.ai.DinoTune tune;
+
+    @Nullable
+    private com.ingen.ingengenes.entity.ai.DinoSingGoal song;
+
+    /** The song it is taking part in right now. */
+    @Nullable
+    public com.ingen.ingengenes.entity.ai.DinoSingGoal song() { return song; }
+    public void song(@Nullable com.ingen.ingengenes.entity.ai.DinoSingGoal now) { song = now; }
+
+    /** What it has heard on note blocks; only for species that sing. */
+    @Nullable
+    public com.ingen.ingengenes.entity.ai.DinoTune tune() {
+        if (tune == null && NewDinos.sings(speciesId())) tune = new com.ingen.ingengenes.entity.ai.DinoTune(this);
+        return tune;
+    }
+
+    @Override
+    public void updateDynamicGameEventListener(java.util.function.BiConsumer<net.minecraft.world.level.gameevent.DynamicGameEventListener<?>, net.minecraft.server.level.ServerLevel> to) {
+        super.updateDynamicGameEventListener(to);
+        if (this.level() instanceof net.minecraft.server.level.ServerLevel server && tune() != null) to.accept(tune().ears(), server);
+    }
+
     public boolean mayBoom() { return this.tickCount >= quietUntil; }
     public void quiet(int ticks) { quietUntil = this.tickCount + ticks; }
     public void setHuntCooldown(int ticks) { huntCooldown = ticks; }
@@ -870,6 +895,10 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         net.minecraft.sounds.SoundEvent sound;
         if (NewDinos.booms(speciesId())) { // heard from afar
             this.playSound(SoundEvents.NOTE_BLOCK_DIDGERIDOO.value(), 2.5F, com.ingen.ingengenes.entity.ai.DinoBoomGoal.pitch(this));
+            return;
+        }
+        if (NewDinos.sings(speciesId())) {
+            com.ingen.ingengenes.entity.ai.DinoSingGoal.voices(this, com.ingen.ingengenes.entity.ai.DinoSingGoal.pitch(this), 1.0F);
             return;
         }
         if (NewDinos.answers(speciesId())) {
@@ -1470,7 +1499,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
             this.yBodyRot = Mth.approachDegrees(this.yBodyRot, this.getYRot(), 5.0F);
             return distance;
         }
-        if (this.level().isClientSide && (dinoAction() == DinoAnimations.ACT_DISPLAY || dinoAction() == DinoAnimations.ACT_BASK || dinoAction() == DinoAnimations.ACT_ANGLE || dinoAction() == DinoAnimations.ACT_PULL || dinoAction() == DinoAnimations.ACT_DREDGE || dinoAction() == DinoAnimations.ACT_BOW || dinoAction() == DinoAnimations.ACT_COWER || NewDinos.sweeps(speciesId()) || NewDinos.nests(speciesId()) || pruning() || flanking() || bitesOn()) && !isDinoSleeping()) {
+        if (this.level().isClientSide && (dinoAction() == DinoAnimations.ACT_DISPLAY || dinoAction() == DinoAnimations.ACT_BASK || dinoAction() == DinoAnimations.ACT_ANGLE || dinoAction() == DinoAnimations.ACT_PULL || dinoAction() == DinoAnimations.ACT_DREDGE || dinoAction() == DinoAnimations.ACT_BOW || dinoAction() == DinoAnimations.ACT_COWER || dinoAction() == DinoAnimations.ACT_SING || NewDinos.sweeps(speciesId()) || NewDinos.nests(speciesId()) || pruning() || flanking() || bitesOn()) && !isDinoSleeping()) {
             this.yBodyRot = Mth.approachDegrees(this.yBodyRot, this.getYRot(), 15.0F);
             return distance;
         }

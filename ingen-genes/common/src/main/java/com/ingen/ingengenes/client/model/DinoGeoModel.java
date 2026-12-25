@@ -59,8 +59,8 @@ public class DinoGeoModel<T extends LivingEntity & DinoAnimations.Animated> exte
                 b.setScaleZ(head);
             });
         }
-        if (NewDinos.answers(species) || NewDinos.nests(species)) {
-            // Lambeosaurus, Maiasaura: the crest comes late, a hatchling has only a low bump (set for every age: they all share this model)
+        if (NewDinos.answers(species) || NewDinos.nests(species) || NewDinos.sings(species)) {
+            // Lambeosaurus, Maiasaura, Tsintaosaurus: the crest comes late, a hatchling has only a low bump (set for every age: they all share this model)
             float crest = Mth.clamp(0.25F + 0.75F * animatable.growth() * animatable.growth(), 0.25F, 1.0F);
             getBone("crest").ifPresent(b -> {
                 b.setScaleY(crest);
