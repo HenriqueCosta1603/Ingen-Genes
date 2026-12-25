@@ -2,6 +2,7 @@ package com.ingen.ingengenes.entity.ai;
 
 import com.ingen.ingengenes.entity.BaseDinoEntity;
 import com.ingen.ingengenes.entity.DinoSpecies;
+import com.ingen.ingengenes.entity.NewDinos;
 import com.ingen.ingengenes.entity.anim.DinoAnimations;
 import com.ingen.ingengenes.nest.DinoNestBlockEntity;
 import com.ingen.ingengenes.nest.DinoNesting;
@@ -33,10 +34,16 @@ import java.util.EnumSet;
  * Every adult of the colony helps with plants and food.
  * Fact: earth nests some 7 m apart, plants over the eggs, hatchlings with worn teeth that stayed in the nest. Guess: how the food was
  * given, and that others helped.
+ * The Saltasaurus (NewDinos.bakes) looks for ground that something hot warms (tag warm_ground: magma, a campfire, lava), digs there with
+ * its hind feet, its back to the hollow, and leaves the eggs to the heat; without such a place it covers them with plants as well. Its young
+ * leave the nest at once and nobody feeds them. Fact: nests in the hot spring field of Sanagasta, used again and again, and holes scraped with
+ * the hind feet at Auca Mahuevo. Guess: that a campfire would do.
  */
 public class DinoNestGoal extends Goal {
     /** Nests of a colony lie this far apart. */
     private static final double APART = 7.0D;
+    /** Round a hot spot they crowd together. */
+    private static final double WARM_APART = 4.0D;
     private static final int SEARCH = 24;
     /** Younger than this they stay in the nest and are fed. */
     private static final float NESTLING = 0.12F;
@@ -47,6 +54,7 @@ public class DinoNestGoal extends Goal {
     private enum Step { BUILD, LAY, PLANTS, COVER, STAY, FEED, NESTLING }
 
     private final BaseDinoEntity dino;
+    private final boolean bakes;
     private Step step = Step.STAY;
     @Nullable
     private BlockPos nest;
@@ -60,6 +68,7 @@ public class DinoNestGoal extends Goal {
 
     public DinoNestGoal(BaseDinoEntity dino) {
         this.dino = dino;
+        this.bakes = NewDinos.bakes(dino.speciesId());
         this.setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
     }
 
@@ -83,10 +92,10 @@ public class DinoNestGoal extends Goal {
         nest = null;
         plant = null;
         young = null;
-        if (dino.growth() < NESTLING) return nestling();
+        if (dino.growth() < NESTLING) return !bakes && nestling();
         if (dino.growth() < 0.8F) return false;
         if (!dino.nesting().clutch.isEmpty()) return placeForClutch();
-        return hungryYoung() || coldNest() || strayed();
+        return !bakes && hungryYoung() || coldNest() || strayed();
     }
 
     private boolean nestling() {
@@ -101,13 +110,13 @@ public class DinoNestGoal extends Goal {
 
     private boolean placeForClutch() {
         for (DinoNestBlockEntity be : DinoNesting.around(dino.level(), dino.blockPosition(), SEARCH)) {
-            if (be.count() > 0 && !be.getBlockPos().equals(dino.nesting().nest) || be.room() < dino.nesting().clutch.size() || !be.freeFor(dino) || nestlingsIn(be.getBlockPos())) continue;
+            if (be.count() > 0 && !be.getBlockPos().equals(dino.nesting().nest) || be.room() < dino.nesting().clutch.size() || !be.freeFor(dino) || !bakes && nestlingsIn(be.getBlockPos())) continue;
             be.keep(dino, 1200);
             nest = be.getBlockPos();
             step = Step.LAY;
             return true;
         }
-        nest = griefing() ? site() : null;
+        nest = griefing() ? bakes ? warmSite() : site() : null;
         step = Step.BUILD;
         if (nest == null) readyAt = dino.tickCount + 40;
         return nest != null;
@@ -144,7 +153,7 @@ public class DinoNestGoal extends Goal {
         nest = own.getBlockPos();
         step = Step.STAY;
         if (own.count() > 0) return true;
-        return nestlingsIn(nest);
+        return !bakes && nestlingsIn(nest);
     }
 
     private boolean nestlingsIn(BlockPos pos) {
@@ -182,6 +191,26 @@ public class DinoNestGoal extends Goal {
             }
         }
         return best;
+    }
+
+    /** Beside the nearest hot spot: close enough for its heat, not on it, a little way from the other nests. If there is none, a place like any other. */
+    @Nullable
+    private BlockPos warmSite() {
+        Level level = dino.level();
+        BlockPos o = dino.blockPosition(), best = null;
+        double least = Double.MAX_VALUE;
+        var nests = DinoNesting.around(level, o, SEARCH + 10);
+        for (BlockPos hot : BlockPos.betweenClosed(o.offset(-SEARCH, -5, -SEARCH), o.offset(SEARCH, 4, SEARCH))) {
+            if (!DinoNesting.hot(level.getBlockState(hot))) continue;
+            for (BlockPos p : BlockPos.betweenClosed(hot.offset(-3, -1, -3), hot.offset(3, 2, 3))) {
+                double far = Math.max(Math.abs(p.getX() - hot.getX()), Math.abs(p.getZ() - hot.getZ()));
+                double d = p.distSqr(o) + (far < 3.0D ? 30.0D : 0.0D); // rather three blocks away than two
+                if (far < 2.0D || d >= least || !roomy(level, p) || !DinoNesting.heated(level, p) || nests.stream().anyMatch(n -> n.getBlockPos().closerThan(p, WARM_APART))) continue;
+                least = d;
+                best = p.immutable();
+            }
+        }
+        return best != null ? best : site();
     }
 
     private static boolean roomy(Level level, BlockPos pos) {
@@ -245,21 +274,27 @@ public class DinoNestGoal extends Goal {
 
     /** Goes to where head and hands reach the spot and turns to it. */
     private boolean at(Vec3 spot, double blocks) {
+        return at(spot, blocks, false);
+    }
+
+    /** back: it turns its tail to the spot. */
+    private boolean at(Vec3 spot, double blocks, boolean back) {
         double reach = blocks * dino.getScale();
         Vec3 away = dino.position().subtract(spot).multiply(1.0D, 0.0D, 1.0D);
         double d = away.length();
-        dino.getLookControl().setLookAt(spot.x, spot.y + 0.3D, spot.z, 30.0F, 30.0F);
+        if (!back) dino.getLookControl().setLookAt(spot.x, spot.y + 0.3D, spot.z, 30.0F, 30.0F);
+        Vec3 turned = back ? away.scale(-1.0D) : away;
         boolean near = d < reach + 0.7D && d > reach - 0.8D;
         if (work > 0 || near || walked > 160 && d < reach + 2.5D) {
             dino.getNavigation().stop();
-            face(away);
-            return Math.abs(Mth.wrapDegrees(yaw(away) - dino.getYRot())) < 8.0F;
+            face(turned);
+            return Math.abs(Mth.wrapDegrees(yaw(turned) - dino.getYRot())) < 8.0F;
         }
         if (++walked > 300) done = true;
         if (d < reach) { // too close: a few steps back
             dino.getNavigation().stop();
-            if (d > 0.4D) face(away);
-            dino.getMoveControl().strafe(-0.6F, 0.0F);
+            if (d > 0.4D) face(turned);
+            dino.getMoveControl().strafe(back ? 0.6F : -0.6F, 0.0F);
         } else if (walked % 10 == 1) {
             Vec3 to = spot.add(away.scale(reach / d));
             if (!dino.getNavigation().moveTo(to.x, to.y, to.z, DinoSpecies.STROLL_MULT * 1.5D) || dino.getNavigation().isDone()) {
@@ -279,7 +314,7 @@ public class DinoNestGoal extends Goal {
     }
 
     private void build() {
-        if (!at(Vec3.atBottomCenterOf(nest), 3.2D)) return;
+        if (!at(Vec3.atBottomCenterOf(nest), bakes ? 1.5D : 3.2D, bakes)) return;
         ServerLevel level = (ServerLevel) dino.level();
         if (work % NEST_TICKS == 0) dino.triggerAnim(DinoAnimations.ACTION, DinoAnimations.NEST);
         work++;
@@ -308,7 +343,7 @@ public class DinoNestGoal extends Goal {
     /** One egg after the other, then the first plants. */
     private void lay() {
         DinoNestBlockEntity be = nestEntity();
-        if (be == null || !at(Vec3.atBottomCenterOf(nest), 1.2D)) return;
+        if (be == null || !at(Vec3.atBottomCenterOf(nest), bakes ? 1.7D : 1.2D, bakes)) return;
         if (++work % 25 != 0) return;
         var clutch = dino.nesting().clutch;
         dino.nesting().nest = nest;
@@ -343,7 +378,7 @@ public class DinoNestGoal extends Goal {
 
     private void cover() {
         DinoNestBlockEntity be = nestEntity();
-        if (be == null || !at(Vec3.atBottomCenterOf(nest), 3.6D)) return;
+        if (be == null || !at(Vec3.atBottomCenterOf(nest), bakes ? 1.5D : 3.6D, bakes)) return;
         if (work++ == 0) dino.triggerAnim(DinoAnimations.ACTION, DinoAnimations.NEST);
         if (work == 30) be.cover();
         if (work >= NEST_TICKS) done = true;

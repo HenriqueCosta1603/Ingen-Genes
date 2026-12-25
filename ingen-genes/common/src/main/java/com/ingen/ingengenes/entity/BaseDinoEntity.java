@@ -1557,11 +1557,12 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     }
 
     /** Reared up at a tree, fishing at the bank or raking in the water it braces itself: its young running about its feet do not shove it away. */
-    /** One that picks berries (DinoPluckGoal) knows its way round the thorns; one that chews cactus (DinoPruneGoal) does not feel them. */
+    /** One that picks berries (DinoPluckGoal) knows its way round the thorns; one that chews cactus (DinoPruneGoal) does not feel them; one that nests in hot ground (DinoNestGoal) has the soles for it. */
     @Override
     public boolean isInvulnerableTo(DamageSource source) {
         return NewDinos.plucks(speciesId()) && source.is(net.minecraft.world.damagesource.DamageTypes.SWEET_BERRY_BUSH)
-                || NewDinos.prunes(speciesId()) && source.is(net.minecraft.world.damagesource.DamageTypes.CACTUS) || super.isInvulnerableTo(source);
+                || NewDinos.prunes(speciesId()) && source.is(net.minecraft.world.damagesource.DamageTypes.CACTUS)
+                || NewDinos.bakes(speciesId()) && (source.is(net.minecraft.world.damagesource.DamageTypes.HOT_FLOOR) || source.is(net.minecraft.world.damagesource.DamageTypes.CAMPFIRE)) || super.isInvulnerableTo(source);
     }
 
     @Override
@@ -2104,8 +2105,8 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
                     6, 0.4D, 0.3D, 0.4D, 0.0D);
             return;
         }
-        if (NewDinos.nests(speciesId())) { // two or three eggs, which go into a nest (DinoNestGoal)
-            for (int i = 2 + level.getRandom().nextInt(2); i > 0; i--) mother.nesting().clutch.add(eggOf(level, mother, father));
+        if (NewDinos.nests(speciesId())) { // two or three eggs (four or five of the small ones of a sauropod), which go into a nest (DinoNestGoal)
+            for (int i = (NewDinos.bakes(speciesId()) ? 4 : 2) + level.getRandom().nextInt(2); i > 0; i--) mother.nesting().clutch.add(eggOf(level, mother, father));
         } else {
             ItemStack stack = DinoEggItem.create(eggOf(level, mother, father));
             ItemEntity drop = new ItemEntity(level, mother.getX(), mother.getY() + 0.3D, mother.getZ(), stack);

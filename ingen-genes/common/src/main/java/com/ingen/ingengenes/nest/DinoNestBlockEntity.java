@@ -30,7 +30,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import java.util.ArrayList;
 import java.util.List;
 
-/** The clutch of a {@link DinoNestBlock}: under rotting plants it takes twice as long as in an incubator at the ideal temperature. */
+/**
+ * The clutch of a {@link DinoNestBlock}: under rotting plants it takes twice as long as in an incubator at the ideal temperature. The eggs of
+ * NewDinos.bakes are kept warm by hot ground as well, without plants, and grow twice as fast there.
+ */
 public class DinoNestBlockEntity extends BlockEntity {
     /** How long one load of plants keeps the nest warm, and when the parents bring the next one. */
     public static final int WARM_TICKS = 4800;
@@ -40,6 +43,8 @@ public class DinoNestBlockEntity extends BlockEntity {
     private final List<DinoEggData> eggs = new ArrayList<>();
     private final List<Integer> grown = new ArrayList<>();
     private int warmth;
+    /** Hot ground under the eggs of a species that uses it; looked up now and then. Not saved. */
+    private boolean heated;
     /** The adult that is on its way to look after this nest, so that the others do not all come. Not saved. */
     private int keeper = -1;
     private long keeperUntil;
@@ -62,6 +67,10 @@ public class DinoNestBlockEntity extends BlockEntity {
 
     public boolean warm() {
         return warmth > 0;
+    }
+
+    public boolean heated() {
+        return heated;
     }
 
     public boolean wantsPlants() {
@@ -130,10 +139,17 @@ public class DinoNestBlockEntity extends BlockEntity {
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, DinoNestBlockEntity nest) {
-        if (nest.warmth <= 0 || level.getGameTime() % PERIOD != 0) return;
+        if (level.getGameTime() % PERIOD != 0) return;
+        if (nest.eggs.isEmpty()) nest.heated = false;
+        else if (NewDinos.bakes(nest.species()) && (nest.heated || level.getGameTime() % (PERIOD * 5) == 0)) nest.heated = DinoNesting.heated(level, pos);
+        if (nest.heated) {
+            nest.warmth = Math.max(nest.warmth, RENEW + PERIOD);
+            ((ServerLevel) level).sendParticles(ParticleTypes.WHITE_SMOKE, pos.getX() + 0.5D, pos.getY() + 0.4D, pos.getZ() + 0.5D, 1, 0.5D, 0.05D, 0.5D, 0.005D);
+        }
+        if (nest.warmth <= 0) return;
         nest.warmth = Math.max(0, nest.warmth - PERIOD);
         for (int i = nest.eggs.size() - 1; i >= 0; i--) {
-            int now = nest.grown.get(i) + PERIOD;
+            int now = nest.grown.get(i) + (nest.heated ? PERIOD * 2 : PERIOD);
             nest.grown.set(i, now);
             if (now < total(nest.eggs.get(i))) continue;
             nest.grown.remove(i);
