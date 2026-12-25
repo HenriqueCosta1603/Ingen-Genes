@@ -163,7 +163,7 @@ public class DinoGroomGoal extends Goal {
             m.over = true;
             return;
         }
-        boolean ready = settle(first ? m.atA : m.atB, first ? m.ahead : m.ahead.reverse());
+        boolean ready = settle(dino, first ? m.atA : m.atB, first ? m.ahead : m.ahead.reverse(), ticks, DinoAnimations.ACT_GROOM);
         if (m.begin == 0L) {
             if (first) m.readyA = ready; else m.readyB = ready;
             if (m.readyA && m.readyB) m.begin = now() + 4L;
@@ -197,11 +197,11 @@ public class DinoGroomGoal extends Goal {
         if (d.level() instanceof ServerLevel level) level.sendParticles(ParticleTypes.HEART, d.getX(), d.getY() + d.getBbHeight() + 0.2D, d.getZ(), 2, 0.4D, 0.2D, 0.4D, 0.0D);
     }
 
-    /** Walks to its place and turns that way; true once it stands there. */
-    private boolean settle(Vec3 at, Vec3 ahead) {
+    /** Walks to its place and turns that way; true once it stands there. While it holds the given pose it is only pushed back into place. */
+    static boolean settle(BaseDinoEntity dino, Vec3 at, Vec3 ahead, int ticks, int pose) {
         Vec3 off = at.subtract(dino.position()).multiply(1.0D, 0.0D, 1.0D);
         double far = off.length();
-        if (far > 1.5D && dino.dinoAction() != DinoAnimations.ACT_GROOM) {
+        if (far > 1.5D && dino.dinoAction() != pose) {
             if (ticks % 12 == 1 || dino.getNavigation().isDone()) {
                 if (!dino.getNavigation().moveTo(at.x, at.y, at.z, 0, DinoSpecies.STROLL_MULT * 1.3D)) dino.getMoveControl().setWantedPosition(at.x, at.y, at.z, DinoSpecies.STROLL_MULT * 1.3D);
             }

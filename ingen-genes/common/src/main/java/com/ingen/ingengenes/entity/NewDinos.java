@@ -604,6 +604,16 @@ public final class NewDinos {
                 .grooms(3.22, 0.64)
                 .noses(4.4)
                 .render(0.6F, 1.1F);
+        dino("tarbosaurus", Clade.THEROPOD)
+                .size(9.9, 2.9, 2.0, 0.95, 0.65)
+                .body(4200, 8.2, 24)
+                .egg(EggSize.LARGE, 14000, 0x5A4632, 0xE2CFA4)
+                .life(Diet.CARNIVORE, Social.PAIR, Hunt.AMBUSH, Activity.DIURNAL, 45, 30, Defense.FIGHT)
+                .strike(7, 22)
+                .famousFor(SourceType.TOOTH)
+                .tugs(3.65)
+                .noses(7.4)
+                .render(0.9F, 1.8F);
         // </new dinos>
     }
 
@@ -801,6 +811,12 @@ public final class NewDinos {
     public static double noses(String id) {
         NewDino d = ALL.get(id);
         return d == null ? 0.0D : d.noses;
+    }
+
+    /** From its middle to its jaws when it hauls at a body with another one (DinoTugGoal), in metres, grown up; 0 = does not. Needs the clips tug and toss. */
+    public static double tugReach(String id) {
+        NewDino d = ALL.get(id);
+        return d == null ? 0.0D : d.tugReach;
     }
 
     /** From middle to middle, along the body and sideways, when two of them clean each other's necks (DinoGroomGoal); 0 = does not. Needs the clip groom. */
@@ -1058,7 +1074,7 @@ public final class NewDinos {
         public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, shearer, boomer, answerer, singer, hunkerer, ferner, stasher, clamper, basker, loomer, angler, puller, dredger, ringer, thief, treader, flaunter, hider, driver, percher, hoister, hooker, flanker, stampeder, plucker, jinker, trailer, climber, relayer, escort, feigner, devourer, pruner, locker, outwitter, nester, rooter, stirrer, blusher, cradler, scarred, grinder, dueller, rattler, flusher, ripper, delver, smasher, scooper, pairer, duster, tracker;
         public double smallest = 1.0D, largest = 1.0D, pullAhead, pullHigh;
         public double hookSpot, hookReach;
-        public double pruneAhead, pruneHigh, cropAhead, cropHigh, grindAhead, ripReach, delveAhead, scoopAhead, pairAhead, noses, termiteReach, groomAhead, groomAside;
+        public double pruneAhead, pruneHigh, cropAhead, cropHigh, grindAhead, ripReach, delveAhead, scoopAhead, pairAhead, noses, termiteReach, groomAhead, groomAside, tugReach;
         @Nullable
         public SourceType signature;
 
@@ -1220,6 +1236,12 @@ public final class NewDinos {
         NewDino grooms(double ahead, double aside) {
             this.groomAhead = ahead;
             this.groomAside = aside;
+            return this;
+        }
+
+        /** Tug-of-war over a body, or over a bone with a player: how far ahead of its middle the jaws hold on, in metres, grown up. */
+        NewDino tugs(double ahead) {
+            this.tugReach = ahead;
             return this;
         }
 
