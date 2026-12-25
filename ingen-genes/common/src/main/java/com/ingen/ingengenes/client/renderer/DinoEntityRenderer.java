@@ -55,6 +55,7 @@ public class DinoEntityRenderer<T extends LivingEntity & DinoAnimations.Animated
             this.hatchlingScale = spec.hatchlingScale();
         }
         if (com.ingen.ingengenes.entity.NewDinos.blushes(species)) addRenderLayer(new BlushLayer<>(this));
+        if (com.ingen.ingengenes.entity.NewDinos.scars(species)) addRenderLayer(new ScarLayer<>(this));
         this.shadowRadius = baseShadow;
         // 2.0.12: real height; horizontal stretch towards the real length (see DinoRenderDefs.stretch)
         float scale = DinoRenderDefs.renderScale(species);
@@ -101,6 +102,10 @@ public class DinoEntityRenderer<T extends LivingEntity & DinoAnimations.Animated
             // 2.0.58: the body stays: lay it on the ground, not half way into it
             float fall = Math.min(1.0F, Mth.sqrt((animatable.deathTime + partialTick - 1.0F) / 20.0F * 1.6F));
             poseStack.translate(0.0F, fall * com.ingen.ingengenes.entity.anim.DinoGait.halfWidth(species), 0.0F);
+        }
+        if (animatable.getVehicle() instanceof BaseDinoEntity parent && com.ingen.ingengenes.entity.NewDinos.cradles(parent.speciesId()) && animatable.getType() == parent.getType()) {
+            // a rider's body is turned towards its mount before it is drawn; a hatchling in the jaws lies across them (BaseDinoEntity.positionRider)
+            rotationYaw = Mth.rotLerp(partialTick, parent.yBodyRotO, parent.yBodyRot) + 90.0F;
         }
         super.applyRotations(animatable, poseStack, ageInTicks, rotationYaw, partialTick, nativeScale);
         if (animatable instanceof BaseDinoEntity dino && dino.winged()) {

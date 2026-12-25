@@ -116,9 +116,15 @@ public final class DinoAnimations {
     public static final int ACT_STIR = 38;
     /** 39: chin on the chest, so that the frill stands upright towards the other one, full of blood (DinoBlushGoal). */
     public static final int ACT_BLUSH = 39;
+    /** 40: head down to its hatchling, feels it, takes it in the jaws and lifts it; 41: walks with it; 42: lays it down (DinoCradleGoal). */
+    public static final int ACT_NUZZLE = 40;
+    public static final int ACT_CARRY = 41;
+    public static final int ACT_LAY = 42;
+    /** 43: rubs its cheek along that of its mate (DinoCourtshipGoal). */
+    public static final int ACT_CARESS = 43;
     /** Ground speed of the feign clip in m/s. */
     private static final float FEIGN_PACE = 2.19F;
-    private static final String[] ACT_NAMES = {"idle", "rest", "sniff", "eat", "drink", "rub", "stalk", "display", "alert", "pin", "drag", "crane", "bask", "angle", "pull", "dredge", "bow", "hide", "lurk", "hoist", "haul", "lock", "lockb", "hook", "cling", "flank", "flankb", "scent", "muster", "brace", "pant", "reach", "feign", "cower", "crunch", "crop", "sing", "dig", "stir", "blush"};
+    private static final String[] ACT_NAMES = {"idle", "rest", "sniff", "eat", "drink", "rub", "stalk", "display", "alert", "pin", "drag", "crane", "bask", "angle", "pull", "dredge", "bow", "hide", "lurk", "hoist", "haul", "lock", "lockb", "hook", "cling", "flank", "flankb", "scent", "muster", "brace", "pant", "reach", "feign", "cower", "crunch", "crop", "sing", "dig", "stir", "blush", "nuzzle", "carry", "lay", "caress"};
 
     /** What the main controller needs from the entity, without caring which class it is. */
     public interface Animated extends GeoEntity {
@@ -261,7 +267,7 @@ public final class DinoAnimations {
         }
         float amount = state.getLimbSwingAmount();
         int action = entity.dinoAction();
-        if (action == ACT_HOIST || action == ACT_HAUL || action == ACT_LOCK || action == ACT_LOCKB || action == ACT_HOOK || action == ACT_CLING || action == ACT_FLANK || action == ACT_FLANKB) {
+        if (action == ACT_HOIST || action == ACT_HAUL || action == ACT_LOCK || action == ACT_LOCKB || action == ACT_HOOK || action == ACT_CLING || action == ACT_FLANK || action == ACT_FLANKB || action == ACT_NUZZLE || action == ACT_LAY) {
             return state.setAndContinue(anims.actions()[action]); // at once, even out of a run: two animals move by the same clock
         }
         float speed = entity.groundSpeed();
@@ -282,6 +288,10 @@ public final class DinoAnimations {
                     state.setControllerSpeed(pace(speed, walk));
                     return state.setAndContinue(anims.actions()[ACT_DRAG]);
                 }
+                if (action == ACT_CARRY) {
+                    state.setControllerSpeed(pace(speed, walk));
+                    return state.setAndContinue(anims.actions()[ACT_CARRY]);
+                }
                 boolean run = speed > DinoGait.change(entity.speciesId()) * size;
                 state.setControllerSpeed(pace(speed, run ? DinoGait.run(entity.speciesId()) * size : walk));
                 return state.setAndContinue(run ? anims.run() : anims.walk());
@@ -298,6 +308,7 @@ public final class DinoAnimations {
             return state.setAndContinue(run ? anims.run() : anims.walk());
         }
         if (action > ACT_NONE && action < ACT_NAMES.length) {
+            if (action == ACT_CARRY) state.setControllerSpeed(0.05F); // waits in the middle of a step
             return state.setAndContinue(anims.actions()[action]);
         }
         return state.setAndContinue(anims.idle());

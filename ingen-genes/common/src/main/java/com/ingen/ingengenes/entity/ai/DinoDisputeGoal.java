@@ -2,11 +2,13 @@ package com.ingen.ingengenes.entity.ai;
 
 import com.ingen.ingengenes.entity.BaseDinoEntity;
 import com.ingen.ingengenes.entity.DinoSpecies;
+import com.ingen.ingengenes.entity.NewDinos;
 import com.ingen.ingengenes.entity.anim.DinoAnimations;
 import com.ingen.ingengenes.genetics.DnaGenome;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.phys.Vec3;
@@ -22,6 +24,9 @@ import java.util.EnumSet;
  */
 public class DinoDisputeGoal extends Goal {
     private static final int DISPLAY = 70;
+
+    /** From middle to middle when both have the snout of the other one between their teeth (NewDinos.scars, measured on the Daspletosaurus). */
+    private static final double GRIP = 6.6D;
 
     private final BaseDinoEntity dino;
     private int ticks;
@@ -94,12 +99,14 @@ public class DinoDisputeGoal extends Goal {
         BaseDinoEntity rival = dino.socialPartner();
         if (rival == null) return;
         dino.getLookControl().setLookAt(rival, 30.0F, 30.0F);
-        double face = dino.getBbWidth() + 1.5D;
+        boolean bites = NewDinos.scars(dino.speciesId());
+        double face = bites ? GRIP + 0.2D : dino.getBbWidth() + 1.5D;
         if (dino.distanceToSqr(rival) > face * face) {
             if (ticks % 10 == 1) dino.getNavigation().moveTo(rival, DinoSpecies.STROLL_MULT * 1.2D);
             return;
         }
         dino.getNavigation().stop();
+        if (bites) stand(rival);
         if (!leader) {
             dino.setDinoAction(DinoAnimations.ACT_DISPLAY);
             return;
@@ -119,14 +126,33 @@ public class DinoDisputeGoal extends Goal {
             if (ticks >= DISPLAY) clashes = 1;
             return;
         }
-        if (ticks % 25 == 0) {
+        if (ticks % (bites ? 40 : 25) == 0) {
             clash(rival);
             clashes++;
             if (clashes > 3 + dino.getRandom().nextInt(2)) decide(rival);
         }
     }
 
+    /** Face to face at the length of two heads. */
+    private void stand(BaseDinoEntity rival) {
+        Vec3 to = rival.position().subtract(dino.position()).multiply(1.0D, 0.0D, 1.0D);
+        dino.setYRot(Mth.approachDegrees(dino.getYRot(), (float) (Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90.0F, 9.0F));
+        dino.yBodyRot = dino.yHeadRot = dino.getYRot();
+        dino.setXRot(0.0F);
+        if (to.length() < GRIP - 0.2D) dino.setDeltaMovement(to.normalize().scale(-0.07D).add(0.0D, dino.getDeltaMovement().y, 0.0D));
+    }
+
     private void clash(BaseDinoEntity rival) {
+        if (NewDinos.scars(dino.speciesId())) { // they seize each other by the face and wrench (Brown, Currie and Therrien 2021)
+            dino.triggerAnim(DinoAnimations.ACTION, DinoAnimations.HEADBUTT);
+            rival.triggerAnim(DinoAnimations.ACTION, DinoAnimations.HEADBUTT);
+            dino.playSound(SoundEvents.EVOKER_FANGS_ATTACK, 0.8F, 0.6F + dino.getRandom().nextFloat() * 0.2F);
+            if (dino.level() instanceof ServerLevel server) {
+                Vec3 mid = dino.position().add(rival.position()).scale(0.5D);
+                server.sendParticles(ParticleTypes.CRIT, mid.x, mid.y + dino.getBbHeight() * 0.65D, mid.z, 6, 0.2D, 0.2D, 0.2D, 0.1D);
+            }
+            return;
+        }
         // 2.0.62: Ankylosaurus rivals hit each other's flanks with the club (Arbour et al. 2022, on Zuul)
         boolean butt = dino.temperament().headButter(dino.speciesId()) && !"ankylosaurus".equals(dino.speciesId());
         String anim = butt ? DinoAnimations.HEADBUTT : DinoAnimations.ATTACK;
@@ -146,11 +172,19 @@ public class DinoDisputeGoal extends Goal {
     private void decide(BaseDinoEntity rival) {
         float mine = dino.getHealth() + dino.gene(DnaGenome.GENE_AGGRESSION) * 0.2F + dino.getRandom().nextFloat() * 20.0F;
         float theirs = rival.getHealth() + rival.gene(DnaGenome.GENE_AGGRESSION) * 0.2F + rival.getRandom().nextFloat() * 20.0F;
+        if (NewDinos.scars(dino.speciesId())) { // old fighters know the grip
+            mine += dino.scars() * 5.0F;
+            theirs += rival.scars() * 5.0F;
+        }
         BaseDinoEntity loser = mine >= theirs ? rival : dino;
         BaseDinoEntity winner = loser == dino ? rival : dino;
         winner.triggerAnim(DinoAnimations.ACTION, DinoAnimations.CALL);
         winner.callSound();
         loser.retreatFrom(winner.position());
+        if (NewDinos.scars(dino.speciesId())) {
+            loser.setScars(loser.scars() + 1);
+            if (dino.getRandom().nextFloat() < 0.35F) winner.setScars(winner.scars() + 1); // it seldom ends without a mark for the winner too
+        }
         winner.contestResult(true);
         loser.contestResult(false);
         if (territorial(loser)) loser.expel(winner.position(), 200); // the winner keeps the area

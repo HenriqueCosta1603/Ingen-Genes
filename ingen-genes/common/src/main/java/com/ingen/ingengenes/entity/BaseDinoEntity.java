@@ -251,6 +251,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         builder.define(DATA_ACTION, 0);
         builder.define(DATA_MEAT, 1.0F);
         builder.define(DATA_FLIGHT, 0);
+        builder.define(DATA_SCARS, 0);
     }
 
     /**
@@ -309,6 +310,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (NewDinos.feigns(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoFeignGoal(this)); // before fleeing: one stays to lead the hunter away
         if (NewDinos.devours(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoDevourGoal(this)); // before the hunt and before minding its own business
         if (NewDinos.blushes(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoBlushGoal(this)); // before the fight: only when the trick fails
+        if (NewDinos.cradles(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoCradleGoal(this)); // before the hunt: the hatchling first
         safeGoals.add(new DinoFleeGoal(this));
         if (NewDinos.locks(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoLockGoal(this)); // before the plain blow of DinoHuntGoal
         if (NewDinos.charges(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoChargeGoal(this));
@@ -388,6 +390,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     ) {
         DinoVariant variant = DinoVariant.fromBiome(level.getBiome(this.blockPosition()));
         initGenetics(variant, level.getRandom().nextBoolean(), level.getRandom().nextLong());
+        if (NewDinos.scars(speciesId()) && growth() >= 1.0F && level.getRandom().nextFloat() < 0.6F) setScars(1 + level.getRandom().nextInt(MOST_SCARS)); // six of ten grown tyrannosaurs
         hunger = 10.0F + level.getRandom().nextFloat() * 35.0F; // 2.0.57: not everybody gets hungry at the same time
         return super.finalizeSpawn(level, difficulty, spawnType, spawnData);
     }
@@ -597,6 +600,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         super.aiStep();
         if (NewDinos.hoists(speciesId())) hoist().tick();
         if (NewDinos.hooks(speciesId()) && !this.level().isClientSide) hook().tick();
+        if (NewDinos.cradles(speciesId())) tickCradle();
         if (nesting != null && !this.level().isClientSide && this.isAlive()) nesting.tick();
         if (!this.level().isClientSide) clatter();
         else if (NewDinos.cranes(speciesId())) tickCraneAim();
@@ -1031,12 +1035,19 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     @Override
     @Nullable
     public LivingEntity getControllingPassenger() {
-        return NewDinos.hoists(speciesId()) ? null : super.getControllingPassenger();
+        return NewDinos.hoists(speciesId()) || NewDinos.cradles(speciesId()) ? null : super.getControllingPassenger();
     }
 
     /** What it holds in its jaws hangs there crosswise. */
     @Override
     protected void positionRider(net.minecraft.world.entity.Entity rider, net.minecraft.world.entity.Entity.MoveFunction move) {
+        if (NewDinos.cradles(speciesId()) && rider instanceof BaseDinoEntity young && young.getType() == this.getType()) {
+            net.minecraft.world.phys.Vec3 at = com.ingen.ingengenes.entity.ai.DinoCradleGoal.jaws(this, cradleAge);
+            move.accept(rider, at.x, Math.max(this.getY(), at.y - rider.getBbHeight() * 0.6D), at.z);
+            young.setYRot(this.yBodyRot + 90.0F);
+            young.yBodyRot = young.yHeadRot = young.getYRot();
+            return;
+        }
         if (!NewDinos.hoists(speciesId()) || !com.ingen.ingengenes.entity.ai.DinoHoist.posed(this)) {
             super.positionRider(rider, move);
             return;
@@ -1504,7 +1515,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
             this.yBodyRot = Mth.approachDegrees(this.yBodyRot, this.getYRot(), 5.0F);
             return distance;
         }
-        if (this.level().isClientSide && (dinoAction() == DinoAnimations.ACT_DISPLAY || dinoAction() == DinoAnimations.ACT_BASK || dinoAction() == DinoAnimations.ACT_ANGLE || dinoAction() == DinoAnimations.ACT_PULL || dinoAction() == DinoAnimations.ACT_DREDGE || dinoAction() == DinoAnimations.ACT_BOW || dinoAction() == DinoAnimations.ACT_COWER || dinoAction() == DinoAnimations.ACT_SING || dinoAction() == DinoAnimations.ACT_DIG || dinoAction() == DinoAnimations.ACT_STIR || dinoAction() == DinoAnimations.ACT_BLUSH || NewDinos.sweeps(speciesId()) || NewDinos.nests(speciesId()) || pruning() || flanking() || bitesOn()) && !isDinoSleeping()) {
+        if (this.level().isClientSide && (dinoAction() == DinoAnimations.ACT_DISPLAY || dinoAction() == DinoAnimations.ACT_BASK || dinoAction() == DinoAnimations.ACT_ANGLE || dinoAction() == DinoAnimations.ACT_PULL || dinoAction() == DinoAnimations.ACT_DREDGE || dinoAction() == DinoAnimations.ACT_BOW || dinoAction() == DinoAnimations.ACT_COWER || dinoAction() == DinoAnimations.ACT_SING || dinoAction() == DinoAnimations.ACT_DIG || dinoAction() == DinoAnimations.ACT_STIR || dinoAction() == DinoAnimations.ACT_BLUSH || dinoAction() == DinoAnimations.ACT_CARESS || com.ingen.ingengenes.entity.ai.DinoCradleGoal.posed(this) || NewDinos.sweeps(speciesId()) || NewDinos.nests(speciesId()) || pruning() || flanking() || bitesOn()) && !isDinoSleeping()) {
             this.yBodyRot = Mth.approachDegrees(this.yBodyRot, this.getYRot(), 15.0F);
             return distance;
         }
@@ -1525,6 +1536,32 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         craneAimO = craneAim;
         craneAim = Mth.approach(craneAim, dinoAction() == DinoAnimations.ACT_CRANE && !isDinoSleeping() ? 1.0F : 0.0F, 0.08F);
     }
+
+    // ------------------------------------------------------------------ the hatchling in the jaws (NewDinos.cradles) and bites in the face (NewDinos.scars)
+    private static final EntityDataAccessor<Integer> DATA_SCARS = SynchedEntityData.defineId(BaseDinoEntity.class, EntityDataSerializers.INT);
+    public static final int MOST_SCARS = 3;
+    /** Ticks since the pose it is in began, on both sides. */
+    private int cradleAge;
+    private int cradlePose;
+    @Nullable
+    private BaseDinoEntity cradling;
+
+    private void tickCradle() {
+        cradleAge = cradlePose == dinoAction() ? cradleAge + 1 : 0;
+        cradlePose = dinoAction();
+        if (!this.level().isClientSide && this.isVehicle() && cradling == null) this.ejectPassengers(); // the world was closed in the middle of it
+    }
+
+    /** The hatchling it is fetching or carrying. */
+    @Nullable
+    public BaseDinoEntity cradling() { return cradling; }
+
+    public void setCradling(@Nullable BaseDinoEntity young) { cradling = young; }
+
+    /** 0 to 3: how often a rival has left its teeth in this face. */
+    public int scars() { return this.entityData.get(DATA_SCARS); }
+
+    public void setScars(int n) { this.entityData.set(DATA_SCARS, Mth.clamp(n, 0, MOST_SCARS)); }
 
     // ------------------------------------------------------------------ blood in the frill (NewDinos.blushes)
     private float blush;
@@ -1682,6 +1719,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         tag.putFloat("InGenThirst", thirst);
         tag.putFloat("InGenBoredom", boredom);
         tag.putFloat("InGenRank", rank);
+        if (scars() > 0) tag.putInt("InGenScars", scars());
         if (warmth > 0) tag.putInt("InGenWarmth", warmth);
         if (home != null) tag.putLong("InGenHome", home.asLong());
         if (wits != null) wits.save(tag);
@@ -1713,6 +1751,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (tag.contains("InGenMutation")) this.entityData.set(DATA_MUTATION, tag.getString("InGenMutation"));
         if (tag.contains("InGenLineage")) this.entityData.set(DATA_LINEAGE, tag.getString("InGenLineage"));
         this.generation = tag.getInt("InGenGeneration");
+        setScars(tag.getInt("InGenScars"));
         this.fooledTimes = tag.getInt("InGenFooled");
         this.fooledUntil = tag.getLong("InGenFooledUntil");
         if (tag.contains("InGenHunger")) hunger = tag.getFloat("InGenHunger");

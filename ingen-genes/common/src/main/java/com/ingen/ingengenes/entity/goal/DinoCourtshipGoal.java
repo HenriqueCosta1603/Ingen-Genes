@@ -24,6 +24,8 @@ import java.util.List;
 public class DinoCourtshipGoal extends Goal {
     private static final TargetingConditions PARTNER = TargetingConditions.forNonCombat().range(16.0D).ignoreLineOfSight();
     private static final int DISPLAY_TICKS = 100;
+    /** From middle to middle when the cheeks of a pair lie side by side (measured on the Daspletosaurus). */
+    private static final double CHEEK = 6.3D;
 
     private final BaseDinoEntity dino;
     @Nullable
@@ -49,7 +51,7 @@ public class DinoCourtshipGoal extends Goal {
 
     @Override
     public void stop() {
-        if (dino.dinoAction() == DinoAnimations.ACT_BLUSH) dino.setDinoAction(DinoAnimations.ACT_NONE);
+        if (dino.dinoAction() == DinoAnimations.ACT_BLUSH || dino.dinoAction() == DinoAnimations.ACT_CARESS) dino.setDinoAction(DinoAnimations.ACT_NONE);
         partner = null;
         display = 0;
     }
@@ -61,6 +63,7 @@ public class DinoCourtshipGoal extends Goal {
 
     private double meetDistance() {
         double w = dino.getBbWidth() * (NewDinos.blushes(dino.speciesId()) ? 2.4D : 1.0D); // a long frill needs room to bow, and to be seen
+        if (NewDinos.cradles(dino.speciesId())) return CHEEK * CHEEK * 1.05D;
         return (w + 2.0D) * (w + 2.0D);
     }
 
@@ -80,10 +83,17 @@ public class DinoCourtshipGoal extends Goal {
             dino.yBodyRot = dino.yHeadRot = dino.getYRot();
             dino.setDinoAction(DinoAnimations.ACT_BLUSH);
         }
+        if (NewDinos.cradles(dino.speciesId())) { // Daspletosaurus: both rub their scaly cheeks together (Carr et al. 2017)
+            dino.setYRot(Mth.approachDegrees(dino.getYRot(), (float) (Mth.atan2(partner.getZ() - dino.getZ(), partner.getX() - dino.getX()) * Mth.RAD_TO_DEG) - 90.0F, 9.0F));
+            dino.yBodyRot = dino.yHeadRot = dino.getYRot();
+            Vec3 apart = dino.position().subtract(partner.position()).multiply(1.0D, 0.0D, 1.0D);
+            if (apart.length() < CHEEK - 0.25D) dino.setDeltaMovement(apart.normalize().scale(0.06D).add(0.0D, dino.getDeltaMovement().y, 0.0D));
+            dino.setDinoAction(DinoAnimations.ACT_CARESS);
+        }
         if (dino.level() instanceof ServerLevel server) {
             if (dino.isMale() && display % 30 == 1) {
                 // 2.0.62: plant-eaters call; their attack would be a tail swing at the partner
-                dino.triggerAnim(DinoAnimations.ACTION, !dino.temperament().hunts() ? DinoAnimations.CALL : DinoAnimations.ATTACK);
+                if (!NewDinos.cradles(dino.speciesId())) dino.triggerAnim(DinoAnimations.ACTION, !dino.temperament().hunts() ? DinoAnimations.CALL : DinoAnimations.ATTACK);
                 server.sendParticles(ParticleTypes.NOTE, dino.getX(), dino.getY() + dino.getBbHeight() + 0.3D, dino.getZ(),
                         1, 0.2D, 0.1D, 0.2D, 1.0D);
             }

@@ -38,6 +38,7 @@ public final class DinoSenses {
      */
     public static boolean isPrey(BaseDinoEntity hunter, LivingEntity e) {
         if (e == hunter || !e.isAlive() || e instanceof Player || e instanceof GeneAnimalEntity) return false;
+        if (e.getVehicle() instanceof BaseDinoEntity parent && parent.getType() == e.getType()) return false; // in the jaws of its parent (DinoCradleGoal)
         if (e.hasCustomName() || (e instanceof net.minecraft.world.entity.Mob m && m.isLeashed())) return false;
         if (e instanceof TamableAnimal t && t.isTame()) return false;
         if (e instanceof AbstractHorse h && h.isTamed()) return false;
