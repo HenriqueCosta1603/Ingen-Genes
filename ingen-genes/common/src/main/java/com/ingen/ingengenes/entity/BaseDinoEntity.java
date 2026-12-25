@@ -336,6 +336,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (NewDinos.climbs(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoRefugeGoal(this)); // before sleep: a storm wakes them
         safeGoals.add(new DinoSleepGoal(this));
         safeGoals.add(new DinoCourtshipGoal(this));
+        if (NewDinos.pairs(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoPairGoal(this));
         if (NewDinos.trails(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoTrailGoal(this)); // before the young follow their mother: they walk in the file
         if (NewDinos.nests(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoNestGoal(this)); // before the young follow their mother about
         safeGoals.add(new DinoParentGoal(this));
@@ -881,6 +882,11 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     public int expelledTicks() { return expelledTicks; }
     private int corneredUntil;
     public boolean cornered() { return corneredUntil > this.tickCount; }
+    /** A plant-eater that would run turns on this one for so many ticks instead (DinoBond). */
+    public void standsUpTo(BaseDinoEntity foe, int ticks) {
+        corneredUntil = this.tickCount + ticks;
+        setTarget(foe);
+    }
     @Nullable
     public net.minecraft.world.phys.Vec3 expelledFrom() { return expelledFrom; }
 
@@ -944,7 +950,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
             this.playSound(SoundEvents.NOTE_BLOCK_DIDGERIDOO.value(), 2.5F, com.ingen.ingengenes.entity.ai.DinoAnswerGoal.pitch(this));
             return;
         }
-        if ("parasaurolophus".equals(speciesId())) {
+        if ("parasaurolophus".equals(speciesId()) || NewDinos.pairs(speciesId())) {
             sound = SoundEvents.NOTE_BLOCK_DIDGERIDOO.value();
         } else if (temp.hunts() && getBbHeight() >= 2.0F) {
             sound = SoundEvents.RAVAGER_ROAR;
@@ -1251,6 +1257,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (expelledTicks > 0) expelledTicks--;
         if (this.tickCount % 20 != 0) return;
         if (wells != null && this.level() instanceof ServerLevel server) wells.tick(server);
+        if (bond != null) bond.tick();
         if (warmth > 0) warm(isInWaterOrRain() ? -120 : -20);
         float rate = isDinoSleeping() ? 0.5F : 1.0F;
         // 2.0.57: 60 = hungry, after DinoSpecies#hungryHours (1 game hour = 50 s); small bodies, so hatchlings, sooner
@@ -1514,6 +1521,8 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
             }
             if (NewDinos.outwits(speciesId())) wits().struck(source);
             alertGroup(source.getEntity());
+            com.ingen.ingengenes.entity.ai.DinoBond.struck(this, source.getEntity());
+            if (bond != null) bond.bitten(source.getEntity());
             if (ward() != null) com.ingen.ingengenes.entity.ai.DinoEscortGoal.calledBy(this, source.getEntity());
         }
         return hurt;
@@ -1551,7 +1560,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
             this.yBodyRot = Mth.approachDegrees(this.yBodyRot, this.getYRot(), 5.0F);
             return distance;
         }
-        if (this.level().isClientSide && (dinoAction() == DinoAnimations.ACT_DISPLAY || dinoAction() == DinoAnimations.ACT_BASK || dinoAction() == DinoAnimations.ACT_ANGLE || dinoAction() == DinoAnimations.ACT_PULL || dinoAction() == DinoAnimations.ACT_DREDGE || dinoAction() == DinoAnimations.ACT_BOW || dinoAction() == DinoAnimations.ACT_COWER || dinoAction() == DinoAnimations.ACT_SING || dinoAction() == DinoAnimations.ACT_DIG || dinoAction() == DinoAnimations.ACT_STIR || dinoAction() == DinoAnimations.ACT_BLUSH || dinoAction() == DinoAnimations.ACT_CARESS || dinoAction() == DinoAnimations.ACT_GULP || dinoAction() == DinoAnimations.ACT_FLUSH || dinoAction() == DinoAnimations.ACT_RIP || dinoAction() == DinoAnimations.ACT_DELVE || dinoAction() == DinoAnimations.ACT_WATCH || com.ingen.ingengenes.entity.ai.DinoCradleGoal.posed(this) || NewDinos.sweeps(speciesId()) || NewDinos.nests(speciesId()) || pruning() || flanking() || bitesOn()) && !isDinoSleeping()) {
+        if (this.level().isClientSide && (dinoAction() == DinoAnimations.ACT_DISPLAY || dinoAction() == DinoAnimations.ACT_BASK || dinoAction() == DinoAnimations.ACT_ANGLE || dinoAction() == DinoAnimations.ACT_PULL || dinoAction() == DinoAnimations.ACT_DREDGE || dinoAction() == DinoAnimations.ACT_BOW || dinoAction() == DinoAnimations.ACT_COWER || dinoAction() == DinoAnimations.ACT_SING || dinoAction() == DinoAnimations.ACT_DIG || dinoAction() == DinoAnimations.ACT_STIR || dinoAction() == DinoAnimations.ACT_BLUSH || dinoAction() == DinoAnimations.ACT_CARESS || dinoAction() == DinoAnimations.ACT_GULP || dinoAction() == DinoAnimations.ACT_FLUSH || dinoAction() == DinoAnimations.ACT_RIP || dinoAction() == DinoAnimations.ACT_DELVE || dinoAction() == DinoAnimations.ACT_WATCH || dinoAction() == DinoAnimations.ACT_DANCE || dinoAction() == DinoAnimations.ACT_MOURN || com.ingen.ingengenes.entity.ai.DinoCradleGoal.posed(this) || NewDinos.sweeps(speciesId()) || NewDinos.nests(speciesId()) || pruning() || flanking() || bitesOn()) && !isDinoSleeping()) {
             this.yBodyRot = Mth.approachDegrees(this.yBodyRot, this.getYRot(), 15.0F);
             return distance;
         }
@@ -1664,6 +1673,15 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     public com.ingen.ingengenes.entity.ai.DinoWells wells() {
         if (wells == null) wells = new com.ingen.ingengenes.entity.ai.DinoWells();
         return wells;
+    }
+
+    // ------------------------------------------------------------------ the mate for life (NewDinos.pairs)
+    @Nullable
+    private com.ingen.ingengenes.entity.ai.DinoBond bond;
+
+    public com.ingen.ingengenes.entity.ai.DinoBond bond() {
+        if (bond == null) bond = new com.ingen.ingengenes.entity.ai.DinoBond(this);
+        return bond;
     }
 
     // ------------------------------------------------------------------ the way to the water (NewDinos.trails)
@@ -1799,6 +1817,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (nesting != null) nesting.save(tag);
         if (trail != null) trail.save(tag);
         if (wells != null) wells.save(tag);
+        if (bond != null) bond.save(tag);
         if (meat > 0.0F) {
             tag.putFloat("InGenMeat", meat);
             tag.putInt("InGenCarcass", carcassTicks);
@@ -1836,6 +1855,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (NewDinos.nests(speciesId())) nesting().load(tag);
         if (NewDinos.trails(speciesId())) trail().load(tag);
         if (NewDinos.delves(speciesId())) wells().load(tag, this.registryAccess());
+        if (NewDinos.pairs(speciesId())) bond().load(tag);
         meat = tag.getFloat("InGenMeat");
         carcassTicks = tag.getInt("InGenCarcass");
         opened = tag.getInt("InGenOpened");
@@ -1931,7 +1951,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     @Override
     public boolean canMate(Animal other) {
         return other != this && other instanceof BaseDinoEntity dino && dino.getType() == this.getType()
-                && dino.isMale() != this.isMale() && this.isInLove() && dino.isInLove()
+                && (bond == null || !bond.refuses(dino)) && dino.isMale() != this.isMale() && this.isInLove() && dino.isInLove()
                 && this.growth() >= 1.0F && dino.growth() >= 1.0F && !this.isDinoSleeping() && !dino.isDinoSleeping();
     }
 
@@ -1971,6 +1991,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
             cause.awardStat(net.minecraft.stats.Stats.ANIMALS_BRED);
             net.minecraft.advancements.CriteriaTriggers.BRED_ANIMALS.trigger(cause, this, other, null);
         }
+        com.ingen.ingengenes.entity.ai.DinoBond.join(this, other);
         this.setAge(BREED_COOLDOWN);
         other.setAge(BREED_COOLDOWN);
         this.resetLove();

@@ -3,6 +3,7 @@ package com.ingen.ingengenes.entity.goal;
 import com.ingen.ingengenes.entity.BaseDinoEntity;
 import com.ingen.ingengenes.entity.DinoSpecies;
 import com.ingen.ingengenes.entity.NewDinos;
+import com.ingen.ingengenes.entity.ai.DinoPairGoal;
 import com.ingen.ingengenes.entity.anim.DinoAnimations;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -46,12 +47,12 @@ public class DinoCourtshipGoal extends Goal {
 
     @Override
     public boolean canContinueToUse() {
-        return partner != null && partner.isAlive() && partner.isInLove() && dino.isInLove() && display < DISPLAY_TICKS + 40;
+        return partner != null && partner.isAlive() && partner.isInLove() && dino.isInLove() && display < displayTicks() + 40;
     }
 
     @Override
     public void stop() {
-        if (dino.dinoAction() == DinoAnimations.ACT_BLUSH || dino.dinoAction() == DinoAnimations.ACT_CARESS) dino.setDinoAction(DinoAnimations.ACT_NONE);
+        if (dino.dinoAction() == DinoAnimations.ACT_BLUSH || dino.dinoAction() == DinoAnimations.ACT_CARESS || dino.dinoAction() == DinoAnimations.ACT_DANCE) dino.setDinoAction(DinoAnimations.ACT_NONE);
         partner = null;
         display = 0;
     }
@@ -61,7 +62,16 @@ public class DinoCourtshipGoal extends Goal {
         return true;
     }
 
+    /** A pair that dances dances one round to the end. */
+    private int displayTicks() {
+        return NewDinos.pairs(dino.speciesId()) ? DinoPairGoal.CLIP : DISPLAY_TICKS;
+    }
+
     private double meetDistance() {
+        if (partner != null && NewDinos.pairs(dino.speciesId())) {
+            double d = DinoPairGoal.between(dino, partner);
+            return d * d * 1.05D;
+        }
         double w = dino.getBbWidth() * (NewDinos.blushes(dino.speciesId()) ? 2.4D : 1.0D); // a long frill needs room to bow, and to be seen
         if (NewDinos.cradles(dino.speciesId())) return CHEEK * CHEEK * 1.05D;
         return (w + 2.0D) * (w + 2.0D);
@@ -90,15 +100,22 @@ public class DinoCourtshipGoal extends Goal {
             if (apart.length() < CHEEK - 0.25D) dino.setDeltaMovement(apart.normalize().scale(0.06D).add(0.0D, dino.getDeltaMovement().y, 0.0D));
             dino.setDinoAction(DinoAnimations.ACT_CARESS);
         }
+        if (NewDinos.pairs(dino.speciesId())) { // Olorotitan: the dance of DinoPairGoal
+            DinoPairGoal.turn(dino, partner.position(), 9.0F);
+            Vec3 apart = dino.position().subtract(partner.position()).multiply(1.0D, 0.0D, 1.0D);
+            if (apart.length() < DinoPairGoal.between(dino, partner) - 0.25D) dino.setDeltaMovement(apart.normalize().scale(0.06D).add(0.0D, dino.getDeltaMovement().y, 0.0D));
+            dino.setDinoAction(DinoAnimations.ACT_DANCE);
+            DinoPairGoal.beat(dino, partner, (display - 1) % DinoPairGoal.CLIP, dino.isMale());
+        }
         if (dino.level() instanceof ServerLevel server) {
-            if (dino.isMale() && display % 30 == 1) {
+            if (dino.isMale() && !NewDinos.pairs(dino.speciesId()) && display % 30 == 1) {
                 // 2.0.62: plant-eaters call; their attack would be a tail swing at the partner
                 if (!NewDinos.cradles(dino.speciesId())) dino.triggerAnim(DinoAnimations.ACTION, !dino.temperament().hunts() ? DinoAnimations.CALL : DinoAnimations.ATTACK);
                 server.sendParticles(ParticleTypes.NOTE, dino.getX(), dino.getY() + dino.getBbHeight() + 0.3D, dino.getZ(),
                         1, 0.2D, 0.1D, 0.2D, 1.0D);
             }
             // only one of the pair lays the egg: the female finishes the courtship
-            if (display >= DISPLAY_TICKS && !dino.isMale()) {
+            if (display >= displayTicks() && !dino.isMale()) {
                 dino.spawnChildFromBreeding(server, partner);
                 partner = null; // this goal ticks twice between two looks at canContinueToUse: without this there were now and then two eggs
             }
