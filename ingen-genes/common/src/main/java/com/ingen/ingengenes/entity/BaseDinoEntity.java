@@ -298,6 +298,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         }
         if (NewDinos.booms(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoBoomGoal(this));
         if (NewDinos.looms(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoLoomGoal(this));
+        if (NewDinos.rattles(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoRattleGoal(this)); // before fleeing: only at the last moment
         if (NewDinos.hides(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoHideGoal(this)); // before fleeing: runs only when that fails
         if (NewDinos.flaunts(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoFlauntGoal(this));
         if (NewDinos.rings(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoRingGoal(this, NewDinos.get(speciesId()).strikeTick));
@@ -342,6 +343,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (NewDinos.prunes(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoPruneGoal(this));
         if (NewDinos.dredges(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoDredgeGoal(this));
         if (NewDinos.mows(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoMowGoal(this));
+        if (NewDinos.roots(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoRootGoal(this));
         if (NewDinos.plucks(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoPluckGoal(this));
         if (NewDinos.escorts(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoEscortGoal(this, false));
         safeGoals.add(new DinoEatGoal(this));
@@ -1499,7 +1501,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
             this.yBodyRot = Mth.approachDegrees(this.yBodyRot, this.getYRot(), 5.0F);
             return distance;
         }
-        if (this.level().isClientSide && (dinoAction() == DinoAnimations.ACT_DISPLAY || dinoAction() == DinoAnimations.ACT_BASK || dinoAction() == DinoAnimations.ACT_ANGLE || dinoAction() == DinoAnimations.ACT_PULL || dinoAction() == DinoAnimations.ACT_DREDGE || dinoAction() == DinoAnimations.ACT_BOW || dinoAction() == DinoAnimations.ACT_COWER || dinoAction() == DinoAnimations.ACT_SING || NewDinos.sweeps(speciesId()) || NewDinos.nests(speciesId()) || pruning() || flanking() || bitesOn()) && !isDinoSleeping()) {
+        if (this.level().isClientSide && (dinoAction() == DinoAnimations.ACT_DISPLAY || dinoAction() == DinoAnimations.ACT_BASK || dinoAction() == DinoAnimations.ACT_ANGLE || dinoAction() == DinoAnimations.ACT_PULL || dinoAction() == DinoAnimations.ACT_DREDGE || dinoAction() == DinoAnimations.ACT_BOW || dinoAction() == DinoAnimations.ACT_COWER || dinoAction() == DinoAnimations.ACT_SING || dinoAction() == DinoAnimations.ACT_DIG || NewDinos.sweeps(speciesId()) || NewDinos.nests(speciesId()) || pruning() || flanking() || bitesOn()) && !isDinoSleeping()) {
             this.yBodyRot = Mth.approachDegrees(this.yBodyRot, this.getYRot(), 15.0F);
             return distance;
         }
@@ -1554,11 +1556,11 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     /** Whoever bites or punches this animal from the front gets into the spines of its neck (or from the side into those of its shoulders); arrows and long arms from behind do not. */
     @Nullable
     private LivingEntity biterOnSpines(DamageSource source) {
-        if (this.level().isClientSide || !NewDinos.bristles(speciesId()) && !hunkered() && !flanking() || this.growth() < 0.5F || this.isInvulnerableTo(source)
+        if (this.level().isClientSide || !NewDinos.bristles(speciesId()) && !hunkered() && !flanking() && !rattling() || this.growth() < 0.5F || this.isInvulnerableTo(source)
                 || source.is(net.minecraft.world.damagesource.DamageTypes.THORNS)) return null;
         if (!(source.getDirectEntity() instanceof LivingEntity biter) || biter != source.getEntity() || biter.getType() == this.getType()) return null;
         if (flanking()) return !inFront(biter.position(), 50.0F) && inFront(biter.position(), 130.0F) ? biter : null; // over the flanks, not at head and tail
-        return hunkered() || inFront(biter.position(), 60.0F) ? biter : null;
+        return hunkered() || rattling() || inFront(biter.position(), 60.0F) ? biter : null;
     }
 
     private void prick(LivingEntity biter, float bite) {
@@ -1576,6 +1578,11 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
             pricks = 0;
             expel(from, 200);
         }
+    }
+
+    /** Every bristle on its back is up (DinoRattleGoal). */
+    public boolean rattling() {
+        return dinoAction() == DinoAnimations.ACT_DISPLAY && NewDinos.rattles(speciesId());
     }
 
     /** Flat on the ground, armour outside (DinoHunkerGoal, DinoGuardGoal). */

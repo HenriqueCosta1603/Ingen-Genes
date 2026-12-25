@@ -451,6 +451,17 @@ public final class NewDinos {
                 .famousFor(SourceType.TOOTH)
                 .sings()
                 .render(0.8F, 1.3F);
+        dino("heterodontosaurus", Clade.ORNITHISCHIAN)
+                .size(1.45, 0.6, 0.42, 0.88, 0.3)
+                .body(6, 9.5, 3)
+                .egg(EggSize.SMALL, 6500, 0x3A2C24, 0xE8DCC4)
+                .life(Diet.OMNIVORE, Social.PAIR, Hunt.NONE, Activity.DIURNAL, 60, 60, Defense.FLEE)
+                .strike(4, 14)
+                .famousFor(SourceType.TOOTH)
+                .varies(0.83, 1.20)
+                .roots()
+                .rattles()
+                .render(0.183F, 0.35F);
         // </new dinos>
     }
 
@@ -570,6 +581,18 @@ public final class NewDinos {
     public static boolean charges(String id) {
         NewDino d = ALL.get(id);
         return d != null && d.charger;
+    }
+
+    /** Digs for roots with its hands and pulls them out with its tusks, also in a garden without a fence (DinoRootGoal); needs the clips dig and pluck. */
+    public static boolean roots(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.rooter;
+    }
+
+    /** Runs, but whirls round with bristles up and tusks bare when it is all but caught (DinoRattleGoal, BaseDinoEntity#hurt). */
+    public static boolean rattles(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.rattler;
     }
 
     /** Bows its neck so that the spines point at the enemy, and pricks whoever bites from the front (DinoBristleGoal, BaseDinoEntity#hurt). */
@@ -778,7 +801,7 @@ public final class NewDinos {
         public Activity activity = Activity.DIURNAL;
         public Defense defense = Defense.STAND;
         public float scale = 1.0F, shadow = 1.0F;
-        public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, shearer, boomer, answerer, singer, hunkerer, ferner, stasher, clamper, basker, loomer, angler, puller, dredger, ringer, thief, treader, flaunter, hider, driver, percher, hoister, hooker, flanker, stampeder, plucker, jinker, trailer, climber, relayer, escort, feigner, devourer, pruner, locker, outwitter, nester;
+        public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, shearer, boomer, answerer, singer, hunkerer, ferner, stasher, clamper, basker, loomer, angler, puller, dredger, ringer, thief, treader, flaunter, hider, driver, percher, hoister, hooker, flanker, stampeder, plucker, jinker, trailer, climber, relayer, escort, feigner, devourer, pruner, locker, outwitter, nester, rooter, rattler;
         public double smallest = 1.0D, largest = 1.0D, pullAhead, pullHigh;
         public double hookSpot, hookReach;
         public double pruneAhead, pruneHigh, cropAhead, cropHigh;
@@ -879,6 +902,16 @@ public final class NewDinos {
 
         NewDino hoists() {
             this.hoister = true;
+            return this;
+        }
+
+        NewDino roots() {
+            this.rooter = true;
+            return this;
+        }
+
+        NewDino rattles() {
+            this.rattler = true;
             return this;
         }
 
