@@ -24,6 +24,7 @@ public class DinoGuardGoal extends Goal {
     private int ticks;
     /** Standing on its post; it only moves again when the group has clearly shifted. */
     private boolean posted;
+    private int cracks;
 
     public DinoGuardGoal(BaseDinoEntity dino) {
         this.dino = dino;
@@ -37,7 +38,7 @@ public class DinoGuardGoal extends Goal {
     private boolean dangerous(BaseDinoEntity o) {
         if (!o.isAlive() || o.isDinoSleeping() || o.expelledTicks() > 0) return false;
         double d = dino.distanceToSqr(o);
-        double near = 10.0D + dino.getBbWidth();
+        double near = (com.ingen.ingengenes.entity.NewDinos.smashes(dino.speciesId()) ? 16.0D : 10.0D) + dino.getBbWidth(); // the whip is heard from afar
         return ours(o.getTarget()) && d < 576.0D || o.hungry() && o.huntCooldown() <= 0 && d < near * near;
     }
 
@@ -62,6 +63,7 @@ public class DinoGuardGoal extends Goal {
     public void start() {
         ticks = 0;
         posted = false;
+        cracks = 0;
         dino.setDinoSleeping(false);
         if (!com.ingen.ingengenes.entity.NewDinos.bristles(dino.speciesId()) && !com.ingen.ingengenes.entity.NewDinos.hunkers(dino.speciesId()) && !com.ingen.ingengenes.entity.NewDinos.blushes(dino.speciesId())) dino.triggerAnim(DinoAnimations.ACTION, DinoAnimations.CALL);
         dino.callSound();
@@ -98,6 +100,9 @@ public class DinoGuardGoal extends Goal {
             return;
         }
         posted = true;
+        if (com.ingen.ingengenes.entity.NewDinos.smashes(dino.speciesId())) {
+            cracks = dino.dinoAction() == DinoAnimations.ACT_DISPLAY ? DinoWhip.crack(dino, cracks) : 0;
+        }
         dino.getNavigation().stop();
         // turn the whole body, weapon first: horns, or the spikes of the tail
         if (com.ingen.ingengenes.entity.NewDinos.sweeps(dino.speciesId())) {

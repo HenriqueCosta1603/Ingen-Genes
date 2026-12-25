@@ -535,6 +535,15 @@ public final class NewDinos {
                 .warns()
                 .delves(1.8)
                 .render(0.8F, 0.95F);
+        dino("apatosaurus", Clade.SAUROPOD)
+                .size(22.0, 5.4, 3.2, 0.93, 1.0)
+                .body(21000, 4.2, 26)
+                .egg(EggSize.LARGE, 18500, 0x5F6E7C, 0xE8E2D4)
+                .life(Diet.HERBIVORE, Social.HERD, Hunt.NONE, Activity.CATHEMERAL, 25, 16, Defense.STAND)
+                .strike(16, 40)
+                .famousFor(SourceType.BONE)
+                .smashes()
+                .render(1.3F, 3.2F);
         // </new dinos>
     }
 
@@ -684,6 +693,12 @@ public final class NewDinos {
     public static boolean flushes(String id) {
         NewDino d = ALL.get(id);
         return d != null && d.flusher;
+    }
+
+    /** Rivals crash their necks together (DinoDisputeGoal), a blow of the neck floors a smaller hunter (DinoWhip) and the tail cracks like a whip (DinoGuardGoal); needs the clips headbutt and display. */
+    public static boolean smashes(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.smasher;
     }
 
     /** Rivals stand side by side, head to tail, and hit each other's flank with the club of the tail (DinoDisputeGoal); needs the clip headbutt. */
@@ -928,7 +943,7 @@ public final class NewDinos {
         public Activity activity = Activity.DIURNAL;
         public Defense defense = Defense.STAND;
         public float scale = 1.0F, shadow = 1.0F;
-        public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, shearer, boomer, answerer, singer, hunkerer, ferner, stasher, clamper, basker, loomer, angler, puller, dredger, ringer, thief, treader, flaunter, hider, driver, percher, hoister, hooker, flanker, stampeder, plucker, jinker, trailer, climber, relayer, escort, feigner, devourer, pruner, locker, outwitter, nester, rooter, stirrer, blusher, cradler, scarred, grinder, dueller, rattler, flusher, ripper, delver;
+        public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, shearer, boomer, answerer, singer, hunkerer, ferner, stasher, clamper, basker, loomer, angler, puller, dredger, ringer, thief, treader, flaunter, hider, driver, percher, hoister, hooker, flanker, stampeder, plucker, jinker, trailer, climber, relayer, escort, feigner, devourer, pruner, locker, outwitter, nester, rooter, stirrer, blusher, cradler, scarred, grinder, dueller, rattler, flusher, ripper, delver, smasher;
         public double smallest = 1.0D, largest = 1.0D, pullAhead, pullHigh;
         public double hookSpot, hookReach;
         public double pruneAhead, pruneHigh, cropAhead, cropHigh, grindAhead, ripReach, delveAhead;
@@ -1060,6 +1075,11 @@ public final class NewDinos {
 
         NewDino flushes() {
             this.flusher = true;
+            return this;
+        }
+
+        NewDino smashes() {
+            this.smasher = true;
             return this;
         }
 

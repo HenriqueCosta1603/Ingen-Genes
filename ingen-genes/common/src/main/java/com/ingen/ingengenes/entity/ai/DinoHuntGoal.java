@@ -210,6 +210,7 @@ public class DinoHuntGoal extends Goal {
                 dino.swing(InteractionHand.MAIN_HAND);
                 if (dino.doHurtTarget(target)) {
                     if (slicer()) cut(target);
+                    if (NewDinos.smashes(dino.speciesId())) DinoWhip.floor(dino, target);
                     if (dino.hook().begin(target)) return;
                 }
             }
