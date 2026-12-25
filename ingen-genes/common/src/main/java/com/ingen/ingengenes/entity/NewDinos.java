@@ -562,6 +562,17 @@ public final class NewDinos {
                 .famousFor(SourceType.BONE)
                 .pairs(3.85)
                 .render(0.8F, 1.3F);
+        dino("sauropelta", Clade.ORNITHISCHIAN)
+                .size(5.5, 1.35, 1.45, 0.50, 0.42)
+                .body(1700, 5.4, 9)
+                .armor(14)
+                .egg(EggSize.MEDIUM, 10800, 0x8E5B3C, 0xE8D6AE)
+                .life(Diet.HERBIVORE, Social.HERD, Hunt.NONE, Activity.DIURNAL, 25, 18, Defense.STAND)
+                .strike(9, 30)
+                .famousFor(SourceType.BONE)
+                .dusts()
+                .noses(4.9)
+                .render(0.8F, 1.2F);
         // </new dinos>
     }
 
@@ -747,6 +758,18 @@ public final class NewDinos {
     public static boolean scoops(String id) {
         NewDino d = ALL.get(id);
         return d != null && d.scooper;
+    }
+
+    /** How far apart two rivals or a pair stop, face to face; 0 = by their width. */
+    public static double noses(String id) {
+        NewDino d = ALL.get(id);
+        return d == null ? 0.0D : d.noses;
+    }
+
+    /** Bathes in dust, which hides it and blinds whoever bites (DinoDustGoal); needs the clip dustbath and the textures dust/male and dust/female. */
+    public static boolean dusts(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.duster;
     }
 
     /** Takes a mate for life: dances with it, defends it, mourns it (DinoPairGoal, DinoBond); needs the clips dance and mourn. */
@@ -978,10 +1001,10 @@ public final class NewDinos {
         public Activity activity = Activity.DIURNAL;
         public Defense defense = Defense.STAND;
         public float scale = 1.0F, shadow = 1.0F;
-        public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, shearer, boomer, answerer, singer, hunkerer, ferner, stasher, clamper, basker, loomer, angler, puller, dredger, ringer, thief, treader, flaunter, hider, driver, percher, hoister, hooker, flanker, stampeder, plucker, jinker, trailer, climber, relayer, escort, feigner, devourer, pruner, locker, outwitter, nester, rooter, stirrer, blusher, cradler, scarred, grinder, dueller, rattler, flusher, ripper, delver, smasher, scooper, pairer;
+        public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, shearer, boomer, answerer, singer, hunkerer, ferner, stasher, clamper, basker, loomer, angler, puller, dredger, ringer, thief, treader, flaunter, hider, driver, percher, hoister, hooker, flanker, stampeder, plucker, jinker, trailer, climber, relayer, escort, feigner, devourer, pruner, locker, outwitter, nester, rooter, stirrer, blusher, cradler, scarred, grinder, dueller, rattler, flusher, ripper, delver, smasher, scooper, pairer, duster;
         public double smallest = 1.0D, largest = 1.0D, pullAhead, pullHigh;
         public double hookSpot, hookReach;
-        public double pruneAhead, pruneHigh, cropAhead, cropHigh, grindAhead, ripReach, delveAhead, scoopAhead, pairAhead;
+        public double pruneAhead, pruneHigh, cropAhead, cropHigh, grindAhead, ripReach, delveAhead, scoopAhead, pairAhead, noses;
         @Nullable
         public SourceType signature;
 
@@ -1130,6 +1153,17 @@ public final class NewDinos {
 
         NewDino blushes() {
             this.blusher = true;
+            return this;
+        }
+
+        /** From middle to middle when two of them stand nose to nose, in metres, grown up; without it they come as close as their width allows. */
+        NewDino noses(double apart) {
+            this.noses = apart;
+            return this;
+        }
+
+        NewDino dusts() {
+            this.duster = true;
             return this;
         }
 

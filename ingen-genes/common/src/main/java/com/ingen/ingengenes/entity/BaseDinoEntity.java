@@ -258,6 +258,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         builder.define(DATA_MEAT, 1.0F);
         builder.define(DATA_FLIGHT, 0);
         builder.define(DATA_SCARS, 0);
+        builder.define(DATA_DUST, 0);
     }
 
     /**
@@ -361,6 +362,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (NewDinos.escorts(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoEscortGoal(this, false));
         if (NewDinos.flushes(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoFlushGoal(this));
         if (NewDinos.grinds(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoGizzardGoal(this));
+        if (NewDinos.dusts(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoDustGoal(this));
         safeGoals.add(new DinoEatGoal(this));
         safeGoals.add(new DinoDrinkGoal(this));
         if (NewDinos.delves(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoDelveGoal(this)); // no water near
@@ -613,6 +615,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (NewDinos.hoists(speciesId())) hoist().tick();
         if (NewDinos.hooks(speciesId()) && !this.level().isClientSide) hook().tick();
         if (NewDinos.cradles(speciesId())) tickCradle();
+        if (NewDinos.dusts(speciesId())) tickDust();
         if (nesting != null && !this.level().isClientSide && this.isAlive()) nesting.tick();
         if (!this.level().isClientSide) clatter();
         else if (NewDinos.cranes(speciesId())) tickCraneAim();
@@ -1145,6 +1148,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
 
     /** A hunter does not make it out, unless it stands right beside it or is one of the few with better eyes. */
     public boolean concealedFrom(BaseDinoEntity hunter) {
+        if (blends && this.distanceToSqr(hunter) > 64.0D && getDeltaMovement().horizontalDistanceSqr() < 0.0004D) return true;
         return isConcealed() && this.distanceToSqr(hunter) > 20.0D && Math.floorMod(hunter.getId() * 31 + this.getId() * 17, 5) != 0;
     }
 
@@ -1506,6 +1510,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         else if (onSpines != null) amount *= 0.7F;
         boolean hurt = super.hurt(source, amount);
         if (hurt && onSpines != null) prick(onSpines, amount);
+        if (hurt && dust() > 0.05F && !this.level().isClientSide) puff(source);
         if (hurt && !this.level().isClientSide && this.isAlive()) {
             // 2.0.61: hit while already retreating, by something lighter: cornered, it turns round and fights
             if (expelledTicks > 0 && this.growth() >= 0.5F && source.getEntity() instanceof BaseDinoEntity other && other.bodyMass() < this.bodyMass()) {
@@ -1560,7 +1565,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
             this.yBodyRot = Mth.approachDegrees(this.yBodyRot, this.getYRot(), 5.0F);
             return distance;
         }
-        if (this.level().isClientSide && (dinoAction() == DinoAnimations.ACT_DISPLAY || dinoAction() == DinoAnimations.ACT_BASK || dinoAction() == DinoAnimations.ACT_ANGLE || dinoAction() == DinoAnimations.ACT_PULL || dinoAction() == DinoAnimations.ACT_DREDGE || dinoAction() == DinoAnimations.ACT_BOW || dinoAction() == DinoAnimations.ACT_COWER || dinoAction() == DinoAnimations.ACT_SING || dinoAction() == DinoAnimations.ACT_DIG || dinoAction() == DinoAnimations.ACT_STIR || dinoAction() == DinoAnimations.ACT_BLUSH || dinoAction() == DinoAnimations.ACT_CARESS || dinoAction() == DinoAnimations.ACT_GULP || dinoAction() == DinoAnimations.ACT_FLUSH || dinoAction() == DinoAnimations.ACT_RIP || dinoAction() == DinoAnimations.ACT_DELVE || dinoAction() == DinoAnimations.ACT_WATCH || dinoAction() == DinoAnimations.ACT_DANCE || dinoAction() == DinoAnimations.ACT_MOURN || com.ingen.ingengenes.entity.ai.DinoCradleGoal.posed(this) || NewDinos.sweeps(speciesId()) || NewDinos.nests(speciesId()) || pruning() || flanking() || bitesOn()) && !isDinoSleeping()) {
+        if (this.level().isClientSide && (dinoAction() == DinoAnimations.ACT_DISPLAY || dinoAction() == DinoAnimations.ACT_BASK || dinoAction() == DinoAnimations.ACT_ANGLE || dinoAction() == DinoAnimations.ACT_PULL || dinoAction() == DinoAnimations.ACT_DREDGE || dinoAction() == DinoAnimations.ACT_BOW || dinoAction() == DinoAnimations.ACT_COWER || dinoAction() == DinoAnimations.ACT_SING || dinoAction() == DinoAnimations.ACT_DIG || dinoAction() == DinoAnimations.ACT_STIR || dinoAction() == DinoAnimations.ACT_BLUSH || dinoAction() == DinoAnimations.ACT_CARESS || dinoAction() == DinoAnimations.ACT_GULP || dinoAction() == DinoAnimations.ACT_FLUSH || dinoAction() == DinoAnimations.ACT_RIP || dinoAction() == DinoAnimations.ACT_DELVE || dinoAction() == DinoAnimations.ACT_WATCH || dinoAction() == DinoAnimations.ACT_DANCE || dinoAction() == DinoAnimations.ACT_MOURN || dinoAction() == DinoAnimations.ACT_DUSTBATH || com.ingen.ingengenes.entity.ai.DinoCradleGoal.posed(this) || NewDinos.sweeps(speciesId()) || NewDinos.nests(speciesId()) || pruning() || flanking() || bitesOn()) && !isDinoSleeping()) {
             this.yBodyRot = Mth.approachDegrees(this.yBodyRot, this.getYRot(), 15.0F);
             return distance;
         }
@@ -1626,6 +1631,60 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (++gritWorn < GRIT_LASTS) return;
         gritWorn = 0;
         grit--;
+    }
+
+    // ------------------------------------------------------------------ dust on the back (NewDinos.dusts, DinoDustGoal)
+    /** Thickness 0 to 100 above the colour of the ground it came from. */
+    private static final EntityDataAccessor<Integer> DATA_DUST = SynchedEntityData.defineId(BaseDinoEntity.class, EntityDataSerializers.INT);
+    /** How long it lasts in dry weather, in seconds. */
+    private static final float DUST_LASTS = 900.0F;
+    private static final float DUST_PUFF = 0.34F;
+    private float dust;
+    private float dustShown;
+    /** Lies in the colour of the ground it stands on. */
+    private boolean blends;
+
+    /** 0 = clean, 1 = fresh from the bath. */
+    public float dust() { return this.level().isClientSide ? (this.entityData.get(DATA_DUST) >>> 24) / 100.0F : dust; }
+
+    public int dustTone() { return this.entityData.get(DATA_DUST) & 0xFFFFFF; }
+
+    /** For the picture: grows and fades smoothly. */
+    public float dustShown() { return dustShown; }
+
+    public void setDust(int tone, float thick) {
+        dust = Mth.clamp(thick, 0.0F, 1.0F);
+        this.entityData.set(DATA_DUST, Math.round(dust * 100.0F) << 24 | tone & 0xFFFFFF);
+    }
+
+    private void tickDust() {
+        if (this.level().isClientSide) {
+            dustShown = this.tickCount < 5 ? dust() : Mth.approach(dustShown, dust(), 0.025F);
+            return;
+        }
+        if (this.tickCount % 20 != 0 || !this.isAlive()) return;
+        if (dust > 0.0F) setDust(dustTone(), dust - (this.isInWater() ? 0.34F : this.level().isRainingAt(this.blockPosition().above()) ? 0.06F : 1.0F / DUST_LASTS));
+        blends = false;
+        if (dust < 0.25F) return;
+        net.minecraft.core.BlockPos ground = net.minecraft.core.BlockPos.containing(getX(), getY() - 0.1D, getZ());
+        net.minecraft.world.level.block.state.BlockState loose = com.ingen.ingengenes.entity.ai.DinoDustGoal.loose(this.level().getBlockState(ground));
+        blends = loose != null && com.ingen.ingengenes.entity.ai.DinoDustGoal.tone(this.level(), ground, loose) == dustTone();
+    }
+
+    /** A bite or a blow knocks the dust off, into the eyes of whoever stands there: a hunter lets go and backs off, a player sees nothing for a moment. */
+    private void puff(DamageSource source) {
+        if (!(this.level() instanceof net.minecraft.server.level.ServerLevel server) || !(source.getDirectEntity() instanceof LivingEntity biter) || biter != source.getEntity() || biter.getType() == this.getType()) return;
+        int tone = dustTone();
+        com.ingen.ingengenes.entity.ai.DinoDustGoal.cloud(server, this.position().add(0.0D, getBbHeight() * 0.7D, 0.0D), tone, 30, getBbWidth() * 0.7D, getBbHeight() * 0.3D);
+        com.ingen.ingengenes.entity.ai.DinoDustGoal.cloud(server, biter.getEyePosition().add(this.position().subtract(biter.position()).normalize().scale(biter.getBbWidth() * 0.6D)), tone, 16, 0.4D, 0.3D);
+        this.playSound(net.minecraft.sounds.SoundEvents.SAND_BREAK, 1.4F, 0.6F);
+        setDust(tone, dust - DUST_PUFF);
+        if (this.growth() < 0.5F) return; // too little dust on a small one
+        if (biter instanceof BaseDinoEntity hunter) {
+            hunter.expel(this.position(), 80);
+            this.setTarget(null);
+        } else if (biter instanceof net.minecraft.world.entity.Mob mob) mob.setTarget(null);
+        else if (!(biter instanceof Player p && p.isCreative())) biter.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.BLINDNESS, 60, 0, false, false), this);
     }
 
     // ------------------------------------------------------------------ blood in the frill (NewDinos.blushes)
@@ -1708,7 +1767,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     /** Whoever bites or punches this animal from the front gets into the spines of its neck (or from the side into those of its shoulders); arrows and long arms from behind do not. */
     @Nullable
     private LivingEntity biterOnSpines(DamageSource source) {
-        if (this.level().isClientSide || !NewDinos.bristles(speciesId()) && !hunkered() && !flanking() && !rattling() || this.growth() < 0.5F || this.isInvulnerableTo(source)
+        if (this.level().isClientSide || !NewDinos.bristles(speciesId()) && !NewDinos.dusts(speciesId()) && !hunkered() && !flanking() && !rattling() || this.growth() < 0.5F || this.isInvulnerableTo(source)
                 || source.is(net.minecraft.world.damagesource.DamageTypes.THORNS)) return null;
         if (!(source.getDirectEntity() instanceof LivingEntity biter) || biter != source.getEntity() || biter.getType() == this.getType()) return null;
         if (flanking()) return !inFront(biter.position(), 50.0F) && inFront(biter.position(), 130.0F) ? biter : null; // over the flanks, not at head and tail
@@ -1803,6 +1862,10 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         tag.putFloat("InGenBoredom", boredom);
         tag.putFloat("InGenRank", rank);
         if (scars() > 0) tag.putInt("InGenScars", scars());
+        if (dust() > 0.0F) {
+            tag.putFloat("InGenDust", dust());
+            tag.putInt("InGenDustTone", dustTone());
+        }
         if (grit > 0) {
             tag.putInt("InGenGrit", grit);
             tag.putInt("InGenGritWorn", gritWorn);
@@ -1842,6 +1905,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (tag.contains("InGenLineage")) this.entityData.set(DATA_LINEAGE, tag.getString("InGenLineage"));
         this.generation = tag.getInt("InGenGeneration");
         setScars(tag.getInt("InGenScars"));
+        setDust(tag.getInt("InGenDustTone"), tag.getFloat("InGenDust"));
         setGrit(tag.getInt("InGenGrit"));
         gritWorn = tag.getInt("InGenGritWorn");
         this.fooledTimes = tag.getInt("InGenFooled");

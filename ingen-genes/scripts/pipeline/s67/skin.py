@@ -108,6 +108,8 @@ def one(a):
     if hasattr(M.Coat, "scar") and v == "forest" and male:                                        # healed bites on the face, one picture for each rank; the same for every coat (Daspletosaurus)
         for n in (1, 2, 3):
             k = M.Coat(m, h, v, male); k.scar = n; (d / "scar").mkdir(exist_ok=True); k.paint().save(d / f"scar/{n}.png")
+    if hasattr(M.Coat, "dust") and v == "forest":                                                  # grey powder that lies on it after a bath; the game gives it the colour of the ground (Sauropelta)
+        k = M.Coat(m, h, v, male); k.dust = True; (d / "dust").mkdir(exist_ok=True); k.paint().save(d / f"dust/{'male' if male else 'female'}.png")
 
 
 if __name__ == "__main__":

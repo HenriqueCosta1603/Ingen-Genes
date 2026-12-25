@@ -74,7 +74,8 @@ public class DinoCourtshipGoal extends Goal {
         }
         double w = dino.getBbWidth() * (NewDinos.blushes(dino.speciesId()) ? 2.4D : 1.0D); // a long frill needs room to bow, and to be seen
         if (NewDinos.cradles(dino.speciesId())) return CHEEK * CHEEK * 1.05D;
-        return (w + 2.0D) * (w + 2.0D);
+        double apart = Math.max(w + 2.0D, NewDinos.noses(dino.speciesId()) * dino.getScale());
+        return apart * apart;
     }
 
     @Override

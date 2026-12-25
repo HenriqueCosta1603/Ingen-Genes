@@ -116,7 +116,7 @@ public class DinoDisputeGoal extends Goal {
         dino.getLookControl().setLookAt(rival, 30.0F, 30.0F);
         boolean bites = NewDinos.scars(dino.speciesId());
         boolean duels = NewDinos.duels(dino.speciesId()) || necks();
-        double face = bites ? GRIP + 0.2D : duels ? apart() * size() + 0.8D : dino.getBbWidth() + 1.5D;
+        double face = bites ? GRIP + 0.2D : duels ? apart() * size() + 0.8D : Math.max(dino.getBbWidth() + 1.5D, NewDinos.noses(dino.speciesId()) * size());
         if (dino.distanceToSqr(rival) > face * face) {
             if (ticks % 10 == 1) dino.getNavigation().moveTo(rival, DinoSpecies.STROLL_MULT * 1.2D);
             return;

@@ -12,6 +12,7 @@ T = sorted((HERE / f"assets/textures/entity/{sp}").glob("*.png")); assert len(T)
 for t in T: shutil.copy(t, A / f"textures/entity/{sp}/{t.name}")
 if (HERE / f"assets/textures/entity/{sp}/blush").is_dir(): shutil.copytree(HERE / f"assets/textures/entity/{sp}/blush", A / f"textures/entity/{sp}/blush", dirs_exist_ok=True)
 if (HERE / f"assets/textures/entity/{sp}/scar").is_dir(): shutil.copytree(HERE / f"assets/textures/entity/{sp}/scar", A / f"textures/entity/{sp}/scar", dirs_exist_ok=True)
+if (HERE / f"assets/textures/entity/{sp}/dust").is_dir(): shutil.copytree(HERE / f"assets/textures/entity/{sp}/dust", A / f"textures/entity/{sp}/dust", dirs_exist_ok=True)
 (ROOT / f"models_src/{sp}.bbmodel").write_text(json.dumps(G.bbmodel(m, A / f"textures/entity/{sp}/male_forest.png"), indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
 # guide picture, 112 x 64, side view over the same ground as the other pages
 v = views(m)["side"]; v["ortho"] = max(v["ortho"] * 1.12, m.bounds()[1][1] / 16 * 2.06); big = shot(faces(m), Image.open(A / f"textures/entity/{sp}/male_{I.get('guide', 'forest')}.png"), **v, res=(896, 512), bg=(255, 0, 255), ground=False)
