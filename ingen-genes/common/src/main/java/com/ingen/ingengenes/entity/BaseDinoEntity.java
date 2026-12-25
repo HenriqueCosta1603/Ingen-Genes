@@ -355,6 +355,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (NewDinos.grinds(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoGizzardGoal(this));
         safeGoals.add(new DinoEatGoal(this));
         safeGoals.add(new DinoDrinkGoal(this));
+        if (NewDinos.delves(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoDelveGoal(this)); // no water near
         if (!NewDinos.flaunts(speciesId()) && !NewDinos.locks(speciesId())) safeGoals.add(new DinoDisputeGoal(this)); // those that flaunt or wrestle have their own way
         safeGoals.add(new DinoPlayGoal(this));
         safeGoals.add(new DinoCuriosityGoal(this));
@@ -781,6 +782,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     @Override
     public void die(DamageSource source) {
         if (nesting != null && !this.level().isClientSide) nesting.drop();
+        if (wells != null && this.level() instanceof ServerLevel server) wells.fill(server);
         boolean first = !this.isRemoved() && !this.dead;
         super.die(source);
         if (!first || !this.dead || this.level().isClientSide) return;
@@ -899,6 +901,11 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     /** Gave away some of what it had eaten. */
     public void share(float amount) {
         hunger = Math.min(100.0F, hunger + amount);
+    }
+
+    /** One of its herd found water: a little thirst is enough to come. */
+    public void callToWater() {
+        if (thirst >= 15.0F) thirst = Math.max(thirst, 50.0F);
     }
 
     public void quench() {
@@ -1236,6 +1243,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (territoryCooldown > 0) territoryCooldown--;
         if (expelledTicks > 0) expelledTicks--;
         if (this.tickCount % 20 != 0) return;
+        if (wells != null && this.level() instanceof ServerLevel server) wells.tick(server);
         if (warmth > 0) warm(isInWaterOrRain() ? -120 : -20);
         float rate = isDinoSleeping() ? 0.5F : 1.0F;
         // 2.0.57: 60 = hungry, after DinoSpecies#hungryHours (1 game hour = 50 s); small bodies, so hatchlings, sooner
@@ -1536,7 +1544,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
             this.yBodyRot = Mth.approachDegrees(this.yBodyRot, this.getYRot(), 5.0F);
             return distance;
         }
-        if (this.level().isClientSide && (dinoAction() == DinoAnimations.ACT_DISPLAY || dinoAction() == DinoAnimations.ACT_BASK || dinoAction() == DinoAnimations.ACT_ANGLE || dinoAction() == DinoAnimations.ACT_PULL || dinoAction() == DinoAnimations.ACT_DREDGE || dinoAction() == DinoAnimations.ACT_BOW || dinoAction() == DinoAnimations.ACT_COWER || dinoAction() == DinoAnimations.ACT_SING || dinoAction() == DinoAnimations.ACT_DIG || dinoAction() == DinoAnimations.ACT_STIR || dinoAction() == DinoAnimations.ACT_BLUSH || dinoAction() == DinoAnimations.ACT_CARESS || dinoAction() == DinoAnimations.ACT_GULP || dinoAction() == DinoAnimations.ACT_FLUSH || dinoAction() == DinoAnimations.ACT_RIP || com.ingen.ingengenes.entity.ai.DinoCradleGoal.posed(this) || NewDinos.sweeps(speciesId()) || NewDinos.nests(speciesId()) || pruning() || flanking() || bitesOn()) && !isDinoSleeping()) {
+        if (this.level().isClientSide && (dinoAction() == DinoAnimations.ACT_DISPLAY || dinoAction() == DinoAnimations.ACT_BASK || dinoAction() == DinoAnimations.ACT_ANGLE || dinoAction() == DinoAnimations.ACT_PULL || dinoAction() == DinoAnimations.ACT_DREDGE || dinoAction() == DinoAnimations.ACT_BOW || dinoAction() == DinoAnimations.ACT_COWER || dinoAction() == DinoAnimations.ACT_SING || dinoAction() == DinoAnimations.ACT_DIG || dinoAction() == DinoAnimations.ACT_STIR || dinoAction() == DinoAnimations.ACT_BLUSH || dinoAction() == DinoAnimations.ACT_CARESS || dinoAction() == DinoAnimations.ACT_GULP || dinoAction() == DinoAnimations.ACT_FLUSH || dinoAction() == DinoAnimations.ACT_RIP || dinoAction() == DinoAnimations.ACT_DELVE || com.ingen.ingengenes.entity.ai.DinoCradleGoal.posed(this) || NewDinos.sweeps(speciesId()) || NewDinos.nests(speciesId()) || pruning() || flanking() || bitesOn()) && !isDinoSleeping()) {
             this.yBodyRot = Mth.approachDegrees(this.yBodyRot, this.getYRot(), 15.0F);
             return distance;
         }
@@ -1640,6 +1648,15 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     public com.ingen.ingengenes.entity.ai.DinoTread tread() {
         if (tread == null) tread = new com.ingen.ingengenes.entity.ai.DinoTread(this);
         return tread;
+    }
+
+    // ------------------------------------------------------------------ wells (NewDinos.delves)
+    @Nullable
+    private com.ingen.ingengenes.entity.ai.DinoWells wells;
+
+    public com.ingen.ingengenes.entity.ai.DinoWells wells() {
+        if (wells == null) wells = new com.ingen.ingengenes.entity.ai.DinoWells();
+        return wells;
     }
 
     // ------------------------------------------------------------------ the way to the water (NewDinos.trails)
@@ -1774,6 +1791,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         }
         if (nesting != null) nesting.save(tag);
         if (trail != null) trail.save(tag);
+        if (wells != null) wells.save(tag);
         if (meat > 0.0F) {
             tag.putFloat("InGenMeat", meat);
             tag.putInt("InGenCarcass", carcassTicks);
@@ -1810,6 +1828,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (tag.contains("InGenLessons")) wits().load(tag);
         if (NewDinos.nests(speciesId())) nesting().load(tag);
         if (NewDinos.trails(speciesId())) trail().load(tag);
+        if (NewDinos.delves(speciesId())) wells().load(tag, this.registryAccess());
         meat = tag.getFloat("InGenMeat");
         carcassTicks = tag.getInt("InGenCarcass");
         opened = tag.getInt("InGenOpened");
