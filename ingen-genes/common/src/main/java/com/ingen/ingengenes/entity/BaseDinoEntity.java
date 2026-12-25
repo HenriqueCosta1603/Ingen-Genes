@@ -225,7 +225,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     /** 2.0.64: the bone plates of Ankylosaurus. With them a fight against a T. rex can end either way. */
     /** How well it walks in water; the others are slowed down by it like any animal. */
     private static double wading(String species) {
-        return NewDinos.dredges(species) ? 0.8D : 0.0D;
+        return NewDinos.dredges(species) ? 0.8D : NewDinos.stirs(species) ? 0.7D : 0.0D;
     }
 
     private static double bonyArmor(String species) {
@@ -264,7 +264,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         DinoTemperament temp = temperament();
         boolean flees = temp.defense() == DinoTemperament.Defense.FLEE;
         List<net.minecraft.world.entity.ai.goal.Goal> safeGoals = new ArrayList<>();
-        safeGoals.add(NewDinos.dredges(speciesId()) ? new com.ingen.ingengenes.entity.ai.DinoWadeGoal(this) : new FloatGoal(this));
+        safeGoals.add(NewDinos.dredges(speciesId()) || NewDinos.stirs(speciesId()) ? new com.ingen.ingengenes.entity.ai.DinoWadeGoal(this) : new FloatGoal(this));
         boolean flyer = flyer(); // 2.0.60: pterosaurs fish and escape in the air (DinoFlyGoal)
         if (flyer) safeGoals.add(new DinoFlyGoal(this));
         if (flees) {
@@ -339,6 +339,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (NewDinos.basks(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoBaskGoal(this));
         if (NewDinos.cranes(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoCraneGoal(this));
         if (NewDinos.angles(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoAngleGoal(this));
+        if (NewDinos.stirs(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoStirGoal(this));
         if (NewDinos.pulls(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoPullGoal(this));
         if (NewDinos.prunes(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoPruneGoal(this));
         if (NewDinos.dredges(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoDredgeGoal(this));
@@ -1501,7 +1502,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
             this.yBodyRot = Mth.approachDegrees(this.yBodyRot, this.getYRot(), 5.0F);
             return distance;
         }
-        if (this.level().isClientSide && (dinoAction() == DinoAnimations.ACT_DISPLAY || dinoAction() == DinoAnimations.ACT_BASK || dinoAction() == DinoAnimations.ACT_ANGLE || dinoAction() == DinoAnimations.ACT_PULL || dinoAction() == DinoAnimations.ACT_DREDGE || dinoAction() == DinoAnimations.ACT_BOW || dinoAction() == DinoAnimations.ACT_COWER || dinoAction() == DinoAnimations.ACT_SING || dinoAction() == DinoAnimations.ACT_DIG || NewDinos.sweeps(speciesId()) || NewDinos.nests(speciesId()) || pruning() || flanking() || bitesOn()) && !isDinoSleeping()) {
+        if (this.level().isClientSide && (dinoAction() == DinoAnimations.ACT_DISPLAY || dinoAction() == DinoAnimations.ACT_BASK || dinoAction() == DinoAnimations.ACT_ANGLE || dinoAction() == DinoAnimations.ACT_PULL || dinoAction() == DinoAnimations.ACT_DREDGE || dinoAction() == DinoAnimations.ACT_BOW || dinoAction() == DinoAnimations.ACT_COWER || dinoAction() == DinoAnimations.ACT_SING || dinoAction() == DinoAnimations.ACT_DIG || dinoAction() == DinoAnimations.ACT_STIR || NewDinos.sweeps(speciesId()) || NewDinos.nests(speciesId()) || pruning() || flanking() || bitesOn()) && !isDinoSleeping()) {
             this.yBodyRot = Mth.approachDegrees(this.yBodyRot, this.getYRot(), 15.0F);
             return distance;
         }

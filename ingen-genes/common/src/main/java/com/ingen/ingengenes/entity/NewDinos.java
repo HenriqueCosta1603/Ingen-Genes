@@ -462,6 +462,15 @@ public final class NewDinos {
                 .roots()
                 .rattles()
                 .render(0.183F, 0.35F);
+        dino("austroraptor", Clade.THEROPOD)
+                .size(6.1, 1.85, 1.0, 0.90, 0.9)
+                .body(370, 10.0, 9)
+                .egg(EggSize.MEDIUM, 9000, 0x5E6E7C, 0xE8E4D8)
+                .life(Diet.PISCIVORE, Social.PAIR, Hunt.PURSUIT, Activity.CATHEMERAL, 45, 40, Defense.FIGHT)
+                .strike(6, 18)
+                .famousFor(SourceType.TOOTH)
+                .stirs()
+                .render(0.742F, 0.7F);
         // </new dinos>
     }
 
@@ -581,6 +590,12 @@ public final class NewDinos {
     public static boolean charges(String id) {
         NewDino d = ALL.get(id);
         return d != null && d.charger;
+    }
+
+    /** Wades into shallow water, stirs the bottom with a foot and snaps up the fish that bolt (DinoStirGoal); needs the clips stir and catch. */
+    public static boolean stirs(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.stirrer;
     }
 
     /** Digs for roots with its hands and pulls them out with its tusks, also in a garden without a fence (DinoRootGoal); needs the clips dig and pluck. */
@@ -801,7 +816,7 @@ public final class NewDinos {
         public Activity activity = Activity.DIURNAL;
         public Defense defense = Defense.STAND;
         public float scale = 1.0F, shadow = 1.0F;
-        public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, shearer, boomer, answerer, singer, hunkerer, ferner, stasher, clamper, basker, loomer, angler, puller, dredger, ringer, thief, treader, flaunter, hider, driver, percher, hoister, hooker, flanker, stampeder, plucker, jinker, trailer, climber, relayer, escort, feigner, devourer, pruner, locker, outwitter, nester, rooter, rattler;
+        public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, shearer, boomer, answerer, singer, hunkerer, ferner, stasher, clamper, basker, loomer, angler, puller, dredger, ringer, thief, treader, flaunter, hider, driver, percher, hoister, hooker, flanker, stampeder, plucker, jinker, trailer, climber, relayer, escort, feigner, devourer, pruner, locker, outwitter, nester, rooter, stirrer, rattler;
         public double smallest = 1.0D, largest = 1.0D, pullAhead, pullHigh;
         public double hookSpot, hookReach;
         public double pruneAhead, pruneHigh, cropAhead, cropHigh;
@@ -902,6 +917,11 @@ public final class NewDinos {
 
         NewDino hoists() {
             this.hoister = true;
+            return this;
+        }
+
+        NewDino stirs() {
+            this.stirrer = true;
             return this;
         }
 
