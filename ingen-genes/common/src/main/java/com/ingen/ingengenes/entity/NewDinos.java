@@ -238,6 +238,219 @@ public final class NewDinos {
                 .famousFor(SourceType.SKIN_FEATHER)
                 .drives()
                 .render(1.0F, 1.1F);
+        dino("nigersaurus", Clade.SAUROPOD)
+                .size(9.3, 2.3, 1.4, 0.80, 0.6)
+                .body(2500, 6.2, 10)
+                .egg(EggSize.MEDIUM, 12500, 0xB4663A, 0xEAD9B4)
+                .life(Diet.HERBIVORE, Social.HERD, Hunt.NONE, Activity.DIURNAL, 30, 25, Defense.FLEE)
+                .strike(10, 28)
+                .famousFor(SourceType.TOOTH)
+                .mows(3.7)
+                .render(0.8F, 1.3F);
+        dino("lambeosaurus", Clade.ORNITHISCHIAN)
+                .size(7.0, 2.4, 1.5, 0.85, 0.7)
+                .body(2900, 9.2, 7)
+                .egg(EggSize.LARGE, 11500, 0x7A4630, 0xE6D2AE)
+                .life(Diet.HERBIVORE, Social.HERD, Hunt.NONE, Activity.DIURNAL, 55, 45, Defense.FLEE)
+                .strike(7, 26)
+                .famousFor(SourceType.BONE)
+                .answers()
+                .render(0.8F, 1.2F);
+        dino("borealopelta", Clade.ORNITHISCHIAN)
+                .size(5.5, 1.45, 1.4, 0.50, 0.45)
+                .body(1300, 5.6, 8)
+                .armor(14)
+                .egg(EggSize.MEDIUM, 10500, 0x8C4A30, 0xE6D2B4)
+                .life(Diet.HERBIVORE, Social.SOLITARY, Hunt.NONE, Activity.DIURNAL, 25, 15, Defense.STAND)
+                .strike(8, 26)
+                .famousFor(SourceType.BONE)
+                .hunkers()
+                .ferns()
+                .render(0.8F, 1.2F);
+        dino("archaeopteryx", Clade.THEROPOD)
+                .size(0.5, 0.26, 0.25, 0.85, 0.3)
+                .body(0.9, 5.5, 1)
+                .egg(EggSize.SMALL, 4500, 0x22201F, 0xC8B89A)
+                .life(Diet.CARNIVORE, Social.SOLITARY, Hunt.NONE, Activity.DIURNAL, 80, 45, Defense.FLEE)
+                .strike(3, 12)
+                .famousFor(SourceType.SKIN_FEATHER)
+                .perches()
+                .render(0.1235F, 0.1F);
+        dino("carcharodontosaurus", Clade.THEROPOD)
+                .size(12.2, 3.9, 2.4, 0.90, 0.8)
+                .body(6200, 7.2, 26)
+                .egg(EggSize.LARGE, 15000, 0xB07A3C, 0x241C18)
+                .life(Diet.CARNIVORE, Social.PAIR, Hunt.AMBUSH, Activity.DIURNAL, 45, 25, Defense.FIGHT)
+                .strike(7, 22)
+                .famousFor(SourceType.TOOTH)
+                .slashes()
+                .hoists()
+                .render(1.0F, 1.6F);
+        dino("kosmoceratops", Clade.ORNITHISCHIAN)
+                .size(4.5, 1.6, 1.55, 0.70, 0.5)
+                .body(1200, 7.0, 9)
+                .armor(4)
+                .egg(EggSize.MEDIUM, 9500, 0x7E3E22, 0x2F8C86)
+                .life(Diet.HERBIVORE, Social.HERD, Hunt.NONE, Activity.DIURNAL, 30, 30, Defense.STAND)
+                .strike(6, 20)
+                .famousFor(SourceType.BONE)
+                .warns()
+                .locks()
+                .render(0.74F, 1.0F);
+        dino("stenonychosaurus", Clade.THEROPOD)
+                .size(2.5, 1.2, 0.57, 0.88, 0.45)
+                .body(35, 11.5, 5)
+                .egg(EggSize.SMALL, 7000, 0x4E6028, 0xE0D890)
+                .life(Diet.OMNIVORE, Social.PACK, Hunt.PACK, Activity.NOCTURNAL, 75, 70, Defense.FIGHT)
+                .strike(4, 14)
+                .famousFor(SourceType.TOOTH)
+                .outwits()
+                .render(0.48F, 0.45F);
+        dino("maiasaura", Clade.ORNITHISCHIAN)
+                .size(8.2, 2.7, 1.6, 0.85, 0.5)
+                .body(3200, 9.0, 8)
+                .egg(EggSize.LARGE, 11000, 0x5A3426, 0xE8D8BC)
+                .life(Diet.HERBIVORE, Social.HERD, Hunt.NONE, Activity.DIURNAL, 55, 45, Defense.STAND)
+                .strike(7, 26)
+                .famousFor(SourceType.BONE)
+                .nests()
+                .render(0.8F, 1.3F);
+        dino("acrocanthosaurus", Clade.THEROPOD)
+                .size(11.5, 3.4, 2.3, 0.90, 0.8)
+                .body(6000, 7.4, 26)
+                .egg(EggSize.LARGE, 15000, 0x8E7F52, 0x2A2A1E)
+                .life(Diet.CARNIVORE, Social.PAIR, Hunt.AMBUSH, Activity.DIURNAL, 45, 25, Defense.FIGHT)
+                .strike(7, 22)
+                .famousFor(SourceType.FOOTPRINT)
+                .hooks(2.9, 2.6)
+                .render(1.0F, 1.5F);
+        dino("gigantspinosaurus", Clade.ORNITHISCHIAN)
+                .size(4.2, 1.75, 1.4, 0.50, 0.45)
+                .body(700, 5.5, 13)
+                .armor(5)
+                .egg(EggSize.MEDIUM, 9000, 0x8A3A20, 0xECD6B4)
+                .life(Diet.HERBIVORE, Social.HERD, Hunt.NONE, Activity.DIURNAL, 30, 22, Defense.STAND)
+                .strike(7, 22)
+                .famousFor(SourceType.BONE)
+                .flanks()
+                .render(0.585F, 1.1F);
+        dino("edmontosaurus", Clade.ORNITHISCHIAN)
+                .size(12.1, 3.7, 1.9, 0.95, 0.5)
+                .body(5600, 8.6, 10)
+                .egg(EggSize.LARGE, 12000, 0x4A4438, 0xDCD2BC)
+                .life(Diet.HERBIVORE, Social.HERD, Hunt.NONE, Activity.DIURNAL, 50, 40, Defense.FLEE)
+                .strike(8, 26)
+                .famousFor(SourceType.SKIN_FEATHER)
+                .stampedes()
+                .render(1.1F, 1.3F);
+        dino("masiakasaurus", Clade.THEROPOD)
+                .size(2.2, 0.85, 0.5, 0.88, 0.35)
+                .body(20, 10.8, 4)
+                .egg(EggSize.SMALL, 7000, 0x3A6E58, 0xE4DCC0)
+                .life(Diet.CARNIVORE, Social.PAIR, Hunt.AMBUSH, Activity.DIURNAL, 60, 60, Defense.FLEE)
+                .strike(4, 14)
+                .famousFor(SourceType.TOOTH)
+                .plucks()
+                .render(0.245F, 0.45F);
+        dino("patagotitan", Clade.SAUROPOD)
+                .size(28.0, 7.4, 3.6, 0.95, 1.0)
+                .body(57000, 2.6, 38)
+                .egg(EggSize.MEDIUM, 21000, 0xC9BFA6, 0x7A6450)
+                .life(Diet.HERBIVORE, Social.HERD, Hunt.NONE, Activity.CATHEMERAL, 14, 9, Defense.STAND)
+                .strike(16, 38)
+                .famousFor(SourceType.BONE)
+                .cranes(4.5, 5.62, 10.53)
+                .treads()
+                .trails()
+                .render(1.6F, 2.4F);
+        dino("sinosauropteryx", Clade.THEROPOD)
+                .size(1.0, 0.42, 0.34, 0.88, 0.2)
+                .body(0.9, 9.6, 2)
+                .egg(EggSize.SMALL, 6000, 0xE6D8BE, 0xB4683C)
+                .life(Diet.CARNIVORE, Social.PAIR, Hunt.PURSUIT, Activity.DIURNAL, 60, 60, Defense.FLEE)
+                .strike(4, 12)
+                .famousFor(SourceType.SKIN_FEATHER)
+                .jinks()
+                .render(0.12F, 0.22F);
+        dino("centrosaurus", Clade.ORNITHISCHIAN)
+                .size(4.8, 1.8, 1.75, 0.70, 0.5)
+                .body(2200, 7.4, 12)
+                .armor(4)
+                .egg(EggSize.MEDIUM, 10000, 0x5A3026, 0xE8D8BC)
+                .life(Diet.HERBIVORE, Social.HERD, Hunt.NONE, Activity.DIURNAL, 30, 35, Defense.STAND)
+                .strike(6, 20)
+                .famousFor(SourceType.BONE)
+                .warns()
+                .climbs()
+                .render(0.8F, 1.05F);
+        dino("albertosaurus", Clade.THEROPOD)
+                .size(8.6, 2.6, 1.7, 0.95, 0.65)
+                .body(2000, 9.2, 17)
+                .egg(EggSize.LARGE, 12000, 0x7A3B22, 0xE4D0A8)
+                .life(Diet.CARNIVORE, Social.PACK, Hunt.PURSUIT, Activity.DIURNAL, 45, 35, Defense.FIGHT)
+                .strike(6, 18)
+                .famousFor(SourceType.TOOTH)
+                .relays()
+                .render(0.8F, 1.5F);
+        dino("miragaia", Clade.ORNITHISCHIAN)
+                .size(6.5, 2.4, 1.7, 0.50, 0.45)
+                .body(2000, 5.6, 14)
+                .armor(4)
+                .egg(EggSize.LARGE, 10000, 0x4E6A34, 0xD8D49A)
+                .life(Diet.HERBIVORE, Social.HERD, Hunt.NONE, Activity.DIURNAL, 30, 24, Defense.STAND)
+                .strike(7, 24)
+                .famousFor(SourceType.BONE)
+                .sweeps()
+                .escorts()
+                .render(0.8F, 1.2F);
+        dino("struthiomimus", Clade.THEROPOD)
+                .size(4.25, 1.9, 0.85, 0.92, 0.45)
+                .body(150, 16.0, 6)
+                .egg(EggSize.MEDIUM, 9000, 0xD9CDB2, 0x7C6A52)
+                .life(Diet.OMNIVORE, Social.HERD, Hunt.NONE, Activity.DIURNAL, 55, 45, Defense.FLEE)
+                .strike(6, 20)
+                .famousFor(SourceType.BONE)
+                .feigns()
+                .pulls(1.5, 2.2)
+                .render(0.4F, 0.7F);
+        dino("majungasaurus", Clade.THEROPOD)
+                .size(6.4, 1.75, 1.35, 0.95, 0.65)
+                .body(1100, 6.6, 14)
+                .egg(EggSize.MEDIUM, 11000, 0x8A5A34, 0xE6D2A2)
+                .life(Diet.CARNIVORE, Social.SOLITARY, Hunt.AMBUSH, Activity.DIURNAL, 60, 35, Defense.FIGHT)
+                .strike(6, 20)
+                .famousFor(SourceType.TOOTH)
+                .hooks(2.2, 2.1)
+                .devours()
+                .render(0.56F, 1.5F);
+        dino("camarasaurus", Clade.SAUROPOD)
+                .size(14.0, 5.6, 2.6, 0.93, 1.0)
+                .body(14000, 4.6, 20)
+                .egg(EggSize.MEDIUM, 17000, 0xB98A62, 0x4A3A34)
+                .life(Diet.HERBIVORE, Social.HERD, Hunt.NONE, Activity.DIURNAL, 30, 22, Defense.STAND)
+                .strike(16, 36)
+                .famousFor(SourceType.TOOTH)
+                .prunes(6.78, 4.12, 5.78, 1.24)
+                .render(1.2F, 2.4F);
+        dino("gastonia", Clade.ORNITHISCHIAN)
+                .size(5.0, 1.35, 1.45, 0.46, 0.42)
+                .body(1900, 5.2, 9)
+                .armor(15)
+                .egg(EggSize.MEDIUM, 10800, 0xB08E5A, 0x3E2E24)
+                .life(Diet.HERBIVORE, Social.HERD, Hunt.NONE, Activity.DIURNAL, 20, 18, Defense.STAND)
+                .strike(9, 40)
+                .famousFor(SourceType.BONE)
+                .shears()
+                .render(0.8F, 1.2F);
+        dino("tsintaosaurus", Clade.ORNITHISCHIAN)
+                .size(8.3, 2.7, 1.7, 0.85, 0.7)
+                .body(2500, 9.0, 7)
+                .egg(EggSize.LARGE, 11500, 0x3A3436, 0xC96A4A)
+                .life(Diet.HERBIVORE, Social.HERD, Hunt.NONE, Activity.DIURNAL, 55, 45, Defense.FLEE)
+                .strike(7, 26)
+                .famousFor(SourceType.TOOTH)
+                .sings()
+                .render(0.8F, 1.3F);
         // </new dinos>
     }
 
@@ -275,6 +488,84 @@ public final class NewDinos {
         return d != null && d.slasher;
     }
 
+    /** Builds an earth nest in a colony, keeps the eggs warm and feeds the young (DinoNestGoal). */
+    public static boolean nests(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.nester;
+    }
+
+    /** Opens wooden doors at night (DinoOutwitGoal) and learns to dodge whoever has hit it (DinoWits). */
+    public static boolean outwits(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.outwitter;
+    }
+
+    /** Locks horns with rivals and shoves; a hunter that comes from the front is caught by the head as well (DinoLockGoal). */
+    public static boolean locks(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.locker;
+    }
+
+    /** Lifts light prey in its jaws, shakes it and throws it, heavier prey together with its partner (DinoHoist). */
+    public static boolean hoists(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.hoister;
+    }
+
+    /** Throws itself aside in flight; blows from behind mostly catch its ringed tail (DinoJink). */
+    public static boolean jinks(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.jinker;
+    }
+
+    /** Takes silverfish out of stone, berries from bushes and grubs from the ground with its front teeth (DinoPluckGoal). */
+    public static boolean plucks(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.plucker;
+    }
+
+    /** Keeps company with long-necked giants, eats what they drop and guards their young (DinoEscortGoal). */
+    public static boolean escorts(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.escort;
+    }
+
+    /** The pack takes turns behind running prey until it can no more (DinoRelayGoal). */
+    public static boolean relays(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.relayer;
+    }
+
+    /** The herd smells rain before it falls and stands out the storm on the highest ground nearby (DinoRefugeGoal). */
+    public static boolean climbs(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.climber;
+    }
+
+    /** The herd keeps one watering place, walks there and back in single file and wears a trail (DinoTrailGoal). */
+    public static boolean trails(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.trailer;
+    }
+
+    /** The whole herd bolts as one, runs over what is small and outlasts its hunters (DinoStampedeGoal). */
+    public static boolean stampedes(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.stampeder;
+    }
+
+    /** Stands side on between its young and an enemy and drives the spine of its shoulder in (DinoFlankGoal). */
+    public static boolean flanks(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.flanker;
+    }
+
+    /** Hooks its claws into prey that it has bitten and holds on; what struggles bleeds more (DinoHook). */
+    public static boolean hooks(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.hooker;
+    }
+
     /** Rakes the ground, then runs at its enemy with the head down (DinoChargeGoal); its "stalk" animation is that gallop. */
     public static boolean charges(String id) {
         NewDino d = ALL.get(id);
@@ -305,10 +596,40 @@ public final class NewDinos {
         return d != null && d.clubber;
     }
 
+    /** The blades of its tail shut against its flank like scissors: the same stand as sweeps(), but it holds one leg and cuts it, and whoever leaps on its back is spiked (DinoSweepGoal). */
+    public static boolean shears(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.shearer;
+    }
+
     /** Sounds the alarm through its crest when it sees a hunter, for all plant eaters around (DinoBoomGoal). */
     public static boolean booms(String id) {
         NewDino d = ALL.get(id);
         return d != null && d.boomer;
+    }
+
+    /** Calls for its herd when it is lost, is answered, and comes to a goat horn (DinoAnswerGoal). */
+    public static boolean answers(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.answerer;
+    }
+
+    /** Sings with two voices in a choir at dawn and dusk and repeats tunes played on note blocks (DinoSingGoal). */
+    public static boolean sings(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.singer;
+    }
+
+    /** Presses itself to the ground when attacked, plates and spines outside, and gets up only to shove (DinoHunkerGoal); its "display" clip is that pose. */
+    public static boolean hunkers(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.hunkerer;
+    }
+
+    /** Eats ferns and nothing else as long as it is not starving, and sows them where it goes (DinoEatGoal, DinoSower). */
+    public static boolean ferns(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.ferner;
     }
 
     /** Drags its kill backwards to a hidden place before it eats (DinoStashGoal). */
@@ -377,10 +698,46 @@ public final class NewDinos {
         return d != null && d.hider;
     }
 
+    /** Flutters up into trees in short bursts, sleeps and keeps watch there and glides down again (DinoPerchGoal). */
+    public static boolean perches(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.percher;
+    }
+
     /** Hunts in a family: one scares the prey towards the others, that lie in wait (DinoDriveGoal). */
     public static boolean drives(String id) {
         NewDino d = ALL.get(id);
         return d != null && d.driver;
+    }
+
+    /** Grazes in straight lanes with the mouth swinging at the ground, side by side with its herd (DinoMowGoal); its "stalk" animation is that walk. */
+    public static boolean mows(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.mouthAhead > 0.0D;
+    }
+
+    /** Metres from the middle of a grown one to its mouth when it mows. */
+    public static double mouthAhead(String id) {
+        NewDino d = ALL.get(id);
+        return d == null ? 0.0D : d.mouthAhead;
+    }
+
+    /** Plays the cripple to lead a hunter away from its young (DinoFeignGoal). */
+    public static boolean feigns(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.feigner;
+    }
+
+    /** Short of food it hunts and eats the smaller ones of its own kind (DinoDevourGoal). */
+    public static boolean devours(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.devourer;
+    }
+
+    /** Bites whole branches off and eats tough low plants, cactus too; the soft leaves are left to its young (DinoPruneGoal). */
+    public static boolean prunes(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.pruner;
     }
 
     /** Pulls branches down with its hands; some of the leaves fall for the others (DinoPullGoal). */
@@ -412,7 +769,7 @@ public final class NewDinos {
     public static final class NewDino {
         public final String id;
         public final Clade clade;
-        public double length, height, width, eye, hatchling, neckAhead, neckUp, neckReach, topSpeed, health, damage, mass, armor;
+        public double length, height, width, eye, hatchling, neckAhead, neckUp, neckReach, mouthAhead, topSpeed, health, damage, mass, armor;
         public EggSize egg = EggSize.MEDIUM;
         public int incubation = 9000, curiosity = 40, playfulness = 30, strikeTick = 4, strikePause = 20, eggColor, eggSpots;
         public Diet diet = Diet.HERBIVORE;
@@ -421,8 +778,10 @@ public final class NewDinos {
         public Activity activity = Activity.DIURNAL;
         public Defense defense = Defense.STAND;
         public float scale = 1.0F, shadow = 1.0F;
-        public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, boomer, stasher, clamper, basker, loomer, angler, puller, dredger, ringer, thief, treader, flaunter, hider, driver;
-        public double smallest = 1.0D, largest = 1.0D;
+        public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, shearer, boomer, answerer, singer, hunkerer, ferner, stasher, clamper, basker, loomer, angler, puller, dredger, ringer, thief, treader, flaunter, hider, driver, percher, hoister, hooker, flanker, stampeder, plucker, jinker, trailer, climber, relayer, escort, feigner, devourer, pruner, locker, outwitter, nester;
+        public double smallest = 1.0D, largest = 1.0D, pullAhead, pullHigh;
+        public double hookSpot, hookReach;
+        public double pruneAhead, pruneHigh, cropAhead, cropHigh;
         @Nullable
         public SourceType signature;
 
@@ -503,6 +862,74 @@ public final class NewDinos {
             return this;
         }
 
+        NewDino nests() {
+            this.nester = true;
+            return this;
+        }
+
+        NewDino outwits() {
+            this.outwitter = true;
+            return this;
+        }
+
+        NewDino locks() {
+            this.locker = true;
+            return this;
+        }
+
+        NewDino hoists() {
+            this.hoister = true;
+            return this;
+        }
+
+        NewDino plucks() {
+            this.plucker = true;
+            return this;
+        }
+
+        NewDino jinks() {
+            this.jinker = true;
+            return this;
+        }
+
+        NewDino escorts() {
+            this.escort = true;
+            return this;
+        }
+
+        NewDino relays() {
+            this.relayer = true;
+            return this;
+        }
+
+        NewDino climbs() {
+            this.climber = true;
+            return this;
+        }
+
+        NewDino trails() {
+            this.trailer = true;
+            return this;
+        }
+
+        NewDino stampedes() {
+            this.stampeder = true;
+            return this;
+        }
+
+        NewDino flanks() {
+            this.flanker = true;
+            return this;
+        }
+
+        /** Both in blocks from the feet of an adult, measured on the model: middle of the prey held in the "hook" clip, grip in the "cling" clip. */
+        NewDino hooks(double spot, double reach) {
+            this.hooker = true;
+            this.hookSpot = spot;
+            this.hookReach = reach;
+            return this;
+        }
+
         NewDino bristles() {
             this.bristler = true;
             return this;
@@ -524,8 +951,34 @@ public final class NewDinos {
             return this;
         }
 
+        NewDino shears() {
+            this.sweeper = true;
+            this.shearer = true;
+            return this;
+        }
+
         NewDino booms() {
             this.boomer = true;
+            return this;
+        }
+
+        NewDino sings() {
+            this.singer = true;
+            return this;
+        }
+
+        NewDino answers() {
+            this.answerer = true;
+            return this;
+        }
+
+        NewDino hunkers() {
+            this.hunkerer = true;
+            return this;
+        }
+
+        NewDino ferns() {
+            this.ferner = true;
             return this;
         }
 
@@ -539,6 +992,11 @@ public final class NewDinos {
             this.neckAhead = ahead;
             this.neckUp = up;
             this.neckReach = reach;
+            return this;
+        }
+
+        NewDino mows(double mouthAhead) {
+            this.mouthAhead = mouthAhead;
             return this;
         }
 
@@ -563,7 +1021,34 @@ public final class NewDinos {
         }
 
         NewDino pulls() {
+            return pulls(2.0D, 4.0D);
+        }
+
+        /** Place of the hands in the "pull" animation, in blocks ahead of the hips and above the ground. */
+        NewDino pulls(double ahead, double high) {
             this.puller = true;
+            this.pullAhead = ahead;
+            this.pullHigh = high;
+            return this;
+        }
+
+        /** Place of the mouth in the "crunch" and the "crop" animation, in blocks ahead of the hips and above the ground. */
+        NewDino prunes(double ahead, double high, double lowAhead, double lowHigh) {
+            this.pruner = true;
+            this.pruneAhead = ahead;
+            this.pruneHigh = high;
+            this.cropAhead = lowAhead;
+            this.cropHigh = lowHigh;
+            return this;
+        }
+
+        NewDino devours() {
+            this.devourer = true;
+            return this;
+        }
+
+        NewDino feigns() {
+            this.feigner = true;
             return this;
         }
 
@@ -594,6 +1079,11 @@ public final class NewDinos {
 
         NewDino drives() {
             this.driver = true;
+            return this;
+        }
+
+        NewDino perches() {
+            this.percher = true;
             return this;
         }
 

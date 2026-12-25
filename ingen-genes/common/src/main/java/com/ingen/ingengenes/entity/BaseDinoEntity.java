@@ -131,6 +131,8 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     /** 2.0.19: the dimorphodon glides like the microraptor (short wings; no true flight yet). */
     private static final Set<String> GLIDERS = Set.of("microraptor", "dimorphodon", "pteranodon");
     private int glideTicks;
+
+    private boolean glides() { return GLIDERS.contains(speciesId()) || NewDinos.perches(speciesId()); }
     private static final Set<String> CARNIVORES = Set.of("velociraptor", "deinonychus", "dilophosaurus", "tyrannosaurus",
             "carnotaurus", "compsognathus", "microraptor", "allosaurus");
     private static final Set<String> PISCIVORES = Set.of("spinosaurus", "baryonyx", "dimorphodon", "pteranodon");
@@ -300,20 +302,35 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (NewDinos.flaunts(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoFlauntGoal(this));
         if (NewDinos.rings(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoRingGoal(this, NewDinos.get(speciesId()).strikeTick));
         if (NewDinos.steals(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoStealGoal(this)); // before fleeing: it keeps its nerve beside a feeding hunter
+        if (NewDinos.perches(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoPerchGoal(this)); // before fleeing: a tree is safer than running
+        if (NewDinos.flanks(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoFlankGoal(this)); // before fleeing: the young run behind the grown ones
+        if (NewDinos.stampedes(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoStampedeGoal(this)); // before fleeing: the herd runs as one
+        if (NewDinos.feigns(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoFeignGoal(this)); // before fleeing: one stays to lead the hunter away
+        if (NewDinos.devours(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoDevourGoal(this)); // before the hunt and before minding its own business
         safeGoals.add(new DinoFleeGoal(this));
+        if (NewDinos.locks(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoLockGoal(this)); // before the plain blow of DinoHuntGoal
         if (NewDinos.charges(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoChargeGoal(this));
         if (NewDinos.bristles(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoBristleGoal(this));
+        if (NewDinos.hunkers(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoHunkerGoal(this));
         if (NewDinos.sweeps(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoSweepGoal(this));
+        if (NewDinos.escorts(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoEscortGoal(this, true)); // after the blow of the tail, which it only prepares
         if (NewDinos.clamps(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoClampGoal(this));
+        if (NewDinos.outwits(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoOutwitGoal(this)); // before the hunt: prey behind a fence is seen, but not reached
+        if (NewDinos.relays(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoRelayGoal(this)); // before the hunt: only the one in front hunts
         if (NewDinos.drives(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoDriveGoal(this)); // before the hunt it prepares
         if (!flyer && (!flees || temp.hunts())) {
             safeGoals.add(new DinoHuntGoal(this));
         }
-        if (temp.defense() == DinoTemperament.Defense.STAND) safeGoals.add(new DinoGuardGoal(this));
+        if (temp.defense() == DinoTemperament.Defense.STAND && !NewDinos.flanks(speciesId())) safeGoals.add(new DinoGuardGoal(this));
         if (NewDinos.warns(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoWarnGoal(this));
+        if (NewDinos.climbs(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoRefugeGoal(this)); // before sleep: a storm wakes them
         safeGoals.add(new DinoSleepGoal(this));
         safeGoals.add(new DinoCourtshipGoal(this));
+        if (NewDinos.trails(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoTrailGoal(this)); // before the young follow their mother: they walk in the file
+        if (NewDinos.nests(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoNestGoal(this)); // before the young follow their mother about
         safeGoals.add(new DinoParentGoal(this));
+        if (NewDinos.sings(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoSingGoal(this));
+        if (NewDinos.answers(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoAnswerGoal(this)); // after sleep, courtship and care of the young
         safeGoals.add(new TemptGoal(this, 1.0D, Ingredient.of(foodTag()), false));
         if (NewDinos.stashes(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoStashGoal(this));
         if (temp.diet() != DinoTemperament.Diet.HERBIVORE) safeGoals.add(new DinoCarcassGoal(this));
@@ -322,10 +339,14 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (NewDinos.cranes(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoCraneGoal(this));
         if (NewDinos.angles(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoAngleGoal(this));
         if (NewDinos.pulls(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoPullGoal(this));
+        if (NewDinos.prunes(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoPruneGoal(this));
         if (NewDinos.dredges(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoDredgeGoal(this));
+        if (NewDinos.mows(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoMowGoal(this));
+        if (NewDinos.plucks(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoPluckGoal(this));
+        if (NewDinos.escorts(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoEscortGoal(this, false));
         safeGoals.add(new DinoEatGoal(this));
         safeGoals.add(new DinoDrinkGoal(this));
-        if (!NewDinos.flaunts(speciesId())) safeGoals.add(new DinoDisputeGoal(this)); // those that flaunt settle it without a blow
+        if (!NewDinos.flaunts(speciesId()) && !NewDinos.locks(speciesId())) safeGoals.add(new DinoDisputeGoal(this)); // those that flaunt or wrestle have their own way
         safeGoals.add(new DinoPlayGoal(this));
         safeGoals.add(new DinoCuriosityGoal(this));
         safeGoals.add(new DinoHerdGoal(this));
@@ -570,6 +591,9 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     @Override
     public void aiStep() {
         super.aiStep();
+        if (NewDinos.hoists(speciesId())) hoist().tick();
+        if (NewDinos.hooks(speciesId()) && !this.level().isClientSide) hook().tick();
+        if (nesting != null && !this.level().isClientSide && this.isAlive()) nesting.tick();
         if (!this.level().isClientSide) clatter();
         else if (NewDinos.cranes(speciesId())) tickCraneAim();
         if (!this.level().isClientSide && this.growthServer < 1.0F && this.isAlive()) {
@@ -588,18 +612,19 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
             tickNeeds();
             tickHeld();
             if (NewDinos.treads(speciesId())) tread().tick();
+            if (sower != null) sower.tick();
         }
         if (isDinoSleeping()) {
             this.getNavigation().stop();
         }
-        if (this.level().isClientSide && flyer()) flightAttitude();
+        if (this.level().isClientSide && winged()) flightAttitude();
         // 2.0.44: client side, opens the wings while it is really falling (position based: motion is not reliably synced)
-        if (this.level().isClientSide && GLIDERS.contains(speciesId())) {
+        if (this.level().isClientSide && glides()) {
             boolean falling = !this.onGround() && !this.isInWater() && !this.isPassenger() && this.yo - this.getY() > 0.04D;
             this.glideTicks = falling ? 5 : Math.max(0, this.glideTicks - 1);
         }
         // 2.0.11: Microraptor glides on its four feathered wings instead of falling
-        if (GLIDERS.contains(speciesId()) && this.isAlive() && flight() == FLIGHT_NONE && !this.onGround() && this.getDeltaMovement().y < -0.08D) {
+        if (glides() && this.isAlive() && flight() == FLIGHT_NONE && !this.onGround() && this.getDeltaMovement().y < -0.08D) {
             this.setDeltaMovement(this.getDeltaMovement().multiply(1.0D, 0.6D, 1.0D));
             this.resetFallDistance();
         }
@@ -643,6 +668,30 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     @Nullable
     public net.minecraft.world.phys.Vec3 alarmFrom() { return alarmFrom; }
     public int huntCooldown() { return huntCooldown; }
+    @Nullable
+    private com.ingen.ingengenes.entity.ai.DinoTune tune;
+
+    @Nullable
+    private com.ingen.ingengenes.entity.ai.DinoSingGoal song;
+
+    /** The song it is taking part in right now. */
+    @Nullable
+    public com.ingen.ingengenes.entity.ai.DinoSingGoal song() { return song; }
+    public void song(@Nullable com.ingen.ingengenes.entity.ai.DinoSingGoal now) { song = now; }
+
+    /** What it has heard on note blocks; only for species that sing. */
+    @Nullable
+    public com.ingen.ingengenes.entity.ai.DinoTune tune() {
+        if (tune == null && NewDinos.sings(speciesId())) tune = new com.ingen.ingengenes.entity.ai.DinoTune(this);
+        return tune;
+    }
+
+    @Override
+    public void updateDynamicGameEventListener(java.util.function.BiConsumer<net.minecraft.world.level.gameevent.DynamicGameEventListener<?>, net.minecraft.server.level.ServerLevel> to) {
+        super.updateDynamicGameEventListener(to);
+        if (this.level() instanceof net.minecraft.server.level.ServerLevel server && tune() != null) to.accept(tune().ears(), server);
+    }
+
     public boolean mayBoom() { return this.tickCount >= quietUntil; }
     public void quiet(int ticks) { quietUntil = this.tickCount + ticks; }
     public void setHuntCooldown(int ticks) { huntCooldown = ticks; }
@@ -708,6 +757,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
 
     @Override
     public void die(DamageSource source) {
+        if (nesting != null && !this.level().isClientSide) nesting.drop();
         boolean first = !this.isRemoved() && !this.dead;
         super.die(source);
         if (!first || !this.dead || this.level().isClientSide) return;
@@ -821,6 +871,11 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (this.getHealth() < this.getMaxHealth()) this.heal(2.0F);
     }
 
+    /** Gave away some of what it had eaten. */
+    public void share(float amount) {
+        hunger = Math.min(100.0F, hunger + amount);
+    }
+
     public void quench() {
         thirst = 0.0F;
     }
@@ -840,6 +895,14 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         net.minecraft.sounds.SoundEvent sound;
         if (NewDinos.booms(speciesId())) { // heard from afar
             this.playSound(SoundEvents.NOTE_BLOCK_DIDGERIDOO.value(), 2.5F, com.ingen.ingengenes.entity.ai.DinoBoomGoal.pitch(this));
+            return;
+        }
+        if (NewDinos.sings(speciesId())) {
+            com.ingen.ingengenes.entity.ai.DinoSingGoal.voices(this, com.ingen.ingengenes.entity.ai.DinoSingGoal.pitch(this), 1.0F);
+            return;
+        }
+        if (NewDinos.answers(speciesId())) {
+            this.playSound(SoundEvents.NOTE_BLOCK_DIDGERIDOO.value(), 2.5F, com.ingen.ingengenes.entity.ai.DinoAnswerGoal.pitch(this));
             return;
         }
         if ("parasaurolophus".equals(speciesId())) {
@@ -882,11 +945,117 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
 
     public boolean isHeld() { return heldTicks > 0; }
 
+    /** The bigger one of its own kind that stands before it (DinoDevourGoal); it has to say so every tick. */
+    @Nullable
+    private BaseDinoEntity bully;
+    private int bulliedUntil;
+    private boolean cowersLow;
+
+    @Nullable
+    public BaseDinoEntity cowersFrom() { return bully != null && bully.isAlive() && bulliedUntil > this.tickCount ? bully : null; }
+    /** Already pressed to the ground, not only watching the other one come. */
+    public boolean cowersLow() { return cowersLow; }
+
+    public void cower(@Nullable BaseDinoEntity from, boolean low) {
+        bully = from;
+        bulliedUntil = this.tickCount + 5;
+        cowersLow = low;
+    }
+
     /** A hunter stands on it (DinoHuntGoal, NewDinos.pounces); it gets up again when the hunter lets go or dies. */
     public void hold(int ticks) { heldTicks = Math.max(heldTicks, ticks); }
 
+    @Nullable
+    private com.ingen.ingengenes.entity.ai.DinoHoist hoist;
+
+    /** Lifting prey in its jaws (NewDinos.hoists). */
+    public com.ingen.ingengenes.entity.ai.DinoHoist hoist() {
+        if (hoist == null) hoist = new com.ingen.ingengenes.entity.ai.DinoHoist(this);
+        return hoist;
+    }
+
+    @Nullable
+    private com.ingen.ingengenes.entity.ai.DinoHook hook;
+
+    /** Holding on to prey with jaws and claws (NewDinos.hooks). */
+    public com.ingen.ingengenes.entity.ai.DinoHook hook() {
+        if (hook == null) hook = new com.ingen.ingengenes.entity.ai.DinoHook(this);
+        return hook;
+    }
+
+    @Nullable
+    private com.ingen.ingengenes.entity.ai.DinoWits wits;
+
+    @Nullable
+    private com.ingen.ingengenes.nest.DinoNesting nesting;
+
+    /** The eggs it carries and its nest (NewDinos.nests). */
+    public com.ingen.ingengenes.nest.DinoNesting nesting() {
+        if (nesting == null) nesting = new com.ingen.ingengenes.nest.DinoNesting(this);
+        return nesting;
+    }
+
+    @Nullable
+    private com.ingen.ingengenes.entity.ai.DinoJink jink;
+    private int gaggedUntil;
+
+    /** Leaps aside and lets the tail take the bite (NewDinos.jinks). */
+    public com.ingen.ingengenes.entity.ai.DinoJink jink() {
+        if (jink == null) jink = new com.ingen.ingengenes.entity.ai.DinoJink(this);
+        return jink;
+    }
+
+    /** Bit into feathers instead of meat: stands and shakes them off for so many ticks (DinoHuntGoal waits). */
+    public void gag(int ticks) {
+        gaggedUntil = this.tickCount + ticks;
+    }
+
+    public boolean gagged() {
+        return this.tickCount < gaggedUntil;
+    }
+
+    /** What it has learned about its attackers (NewDinos.outwits). */
+    public com.ingen.ingengenes.entity.ai.DinoWits wits() {
+        if (wits == null) wits = new com.ingen.ingengenes.entity.ai.DinoWits(this);
+        return wits;
+    }
+
+    private boolean lifting() { return hoist != null && hoist.active() || hook != null && hook.active(); }
+
+    /** What hangs in the jaws does not steer. */
+    @Override
+    @Nullable
+    public LivingEntity getControllingPassenger() {
+        return NewDinos.hoists(speciesId()) ? null : super.getControllingPassenger();
+    }
+
+    /** What it holds in its jaws hangs there crosswise. */
+    @Override
+    protected void positionRider(net.minecraft.world.entity.Entity rider, net.minecraft.world.entity.Entity.MoveFunction move) {
+        if (!NewDinos.hoists(speciesId()) || !com.ingen.ingengenes.entity.ai.DinoHoist.posed(this)) {
+            super.positionRider(rider, move);
+            return;
+        }
+        net.minecraft.world.phys.Vec3 at = hoist().jaws();
+        move.accept(rider, at.x, at.y - rider.getBbHeight() * 0.68D, at.z);
+        if (rider instanceof LivingEntity body && !(rider instanceof Player)) {
+            body.setYRot(this.yBodyRot + 90.0F);
+            body.yBodyRot = body.getYRot();
+            body.yHeadRot = body.getYRot();
+        }
+    }
+
     private int awedUntil;
     private int concealedUntil;
+
+    /** The strip of the meadow it is grazing (DinoMowGoal). */
+    @org.jetbrains.annotations.Nullable
+    private com.ingen.ingengenes.entity.ai.DinoMowGoal.Lane lane;
+
+    @org.jetbrains.annotations.Nullable
+    public com.ingen.ingengenes.entity.ai.DinoMowGoal.Lane lane() { return lane; }
+
+    public void setLane(@org.jetbrains.annotations.Nullable com.ingen.ingengenes.entity.ai.DinoMowGoal.Lane lane) { this.lane = lane; }
 
     /** The family hunt it takes part in (DinoDriveGoal). */
     @org.jetbrains.annotations.Nullable
@@ -899,7 +1068,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
 
     /** Crouched, or keeping its distance on purpose: goes unnoticed most of the time. */
     public boolean sneaks() {
-        return dinoAction() == com.ingen.ingengenes.entity.anim.DinoAnimations.ACT_STALK || drive != null && drive.against(getTarget()) && drive.secret();
+        return dinoAction() == com.ingen.ingengenes.entity.anim.DinoAnimations.ACT_STALK && !NewDinos.mows(speciesId()) || drive != null && drive.against(getTarget()) && drive.secret();
     }
 
 
@@ -930,10 +1099,71 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     /** Its beak is locked on an enemy (DinoClampGoal). */
     public boolean bitesOn() { return dinoAction() == DinoAnimations.ACT_PIN && NewDinos.clamps(speciesId()); }
 
+    /** Head to head with a rival or a hunter (DinoLockGoal). */
+    public boolean locksHorns() { return dinoAction() == DinoAnimations.ACT_LOCK || dinoAction() == DinoAnimations.ACT_LOCKB; }
+
+    /** Side on to an enemy, the spine of the shoulder pointed at it (DinoFlankGoal). */
+    public boolean flanking() { return dinoAction() == DinoAnimations.ACT_FLANK || dinoAction() == DinoAnimations.ACT_FLANKB; }
+
+    @Nullable
+    private com.ingen.ingengenes.entity.ai.DinoStampedeGoal.Run stampede;
+
+    /** The run it shares with its herd; null = none (DinoStampedeGoal). */
+    @Nullable
+    public com.ingen.ingengenes.entity.ai.DinoStampedeGoal.Run stampede() { return stampede; }
+
+    public void setStampede(@Nullable com.ingen.ingengenes.entity.ai.DinoStampedeGoal.Run run) { stampede = run; }
+
+    @Nullable
+    private BaseDinoEntity ward;
+
+    /** The giant this animal keeps company with; null = none (DinoEscortGoal). */
+    @Nullable
+    public BaseDinoEntity ward() { return ward; }
+
+    public void setWard(@Nullable BaseDinoEntity w) { ward = w; }
+
+    private int baitUntil;
+
+    /** Plays the cripple: a hunter follows it at a trot (DinoFeignGoal). */
+    public boolean isBait() { return baitUntil > this.tickCount; }
+
+    public void setBait(int ticks) { baitUntil = this.tickCount + ticks; }
+
+    @Nullable
+    private com.ingen.ingengenes.entity.ai.DinoRelayGoal.Relay relay;
+
+    /** The hunt in which it takes turns with its pack; null = none (DinoRelayGoal). */
+    @Nullable
+    public com.ingen.ingengenes.entity.ai.DinoRelayGoal.Relay relay() { return relay; }
+
+    public void setRelay(@Nullable com.ingen.ingengenes.entity.ai.DinoRelayGoal.Relay r) { relay = r; }
+
+    @Nullable
+    private com.ingen.ingengenes.entity.ai.DinoRefugeGoal.Refuge refuge;
+
+    /** The high ground on which it stands out a storm with its herd; null = none (DinoRefugeGoal). */
+    @Nullable
+    public com.ingen.ingengenes.entity.ai.DinoRefugeGoal.Refuge refuge() { return refuge; }
+
+    public void setRefuge(@Nullable com.ingen.ingengenes.entity.ai.DinoRefugeGoal.Refuge r) { refuge = r; }
+
+    /** Runs with its herd: whoever is behind it gets tired first. */
+    public boolean outlasts() { return stampede != null; }
+
+    @Nullable
+    private LivingEntity flankFoe;
+
+    /** Whom it keeps away from its young; null = nobody. */
+    @Nullable
+    public LivingEntity flankFoe() { return flankFoe; }
+
+    public void setFlankFoe(@Nullable LivingEntity foe) { flankFoe = foe; }
+
     /** The weight on top, or the enemy in its beak, keeps it where it is. */
     @Override
     public void knockback(double strength, double x, double z) {
-        if (!isHeld() && !bitesOn()) super.knockback(strength, x, z);
+        if (!isHeld() && !bitesOn() && !hunkered() && !lifting() && !locksHorns()) super.knockback(strength, x, z);
     }
 
     /** Warmth of the sun in the hump (DinoBaskGoal), in ticks until it is gone. */
@@ -1030,7 +1260,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
                 mate.setTarget(living);
             }
         }
-        if (!isHeld() && !NewDinos.bristles(speciesId())) triggerAnim(DinoAnimations.ACTION, DinoAnimations.CALL); // calls without lifting its neck: the spines stay on the enemy
+        if (!isHeld() && !NewDinos.bristles(speciesId()) && !NewDinos.hunkers(speciesId()) && !NewDinos.stampedes(speciesId())) triggerAnim(DinoAnimations.ACTION, DinoAnimations.CALL); // calls without lifting its neck: the spines stay on the enemy
         callSound();
     }
 
@@ -1134,6 +1364,9 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
 
     public boolean flyer() { return species().clade() == DinoSpecies.Clade.PTEROSAUR; }
 
+    /** The pterosaurs and those that only flutter from the ground to a tree (NewDinos.perches). */
+    public boolean winged() { return flyer() || NewDinos.perches(speciesId()); }
+
     @Override
     public int flight() { return this.entityData.get(DATA_FLIGHT); }
 
@@ -1161,7 +1394,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
 
     @Override
     public boolean causeFallDamage(float distance, float multiplier, DamageSource source) {
-        return !flyer() && super.causeFallDamage(distance, multiplier, source);
+        return !winged() && super.causeFallDamage(distance, multiplier, source);
     }
 
     private void flightAttitude() {
@@ -1205,10 +1438,13 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     public boolean hurt(DamageSource source, float amount) {
         if (!this.level().isClientSide) {
             setDinoSleeping(false);
-            if (!isHeld() && !bitesOn()) setDinoAction(DinoAnimations.ACT_NONE);
+            if (!isHeld() && !bitesOn() && !hunkered() && !lifting() && !locksHorns() && !flanking()) setDinoAction(DinoAnimations.ACT_NONE);
         }
+        if (wits != null && !this.level().isClientSide && this.isAlive() && wits.dodges(source)) return false;
+        if (NewDinos.jinks(speciesId()) && !this.level().isClientSide && this.isAlive()) amount = jink().take(source, amount);
         LivingEntity onSpines = biterOnSpines(source);
-        if (onSpines != null) amount *= 0.7F;
+        if (hunkered() && source.getEntity() != null && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_ARMOR)) amount *= 0.35F; // nothing but plates to bite on
+        else if (onSpines != null) amount *= 0.7F;
         boolean hurt = super.hurt(source, amount);
         if (hurt && onSpines != null) prick(onSpines, amount);
         if (hurt && !this.level().isClientSide && this.isAlive()) {
@@ -1224,15 +1460,33 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
                 corneredUntil = this.tickCount + 200;
                 setTarget(biter);
             }
+            if (NewDinos.outwits(speciesId())) wits().struck(source);
             alertGroup(source.getEntity());
+            if (ward() != null) com.ingen.ingengenes.entity.ai.DinoEscortGoal.calledBy(this, source.getEntity());
         }
         return hurt;
     }
 
     /** Reared up at a tree, fishing at the bank or raking in the water it braces itself: its young running about its feet do not shove it away. */
+    /** One that picks berries (DinoPluckGoal) knows its way round the thorns; one that chews cactus (DinoPruneGoal) does not feel them. */
+    @Override
+    public boolean isInvulnerableTo(DamageSource source) {
+        return NewDinos.plucks(speciesId()) && source.is(net.minecraft.world.damagesource.DamageTypes.SWEET_BERRY_BUSH)
+                || NewDinos.prunes(speciesId()) && source.is(net.minecraft.world.damagesource.DamageTypes.CACTUS) || super.isInvulnerableTo(source);
+    }
+
+    @Override
+    public void makeStuckInBlock(net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.phys.Vec3 slow) {
+        if (!NewDinos.plucks(speciesId()) || !state.is(net.minecraft.world.level.block.Blocks.SWEET_BERRY_BUSH)) super.makeStuckInBlock(state, slow);
+    }
+
     @Override
     public boolean isPushable() {
-        return dinoAction() != DinoAnimations.ACT_PULL && dinoAction() != DinoAnimations.ACT_ANGLE && dinoAction() != DinoAnimations.ACT_DREDGE && super.isPushable();
+        return !hunkered() && dinoAction() != DinoAnimations.ACT_PULL && dinoAction() != DinoAnimations.ACT_ANGLE && dinoAction() != DinoAnimations.ACT_DREDGE && !pruning() && super.isPushable();
+    }
+
+    private boolean pruning() {
+        return dinoAction() == DinoAnimations.ACT_CRUNCH || dinoAction() == DinoAnimations.ACT_CROP;
     }
 
     /**
@@ -1245,7 +1499,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
             this.yBodyRot = Mth.approachDegrees(this.yBodyRot, this.getYRot(), 5.0F);
             return distance;
         }
-        if (this.level().isClientSide && (dinoAction() == DinoAnimations.ACT_DISPLAY || dinoAction() == DinoAnimations.ACT_BASK || dinoAction() == DinoAnimations.ACT_ANGLE || dinoAction() == DinoAnimations.ACT_PULL || dinoAction() == DinoAnimations.ACT_DREDGE || dinoAction() == DinoAnimations.ACT_BOW || NewDinos.sweeps(speciesId()) || bitesOn()) && !isDinoSleeping()) {
+        if (this.level().isClientSide && (dinoAction() == DinoAnimations.ACT_DISPLAY || dinoAction() == DinoAnimations.ACT_BASK || dinoAction() == DinoAnimations.ACT_ANGLE || dinoAction() == DinoAnimations.ACT_PULL || dinoAction() == DinoAnimations.ACT_DREDGE || dinoAction() == DinoAnimations.ACT_BOW || dinoAction() == DinoAnimations.ACT_COWER || dinoAction() == DinoAnimations.ACT_SING || NewDinos.sweeps(speciesId()) || NewDinos.nests(speciesId()) || pruning() || flanking() || bitesOn()) && !isDinoSleeping()) {
             this.yBodyRot = Mth.approachDegrees(this.yBodyRot, this.getYRot(), 15.0F);
             return distance;
         }
@@ -1276,6 +1530,15 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         return tread;
     }
 
+    // ------------------------------------------------------------------ the way to the water (NewDinos.trails)
+    @Nullable
+    private com.ingen.ingengenes.entity.ai.DinoTrail trail;
+
+    public com.ingen.ingengenes.entity.ai.DinoTrail trail() {
+        if (trail == null) trail = new com.ingen.ingengenes.entity.ai.DinoTrail();
+        return trail;
+    }
+
     // ------------------------------------------------------------------ spines (NewDinos.bristles)
     private static final int PRICKS_TO_LEAVE = 3;
     private int pricks;
@@ -1288,13 +1551,14 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         return Math.abs(Mth.wrapDegrees(yaw - this.yBodyRot)) <= degrees;
     }
 
-    /** Whoever bites or punches this animal from the front gets into the spines of its neck; arrows and long arms from behind do not. */
+    /** Whoever bites or punches this animal from the front gets into the spines of its neck (or from the side into those of its shoulders); arrows and long arms from behind do not. */
     @Nullable
     private LivingEntity biterOnSpines(DamageSource source) {
-        if (this.level().isClientSide || !NewDinos.bristles(speciesId()) || this.growth() < 0.5F || this.isInvulnerableTo(source)
+        if (this.level().isClientSide || !NewDinos.bristles(speciesId()) && !hunkered() && !flanking() || this.growth() < 0.5F || this.isInvulnerableTo(source)
                 || source.is(net.minecraft.world.damagesource.DamageTypes.THORNS)) return null;
         if (!(source.getDirectEntity() instanceof LivingEntity biter) || biter != source.getEntity() || biter.getType() == this.getType()) return null;
-        return inFront(biter.position(), 60.0F) ? biter : null;
+        if (flanking()) return !inFront(biter.position(), 50.0F) && inFront(biter.position(), 130.0F) ? biter : null; // over the flanks, not at head and tail
+        return hunkered() || inFront(biter.position(), 60.0F) ? biter : null;
     }
 
     private void prick(LivingEntity biter, float bite) {
@@ -1312,6 +1576,20 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
             pricks = 0;
             expel(from, 200);
         }
+    }
+
+    /** Flat on the ground, armour outside (DinoHunkerGoal, DinoGuardGoal). */
+    public boolean hunkered() {
+        return dinoAction() == DinoAnimations.ACT_DISPLAY && NewDinos.hunkers(speciesId());
+    }
+
+    // ------------------------------------------------------------------ ferns (NewDinos.ferns)
+    @Nullable
+    private com.ingen.ingengenes.entity.ai.DinoSower sower;
+
+    public void ateFern() {
+        if (sower == null) sower = new com.ingen.ingengenes.entity.ai.DinoSower(this);
+        sower.ate();
     }
 
     /** The spines knock together while it threatens. */
@@ -1367,6 +1645,9 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         tag.putFloat("InGenRank", rank);
         if (warmth > 0) tag.putInt("InGenWarmth", warmth);
         if (home != null) tag.putLong("InGenHome", home.asLong());
+        if (wits != null) wits.save(tag);
+        if (nesting != null) nesting.save(tag);
+        if (trail != null) trail.save(tag);
         if (meat > 0.0F) {
             tag.putFloat("InGenMeat", meat);
             tag.putInt("InGenCarcass", carcassTicks);
@@ -1394,6 +1675,9 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (tag.contains("InGenBoredom")) boredom = tag.getFloat("InGenBoredom");
         rank = tag.getFloat("InGenRank");
         if (tag.contains("InGenHome")) home = net.minecraft.core.BlockPos.of(tag.getLong("InGenHome"));
+        if (tag.contains("InGenLessons")) wits().load(tag);
+        if (NewDinos.nests(speciesId())) nesting().load(tag);
+        if (NewDinos.trails(speciesId())) trail().load(tag);
         meat = tag.getFloat("InGenMeat");
         carcassTicks = tag.getInt("InGenCarcass");
         stashedBy = tag.contains("InGenStashedBy") ? tag.getString("InGenStashedBy") : null;
@@ -1511,19 +1795,15 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
                     6, 0.4D, 0.3D, 0.4D, 0.0D);
             return;
         }
-        GeneticInheritance.Result child = GeneticInheritance.inherit(mother.genome(), father.genome(),
-                mother.getMutation(), father.getMutation(), level.getRandom());
-        // 2.0.21: inbreeding and the parents' mutations stress the egg
-        int stress = com.ingen.ingengenes.genetics.GeneticStress.ofBreeding(mother.lineageName(), father.lineageName(),
-                mother.lineage(), father.lineage(), mother.getMutation(), father.getMutation());
-        DinoEggData egg = new DinoEggData(speciesId(), child.genome(), mother.lineageName(), father.lineageName(),
-                mother.genome().getSequence(), father.genome().getSequence(), child.mutations(), child.visible().id,
-                Math.max(mother.generation(), father.generation()) + 1, stress);
-        ItemStack stack = DinoEggItem.create(egg);
-        ItemEntity drop = new ItemEntity(level, mother.getX(), mother.getY() + 0.3D, mother.getZ(), stack);
-        drop.setDefaultPickUpDelay();
-        level.addFreshEntity(drop);
-        level.playSound(null, mother.blockPosition(), SoundEvents.SNIFFER_EGG_PLOP, mother.getSoundSource(), 1.0F, 1.0F);
+        if (NewDinos.nests(speciesId())) { // two or three eggs, which go into a nest (DinoNestGoal)
+            for (int i = 2 + level.getRandom().nextInt(2); i > 0; i--) mother.nesting().clutch.add(eggOf(level, mother, father));
+        } else {
+            ItemStack stack = DinoEggItem.create(eggOf(level, mother, father));
+            ItemEntity drop = new ItemEntity(level, mother.getX(), mother.getY() + 0.3D, mother.getZ(), stack);
+            drop.setDefaultPickUpDelay();
+            level.addFreshEntity(drop);
+            level.playSound(null, mother.blockPosition(), SoundEvents.SNIFFER_EGG_PLOP, mother.getSoundSource(), 1.0F, 1.0F);
+        }
 
         ServerPlayer cause = this.getLoveCause();
         if (cause == null) cause = other.getLoveCause();
@@ -1541,6 +1821,18 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         }
         level.sendParticles(ParticleTypes.HEART, mother.getX(), mother.getY() + mother.getBbHeight(), mother.getZ(),
                 6, 0.4D, 0.3D, 0.4D, 0.0D);
+    }
+
+    /** One egg with its own draw of the parents' genes. */
+    private static DinoEggData eggOf(ServerLevel level, BaseDinoEntity mother, BaseDinoEntity father) {
+        GeneticInheritance.Result child = GeneticInheritance.inherit(mother.genome(), father.genome(),
+                mother.getMutation(), father.getMutation(), level.getRandom());
+        // 2.0.21: inbreeding and the parents' mutations stress the egg
+        int stress = com.ingen.ingengenes.genetics.GeneticStress.ofBreeding(mother.lineageName(), father.lineageName(),
+                mother.lineage(), father.lineage(), mother.getMutation(), father.getMutation());
+        return new DinoEggData(mother.speciesId(), child.genome(), mother.lineageName(), father.lineageName(),
+                mother.genome().getSequence(), father.genome().getSequence(), child.mutations(), child.visible().id,
+                Math.max(mother.generation(), father.generation()) + 1, stress);
     }
 
     /**

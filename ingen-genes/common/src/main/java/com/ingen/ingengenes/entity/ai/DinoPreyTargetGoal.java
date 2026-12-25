@@ -11,7 +11,7 @@ public class DinoPreyTargetGoal extends NearestAttackableTargetGoal<LivingEntity
     private final BaseDinoEntity dino;
 
     public DinoPreyTargetGoal(BaseDinoEntity dino) {
-        super(dino, LivingEntity.class, 20, true, false, e -> DinoSenses.isPrey(dino, e));
+        super(dino, LivingEntity.class, 20, true, false, e -> DinoSenses.isPrey(dino, e) && !DinoSingGoal.deters(dino, e));
         this.dino = dino;
     }
 

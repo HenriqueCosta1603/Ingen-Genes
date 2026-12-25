@@ -58,9 +58,9 @@ public class DinoEatGoal extends Goal {
         return item != null || plant != null;
     }
 
-    /** Grown, it leaves the ground to the others: DinoCraneGoal. Its young still eat there. */
+    /** Grown, it leaves the ground to the others: DinoCraneGoal, DinoPruneGoal. Its young still eat there. */
     private boolean fromTrees() {
-        return NewDinos.cranes(dino.speciesId()) && dino.growth() >= 0.8F;
+        return NewDinos.cranes(dino.speciesId()) && dino.growth() >= 0.8F || NewDinos.prunes(dino.speciesId()) && dino.growth() >= 0.6F && !dino.starving();
     }
 
     @Nullable
@@ -83,6 +83,10 @@ public class DinoEatGoal extends Goal {
     @Nullable
     private BlockPos findPlant() {
         int head = (int) Math.ceil(dino.getEyeHeight());
+        if (NewDinos.ferns(dino.speciesId())) { // walks past the grass, unless it is starving
+            BlockPos fern = DinoSenses.findBlock(dino, 16, 2, 2, (pos, state) -> state.is(Blocks.FERN) || state.is(Blocks.LARGE_FERN) || state.is(Blocks.HAY_BLOCK));
+            if (fern != null || !dino.starving()) return fern;
+        }
         if (NewDinos.browses(dino.speciesId())) {
             BlockPos leaves = DinoSenses.findBlock(dino, 10, 1, head + 1, (pos, state) ->
                     pos.getY() - dino.blockPosition().getY() >= head - 3 && state.is(BlockTags.LEAVES));
@@ -174,8 +178,16 @@ public class DinoEatGoal extends Goal {
             } else if (state.is(BlockTags.LEAVES)) {
                 dino.feed(25.0F); // browsing never strips trees bare
             } else {
+                boolean fern = NewDinos.ferns(dino.speciesId()) && (state.is(Blocks.FERN) || state.is(Blocks.LARGE_FERN));
+                if (fern) dino.ateFern();
                 dino.feed(25.0F);
-                if (griefing() && dino.getRandom().nextInt(3) == 0) {
+                if (griefing() && fern) {
+                    boolean large = state.is(Blocks.LARGE_FERN);
+                    BlockPos low = large && state.getValue(net.minecraft.world.level.block.DoublePlantBlock.HALF) == net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER ? plant.below() : plant;
+                    dino.level().destroyBlock(low, false);
+                    if (large) dino.level().setBlock(low, Blocks.FERN.defaultBlockState(), 3); // the lower half is left
+                    dino.gameEvent(GameEvent.EAT);
+                } else if (griefing() && dino.getRandom().nextInt(3) == 0) {
                     dino.level().destroyBlock(plant, false);
                     dino.gameEvent(GameEvent.EAT);
                 }

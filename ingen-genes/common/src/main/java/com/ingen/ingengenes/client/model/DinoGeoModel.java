@@ -2,6 +2,7 @@ package com.ingen.ingengenes.client.model;
 
 import com.ingen.ingengenes.InGenGenes;
 import com.ingen.ingengenes.entity.BaseDinoEntity;
+import com.ingen.ingengenes.entity.NewDinos;
 import com.ingen.ingengenes.entity.anim.DinoAnimations;
 import com.ingen.ingengenes.genetics.DinoVariant;
 import net.minecraft.resources.ResourceLocation;
@@ -56,6 +57,23 @@ public class DinoGeoModel<T extends LivingEntity & DinoAnimations.Animated> exte
                 b.setScaleX(head);
                 b.setScaleY(head);
                 b.setScaleZ(head);
+            });
+        }
+        if (NewDinos.answers(species) || NewDinos.nests(species) || NewDinos.sings(species)) {
+            // Lambeosaurus, Maiasaura, Tsintaosaurus: the crest comes late, a hatchling has only a low bump (set for every age: they all share this model)
+            float crest = Mth.clamp(0.25F + 0.75F * animatable.growth() * animatable.growth(), 0.25F, 1.0F);
+            getBone("crest").ifPresent(b -> {
+                b.setScaleY(crest);
+                b.setScaleZ(0.4F + 0.6F * crest);
+            });
+        }
+        if (NewDinos.feigns(species)) {
+            // Struthiomimus: only the grown ones have wings, as in Ornithomimus (Zelenitsky et al. 2012)
+            float wing = Mth.clamp((animatable.growth() - 0.5F) / 0.4F, 0.0F, 1.0F);
+            for (String side : new String[]{"l_wing", "r_wing"}) getBone(side).ifPresent(b -> {
+                b.setScaleX(wing);
+                b.setScaleY(wing);
+                b.setScaleZ(wing);
             });
         }
         if (animatable.isDinoSleeping()) {

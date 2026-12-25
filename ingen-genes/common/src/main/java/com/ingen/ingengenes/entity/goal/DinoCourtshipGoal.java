@@ -80,6 +80,7 @@ public class DinoCourtshipGoal extends Goal {
             // only one of the pair lays the egg: the female finishes the courtship
             if (display >= DISPLAY_TICKS && !dino.isMale()) {
                 dino.spawnChildFromBreeding(server, partner);
+                partner = null; // this goal ticks twice between two looks at canContinueToUse: without this there were now and then two eggs
             }
         }
     }

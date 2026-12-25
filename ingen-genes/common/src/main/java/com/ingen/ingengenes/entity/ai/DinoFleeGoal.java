@@ -2,6 +2,7 @@ package com.ingen.ingengenes.entity.ai;
 
 import com.ingen.ingengenes.entity.BaseDinoEntity;
 import com.ingen.ingengenes.entity.DinoSpecies;
+import com.ingen.ingengenes.entity.NewDinos;
 import com.ingen.ingengenes.entity.anim.DinoAnimations;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
@@ -129,6 +130,10 @@ public class DinoFleeGoal extends Goal {
         ticks++;
         if (threat == null) return;
         if (predator != null && predator.isAlive()) threat = predator.position();
+        if (!wary && predator != null && predator.getTarget() == dino && NewDinos.jinks(dino.speciesId()) && dino.jink().from(predator)) {
+            repath = 9; // lands first
+            return;
+        }
         if (wary) {
             if (predator != null) dino.getLookControl().setLookAt(predator, 30.0F, 30.0F);
             if (ticks < 30) {
@@ -140,7 +145,7 @@ public class DinoFleeGoal extends Goal {
         }
         BaseDinoEntity guard = wary || dino.growth() >= 0.5F ? null : guardian();
         boolean small = dino.species().massKg() < 100.0D;
-        if (--repath > 0 && (guard != null || !dino.getNavigation().isDone())) return;
+        if (--repath > 0 && (guard != null || !dino.getNavigation().isDone() || !dino.onGround() && NewDinos.jinks(dino.speciesId()))) return;
         if (guard != null) {
             repath = 8;
             Vec3 out = guard.position().subtract(threat).multiply(1.0D, 0.0D, 1.0D).normalize().scale(guard.getBbWidth() * 0.5D + 1.5D);

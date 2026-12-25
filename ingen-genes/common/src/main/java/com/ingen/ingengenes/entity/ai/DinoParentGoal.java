@@ -44,13 +44,21 @@ public class DinoParentGoal extends Goal {
             }
         }
         parent = best;
-        return parent != null && dino.distanceToSqr(parent) > close();
+        return parent != null && dino.distanceToSqr(parent) > close() && !mealNearParent();
     }
 
     @Override
     public boolean canContinueToUse() {
         return parent != null && parent.isAlive() && dino.distanceToSqr(parent) > close() * 0.5D
-                && dino.distanceToSqr(parent) < 1024.0D && !dino.isDinoSleeping();
+                && dino.distanceToSqr(parent) < 1024.0D && !dino.isDinoSleeping()
+                && !(dino.tickCount % 10 == 0 && mealNearParent());
+    }
+
+    /** Hungry, with something to eat lying in sight of the parent: it eats first (DinoEatGoal). Beside a giant the food is often further off than it would stray. */
+    private boolean mealNearParent() {
+        return parent != null && dino.hunger() >= 35.0F && dino.distanceToSqr(parent) < 196.0D
+                && !dino.level().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, dino.getBoundingBox().inflate(10.0D, 3.0D, 10.0D),
+                        e -> e.isAlive() && dino.isFood(e.getItem())).isEmpty();
     }
 
     @Override

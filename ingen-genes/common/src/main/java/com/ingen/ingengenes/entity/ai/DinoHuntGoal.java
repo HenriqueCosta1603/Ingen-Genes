@@ -35,6 +35,8 @@ public class DinoHuntGoal extends Goal {
     private int attackCooldown;
     private int repath;
     private boolean gaveUp;
+    /** Ticks behind a herd that does not tire. */
+    private int tired;
     /** 2.0.57: ticks until the bite that is already being played lands (0 = none). */
     private int biteIn;
 
@@ -90,7 +92,7 @@ public class DinoHuntGoal extends Goal {
             return false;
         }
         if (dino.growth() < 0.5F && !dino.temperament().hunts()) return false;
-        if (target instanceof BaseDinoEntity o && !dino.temperament().hunts() && o.expelledTicks() > 0 && dino.distanceToSqr(o) > 36.0D) return false;
+        if (target instanceof BaseDinoEntity o && !dino.temperament().hunts() && o.expelledTicks() > 0 && (dino.distanceToSqr(o) > 36.0D || NewDinos.shears(dino.speciesId()))) return false;
         if (target != null && dino.temperament().hunts() && dino.huntCooldown() > 0 && dino.getLastHurtByMob() != target) {
             dino.setTarget(null); // still resting from the last hunt: with a target it may not chase it would only stand and stare
             return false;
@@ -115,6 +117,7 @@ public class DinoHuntGoal extends Goal {
         burstTicks = 0;
         repath = 0;
         gaveUp = false;
+        tired = 0;
         biteIn = 0;
         leaping = 0;
         pinTicks = 0;
@@ -152,6 +155,7 @@ public class DinoHuntGoal extends Goal {
         }
         prey = null;
         if (gaveUp) {
+            if (tired > 60) dino.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 200, 1, false, false)); // out of breath
             dino.setTarget(null);
             dino.setHuntCooldown(400 + dino.getRandom().nextInt(400));
         }
@@ -175,6 +179,13 @@ public class DinoHuntGoal extends Goal {
             biteIn = 0;
             return;
         }
+        if (dino.hoist().active() || dino.hook().active()) { // has something in its jaws
+            biteIn = 0;
+            burstTicks = 0;
+            repath = 0;
+            dino.getNavigation().stop();
+            return;
+        }
         dino.getLookControl().setLookAt(target, 30.0F, 30.0F);
         if (dino.isAwed() && pinTicks == 0 && leaping == 0) { // the prey shows its sail: is it really that big?
             biteIn = 0;
@@ -184,6 +195,12 @@ public class DinoHuntGoal extends Goal {
             return;
         }
         if (dino.dinoAction() == DinoAnimations.ACT_ALERT) dino.setDinoAction(DinoAnimations.ACT_NONE);
+        if (dino.gagged() && pinTicks == 0 && leaping == 0) { // caught the tail: a mouthful of down instead of meat
+            biteIn = 0;
+            repath = 0;
+            dino.getNavigation().stop();
+            return;
+        }
         double dist = dino.distanceToSqr(target);
         chaseTicks++;
         if (attackCooldown > 0) attackCooldown--;
@@ -191,7 +208,10 @@ public class DinoHuntGoal extends Goal {
         if (biteIn > 0 && --biteIn == 0) {
             if (inReach(target, 1.5D)) {
                 dino.swing(InteractionHand.MAIN_HAND);
-                if (dino.doHurtTarget(target) && slicer()) cut(target);
+                if (dino.doHurtTarget(target)) {
+                    if (slicer()) cut(target);
+                    if (dino.hook().begin(target)) return;
+                }
             }
             if (NewDinos.treads(dino.speciesId())) dino.tread().stomp(target);
             if (!target.isAlive()) return;
@@ -202,7 +222,7 @@ public class DinoHuntGoal extends Goal {
             boolean hurt = dino.hurtTime > 0 && DinoSenses.guarded(other) ? dino.getHealth() < dino.getMaxHealth() * 0.65F
                     : dino.getHealth() < dino.getMaxHealth() * 0.35F && target.getHealth() > dino.getHealth() * 0.5F;
             if (dino.cornered() || DinoSenses.outweighs(dino, other)) hurt = false; // 2.0.61
-            if (hurt || chaseTicks % 20 == 0 && dino.getLastHurtByMob() != target && !(slicer() && bleeds(target)) && !DinoSenses.isPrey(dino, other)) {
+            if (hurt || chaseTicks % 20 == 0 && dino.getLastHurtByMob() != target && !(slicer() && bleeds(target)) && !(dino.relay() != null && dino.relay().against(target)) && !(NewDinos.devours(dino.speciesId()) && other.getType() == dino.getType()) && !DinoSenses.isPrey(dino, other)) {
                 gaveUp = true;
                 if (hurt || dist < 225.0D && DinoSenses.guarded(other)) dino.expel(target.position(), 160);
                 return;
@@ -219,7 +239,7 @@ public class DinoHuntGoal extends Goal {
             case AMBUSH -> {
                 if (phase == Phase.STALK) {
                     dino.setDinoAction(DinoAnimations.ACT_STALK);
-                    speed = DinoSpecies.STROLL_MULT * (slicer() ? 1.5D : 0.8D); // long legs: as fast as its creeping step really is
+                    speed = DinoSpecies.STROLL_MULT * (slicer() || NewDinos.hooks(dino.speciesId()) ? 1.5D : 0.8D); // long legs: as fast as its creeping step really is
                     double burst = burstDistance();
                     if (dist < burst * burst || chaseTicks > 500 || dino.hurtTime > 0 || slicer() && bleeds(target)) { // or its partner has struck already
                         phase = Phase.CHASE;
@@ -261,6 +281,22 @@ public class DinoHuntGoal extends Goal {
                 if (dist > 36.0D && target instanceof BaseDinoEntity o && o.expelledTicks() > 0) gaveUp = true;
             }
         }
+        if (phase == Phase.CHASE && dino.temperament().hunts() && target instanceof BaseDinoEntity o && o.outlasts()) {
+            tired++; // the sprint is the hunter's, the long run is the herd's (DinoStampedeGoal)
+            if (tired > 60) speed *= Math.max(0.7D, 1.0D - (tired - 60) * 0.004D);
+            if (tired > 200) gaveUp = true;
+        }
+        if (target instanceof BaseDinoEntity o && o.isBait() && dino.temperament().hunts() && dist > 9.0D) { // lame, it seems: no need to hurry
+            if (phase == Phase.STALK) {
+                phase = Phase.CHASE;
+                dino.setDinoAction(DinoAnimations.ACT_NONE);
+            }
+            speed = DinoFeignGoal.trot(dino, o);
+            burstTicks = 0;
+            gaveUp = false;
+            dino.setAggressive(false);
+        }
+        if (dino.relay() != null && dino.relay().against(target)) speed *= dino.relay().pace(dino);
         if (biteIn > 0 && style() == DinoTemperament.Hunt.NONE) {
             dino.getNavigation().stop(); // 2.0.62: stands firm for the horns, the tail or the hooves
             repath = 0;
@@ -278,7 +314,7 @@ public class DinoHuntGoal extends Goal {
                 phase = Phase.CHASE;
                 dino.setDinoAction(DinoAnimations.ACT_NONE);
             }
-            bite();
+            if (!dino.hoist().begin(target)) bite();
         }
     }
 
@@ -401,6 +437,10 @@ public class DinoHuntGoal extends Goal {
             leaping--;
             if (leaping < 18 && onTopOf(target)) {
                 leaping = 0;
+                if (DinoSweepGoal.spikes(target, dino)) {
+                    attackCooldown = 40;
+                    return true;
+                }
                 double prey = target instanceof BaseDinoEntity other ? other.bodyMass()
                         : 130.0D * target.getBbWidth() * target.getBbWidth() * target.getBbHeight();
                 // only prey of about its own size can be held down; it falls before it can cry out or bite back

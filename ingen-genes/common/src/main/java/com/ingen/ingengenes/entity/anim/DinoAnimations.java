@@ -27,6 +27,23 @@ public final class DinoAnimations {
     public static final String LEAP = "leap";
     /** Snaps up a fish and swallows it, or tears a piece off a body (only species with a "catch" animation, NewDinos.angles and steals). */
     public static final String CATCH = "catch";
+    /** Feels for the latch of a door with both hands and pushes; slips aside from a blow (only species with these animations, NewDinos.outwits). */
+    public static final String FIDDLE = "fiddle";
+    public static final String DODGE = "dodge";
+    public static final String NEST = "nest";
+    public static final String GIVE = "give";
+    /** Throws the shoulder with its long spine sideways, to its right and to its left (only species with these animations, NewDinos.flanks). */
+    public static final String SHOVE = "shove";
+    public static final String SHOVEB = "shoveb";
+    /** Rears up with a call before the herd bolts (only species with a "startle" animation, NewDinos.stampedes). */
+    public static final String STARTLE = "startle";
+    /** Listens, pushes the front teeth into the ground or a crack, twists, pulls and swallows (only species with a "pluck" animation, NewDinos.plucks). */
+    public static final String PLUCK = "pluck";
+    /** Throws the body to one side and the tail to the other (only species with a "jink" animation, NewDinos.jinks). */
+    public static final String JINK = "jink";
+
+    /** Ticks in which the main controller goes over from one clip to the next; the new clip starts after them. */
+    public static final int BLEND = 5;
 
     /** 2.0.23: looping behaviour poses, synced from the server as an int (BaseDinoEntity#dinoAction). */
     public static final int ACT_NONE = 0;
@@ -58,7 +75,44 @@ public final class DinoAnimations {
     public static final int ACT_HIDE = 17;
     /** Flat on bent legs, waiting for the prey to come (only species with a "lurk" animation, NewDinos.drives). */
     public static final int ACT_LURK = 18;
-    private static final String[] ACT_NAMES = {"idle", "rest", "sniff", "eat", "drink", "rub", "stalk", "display", "alert", "pin", "drag", "crane", "bask", "angle", "pull", "dredge", "bow", "hide", "lurk"};
+    /** Lifting the prey in the jaws, shaking and throwing it (only species with a "hoist" animation, NewDinos.hoists). */
+    public static final int ACT_HOIST = 19;
+    /** The same as the partner on the other side of the prey: all turns mirrored ("haul" animation). */
+    public static final int ACT_HAUL = 20;
+    /** Head to head, shoving (only species with a "lock" animation, NewDinos.locks). */
+    public static final int ACT_LOCK = 21;
+    /** The same for the other one: all turns mirrored, so that the horns stay in each other. */
+    public static final int ACT_LOCKB = 22;
+    /** Bent over prey that is held under the chest with jaws and claws (only species with a "hook" animation, NewDinos.hooks). */
+    public static final int ACT_HOOK = 23;
+    /** Upright on the flank of bigger prey, both hands in its hide, dragged along (only species with a "cling" animation, NewDinos.hooks). */
+    public static final int ACT_CLING = 24;
+    /** Side on to an enemy at its right, the spine of the shoulder pointed at it (only species with a "flank" animation, NewDinos.flanks). */
+    public static final int ACT_FLANK = 25;
+    /** The same with the enemy at its left. */
+    public static final int ACT_FLANKB = 26;
+    /** Head high, testing the wind after a run (only species with a "scent" animation, NewDinos.stampedes). */
+    public static final int ACT_SCENT = 27;
+    /** Neck up, looking back at the herd before it sets off (only species with a "muster" animation, NewDinos.trails). */
+    public static final int ACT_MUSTER = 28;
+    /** Head low behind the frill, standing out a storm (only species with a "brace" animation, NewDinos.climbs). */
+    public static final int ACT_BRACE = 29;
+    /** Legs apart, mouth open, flanks heaving after a turn in front (only species with a "pant" animation, NewDinos.relays). */
+    public static final int ACT_PANT = 30;
+    /** Neck stretched up, snapping at falling leaves (only species with a "reach" animation, NewDinos.escorts). */
+    public static final int ACT_REACH = 31;
+    /** Limping with a dragging wing, looking back at the hunter (only species with a "feign" animation, NewDinos.feigns). */
+    public static final int ACT_FEIGN = 32;
+    /** 33: pressed to the ground before a bigger one of its kind (DinoDevourGoal). */
+    public static final int ACT_COWER = 33;
+    /** 34: crushes a branch between its jaws and twists it off; 35: the same with a cactus or another tough low plant (only species with these animations, NewDinos.prunes). */
+    public static final int ACT_CRUNCH = 34;
+    public static final int ACT_CROP = 35;
+    /** Crest up, bill open (DinoSingGoal). */
+    public static final int ACT_SING = 36;
+    /** Ground speed of that clip in m/s. */
+    private static final float FEIGN_PACE = 2.19F;
+    private static final String[] ACT_NAMES = {"idle", "rest", "sniff", "eat", "drink", "rub", "stalk", "display", "alert", "pin", "drag", "crane", "bask", "angle", "pull", "dredge", "bow", "hide", "lurk", "hoist", "haul", "lock", "lockb", "hook", "cling", "flank", "flankb", "scent", "muster", "brace", "pant", "reach", "feign", "cower", "crunch", "crop", "sing"};
 
     /** What the main controller needs from the entity, without caring which class it is. */
     public interface Animated extends GeoEntity {
@@ -115,7 +169,7 @@ public final class DinoAnimations {
 
     private record Anims(RawAnimation idle, RawAnimation walk, RawAnimation run, RawAnimation sleep,
                          RawAnimation fly, RawAnimation attack, RawAnimation[] actions,
-                         RawAnimation play, RawAnimation call, RawAnimation headbutt, RawAnimation leap, RawAnimation snap, RawAnimation dead,
+                         RawAnimation play, RawAnimation call, RawAnimation headbutt, RawAnimation leap, RawAnimation snap, RawAnimation fiddle, RawAnimation dodge, RawAnimation nest, RawAnimation give, RawAnimation shove, RawAnimation shoveb, RawAnimation startle, RawAnimation pluck, RawAnimation jink, RawAnimation dead,
                          RawAnimation[] flight) {}
 
     private static final Map<String, Anims> CACHE = new ConcurrentHashMap<>();
@@ -136,6 +190,15 @@ public final class DinoAnimations {
                 RawAnimation.begin().thenPlay("animation." + s + ".headbutt"),
                 RawAnimation.begin().thenPlay("animation." + s + ".leap"),
                 RawAnimation.begin().thenPlay("animation." + s + ".catch"),
+                RawAnimation.begin().thenPlay("animation." + s + ".fiddle"),
+                RawAnimation.begin().thenPlay("animation." + s + ".dodge"),
+                RawAnimation.begin().thenPlay("animation." + s + ".nest"),
+                RawAnimation.begin().thenPlay("animation." + s + ".give"),
+                RawAnimation.begin().thenPlay("animation." + s + ".shove"),
+                RawAnimation.begin().thenPlay("animation." + s + ".shoveb"),
+                RawAnimation.begin().thenPlay("animation." + s + ".startle"),
+                RawAnimation.begin().thenPlay("animation." + s + ".pluck"),
+                RawAnimation.begin().thenPlay("animation." + s + ".jink"),
                 RawAnimation.begin().thenLoop("animation." + s + ".dead"),
                 new RawAnimation[]{RawAnimation.begin().thenLoop("animation." + s + ".fly"),
                         RawAnimation.begin().thenPlayAndHold("animation." + s + ".takeoff"),
@@ -155,14 +218,23 @@ public final class DinoAnimations {
 
     public static <T extends LivingEntity & Animated> void register(T entity, AnimatableManager.ControllerRegistrar controllers) {
         Anims anims = of(entity.speciesId());
-        controllers.add(new AnimationController<>(entity, MAIN, 5, state -> main(entity, anims, state)));
+        controllers.add(new AnimationController<>(entity, MAIN, BLEND, state -> main(entity, anims, state)));
         controllers.add(new AnimationController<>(entity, ACTION, 2, state -> PlayState.STOP)
                 .triggerableAnim(ATTACK, anims.attack())
                 .triggerableAnim(PLAY, anims.play())
                 .triggerableAnim(CALL, anims.call())
                 .triggerableAnim(HEADBUTT, anims.headbutt())
                 .triggerableAnim(LEAP, anims.leap())
-                .triggerableAnim(CATCH, anims.snap()));
+                .triggerableAnim(CATCH, anims.snap())
+                .triggerableAnim(FIDDLE, anims.fiddle())
+                .triggerableAnim(DODGE, anims.dodge())
+                .triggerableAnim(NEST, anims.nest())
+                .triggerableAnim(GIVE, anims.give())
+                .triggerableAnim(SHOVE, anims.shove())
+                .triggerableAnim(SHOVEB, anims.shoveb())
+                .triggerableAnim(STARTLE, anims.startle())
+                .triggerableAnim(PLUCK, anims.pluck())
+                .triggerableAnim(JINK, anims.jink()));
     }
 
     private static float pace(float speed, float natural) {
@@ -183,6 +255,9 @@ public final class DinoAnimations {
         }
         float amount = state.getLimbSwingAmount();
         int action = entity.dinoAction();
+        if (action == ACT_HOIST || action == ACT_HAUL || action == ACT_LOCK || action == ACT_LOCKB || action == ACT_HOOK || action == ACT_CLING || action == ACT_FLANK || action == ACT_FLANKB) {
+            return state.setAndContinue(anims.actions()[action]); // at once, even out of a run: two animals move by the same clock
+        }
         float speed = entity.groundSpeed();
         if (speed >= 0.0F) {
             // 2.0.57: the legs follow the real speed, so the feet neither slide nor spin
@@ -192,6 +267,10 @@ public final class DinoAnimations {
                 if (action == ACT_STALK) {
                     state.setControllerSpeed(pace(speed, DinoGait.stalk(entity.speciesId()) * size));
                     return state.setAndContinue(anims.actions()[ACT_STALK]);
+                }
+                if (action == ACT_FEIGN) {
+                    state.setControllerSpeed(pace(speed, FEIGN_PACE * size));
+                    return state.setAndContinue(anims.actions()[ACT_FEIGN]);
                 }
                 if (action == ACT_DRAG) {
                     state.setControllerSpeed(pace(speed, walk));

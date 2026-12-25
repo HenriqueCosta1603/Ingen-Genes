@@ -1,0 +1,104 @@
+package com.ingen.ingengenes.nest;
+
+import com.ingen.ingengenes.entity.BaseDinoEntity;
+import com.ingen.ingengenes.entity.NewDinos;
+import com.ingen.ingengenes.genetics.DinoEggData;
+import com.ingen.ingengenes.item.DinoEggItem;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.phys.AABB;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** What a nesting animal (NewDinos.nests) knows: the eggs it still carries, and where its nest is. */
+public class DinoNesting {
+    /** Without a place for a nest the eggs are laid on the ground after this time. */
+    private static final int PATIENCE = 2400;
+
+    private final BaseDinoEntity dino;
+    public final List<DinoEggData> clutch = new ArrayList<>();
+    @Nullable
+    public BlockPos nest;
+    private int carried;
+    /** The adult that is bringing it food (for the young). */
+    private int server = -1;
+    private int servedUntil;
+
+    public DinoNesting(BaseDinoEntity dino) {
+        this.dino = dino;
+    }
+
+    public boolean servedBy(BaseDinoEntity adult) {
+        return server == adult.getId() || dino.tickCount > servedUntil;
+    }
+
+    public void serve(BaseDinoEntity adult, int ticks) {
+        server = adult.getId();
+        servedUntil = dino.tickCount + ticks;
+    }
+
+    /** Once a tick on the server. */
+    public void tick() {
+        if (clutch.isEmpty()) carried = 0;
+        else if (++carried > PATIENCE) drop();
+    }
+
+    /** Lays the eggs as items where it stands. */
+    public void drop() {
+        if (clutch.isEmpty()) return;
+        for (DinoEggData egg : clutch) dino.spawnAtLocation(DinoEggItem.create(egg));
+        dino.playSound(SoundEvents.SNIFFER_EGG_PLOP, 1.0F, 1.0F);
+        clutch.clear();
+    }
+
+    @Nullable
+    public DinoNestBlockEntity nestEntity() {
+        return nest != null && dino.level().isLoaded(nest) && dino.level().getBlockEntity(nest) instanceof DinoNestBlockEntity be ? be : null;
+    }
+
+    public void save(CompoundTag tag) {
+        if (!clutch.isEmpty()) tag.put("InGenClutch", DinoNestBlockEntity.write(clutch));
+        if (nest != null) tag.putLong("InGenNest", nest.asLong());
+    }
+
+    public void load(CompoundTag tag) {
+        DinoNestBlockEntity.read(tag.getList("InGenClutch", Tag.TAG_COMPOUND), clutch);
+        nest = tag.contains("InGenNest") ? BlockPos.of(tag.getLong("InGenNest")) : null;
+    }
+
+    /** All nests in the loaded chunks around a spot; cheap, it only looks at the block entities. */
+    public static List<DinoNestBlockEntity> around(Level level, BlockPos pos, int radius) {
+        List<DinoNestBlockEntity> out = new ArrayList<>();
+        for (int cx = SectionPos.blockToSectionCoord(pos.getX() - radius); cx <= SectionPos.blockToSectionCoord(pos.getX() + radius); cx++) {
+            for (int cz = SectionPos.blockToSectionCoord(pos.getZ() - radius); cz <= SectionPos.blockToSectionCoord(pos.getZ() + radius); cz++) {
+                LevelChunk chunk = level.getChunkSource().getChunkNow(cx, cz);
+                if (chunk == null) continue;
+                for (BlockEntity be : chunk.getBlockEntities().values()) {
+                    if (be instanceof DinoNestBlockEntity nest && !nest.isRemoved() && nest.getBlockPos().closerThan(pos, radius)) out.add(nest);
+                }
+            }
+        }
+        out.sort((a, b) -> Double.compare(a.getBlockPos().distSqr(pos), b.getBlockPos().distSqr(pos)));
+        return out;
+    }
+
+    /** Somebody took an egg or broke a nest: every adult of the colony goes for them. */
+    public static void anger(Level level, BlockPos pos, Player player) {
+        if (player.isCreative() || player.isSpectator()) return;
+        for (BaseDinoEntity adult : level.getEntitiesOfClass(BaseDinoEntity.class, new AABB(pos).inflate(20.0D, 8.0D, 20.0D),
+                d -> d.isAlive() && d.growth() >= 0.8F && NewDinos.nests(d.speciesId()))) {
+            adult.setDinoSleeping(false);
+            adult.setTarget(player);
+            adult.callSound();
+        }
+    }
+}

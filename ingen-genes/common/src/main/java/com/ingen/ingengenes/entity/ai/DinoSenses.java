@@ -66,7 +66,7 @@ public final class DinoSenses {
         if (hunter.temperament().hunt() == DinoTemperament.Hunt.PACK) k = Math.min(4.0D, k + 0.6D * mates(hunter, 16.0D).size());
         // the two of a pair of big slicers take prey that one alone leaves in peace
         // and so do pouncers: one holds while the other bites
-        else if ((NewDinos.slashes(hunter.speciesId()) || NewDinos.pounces(hunter.speciesId()) || NewDinos.drives(hunter.speciesId())) && !mates(hunter, 20.0D).isEmpty()) k += 0.8D;
+        else if ((NewDinos.slashes(hunter.speciesId()) || NewDinos.pounces(hunter.speciesId()) || NewDinos.drives(hunter.speciesId()) || NewDinos.hooks(hunter.speciesId())) && !mates(hunter, 20.0D).isEmpty()) k += 0.8D;
         return own * k;
     }
 
@@ -79,7 +79,14 @@ public final class DinoSenses {
         for (BaseDinoEntity m : mates(prey, 10.0D)) {
             if (m.growth() >= 0.8F && m.temperament().defense() != DinoTemperament.Defense.FLEE) sum += m.bodyMass();
         }
+        for (BaseDinoEntity m : allies(prey)) sum += m.bodyMass();
         return sum * (hunter.starving() ? 0.2D : 0.5D);
+    }
+
+    /** Animals of another species that stand up for this one: its escort, or the giants it escorts (DinoEscortGoal). */
+    private static List<BaseDinoEntity> allies(BaseDinoEntity prey) {
+        return prey.level().getEntitiesOfClass(BaseDinoEntity.class, prey.getBoundingBox().inflate(12.0D), o -> o.isAlive() && o.growth() >= 0.8F && !o.isDinoSleeping()
+                && (o.ward() != null && o.ward().getType() == prey.getType() || prey.ward() != null && prey.ward().getType() == o.getType()));
     }
 
     /** 2.0.61: heavier than the other with its herd: no reason to run from it. */
@@ -94,7 +101,7 @@ public final class DinoSenses {
         for (BaseDinoEntity m : mates(prey, 10.0D)) {
             if (m.growth() >= 0.8F && m.temperament().defense() != DinoTemperament.Defense.FLEE) return true;
         }
-        return false;
+        return !allies(prey).isEmpty();
     }
 
     /** 2.0.59: is this predator big enough (with its pack) to take that animal, whoever stands next to it? */
@@ -119,7 +126,7 @@ public final class DinoSenses {
         if (dino.temperament().diet() == DinoTemperament.Diet.HERBIVORE) return null;
         BaseDinoEntity best = null;
         for (BaseDinoEntity b : dino.level().getEntitiesOfClass(BaseDinoEntity.class, dino.getBoundingBox().inflate(radius, 8.0D, radius),
-                b -> b != dino && b.meat() > 0.0F && (b.getType() != dino.getType() || dino.starving()) && !b.hiddenFrom(dino))) {
+                b -> b != dino && b.meat() > 0.0F && (b.getType() != dino.getType() || dino.starving() || NewDinos.devours(dino.speciesId())) && !b.hiddenFrom(dino))) {
             if (best == null || dino.distanceToSqr(b) < dino.distanceToSqr(best)) best = b;
         }
         return best;

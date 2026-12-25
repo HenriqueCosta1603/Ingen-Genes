@@ -102,7 +102,7 @@ public class DinoEntityRenderer<T extends LivingEntity & DinoAnimations.Animated
             poseStack.translate(0.0F, fall * com.ingen.ingengenes.entity.anim.DinoGait.halfWidth(species), 0.0F);
         }
         super.applyRotations(animatable, poseStack, ageInTicks, rotationYaw, partialTick, nativeScale);
-        if (animatable instanceof BaseDinoEntity dino && dino.flyer()) {
+        if (animatable instanceof BaseDinoEntity dino && dino.winged()) {
             // 2.0.60: the nose follows the path and the body leans into the curve, around its middle
             float pitch = dino.flightPitch(partialTick), roll = dino.flightRoll(partialTick);
             if (Math.abs(pitch) + Math.abs(roll) > 0.1F) {

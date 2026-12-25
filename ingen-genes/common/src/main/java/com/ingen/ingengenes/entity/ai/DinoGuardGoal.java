@@ -63,7 +63,7 @@ public class DinoGuardGoal extends Goal {
         ticks = 0;
         posted = false;
         dino.setDinoSleeping(false);
-        if (!com.ingen.ingengenes.entity.NewDinos.bristles(dino.speciesId())) dino.triggerAnim(DinoAnimations.ACTION, DinoAnimations.CALL);
+        if (!com.ingen.ingengenes.entity.NewDinos.bristles(dino.speciesId()) && !com.ingen.ingengenes.entity.NewDinos.hunkers(dino.speciesId())) dino.triggerAnim(DinoAnimations.ACTION, DinoAnimations.CALL);
         dino.callSound();
         for (BaseDinoEntity mate : DinoSenses.mates(dino, 20.0D)) {
             if (mate.growth() < 0.5F) {
@@ -110,7 +110,7 @@ public class DinoGuardGoal extends Goal {
         }
         dino.setDinoAction(DinoAnimations.ACT_DISPLAY);
         if (ticks % 80 == 0) {
-            if (!com.ingen.ingengenes.entity.NewDinos.bristles(dino.speciesId())) dino.triggerAnim(DinoAnimations.ACTION, DinoAnimations.CALL);
+            if (!com.ingen.ingengenes.entity.NewDinos.bristles(dino.speciesId()) && !com.ingen.ingengenes.entity.NewDinos.hunkers(dino.speciesId())) dino.triggerAnim(DinoAnimations.ACTION, DinoAnimations.CALL);
             dino.callSound();
         }
         if (ticks % 40 == 0) {
