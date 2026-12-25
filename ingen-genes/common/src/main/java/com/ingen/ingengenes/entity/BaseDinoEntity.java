@@ -351,6 +351,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (NewDinos.tugReach(speciesId()) > 0.0D) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoTugGoal(this)); // before it eats
         if (NewDinos.rips(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoRipGoal(this)); // before it eats
         if (temp.diet() != DinoTemperament.Diet.HERBIVORE) safeGoals.add(new DinoCarcassGoal(this));
+        if (NewDinos.mires(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoMireGoal(this)); // no prey in sight: the mud may have caught some
         if (NewDinos.tracks(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoTrackGoal(this)); // no prey in sight, no carcass near
         if (temp.hunts() && !flyer) safeGoals.add(new DinoTerritoryGoal(this));
         if (NewDinos.basks(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoBaskGoal(this));
@@ -619,6 +620,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     public void aiStep() {
         super.aiStep();
         if (NewDinos.hoists(speciesId())) hoist().tick();
+        if (NewDinos.mires(speciesId())) wrest().tick();
         if (NewDinos.hooks(speciesId()) && !this.level().isClientSide) hook().tick();
         if (NewDinos.cradles(speciesId())) tickCradle();
         if (NewDinos.dusts(speciesId())) tickDust();
@@ -1030,6 +1032,15 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     }
 
     @Nullable
+    private com.ingen.ingengenes.entity.ai.DinoWrest wrest;
+
+    /** Hauling prey out of the mud (NewDinos.mires). */
+    public com.ingen.ingengenes.entity.ai.DinoWrest wrest() {
+        if (wrest == null) wrest = new com.ingen.ingengenes.entity.ai.DinoWrest(this);
+        return wrest;
+    }
+
+    @Nullable
     private com.ingen.ingengenes.entity.ai.DinoHook hook;
 
     /** Holding on to prey with jaws and claws (NewDinos.hooks). */
@@ -1075,13 +1086,13 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         return wits;
     }
 
-    private boolean lifting() { return hoist != null && hoist.active() || hook != null && hook.active(); }
+    private boolean lifting() { return hoist != null && hoist.active() || hook != null && hook.active() || wrest != null && wrest.active(); }
 
     /** What hangs in the jaws does not steer. */
     @Override
     @Nullable
     public LivingEntity getControllingPassenger() {
-        return NewDinos.hoists(speciesId()) || NewDinos.cradles(speciesId()) ? null : super.getControllingPassenger();
+        return NewDinos.hoists(speciesId()) || NewDinos.cradles(speciesId()) || NewDinos.mires(speciesId()) ? null : super.getControllingPassenger();
     }
 
     /** What it holds in its jaws hangs there crosswise. */
@@ -1094,11 +1105,13 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
             young.yBodyRot = young.yHeadRot = young.getYRot();
             return;
         }
-        if (!NewDinos.hoists(speciesId()) || !com.ingen.ingengenes.entity.ai.DinoHoist.posed(this)) {
+        boolean wrests = NewDinos.mires(speciesId()) && com.ingen.ingengenes.entity.ai.DinoWrest.posed(this);
+        if (!wrests && (!NewDinos.hoists(speciesId()) || !com.ingen.ingengenes.entity.ai.DinoHoist.posed(this))) {
             super.positionRider(rider, move);
             return;
         }
-        net.minecraft.world.phys.Vec3 at = hoist().jaws();
+        net.minecraft.world.phys.Vec3 at = wrests ? wrest().jaws() : hoist().jaws();
+        if (wrests) at = at.add(net.minecraft.world.phys.Vec3.directionFromRotation(0.0F, this.yBodyRot).scale(rider.getBbWidth() * 0.35D)).subtract(0.0D, rider.getBbHeight() * 0.1D, 0.0D); // held by the back
         move.accept(rider, at.x, at.y - rider.getBbHeight() * 0.68D, at.z);
         if (rider instanceof LivingEntity body && !(rider instanceof Player)) {
             body.setYRot(this.yBodyRot + 90.0F);
@@ -1563,6 +1576,12 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         return NewDinos.plucks(speciesId()) && source.is(net.minecraft.world.damagesource.DamageTypes.SWEET_BERRY_BUSH)
                 || NewDinos.prunes(speciesId()) && source.is(net.minecraft.world.damagesource.DamageTypes.CACTUS)
                 || NewDinos.bakes(speciesId()) && (source.is(net.minecraft.world.damagesource.DamageTypes.HOT_FLOOR) || source.is(net.minecraft.world.damagesource.DamageTypes.CAMPFIRE)) || super.isInvulnerableTo(source);
+    }
+
+    /** No step leads out of a pit of mud. */
+    @Override
+    public float maxUpStep() {
+        return com.ingen.ingengenes.track.MireBlock.holds(this) ? 0.0F : super.maxUpStep();
     }
 
     @Override

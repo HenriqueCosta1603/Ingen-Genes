@@ -173,7 +173,7 @@ public class DinoClampGoal extends Goal {
         return dx * dx + dz * dz < r * r && enemy.getY() < dino.getY() + dino.getBbHeight() + 0.5D && enemy.getY() + enemy.getBbHeight() > dino.getY();
     }
 
-    static double mass(LivingEntity e) {
+    public static double mass(LivingEntity e) {
         return e instanceof BaseDinoEntity o ? o.bodyMass() : 130.0D * e.getBbWidth() * e.getBbWidth() * e.getBbHeight();
     }
 

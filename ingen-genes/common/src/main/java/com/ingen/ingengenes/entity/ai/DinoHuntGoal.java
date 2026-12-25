@@ -181,7 +181,7 @@ public class DinoHuntGoal extends Goal {
             biteIn = 0;
             return;
         }
-        if (dino.hoist().active() || dino.hook().active()) { // has something in its jaws
+        if (dino.hoist().active() || dino.hook().active() || dino.wrest().active()) { // has something in its jaws
             biteIn = 0;
             burstTicks = 0;
             repath = 0;
@@ -323,7 +323,7 @@ public class DinoHuntGoal extends Goal {
                 phase = Phase.CHASE;
                 dino.setDinoAction(DinoAnimations.ACT_NONE);
             }
-            if (!dino.hoist().begin(target)) bite();
+            if (!dino.hoist().begin(target) && !dino.wrest().begin(target)) bite();
         }
     }
 
