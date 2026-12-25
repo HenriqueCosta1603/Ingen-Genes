@@ -76,6 +76,14 @@ public class DinoGeoModel<T extends LivingEntity & DinoAnimations.Animated> exte
                 b.setScaleZ(wing);
             });
         }
+        if (NewDinos.flushes(species)) {
+            // Caudipteryx: the large feathers of hands and tail grow with age
+            float vane = Mth.clamp(0.30F + 0.85F * animatable.growth(), 0.30F, 1.0F);
+            for (String side : new String[]{"l_", "r_"}) {
+                for (int i = 0; i < 7; i++) getBone(side + "pf" + i).ifPresent(b -> b.setScaleZ(vane));
+                for (int i = 0; i < 6; i++) getBone(side + "fan" + i).ifPresent(b -> b.setScaleZ(vane));
+            }
+        }
         if (animatable.isDinoSleeping()) {
             return;
         }

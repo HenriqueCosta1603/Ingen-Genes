@@ -2,6 +2,7 @@ package com.ingen.ingengenes.entity.ai;
 
 import com.ingen.ingengenes.entity.BaseDinoEntity;
 import com.ingen.ingengenes.entity.DinoSpecies;
+import com.ingen.ingengenes.entity.NewDinos;
 import com.ingen.ingengenes.entity.anim.DinoAnimations;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -22,10 +23,10 @@ import org.jetbrains.annotations.Nullable;
 import java.util.EnumSet;
 
 /**
- * Swallows stones (Shunosaurus, NewDinos.grinds): walks to gravel or bare rock, picks up a pebble, lifts its head as high as it goes and
+ * Swallows stones (Shunosaurus, Caudipteryx, NewDinos.grinds): walks to gravel or bare rock, picks up a pebble, lifts its head as high as it goes and
  * gulps it down (the "gulp" animation). Up to three of them lie in its belly and grind its food, so it gets hungry later; one after the other
  * wears away, and what is left lies beside the dead animal as flint. Gravel or flint that somebody throws down comes first.
- * Fact: polished stones were found with skeletons of this animal. Disputed: that the stones in sauropods ground food (Wings & Sander 2007).
+ * Fact: polished stones were found with skeletons of Shunosaurus, heaps of small ones inside two of Caudipteryx. Disputed: that the stones in sauropods ground food (Wings & Sander 2007).
  */
 public class DinoGizzardGoal extends Goal {
     private static final int CLIP = 100;
@@ -34,8 +35,6 @@ public class DinoGizzardGoal extends Goal {
     private static final int GULP_TWO = DinoAnimations.BLEND + 70;
     private static final int WALK = 400;
     private static final int RANGE = 12;
-    /** Blocks from the middle of a grown one to its lips on the ground (measured on the model). */
-    private static final double AHEAD = 3.9D;
 
     private final BaseDinoEntity dino;
     @Nullable
@@ -118,7 +117,7 @@ public class DinoGizzardGoal extends Goal {
     }
 
     private double ahead() {
-        return AHEAD * dino.getAgeScale() * dino.getScale();
+        return NewDinos.get(dino.speciesId()).grindAhead * dino.getAgeScale() * dino.getScale();
     }
 
     @Override
