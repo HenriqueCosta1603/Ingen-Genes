@@ -337,6 +337,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (NewDinos.answers(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoAnswerGoal(this)); // after sleep, courtship and care of the young
         safeGoals.add(new TemptGoal(this, 1.0D, Ingredient.of(foodTag()), false));
         if (NewDinos.stashes(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoStashGoal(this));
+        if (NewDinos.rips(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoRipGoal(this)); // before it eats
         if (temp.diet() != DinoTemperament.Diet.HERBIVORE) safeGoals.add(new DinoCarcassGoal(this));
         if (temp.hunts() && !flyer) safeGoals.add(new DinoTerritoryGoal(this));
         if (NewDinos.basks(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoBaskGoal(this));
@@ -762,6 +763,17 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (meat < 0.001F) meat = 0.0F;
         this.entityData.set(DATA_MEAT, (float) Mth.clamp(meat / Math.max(0.01D, edibleMass()), 0.0D, 1.0D));
         return kg / kgPerPoint;
+    }
+
+    /** How often a hunter with strong arms tore this body open (DinoRipGoal). */
+    private int opened;
+    public int timesOpened() { return opened; }
+
+    /** A piece comes off: that share of all it had. */
+    public void open(float share) {
+        opened++;
+        meat = Math.max(0.001F, meat - (float) edibleMass() * share);
+        this.entityData.set(DATA_MEAT, (float) Mth.clamp(meat / Math.max(0.01D, edibleMass()), 0.0D, 1.0D));
     }
 
     private double edibleMass() { return bodyMass() * 0.6D; }
@@ -1524,7 +1536,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
             this.yBodyRot = Mth.approachDegrees(this.yBodyRot, this.getYRot(), 5.0F);
             return distance;
         }
-        if (this.level().isClientSide && (dinoAction() == DinoAnimations.ACT_DISPLAY || dinoAction() == DinoAnimations.ACT_BASK || dinoAction() == DinoAnimations.ACT_ANGLE || dinoAction() == DinoAnimations.ACT_PULL || dinoAction() == DinoAnimations.ACT_DREDGE || dinoAction() == DinoAnimations.ACT_BOW || dinoAction() == DinoAnimations.ACT_COWER || dinoAction() == DinoAnimations.ACT_SING || dinoAction() == DinoAnimations.ACT_DIG || dinoAction() == DinoAnimations.ACT_STIR || dinoAction() == DinoAnimations.ACT_BLUSH || dinoAction() == DinoAnimations.ACT_CARESS || dinoAction() == DinoAnimations.ACT_GULP || dinoAction() == DinoAnimations.ACT_FLUSH || com.ingen.ingengenes.entity.ai.DinoCradleGoal.posed(this) || NewDinos.sweeps(speciesId()) || NewDinos.nests(speciesId()) || pruning() || flanking() || bitesOn()) && !isDinoSleeping()) {
+        if (this.level().isClientSide && (dinoAction() == DinoAnimations.ACT_DISPLAY || dinoAction() == DinoAnimations.ACT_BASK || dinoAction() == DinoAnimations.ACT_ANGLE || dinoAction() == DinoAnimations.ACT_PULL || dinoAction() == DinoAnimations.ACT_DREDGE || dinoAction() == DinoAnimations.ACT_BOW || dinoAction() == DinoAnimations.ACT_COWER || dinoAction() == DinoAnimations.ACT_SING || dinoAction() == DinoAnimations.ACT_DIG || dinoAction() == DinoAnimations.ACT_STIR || dinoAction() == DinoAnimations.ACT_BLUSH || dinoAction() == DinoAnimations.ACT_CARESS || dinoAction() == DinoAnimations.ACT_GULP || dinoAction() == DinoAnimations.ACT_FLUSH || dinoAction() == DinoAnimations.ACT_RIP || com.ingen.ingengenes.entity.ai.DinoCradleGoal.posed(this) || NewDinos.sweeps(speciesId()) || NewDinos.nests(speciesId()) || pruning() || flanking() || bitesOn()) && !isDinoSleeping()) {
             this.yBodyRot = Mth.approachDegrees(this.yBodyRot, this.getYRot(), 15.0F);
             return distance;
         }
@@ -1765,6 +1777,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (meat > 0.0F) {
             tag.putFloat("InGenMeat", meat);
             tag.putInt("InGenCarcass", carcassTicks);
+            if (opened > 0) tag.putInt("InGenOpened", opened);
             if (stashedBy != null) tag.putString("InGenStashedBy", stashedBy);
         }
     }
@@ -1799,6 +1812,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (NewDinos.trails(speciesId())) trail().load(tag);
         meat = tag.getFloat("InGenMeat");
         carcassTicks = tag.getInt("InGenCarcass");
+        opened = tag.getInt("InGenOpened");
         stashedBy = tag.contains("InGenStashedBy") ? tag.getString("InGenStashedBy") : null;
         applyGenomeTraits();
         warmth = tag.getInt("InGenWarmth");
