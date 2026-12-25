@@ -592,6 +592,18 @@ public final class NewDinos {
                 .tracks()
                 .noses(5.2)
                 .render(0.6F, 1.2F);
+        dino("huayangosaurus", Clade.ORNITHISCHIAN)
+                .size(4.6, 1.6, 1.3, 0.50, 0.45)
+                .body(600, 5.8, 13)
+                .armor(4)
+                .egg(EggSize.MEDIUM, 9000, 0x7A2A1E, 0xE0B040)
+                .life(Diet.HERBIVORE, Social.HERD, Hunt.NONE, Activity.DIURNAL, 30, 22, Defense.STAND)
+                .strike(7, 20)
+                .famousFor(SourceType.BONE)
+                .sweeps()
+                .grooms(3.22, 0.64)
+                .noses(4.4)
+                .render(0.6F, 1.1F);
         // </new dinos>
     }
 
@@ -789,6 +801,17 @@ public final class NewDinos {
     public static double noses(String id) {
         NewDino d = ALL.get(id);
         return d == null ? 0.0D : d.noses;
+    }
+
+    /** From middle to middle, along the body and sideways, when two of them clean each other's necks (DinoGroomGoal); 0 = does not. Needs the clip groom. */
+    public static double groomAhead(String id) {
+        NewDino d = ALL.get(id);
+        return d == null ? 0.0D : d.groomAhead;
+    }
+
+    public static double groomAside(String id) {
+        NewDino d = ALL.get(id);
+        return d == null ? 0.0D : d.groomAside;
     }
 
     /** Follows the trail of prey it does not see (DinoTrackGoal). */
@@ -1035,7 +1058,7 @@ public final class NewDinos {
         public boolean browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, shearer, boomer, answerer, singer, hunkerer, ferner, stasher, clamper, basker, loomer, angler, puller, dredger, ringer, thief, treader, flaunter, hider, driver, percher, hoister, hooker, flanker, stampeder, plucker, jinker, trailer, climber, relayer, escort, feigner, devourer, pruner, locker, outwitter, nester, rooter, stirrer, blusher, cradler, scarred, grinder, dueller, rattler, flusher, ripper, delver, smasher, scooper, pairer, duster, tracker;
         public double smallest = 1.0D, largest = 1.0D, pullAhead, pullHigh;
         public double hookSpot, hookReach;
-        public double pruneAhead, pruneHigh, cropAhead, cropHigh, grindAhead, ripReach, delveAhead, scoopAhead, pairAhead, noses, termiteReach;
+        public double pruneAhead, pruneHigh, cropAhead, cropHigh, grindAhead, ripReach, delveAhead, scoopAhead, pairAhead, noses, termiteReach, groomAhead, groomAside;
         @Nullable
         public SourceType signature;
 
@@ -1190,6 +1213,13 @@ public final class NewDinos {
         /** From middle to middle when two of them stand nose to nose, in metres, grown up; without it they come as close as their width allows. */
         NewDino noses(double apart) {
             this.noses = apart;
+            return this;
+        }
+
+        /** Cleans the neck of a companion: how far ahead of it and how far to its right that one stands, in metres, grown up. */
+        NewDino grooms(double ahead, double aside) {
+            this.groomAhead = ahead;
+            this.groomAside = aside;
             return this;
         }
 

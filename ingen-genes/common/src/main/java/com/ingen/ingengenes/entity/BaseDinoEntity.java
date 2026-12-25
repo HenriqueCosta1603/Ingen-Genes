@@ -337,6 +337,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (NewDinos.climbs(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoRefugeGoal(this)); // before sleep: a storm wakes them
         safeGoals.add(new DinoSleepGoal(this));
         safeGoals.add(new DinoCourtshipGoal(this));
+        if (NewDinos.groomAhead(speciesId()) > 0.0D) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoGroomGoal(this));
         if (NewDinos.pairs(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoPairGoal(this));
         if (NewDinos.trails(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoTrailGoal(this)); // before the young follow their mother: they walk in the file
         if (NewDinos.nests(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoNestGoal(this)); // before the young follow their mother about
@@ -1568,7 +1569,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
             this.yBodyRot = Mth.approachDegrees(this.yBodyRot, this.getYRot(), 5.0F);
             return distance;
         }
-        if (this.level().isClientSide && (dinoAction() == DinoAnimations.ACT_DISPLAY || dinoAction() == DinoAnimations.ACT_BASK || dinoAction() == DinoAnimations.ACT_ANGLE || dinoAction() == DinoAnimations.ACT_PULL || dinoAction() == DinoAnimations.ACT_DREDGE || dinoAction() == DinoAnimations.ACT_BOW || dinoAction() == DinoAnimations.ACT_COWER || dinoAction() == DinoAnimations.ACT_SING || dinoAction() == DinoAnimations.ACT_DIG || dinoAction() == DinoAnimations.ACT_STIR || dinoAction() == DinoAnimations.ACT_BLUSH || dinoAction() == DinoAnimations.ACT_CARESS || dinoAction() == DinoAnimations.ACT_GULP || dinoAction() == DinoAnimations.ACT_FLUSH || dinoAction() == DinoAnimations.ACT_RIP || dinoAction() == DinoAnimations.ACT_DELVE || dinoAction() == DinoAnimations.ACT_WATCH || dinoAction() == DinoAnimations.ACT_DANCE || dinoAction() == DinoAnimations.ACT_MOURN || dinoAction() == DinoAnimations.ACT_DUSTBATH || com.ingen.ingengenes.entity.ai.DinoCradleGoal.posed(this) || NewDinos.sweeps(speciesId()) || NewDinos.nests(speciesId()) || pruning() || flanking() || bitesOn()) && !isDinoSleeping()) {
+        if (this.level().isClientSide && (dinoAction() == DinoAnimations.ACT_DISPLAY || dinoAction() == DinoAnimations.ACT_BASK || dinoAction() == DinoAnimations.ACT_ANGLE || dinoAction() == DinoAnimations.ACT_PULL || dinoAction() == DinoAnimations.ACT_DREDGE || dinoAction() == DinoAnimations.ACT_BOW || dinoAction() == DinoAnimations.ACT_COWER || dinoAction() == DinoAnimations.ACT_SING || dinoAction() == DinoAnimations.ACT_DIG || dinoAction() == DinoAnimations.ACT_STIR || dinoAction() == DinoAnimations.ACT_BLUSH || dinoAction() == DinoAnimations.ACT_CARESS || dinoAction() == DinoAnimations.ACT_GULP || dinoAction() == DinoAnimations.ACT_FLUSH || dinoAction() == DinoAnimations.ACT_RIP || dinoAction() == DinoAnimations.ACT_DELVE || dinoAction() == DinoAnimations.ACT_WATCH || dinoAction() == DinoAnimations.ACT_DANCE || dinoAction() == DinoAnimations.ACT_MOURN || dinoAction() == DinoAnimations.ACT_DUSTBATH || dinoAction() == DinoAnimations.ACT_GROOM || com.ingen.ingengenes.entity.ai.DinoCradleGoal.posed(this) || NewDinos.sweeps(speciesId()) || NewDinos.nests(speciesId()) || pruning() || flanking() || bitesOn()) && !isDinoSleeping()) {
             this.yBodyRot = Mth.approachDegrees(this.yBodyRot, this.getYRot(), 15.0F);
             return distance;
         }
@@ -1753,6 +1754,26 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     public com.ingen.ingengenes.entity.ai.DinoBond bond() {
         if (bond == null) bond = new com.ingen.ingengenes.entity.ai.DinoBond(this);
         return bond;
+    }
+
+    // ------------------------------------------------------------------ clean necks (NewDinos.grooms, DinoGroomGoal)
+    @Nullable
+    private com.ingen.ingengenes.entity.ai.DinoGroomGoal.State grooming;
+
+    public com.ingen.ingengenes.entity.ai.DinoGroomGoal.State grooming() {
+        if (grooming == null) grooming = new com.ingen.ingengenes.entity.ai.DinoGroomGoal.State();
+        return grooming;
+    }
+
+    /** A player with a brush does what a companion would do. */
+    private InteractionResult brushed(Player player, InteractionHand hand, ItemStack brush) {
+        if (this.level().isClientSide) return InteractionResult.CONSUME;
+        if (!com.ingen.ingengenes.entity.ai.DinoGroomGoal.calm(this) || !grooming().brush(this)) return InteractionResult.CONSUME;
+        this.heal(2.0F);
+        this.playSound(SoundEvents.BRUSH_GENERIC, 0.8F, 1.0F);
+        com.ingen.ingengenes.entity.ai.DinoGroomGoal.hearts(this);
+        brush.hurtAndBreak(1, player, getSlotForHand(hand));
+        return InteractionResult.SUCCESS;
     }
 
     // ------------------------------------------------------------------ the way to the water (NewDinos.trails)
@@ -2016,6 +2037,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
             }
             return InteractionResult.CONSUME;
         }
+        if (stack.is(net.minecraft.world.item.Items.BRUSH) && NewDinos.groomAhead(speciesId()) > 0.0D) return brushed(player, hand, stack);
         return super.mobInteract(player, hand);
     }
 

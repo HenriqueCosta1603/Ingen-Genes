@@ -111,7 +111,7 @@ public class DinoPairGoal extends Goal {
 
     /** Dry ground with room for the animal within a block and a half of this height. */
     @Nullable
-    private static Vec3 floor(BaseDinoEntity d, Vec3 at) {
+    static Vec3 floor(BaseDinoEntity d, Vec3 at) {
         for (double y = 1.5D; y >= -1.5D; y -= 0.5D) {
             Vec3 p = new Vec3(at.x, Math.floor((at.y + y) * 2.0D) / 2.0D, at.z);
             var box = d.getDimensions(d.getPose()).makeBoundingBox(p).deflate(0.05D);
