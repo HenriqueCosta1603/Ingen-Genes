@@ -2,6 +2,7 @@ package com.ingen.ingengenes.entity.ai;
 
 import com.ingen.ingengenes.entity.BaseDinoEntity;
 import com.ingen.ingengenes.track.FootprintBlock;
+import com.ingen.ingengenes.track.MireBlock;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.GameRules;
@@ -63,6 +64,7 @@ public final class DinoTracks {
         if (dino.bodyMass() < LIGHT || !level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) return;
         Vec3 ahead = Vec3.directionFromRotation(0.0F, dino.yBodyRot);
         double side = (left ? 1.0D : -1.0D) * tall * (run ? 0.02D : 0.18D);
+        MireBlock.tread(level, now.add(ahead.z * side, 0.0D, -ahead.x * side), dino.bodyMass());
         FootprintBlock.press(level, now.add(ahead.z * side, 0.0D, -ahead.x * side), dino.yBodyRot, FootprintBlock.Foot.of(dino.species().clade()),
                 tall < 1.0D ? 0 : tall < 3.0D ? 1 : 2);
     }

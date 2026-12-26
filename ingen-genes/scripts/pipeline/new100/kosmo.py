@@ -14,7 +14,7 @@ SHOW = ("walk", "run", "eat", "display", "lock", "attack"); LABEL = dict(display
 INFO = dict(clade="ORNITHISCHIAN", regions=["badlands"], drops=[("minecraft:bone", 2, 5), ("minecraft:leather", 2, 4)], guide="forest",
     parts=dict(skull=8, jaw=4, tooth=5, spine=4, ribcage=3, pelvis=2, tail=2, forelimb=3, hindlimb=3, egg=1),
     java=["size(4.5, 1.6, 1.55, 0.70, 0.5)", "body(1200, 7.0, 9)", "armor(4)", "egg(EggSize.MEDIUM, 9500, 0x7E3E22, 0x2F8C86)",
-          "life(Diet.HERBIVORE, Social.HERD, Hunt.NONE, Activity.DIURNAL, 30, 30, Defense.STAND)", "strike(6, 20)", "famousFor(SourceType.BONE)", "warns()", "locks()"],
+          "life(Diet.HERBIVORE, Social.HERD, Hunt.NONE, Activity.DIURNAL, 30, 30, Defense.STAND)", "strike(6, 20)", "famousFor(SourceType.BONE)", "warns()", "locks(2.24)"],
     pt=("Kosmoceratops", "Cretáceo Sup. · Herbívoro", "Quinze chifres. Rivais travam as cabeças e se empurram. Caçador que vem de frente também fica preso.\n\nDNA: Badlands. O osso fóssil é 3x mais provável de ser dele."),
     en=("Kosmoceratops", "Late Cretaceous · Herbivore", "Fifteen horns. Rivals lock heads and shove. A hunter that comes from the front gets caught too.\n\nDNA: Badlands. Fossil bones are 3x more likely to be his."))
 WALK, TROT = (0, .25, .5, .75), (0, .5, .5, 0)

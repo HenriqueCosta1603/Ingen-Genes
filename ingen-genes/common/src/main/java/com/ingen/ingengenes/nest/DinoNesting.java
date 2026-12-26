@@ -1,17 +1,24 @@
 package com.ingen.ingengenes.nest;
 
+import com.ingen.ingengenes.InGenGenes;
 import com.ingen.ingengenes.entity.BaseDinoEntity;
 import com.ingen.ingengenes.entity.NewDinos;
 import com.ingen.ingengenes.genetics.DinoEggData;
 import com.ingen.ingengenes.item.DinoEggItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.Nullable;
@@ -23,6 +30,8 @@ import java.util.List;
 public class DinoNesting {
     /** Without a place for a nest the eggs are laid on the ground after this time. */
     private static final int PATIENCE = 2400;
+    /** Warms the ground around it (only for the nests of NewDinos.bakes). */
+    public static final TagKey<Block> WARM_GROUND = TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(InGenGenes.MOD_ID, "warm_ground"));
 
     private final BaseDinoEntity dino;
     public final List<DinoEggData> clutch = new ArrayList<>();
@@ -73,6 +82,18 @@ public class DinoNesting {
     public void load(CompoundTag tag) {
         DinoNestBlockEntity.read(tag.getList("InGenClutch", Tag.TAG_COMPOUND), clutch);
         nest = tag.contains("InGenNest") ? BlockPos.of(tag.getLong("InGenNest")) : null;
+    }
+
+    public static boolean hot(BlockState state) {
+        return state.is(WARM_GROUND) && (!state.hasProperty(BlockStateProperties.LIT) || state.getValue(BlockStateProperties.LIT));
+    }
+
+    /** Something hot within three blocks to the side or in the ground below. */
+    public static boolean heated(Level level, BlockPos nest) {
+        for (BlockPos p : BlockPos.betweenClosed(nest.offset(-3, -3, -3), nest.offset(3, 1, 3))) {
+            if (level.isLoaded(p) && hot(level.getBlockState(p))) return true;
+        }
+        return false;
     }
 
     /** All nests in the loaded chunks around a spot; cheap, it only looks at the block entities. */

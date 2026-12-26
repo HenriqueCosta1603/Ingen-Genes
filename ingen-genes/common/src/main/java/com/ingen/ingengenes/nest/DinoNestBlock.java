@@ -138,7 +138,7 @@ public class DinoNestBlock extends BaseEntityBlock {
         } else if (nest.count() == 0) {
             player.displayClientMessage(Component.translatable("message.ingen_genes.nest.empty"), true);
         } else {
-            player.displayClientMessage(Component.translatable(nest.warm() ? "message.ingen_genes.nest.warm" : "message.ingen_genes.nest.cold",
+            player.displayClientMessage(Component.translatable(nest.heated() ? "message.ingen_genes.nest.heated" : nest.warm() ? "message.ingen_genes.nest.warm" : "message.ingen_genes.nest.cold",
                     nest.count(), nest.percent()), true);
         }
         return InteractionResult.CONSUME;
