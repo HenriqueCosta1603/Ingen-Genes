@@ -57,6 +57,7 @@ public class DinoEntityRenderer<T extends LivingEntity & DinoAnimations.Animated
         if (com.ingen.ingengenes.entity.NewDinos.blushes(species)) addRenderLayer(new BlushLayer<>(this));
         if (com.ingen.ingengenes.entity.NewDinos.scars(species)) addRenderLayer(new ScarLayer<>(this));
         if (com.ingen.ingengenes.entity.NewDinos.dusts(species)) addRenderLayer(new DustLayer<>(this));
+        if (com.ingen.ingengenes.entity.NewDinos.adornReach(species) > 0.0D) addRenderLayer(new AdornLayer<>(this));
         this.shadowRadius = baseShadow;
         // 2.0.12: real height; horizontal stretch towards the real length (see DinoRenderDefs.stretch)
         float scale = DinoRenderDefs.renderScale(species);

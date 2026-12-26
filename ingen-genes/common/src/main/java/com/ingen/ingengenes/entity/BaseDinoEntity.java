@@ -259,6 +259,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         builder.define(DATA_FLIGHT, 0);
         builder.define(DATA_SCARS, 0);
         builder.define(DATA_DUST, 0);
+        builder.define(DATA_TRIMS, "");
     }
 
     /**
@@ -370,6 +371,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (NewDinos.flushes(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoFlushGoal(this));
         if (NewDinos.grinds(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoGizzardGoal(this));
         if (NewDinos.dusts(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoDustGoal(this));
+        if (NewDinos.adornReach(speciesId()) > 0.0D) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoAdornGoal(this));
         safeGoals.add(new DinoEatGoal(this));
         safeGoals.add(new DinoDrinkGoal(this));
         if (NewDinos.delves(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoDelveGoal(this)); // no water near
@@ -624,6 +626,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (NewDinos.hooks(speciesId()) && !this.level().isClientSide) hook().tick();
         if (NewDinos.cradles(speciesId())) tickCradle();
         if (NewDinos.dusts(speciesId())) tickDust();
+        if (trims != null && !this.level().isClientSide && this.isAlive()) trims.tick();
         if (nesting != null && !this.level().isClientSide && this.isAlive()) nesting.tick();
         if (!this.level().isClientSide) clatter();
         else if (NewDinos.cranes(speciesId())) tickCraneAim();
@@ -1547,6 +1550,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         boolean hurt = super.hurt(source, amount);
         if (hurt && onSpines != null) prick(onSpines, amount);
         if (hurt && dust() > 0.05F && !this.level().isClientSide) puff(source);
+        if (hurt && trims != null && !this.level().isClientSide) trims.lose();
         if (hurt && !this.level().isClientSide && this.isAlive()) {
             // 2.0.61: hit while already retreating, by something lighter: cornered, it turns round and fights
             if (expelledTicks > 0 && this.growth() >= 0.5F && source.getEntity() instanceof BaseDinoEntity other && other.bodyMass() < this.bodyMass()) {
@@ -1824,6 +1828,45 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         return InteractionResult.SUCCESS;
     }
 
+    // ------------------------------------------------------------------ plants on the horns (NewDinos.adorns, DinoTrims)
+    private static final EntityDataAccessor<String> DATA_TRIMS = SynchedEntityData.defineId(BaseDinoEntity.class, EntityDataSerializers.STRING);
+    @Nullable
+    private com.ingen.ingengenes.entity.ai.DinoTrims trims;
+    private String trimsShown = "";
+
+    public com.ingen.ingengenes.entity.ai.DinoTrims trims() {
+        if (trims == null) trims = new com.ingen.ingengenes.entity.ai.DinoTrims(this);
+        if (this.level().isClientSide && !trimsShown.equals(this.entityData.get(DATA_TRIMS))) {
+            trimsShown = this.entityData.get(DATA_TRIMS);
+            trims.load(trimsShown);
+        }
+        return trims;
+    }
+
+    public void showTrims(String text) { this.entityData.set(DATA_TRIMS, text); }
+
+    /** A player hangs a flower on the horns, or takes everything off with shears; null when this is about something else. */
+    @Nullable
+    private InteractionResult adorned(Player player, InteractionHand hand, ItemStack stack) {
+        if (NewDinos.adornReach(speciesId()) <= 0.0D || growth() < 0.8F) return null;
+        net.minecraft.world.level.block.Block plant = com.ingen.ingengenes.entity.ai.DinoTrims.plant(stack);
+        boolean shears = stack.is(net.minecraft.world.item.Items.SHEARS) && trims().count() > 0;
+        if (!shears && (plant == null || trims().count() >= com.ingen.ingengenes.entity.ai.DinoTrims.PLACES || isFood(stack) && !player.isSecondaryUseActive())) return null; // food is food, unless the player sneaks
+        if (getTarget() != null) return InteractionResult.CONSUME;
+        if (this.level().isClientSide) return InteractionResult.SUCCESS;
+        if (shears) {
+            for (ItemStack s : trims().shear()) this.spawnAtLocation(s, getBbHeight() * 0.7F);
+            this.playSound(SoundEvents.SHEEP_SHEAR, 1.0F, 1.0F);
+            stack.hurtAndBreak(1, player, getSlotForHand(hand));
+            return InteractionResult.SUCCESS;
+        }
+        trims().hang(plant);
+        stack.consume(1, player);
+        this.playSound(SoundEvents.AZALEA_LEAVES_PLACE, 1.0F, 1.0F);
+        com.ingen.ingengenes.entity.ai.DinoGroomGoal.hearts(this);
+        return InteractionResult.SUCCESS;
+    }
+
     // ------------------------------------------------------------------ the way to the water (NewDinos.trails)
     @Nullable
     private com.ingen.ingengenes.entity.ai.DinoTrail trail;
@@ -1947,6 +1990,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
             tag.putFloat("InGenDust", dust());
             tag.putInt("InGenDustTone", dustTone());
         }
+        if (trims != null && trims.count() > 0) tag.putString("InGenTrims", trims.save());
         if (grit > 0) {
             tag.putInt("InGenGrit", grit);
             tag.putInt("InGenGritWorn", gritWorn);
@@ -1988,6 +2032,10 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         setScars(tag.getInt("InGenScars"));
         setDust(tag.getInt("InGenDustTone"), tag.getFloat("InGenDust"));
         setGrit(tag.getInt("InGenGrit"));
+        if (tag.contains("InGenTrims")) {
+            trims().load(tag.getString("InGenTrims"));
+            showTrims(trims().save());
+        }
         gritWorn = tag.getInt("InGenGritWorn");
         this.fooledTimes = tag.getInt("InGenFooled");
         this.fooledUntil = tag.getLong("InGenFooledUntil");
@@ -2050,6 +2098,8 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
+        InteractionResult adorned = adorned(player, hand, stack);
+        if (adorned != null) return adorned;
         if (isFood(stack) && !isDinoSleeping()) {
             if (growth() < 1.0F) {
                 if (!this.level().isClientSide) {

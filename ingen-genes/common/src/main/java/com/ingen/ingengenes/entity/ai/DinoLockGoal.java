@@ -20,15 +20,13 @@ import org.jetbrains.annotations.Nullable;
 import java.util.EnumSet;
 
 /**
- * Horns that catch (Kosmoceratops, NewDinos.locks; stands in for DinoDisputeGoal). Two grown ones of the same sex show each other the fringe,
+ * Horns that catch (Kosmoceratops, Nasutoceratops, NewDinos.locks; stands in for DinoDisputeGoal). Two grown ones of the same sex show each other the fringe,
  * put their heads together and wrestle: they shove and turn round each other until the weaker one is driven back, lets go and leaves. Nobody is
  * hurt. A hunter of up to two and a half times its weight that comes at it from the front is caught by the head in the same way: it cannot bite
  * or leave for some seconds, is pushed back and thrown off, and the herd has time to come or to get away. From the side or from behind it is
  * as easy to bite as any other. The horns were signals for rivals and mates to those who described the animal; how it wrestled is a guess.
  */
 public class DinoLockGoal extends Goal {
-    /** From the middle of an adult to the point where the foreheads meet, in blocks (clips "lock" and "lockb"). */
-    private static final double REACH = 2.24D;
     private static final double HOLDS = 2.5D;
     private static final int SHOW = 64; // one round of the "display" clip
     private static final int ROUND = 48; // one round of the "lock" clip
@@ -68,7 +66,7 @@ public class DinoLockGoal extends Goal {
     }
 
     private static double reach(LivingEntity e) {
-        return e instanceof BaseDinoEntity d && NewDinos.locks(d.speciesId()) ? REACH * d.getAgeScale() * d.getScale() : e.getBbWidth() * 1.35D;
+        return e instanceof BaseDinoEntity d && NewDinos.locks(d.speciesId()) ? NewDinos.lockReach(d.speciesId()) * d.getAgeScale() * d.getScale() : e.getBbWidth() * 1.35D;
     }
 
     /** A hunter in front of the horns, close enough to be caught. */
@@ -185,6 +183,13 @@ public class DinoLockGoal extends Goal {
             if (gap < touch + 0.6D) shove(dino, flat(rival).normalize().scale(-0.05D)); // room to show it
             return;
         }
+        int more = dino.trims().count() - rival.trims().count();
+        if (Math.abs(more) >= DinoTrims.OUTDONE) { // the plants on the horns say it all
+            yields = more < 0;
+            decide(rival);
+            done = true;
+            return;
+        }
         if (dino.inFront(rival.position(), 12.0F) && rival.inFront(dino.position(), 12.0F)) {
             yields = strength(dino) < strength(rival);
             engage(ROUND * (3 + dino.getRandom().nextInt(3)));
@@ -193,7 +198,7 @@ public class DinoLockGoal extends Goal {
 
     /** What decides: weight, health and standing, and some luck. */
     private static double strength(BaseDinoEntity d) {
-        return d.dominance() * (0.85D + 0.3D * d.getRandom().nextDouble());
+        return d.dominance() * d.trims().pomp() * (0.85D + 0.3D * d.getRandom().nextDouble());
     }
 
     private void engage(int time) {

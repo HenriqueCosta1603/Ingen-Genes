@@ -295,7 +295,7 @@ public final class NewDinos {
                 .strike(6, 20)
                 .famousFor(SourceType.BONE)
                 .warns()
-                .locks()
+                .locks(2.24)
                 .render(0.74F, 1.0F);
         dino("stenonychosaurus", Clade.THEROPOD)
                 .size(2.5, 1.2, 0.57, 0.88, 0.45)
@@ -647,6 +647,18 @@ public final class NewDinos {
                 .mires()
                 .noses(4.6)
                 .render(0.49F, 0.95F);
+        dino("nasutoceratops", Clade.ORNITHISCHIAN)
+                .size(4.5, 1.6, 1.6, 0.70, 0.5)
+                .body(1500, 7.4, 12)
+                .armor(3)
+                .egg(EggSize.MEDIUM, 9500, 0x4A3024, 0xE0A03C)
+                .life(Diet.HERBIVORE, Social.HERD, Hunt.NONE, Activity.DIURNAL, 30, 32, Defense.STAND)
+                .strike(6, 20)
+                .famousFor(SourceType.BONE)
+                .warns()
+                .locks(1.98)
+                .adorns(1.9)
+                .render(0.8F, 0.95F);
         // </new dinos>
     }
 
@@ -706,6 +718,18 @@ public final class NewDinos {
     public static boolean locks(String id) {
         NewDino d = ALL.get(id);
         return d != null && d.locker;
+    }
+
+    /** From the middle of an adult to the point where the heads meet, in blocks (clips lock and lockb). */
+    public static double lockReach(String id) {
+        NewDino d = ALL.get(id);
+        return d == null ? 0.0D : d.lockAhead;
+    }
+
+    /** Hangs plants on its horns to impress its kind; blocks from its middle to the horns in the clip thrash (DinoAdornGoal, DinoTrims); 0 = does not. Needs the bones trim, l_trim0, r_trim0, l_trim1, r_trim1. */
+    public static double adornReach(String id) {
+        NewDino d = ALL.get(id);
+        return d == null ? 0.0D : d.adornAhead;
     }
 
     /** Lifts light prey in its jaws, shakes it and throws it, heavier prey together with its partner (DinoHoist). */
@@ -1125,7 +1149,7 @@ public final class NewDinos {
         public boolean flagger, browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, shearer, boomer, answerer, singer, hunkerer, ferner, stasher, clamper, basker, loomer, angler, puller, dredger, ringer, thief, treader, flaunter, hider, driver, percher, hoister, hooker, flanker, stampeder, plucker, jinker, trailer, climber, relayer, escort, feigner, devourer, pruner, locker, outwitter, nester, rooter, stirrer, blusher, cradler, scarred, grinder, dueller, rattler, flusher, ripper, delver, smasher, scooper, pairer, duster, tracker, baker, rearer, mirer;
         public double smallest = 1.0D, largest = 1.0D, pullAhead, pullHigh;
         public double hookSpot, hookReach;
-        public double pruneAhead, pruneHigh, cropAhead, cropHigh, grindAhead, ripReach, delveAhead, scoopAhead, pairAhead, noses, termiteReach, groomAhead, groomAside, tugReach;
+        public double pruneAhead, pruneHigh, cropAhead, cropHigh, grindAhead, ripReach, delveAhead, scoopAhead, pairAhead, noses, termiteReach, groomAhead, groomAside, tugReach, lockAhead, adornAhead;
         @Nullable
         public SourceType signature;
 
@@ -1227,8 +1251,16 @@ public final class NewDinos {
             return this;
         }
 
-        NewDino locks() {
+        /** ahead: blocks from the middle of a grown one to where the heads meet, measured on the model. */
+        NewDino locks(double ahead) {
             this.locker = true;
+            this.lockAhead = ahead;
+            return this;
+        }
+
+        /** ahead: blocks from the middle of a grown one to its horns in the bush, measured on the model. */
+        NewDino adorns(double ahead) {
+            this.adornAhead = ahead;
             return this;
         }
 
