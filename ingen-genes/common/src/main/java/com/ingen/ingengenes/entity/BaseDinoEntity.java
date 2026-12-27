@@ -338,6 +338,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (temp.defense() == DinoTemperament.Defense.STAND && !NewDinos.flanks(speciesId())) safeGoals.add(new DinoGuardGoal(this));
         if (NewDinos.warns(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoWarnGoal(this));
         if (NewDinos.climbs(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoRefugeGoal(this)); // before sleep: a storm wakes them
+        if (NewDinos.broods(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoBroodGoal(this)); // before sleep: at night it sits on the eggs or over its young
         safeGoals.add(new DinoSleepGoal(this));
         safeGoals.add(new DinoCourtshipGoal(this));
         if (NewDinos.groomAhead(speciesId()) > 0.0D) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoGroomGoal(this));
@@ -1059,7 +1060,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     @Nullable
     private com.ingen.ingengenes.nest.DinoNesting nesting;
 
-    /** The eggs it carries and its nest (NewDinos.nests). */
+    /** The eggs it carries and its nest (NewDinos.nests, NewDinos.broods). */
     public com.ingen.ingengenes.nest.DinoNesting nesting() {
         if (nesting == null) nesting = new com.ingen.ingengenes.nest.DinoNesting(this);
         return nesting;
@@ -1603,9 +1604,12 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (!NewDinos.plucks(speciesId()) || !state.is(net.minecraft.world.level.block.Blocks.SWEET_BERRY_BUSH)) super.makeStuckInBlock(state, slow);
     }
 
+    /** Lies under the wing of its parent (DinoBroodGoal), which must not shove it out. Only on the server, not saved. */
+    public boolean sheltered;
+
     @Override
     public boolean isPushable() {
-        return !hunkered() && dinoAction() != DinoAnimations.ACT_PULL && dinoAction() != DinoAnimations.ACT_ANGLE && dinoAction() != DinoAnimations.ACT_DREDGE && !pruning() && super.isPushable();
+        return !hunkered() && !sheltered && dinoAction() != DinoAnimations.ACT_BROOD && dinoAction() != DinoAnimations.ACT_PULL && dinoAction() != DinoAnimations.ACT_ANGLE && dinoAction() != DinoAnimations.ACT_DREDGE && !pruning() && super.isPushable();
     }
 
     private boolean pruning() {
@@ -1622,7 +1626,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
             this.yBodyRot = Mth.approachDegrees(this.yBodyRot, this.getYRot(), 5.0F);
             return distance;
         }
-        if (this.level().isClientSide && (dinoAction() == DinoAnimations.ACT_DISPLAY || dinoAction() == DinoAnimations.ACT_BASK || dinoAction() == DinoAnimations.ACT_ANGLE || dinoAction() == DinoAnimations.ACT_PULL || dinoAction() == DinoAnimations.ACT_DREDGE || dinoAction() == DinoAnimations.ACT_BOW || dinoAction() == DinoAnimations.ACT_COWER || dinoAction() == DinoAnimations.ACT_SING || dinoAction() == DinoAnimations.ACT_DIG || dinoAction() == DinoAnimations.ACT_STIR || dinoAction() == DinoAnimations.ACT_BLUSH || dinoAction() == DinoAnimations.ACT_CARESS || dinoAction() == DinoAnimations.ACT_GULP || dinoAction() == DinoAnimations.ACT_FLUSH || dinoAction() == DinoAnimations.ACT_RIP || dinoAction() == DinoAnimations.ACT_DELVE || dinoAction() == DinoAnimations.ACT_WATCH || dinoAction() == DinoAnimations.ACT_DANCE || dinoAction() == DinoAnimations.ACT_MOURN || dinoAction() == DinoAnimations.ACT_DUSTBATH || dinoAction() == DinoAnimations.ACT_GROOM || dinoAction() == DinoAnimations.ACT_TUG || dinoAction() == DinoAnimations.ACT_TOSS || com.ingen.ingengenes.entity.ai.DinoCradleGoal.posed(this) || NewDinos.sweeps(speciesId()) || NewDinos.nests(speciesId()) || pruning() || flanking() || bitesOn()) && !isDinoSleeping()) {
+        if (this.level().isClientSide && (dinoAction() == DinoAnimations.ACT_DISPLAY || dinoAction() == DinoAnimations.ACT_BASK || dinoAction() == DinoAnimations.ACT_ANGLE || dinoAction() == DinoAnimations.ACT_PULL || dinoAction() == DinoAnimations.ACT_DREDGE || dinoAction() == DinoAnimations.ACT_BOW || dinoAction() == DinoAnimations.ACT_COWER || dinoAction() == DinoAnimations.ACT_SING || dinoAction() == DinoAnimations.ACT_DIG || dinoAction() == DinoAnimations.ACT_STIR || dinoAction() == DinoAnimations.ACT_BLUSH || dinoAction() == DinoAnimations.ACT_CARESS || dinoAction() == DinoAnimations.ACT_GULP || dinoAction() == DinoAnimations.ACT_FLUSH || dinoAction() == DinoAnimations.ACT_RIP || dinoAction() == DinoAnimations.ACT_DELVE || dinoAction() == DinoAnimations.ACT_WATCH || dinoAction() == DinoAnimations.ACT_DANCE || dinoAction() == DinoAnimations.ACT_MOURN || dinoAction() == DinoAnimations.ACT_DUSTBATH || dinoAction() == DinoAnimations.ACT_GROOM || dinoAction() == DinoAnimations.ACT_TUG || dinoAction() == DinoAnimations.ACT_TOSS || dinoAction() == DinoAnimations.ACT_BROOD || com.ingen.ingengenes.entity.ai.DinoCradleGoal.posed(this) || NewDinos.sweeps(speciesId()) || NewDinos.nests(speciesId()) || pruning() || flanking() || bitesOn()) && !isDinoSleeping()) {
             this.yBodyRot = Mth.approachDegrees(this.yBodyRot, this.getYRot(), 15.0F);
             return distance;
         }
@@ -2060,7 +2064,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         rank = tag.getFloat("InGenRank");
         if (tag.contains("InGenHome")) home = net.minecraft.core.BlockPos.of(tag.getLong("InGenHome"));
         if (tag.contains("InGenLessons")) wits().load(tag);
-        if (NewDinos.nests(speciesId())) nesting().load(tag);
+        if (NewDinos.nests(speciesId()) || NewDinos.broods(speciesId())) nesting().load(tag);
         if (NewDinos.trails(speciesId())) trail().load(tag);
         if (NewDinos.delves(speciesId())) wells().load(tag, this.registryAccess());
         if (NewDinos.pairs(speciesId())) bond().load(tag);
@@ -2189,8 +2193,8 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
                     6, 0.4D, 0.3D, 0.4D, 0.0D);
             return;
         }
-        if (NewDinos.nests(speciesId())) { // two or three eggs (four or five of the small ones of a sauropod), which go into a nest (DinoNestGoal)
-            for (int i = (NewDinos.bakes(speciesId()) ? 4 : 2) + level.getRandom().nextInt(2); i > 0; i--) mother.nesting().clutch.add(eggOf(level, mother, father));
+        if (NewDinos.nests(speciesId()) || NewDinos.broods(speciesId())) { // two or three eggs (four or five of the small ones of a sauropod; two pairs for a ring), which go into a nest (DinoNestGoal, DinoBroodGoal)
+            for (int i = NewDinos.broods(speciesId()) ? 4 : (NewDinos.bakes(speciesId()) ? 4 : 2) + level.getRandom().nextInt(2); i > 0; i--) mother.nesting().clutch.add(eggOf(level, mother, father));
         } else {
             ItemStack stack = DinoEggItem.create(eggOf(level, mother, father));
             ItemEntity drop = new ItemEntity(level, mother.getX(), mother.getY() + 0.3D, mother.getZ(), stack);

@@ -1,0 +1,352 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "ingen_genes:block/nest_soil",
+    "soil": "ingen_genes:block/nest_soil",
+    "plants": "ingen_genes:block/nest_plants",
+    "egg": "ingen_genes:block/ring_egg"
+  },
+  "elements": [
+    {
+      "from": [
+        22.2,
+        1.25,
+        8.2
+      ],
+      "to": [
+        26.6,
+        4.55,
+        11.7
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            5,
+            2,
+            9.4,
+            5.3
+          ],
+          "texture": "#egg"
+        },
+        "south": {
+          "uv": [
+            5,
+            2,
+            9.4,
+            5.3
+          ],
+          "texture": "#egg"
+        },
+        "east": {
+          "uv": [
+            5,
+            2,
+            8.5,
+            5.3
+          ],
+          "texture": "#egg"
+        },
+        "west": {
+          "uv": [
+            5,
+            2,
+            8.5,
+            5.3
+          ],
+          "texture": "#egg"
+        },
+        "up": {
+          "uv": [
+            5,
+            2,
+            9.4,
+            5.5
+          ],
+          "texture": "#egg"
+        },
+        "down": {
+          "uv": [
+            5,
+            2,
+            9.4,
+            5.5
+          ],
+          "texture": "#egg"
+        }
+      }
+    },
+    {
+      "from": [
+        22.0,
+        1.05,
+        8.6
+      ],
+      "to": [
+        26.8,
+        4.75,
+        11.3
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8,
+            11,
+            12.8,
+            14.7
+          ],
+          "texture": "#egg"
+        },
+        "south": {
+          "uv": [
+            8,
+            11,
+            12.8,
+            14.7
+          ],
+          "texture": "#egg"
+        },
+        "east": {
+          "uv": [
+            8,
+            11,
+            10.7,
+            14.7
+          ],
+          "texture": "#egg"
+        },
+        "west": {
+          "uv": [
+            8,
+            11,
+            10.7,
+            14.7
+          ],
+          "texture": "#egg"
+        },
+        "up": {
+          "uv": [
+            8,
+            10,
+            12.8,
+            12.7
+          ],
+          "texture": "#egg"
+        },
+        "down": {
+          "uv": [
+            8,
+            10,
+            12.8,
+            12.7
+          ],
+          "texture": "#egg"
+        }
+      }
+    },
+    {
+      "from": [
+        21.1,
+        1.5,
+        8.45
+      ],
+      "to": [
+        27.7,
+        4.3,
+        11.45
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            5,
+            7.6,
+            7.8
+          ],
+          "texture": "#egg"
+        },
+        "south": {
+          "uv": [
+            1,
+            5,
+            7.6,
+            7.8
+          ],
+          "texture": "#egg"
+        },
+        "east": {
+          "uv": [
+            11,
+            5,
+            14.0,
+            7.8
+          ],
+          "texture": "#egg"
+        },
+        "west": {
+          "uv": [
+            11,
+            5,
+            14.0,
+            7.8
+          ],
+          "texture": "#egg"
+        },
+        "up": {
+          "uv": [
+            1,
+            5,
+            7.6,
+            8.0
+          ],
+          "texture": "#egg"
+        },
+        "down": {
+          "uv": [
+            1,
+            5,
+            7.6,
+            8.0
+          ],
+          "texture": "#egg"
+        }
+      }
+    },
+    {
+      "from": [
+        20.3,
+        1.9,
+        8.85
+      ],
+      "to": [
+        28.5,
+        3.9,
+        11.05
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6,
+            12,
+            14.2,
+            14.0
+          ],
+          "texture": "#egg"
+        },
+        "south": {
+          "uv": [
+            6,
+            12,
+            14.2,
+            14.0
+          ],
+          "texture": "#egg"
+        },
+        "east": {
+          "uv": [
+            0,
+            12,
+            2.2,
+            14.0
+          ],
+          "texture": "#egg"
+        },
+        "west": {
+          "uv": [
+            0,
+            12,
+            2.2,
+            14.0
+          ],
+          "texture": "#egg"
+        },
+        "up": {
+          "uv": [
+            6,
+            0,
+            14.2,
+            2.2
+          ],
+          "texture": "#egg"
+        },
+        "down": {
+          "uv": [
+            6,
+            0,
+            14.2,
+            2.2
+          ],
+          "texture": "#egg"
+        }
+      }
+    },
+    {
+      "from": [
+        19.9,
+        2.35,
+        9.35
+      ],
+      "to": [
+        28.9,
+        3.45,
+        10.55
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            6,
+            10.0,
+            7.1
+          ],
+          "texture": "#egg"
+        },
+        "south": {
+          "uv": [
+            1,
+            6,
+            10.0,
+            7.1
+          ],
+          "texture": "#egg"
+        },
+        "east": {
+          "uv": [
+            2,
+            6,
+            3.2,
+            7.1
+          ],
+          "texture": "#egg"
+        },
+        "west": {
+          "uv": [
+            2,
+            6,
+            3.2,
+            7.1
+          ],
+          "texture": "#egg"
+        },
+        "up": {
+          "uv": [
+            1,
+            6,
+            10.0,
+            7.2
+          ],
+          "texture": "#egg"
+        },
+        "down": {
+          "uv": [
+            1,
+            6,
+            10.0,
+            7.2
+          ],
+          "texture": "#egg"
+        }
+      }
+    }
+  ]
+}

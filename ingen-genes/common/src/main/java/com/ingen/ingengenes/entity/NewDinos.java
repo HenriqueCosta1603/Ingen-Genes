@@ -670,6 +670,16 @@ public final class NewDinos {
                 .scars()
                 .noses(4.6)
                 .render(0.4476F, 0.8F);
+        dino("gigantoraptor", Clade.THEROPOD)
+                .size(7.5, 2.55, 1.7, 0.92, 0.42)
+                .body(1800, 12.0, 14)
+                .egg(EggSize.LARGE, 12000, 0x86A39A, 0x4A625E)
+                .life(Diet.OMNIVORE, Social.HERD, Hunt.NONE, Activity.DIURNAL, 40, 30, Defense.STAND)
+                .strike(6, 22)
+                .famousFor(SourceType.EGG)
+                .broods()
+                .warns()
+                .render(0.8F, 1.2F);
         // </new dinos>
     }
 
@@ -717,6 +727,12 @@ public final class NewDinos {
     public static boolean bakes(String id) {
         NewDino d = ALL.get(id);
         return d != null && d.baker;
+    }
+
+    /** Lays its eggs in a ring, several females into one, and sits in the middle with the wings over them; the young shelter there too (DinoBroodGoal, RingNestBlock). */
+    public static boolean broods(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.brooder;
     }
 
     /** Opens wooden doors at night (DinoOutwitGoal) and learns to dodge whoever has hit it (DinoWits). */
@@ -1163,7 +1179,7 @@ public final class NewDinos {
         public Activity activity = Activity.DIURNAL;
         public Defense defense = Defense.STAND;
         public float scale = 1.0F, shadow = 1.0F;
-        public boolean flagger, browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, shearer, boomer, answerer, singer, hunkerer, ferner, stasher, clamper, basker, loomer, angler, puller, dredger, ringer, thief, treader, flaunter, hider, driver, percher, hoister, hooker, flanker, stampeder, plucker, jinker, trailer, climber, relayer, escort, feigner, devourer, pruner, locker, outwitter, nester, rooter, stirrer, blusher, cradler, scarred, grinder, dueller, rattler, flusher, ripper, delver, smasher, scooper, pairer, duster, tracker, baker, rearer, mirer, snatcher;
+        public boolean flagger, browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, shearer, boomer, answerer, singer, hunkerer, ferner, stasher, clamper, basker, loomer, angler, puller, dredger, ringer, thief, treader, flaunter, hider, driver, percher, hoister, hooker, flanker, stampeder, plucker, jinker, trailer, climber, relayer, escort, feigner, devourer, pruner, locker, outwitter, nester, rooter, stirrer, blusher, cradler, scarred, grinder, dueller, rattler, flusher, ripper, delver, smasher, scooper, pairer, duster, tracker, baker, rearer, mirer, snatcher, brooder;
         public double smallest = 1.0D, largest = 1.0D, pullAhead, pullHigh;
         public double hookSpot, hookReach;
         public double pruneAhead, pruneHigh, cropAhead, cropHigh, grindAhead, ripReach, delveAhead, scoopAhead, pairAhead, noses, termiteReach, groomAhead, groomAside, tugReach, lockAhead, adornAhead;
@@ -1249,6 +1265,11 @@ public final class NewDinos {
 
         NewDino nests() {
             this.nester = true;
+            return this;
+        }
+
+        NewDino broods() {
+            this.brooder = true;
             return this;
         }
 

@@ -39,6 +39,8 @@ public class DinoNestBlockEntity extends BlockEntity {
     public static final int WARM_TICKS = 4800;
     public static final int RENEW = 1200;
     private static final int PERIOD = 20;
+    /** How long the eggs of a ring nest stay warm without the parent. */
+    public static final int BROOD_TICKS = 2400;
 
     private final List<DinoEggData> eggs = new ArrayList<>();
     private final List<Integer> grown = new ArrayList<>();
@@ -48,13 +50,21 @@ public class DinoNestBlockEntity extends BlockEntity {
     /** The adult that is on its way to look after this nest, so that the others do not all come. Not saved. */
     private int keeper = -1;
     private long keeperUntil;
+    /** A female with eggs that waits for the one on the nest to step aside (ring nests). Not saved. */
+    private int caller = -1;
+    private long callerUntil;
 
     public DinoNestBlockEntity(BlockPos pos, BlockState state) {
         super(NestRegistries.DINO_NEST_BE.get(), pos, state);
     }
 
-    public static boolean takes(DinoEggData egg) {
-        return NewDinos.nests(egg.species());
+    private boolean takes(DinoEggData egg) {
+        return getBlockState().getBlock() instanceof DinoNestBlock block && block.takes(egg);
+    }
+
+    /** One of those in which the parent sits (RingNestBlock). */
+    public boolean ring() {
+        return getBlockState().getBlock() instanceof DinoNestBlock block && block.ring();
     }
 
     public int count() {
@@ -62,7 +72,7 @@ public class DinoNestBlockEntity extends BlockEntity {
     }
 
     public int room() {
-        return DinoNestBlock.MAX_EGGS - eggs.size();
+        return (getBlockState().getBlock() instanceof DinoNestBlock block ? block.room() : DinoNestBlock.MAX_EGGS) - eggs.size();
     }
 
     public boolean warm() {
@@ -89,6 +99,29 @@ public class DinoNestBlockEntity extends BlockEntity {
     public void keep(Entity adult, int ticks) {
         keeper = adult.getId();
         keeperUntil = adult.level().getGameTime() + ticks;
+    }
+
+    public void release(Entity adult) {
+        if (keeper == adult.getId()) keeperUntil = 0L;
+        if (caller == adult.getId()) callerUntil = 0L;
+    }
+
+    /** Asks whoever sits here to let it lay its eggs. */
+    public void call(Entity adult) {
+        caller = adult.getId();
+        callerUntil = adult.level().getGameTime() + 100L;
+    }
+
+    /** Somebody else asks for the place. */
+    public boolean called(Entity adult) {
+        return caller != adult.getId() && adult.level().getGameTime() <= callerUntil;
+    }
+
+    /** The parent on the eggs keeps them warm, and they stay so for a while after it has left. */
+    public void brood() {
+        boolean cold = warmth <= 0;
+        warmth = BROOD_TICKS;
+        if (cold) refresh();
     }
 
     /** How far the most advanced egg is. */
@@ -133,8 +166,8 @@ public class DinoNestBlockEntity extends BlockEntity {
 
     private void refresh() {
         setChanged();
-        if (level == null || level.isClientSide || !(getBlockState().getBlock() instanceof DinoNestBlock)) return;
-        BlockState now = getBlockState().setValue(DinoNestBlock.EGGS, eggs.size()).setValue(DinoNestBlock.WARM, warm());
+        if (level == null || level.isClientSide || !(getBlockState().getBlock() instanceof DinoNestBlock block)) return;
+        BlockState now = getBlockState().setValue(block.eggs(), eggs.size()).setValue(DinoNestBlock.WARM, warm());
         if (now != getBlockState()) level.setBlock(worldPosition, now, Block.UPDATE_ALL);
     }
 
@@ -165,7 +198,8 @@ public class DinoNestBlockEntity extends BlockEntity {
         egg = roll.egg();
         Entity young = BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.fromNamespaceAndPath(InGenGenes.MOD_ID, egg.species())).create(level);
         if (young == null) return;
-        double x = worldPosition.getX() + 0.25D + level.getRandom().nextDouble() * 0.5D, z = worldPosition.getZ() + 0.25D + level.getRandom().nextDouble() * 0.5D;
+        double wide = ring() ? 2.4D : 0.5D; // out of the ring of eggs, or out of the hollow
+        double x = worldPosition.getX() + 0.5D + (level.getRandom().nextDouble() - 0.5D) * wide, z = worldPosition.getZ() + 0.5D + (level.getRandom().nextDouble() - 0.5D) * wide;
         young.moveTo(x, worldPosition.getY() + 0.35D, z, level.getRandom().nextFloat() * 360.0F, 0.0F);
         if (young instanceof BaseDinoEntity dino) {
             dino.finalizeSpawn(level, level.getCurrentDifficultyAt(worldPosition), MobSpawnType.BREEDING, null);

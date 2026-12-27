@@ -1,6 +1,7 @@
 package com.ingen.ingengenes.nest;
 
 import com.ingen.ingengenes.InGenGenes;
+import com.ingen.ingengenes.entity.NewDinos;
 import com.ingen.ingengenes.genetics.DinoEggData;
 import com.ingen.ingengenes.item.DinoEggItem;
 import com.mojang.serialization.MapCodec;
@@ -54,7 +55,25 @@ public class DinoNestBlock extends BaseEntityBlock {
 
     public DinoNestBlock(Properties properties) {
         super(properties);
-        this.registerDefaultState(this.stateDefinition.any().setValue(EGGS, 0).setValue(WARM, false));
+        this.registerDefaultState(this.stateDefinition.any().setValue(eggs(), 0).setValue(WARM, false));
+    }
+
+    /** The number of eggs in the block state; the other kind of nest holds more. */
+    public IntegerProperty eggs() {
+        return EGGS;
+    }
+
+    public int room() {
+        return MAX_EGGS;
+    }
+
+    /** The parent sits on the eggs (RingNestBlock), instead of plants. */
+    public boolean ring() {
+        return false;
+    }
+
+    public boolean takes(DinoEggData egg) {
+        return NewDinos.nests(egg.species());
     }
 
     @Override
@@ -107,7 +126,7 @@ public class DinoNestBlock extends BaseEntityBlock {
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         if (!(level.getBlockEntity(pos) instanceof DinoNestBlockEntity nest)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-        if (stack.is(COVER)) {
+        if (stack.is(COVER) && !ring()) {
             if (level.isClientSide) return ItemInteractionResult.SUCCESS;
             if (!nest.cover()) return ItemInteractionResult.CONSUME;
             stack.consume(1, player);
@@ -116,8 +135,8 @@ public class DinoNestBlock extends BaseEntityBlock {
         DinoEggData egg = DinoEggItem.data(stack);
         if (egg == null) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         if (level.isClientSide) return ItemInteractionResult.SUCCESS;
-        if (!DinoNestBlockEntity.takes(egg)) {
-            player.displayClientMessage(Component.translatable("message.ingen_genes.nest.wrong_egg"), true);
+        if (!takes(egg)) {
+            player.displayClientMessage(Component.translatable(ring() ? "message.ingen_genes.nest.wrong_egg_ring" : "message.ingen_genes.nest.wrong_egg"), true);
         } else if (nest.add(egg)) {
             stack.consume(1, player);
         } else {
@@ -138,7 +157,7 @@ public class DinoNestBlock extends BaseEntityBlock {
         } else if (nest.count() == 0) {
             player.displayClientMessage(Component.translatable("message.ingen_genes.nest.empty"), true);
         } else {
-            player.displayClientMessage(Component.translatable(nest.heated() ? "message.ingen_genes.nest.heated" : nest.warm() ? "message.ingen_genes.nest.warm" : "message.ingen_genes.nest.cold",
+            player.displayClientMessage(Component.translatable(nest.heated() ? "message.ingen_genes.nest.heated" : nest.warm() ? "message.ingen_genes.nest.warm" : ring() ? "message.ingen_genes.nest.cold_ring" : "message.ingen_genes.nest.cold",
                     nest.count(), nest.percent()), true);
         }
         return InteractionResult.CONSUME;
@@ -146,7 +165,7 @@ public class DinoNestBlock extends BaseEntityBlock {
 
     @Override
     public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
-        if (!level.isClientSide && state.getValue(EGGS) > 0) DinoNesting.anger(level, pos, player);
+        if (!level.isClientSide && state.getValue(eggs()) > 0) DinoNesting.anger(level, pos, player);
         return super.playerWillDestroy(level, pos, state, player);
     }
 
