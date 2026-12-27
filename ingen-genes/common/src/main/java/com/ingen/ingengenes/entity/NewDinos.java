@@ -877,6 +877,16 @@ public final class NewDinos {
                 .warns()
                 .lights(4.45, 5.4, 2.6)
                 .render(1.1F, 2.0F);
+        dino("leaellynasaura", Clade.ORNITHISCHIAN)
+                .size(1.95, 0.62, 0.40, 0.90, 0.35)
+                .body(9, 11.5, 4)
+                .egg(EggSize.SMALL, 6000, 0xB9C2C4, 0x4C5660)
+                .life(Diet.HERBIVORE, Social.HERD, Hunt.NONE, Activity.DIURNAL, 45, 55, Defense.FLEE)
+                .strike(6, 20)
+                .famousFor(SourceType.BONE)
+                .coils(0.40)
+                .noses(2.1)
+                .render(0.16F, 0.4F);
         // </new dinos>
     }
 
@@ -1371,6 +1381,12 @@ public final class NewDinos {
         return d == null ? 0.0D : d.unearthAhead;
     }
 
+    /** Curls round whoever crouches beside it in the cold or at night (DinoCoilGoal). Needs the clip coil. Blocks from its hips to the middle of the ring, to its left; 0 = does not. */
+    public static double coils(String id) {
+        NewDino d = get(id);
+        return d == null ? 0.0D : d.coilAside;
+    }
+
     /** Plants the torches a player gives it where it is dark (DinoLightGoal). Needs the clips sense and plant and the bone gift. Blocks from its middle to its mouth in the clip plant; 0 = does not. */
     public static double lights(String id) {
         NewDino d = get(id);
@@ -1509,7 +1525,7 @@ public final class NewDinos {
         public double smallest = 1.0D, largest = 1.0D, pullAhead, pullHigh;
         public double hookSpot, hookReach;
         public boolean racer, leader;
-        public double fellAhead, pruneAhead, pruneHigh, cropAhead, cropHigh, grindAhead, ripReach, delveAhead, scoopAhead, pairAhead, noses, termiteReach, groomAhead, groomAside, tugReach, lockAhead, balloonApart, adornAhead, honeAside, honeBack, shoveAhead, scentAhead, crackAhead, unearthAhead, lightAhead, torchAhead, torchHigh;
+        public double fellAhead, pruneAhead, pruneHigh, cropAhead, cropHigh, grindAhead, ripReach, delveAhead, scoopAhead, pairAhead, noses, termiteReach, groomAhead, groomAside, tugReach, lockAhead, balloonApart, adornAhead, honeAside, honeBack, shoveAhead, scentAhead, crackAhead, unearthAhead, coilAside, lightAhead, torchAhead, torchHigh;
         @Nullable
         public SourceType signature;
 
@@ -2033,6 +2049,12 @@ public final class NewDinos {
             this.lightAhead = ahead;
             this.torchAhead = walkAhead;
             this.torchHigh = walkHigh;
+            return this;
+        }
+
+        /** aside: from its hips to the middle of the ring in the clip coil, measured on the model. */
+        NewDino coils(double aside) {
+            this.coilAside = aside;
             return this;
         }
 

@@ -28,6 +28,7 @@ def cell(a):
     mod, n, t, tex, k = a; M = importlib.import_module(mod)
     if not C: C.update(names={**NAMES, **getattr(M, "LABEL", {})}, m=M.fit()[0], A=json.load(open(HERE / f"assets/animations/entity/{M.SP}.animation.json"))["animations"], im=Image.open(HERE / f"assets/textures/entity/{M.SP}/{tex}.png").convert("RGBA")); C["v"] = views(C["m"], room=getattr(M, "ROOM", 0))["q"]
     an = C["A"][f"animation.{M.SP}.{n}"]; L = an["animation_length"]; V = {**C["v"], "lens": getattr(M, "LENS", 50)}; V["target"] = [V["target"][0], V["target"][1], V["target"][2] * 1.05 * getattr(M, "LIFT", 1)]
+    V.update(getattr(M, "CAMS", {}).get(n, {}))                       # a clip that needs a camera of its own
     rot, pos = BA.pose_from_anim(an, t % L if an.get("loop") else min(t % (L + .5), L - .001))
     if n == "crane": aim(rot, 12 * math.cos(2 * math.pi * t / L) - 22, 48 * math.sin(2 * math.pi * t / L))
     im = C["im"]
