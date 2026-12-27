@@ -787,6 +787,15 @@ public final class NewDinos {
                 .scents(3.5)
                 .noses(7.6)
                 .render(0.8F, 1.35F);
+        dino("dromaeosaurus", Clade.THEROPOD)
+                .size(2.0, 0.95, 0.55, 0.85, 0.40)
+                .body(16, 10.8, 6)
+                .egg(EggSize.SMALL, 6800, 0x33241E, 0xD8622C)
+                .life(Diet.CARNIVORE, Social.PACK, Hunt.PACK, Activity.CATHEMERAL, 60, 45, Defense.FIGHT)
+                .strike(5, 16)
+                .famousFor(SourceType.TOOTH)
+                .cracks(0.57)
+                .render(0.36F, 0.45F);
         // </new dinos>
     }
 
@@ -1233,6 +1242,12 @@ public final class NewDinos {
         return d == null ? 0.0D : d.honeBack;
     }
 
+    /** Cracks bones with its back teeth, also those a player gives it, leaves bone meal and hunts skeletons (DinoCrackGoal). Needs the clip crack and the bone gift. Blocks from its middle to its snout when it picks something up; 0 = does not. */
+    public static double cracks(String id) {
+        NewDino d = ALL.get(id);
+        return d == null ? 0.0D : d.crackAhead;
+    }
+
     /** Takes the scent of a plant from a player and leads to another one of its kind (DinoScentGoal). Needs the clips savor and track. Blocks from its middle to its nose in the clip sniff; 0 = does not. */
     public static double scents(String id) {
         NewDino d = ALL.get(id);
@@ -1365,7 +1380,7 @@ public final class NewDinos {
         public double smallest = 1.0D, largest = 1.0D, pullAhead, pullHigh;
         public double hookSpot, hookReach;
         public boolean racer, leader;
-        public double fellAhead, pruneAhead, pruneHigh, cropAhead, cropHigh, grindAhead, ripReach, delveAhead, scoopAhead, pairAhead, noses, termiteReach, groomAhead, groomAside, tugReach, lockAhead, balloonApart, adornAhead, honeAside, honeBack, shoveAhead, scentAhead;
+        public double fellAhead, pruneAhead, pruneHigh, cropAhead, cropHigh, grindAhead, ripReach, delveAhead, scoopAhead, pairAhead, noses, termiteReach, groomAhead, groomAside, tugReach, lockAhead, balloonApart, adornAhead, honeAside, honeBack, shoveAhead, scentAhead, crackAhead;
         @Nullable
         public SourceType signature;
 
@@ -1839,6 +1854,12 @@ public final class NewDinos {
         NewDino splinters(double aside, double back) {
             this.honeAside = aside;
             this.honeBack = back;
+            return this;
+        }
+
+        /** ahead: blocks from the middle of a grown one to its snout on tick 10 of the "crack" clip, measured on the model. */
+        NewDino cracks(double ahead) {
+            this.crackAhead = ahead;
             return this;
         }
 
