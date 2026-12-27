@@ -232,9 +232,13 @@ public final class DinoAnimations {
     public static final int ACT_ENVENOM = 95;
     /** Crouches and watches the bitten prey, its head to one side and the other (DinoVenomGoal). */
     public static final int ACT_BIDE = 96;
+    /** Plucks a rider off its mount, swings it up and throws it to the left (DinoTweezeGoal). */
+    public static final int ACT_UNSEAT = 97;
+    /** Draws something small out of somebody with the tips of the jaws, over and over (DinoTweezeGoal). */
+    public static final int ACT_TWEEZE = 98;
     /** Ground speed of the feign clip in m/s. */
     private static final float FEIGN_PACE = 2.19F;
-    private static final String[] ACT_NAMES = {"idle", "rest", "sniff", "eat", "drink", "rub", "stalk", "display", "alert", "pin", "drag", "crane", "bask", "angle", "pull", "dredge", "bow", "hide", "lurk", "hoist", "haul", "lock", "lockb", "hook", "cling", "flank", "flankb", "scent", "muster", "brace", "pant", "reach", "feign", "cower", "crunch", "crop", "sing", "dig", "stir", "blush", "nuzzle", "carry", "lay", "caress", "gulp", "flush", "rip", "delve", "watch", "dance", "mourn", "dustbath", "track", "groom", "tug", "toss", "flag", "wrest", "thrash", "snatch", "brood", "balloon", "sow", "thicket", "offer", "swim", "shake", "gnaw", "race", "waltz", "beckon", "point", "hone", "shove", "savor", "crack", "bulwark", "swat", "hail", "shield", "parry", "bait", "carve", "stamp", "plug", "slam", "stoop", "boost", "sense", "plant", "coil", "demand", "edict", "attract", "discharge", "envenom", "bide"};
+    private static final String[] ACT_NAMES = {"idle", "rest", "sniff", "eat", "drink", "rub", "stalk", "display", "alert", "pin", "drag", "crane", "bask", "angle", "pull", "dredge", "bow", "hide", "lurk", "hoist", "haul", "lock", "lockb", "hook", "cling", "flank", "flankb", "scent", "muster", "brace", "pant", "reach", "feign", "cower", "crunch", "crop", "sing", "dig", "stir", "blush", "nuzzle", "carry", "lay", "caress", "gulp", "flush", "rip", "delve", "watch", "dance", "mourn", "dustbath", "track", "groom", "tug", "toss", "flag", "wrest", "thrash", "snatch", "brood", "balloon", "sow", "thicket", "offer", "swim", "shake", "gnaw", "race", "waltz", "beckon", "point", "hone", "shove", "savor", "crack", "bulwark", "swat", "hail", "shield", "parry", "bait", "carve", "stamp", "plug", "slam", "stoop", "boost", "sense", "plant", "coil", "demand", "edict", "attract", "discharge", "envenom", "bide", "unseat", "tweeze"};
 
     /** What the main controller needs from the entity, without caring which class it is. */
     public interface Animated extends GeoEntity {
@@ -385,7 +389,7 @@ public final class DinoAnimations {
         }
         float amount = state.getLimbSwingAmount();
         int action = entity.dinoAction();
-        if (action == ACT_SWIM || action == ACT_HOIST || action == ACT_HAUL || action == ACT_LOCK || action == ACT_LOCKB || action == ACT_HOOK || action == ACT_CLING || action == ACT_FLANK || action == ACT_FLANKB || action == ACT_NUZZLE || action == ACT_LAY || action == ACT_WREST || action == ACT_SNATCH || action == ACT_STAMP || action == ACT_PLUG || action == ACT_SLAM || action == ACT_STOOP || action == ACT_BOOST || action == ACT_PLANT || action == ACT_EDICT || action == ACT_DISCHARGE || action == ACT_ENVENOM) {
+        if (action == ACT_SWIM || action == ACT_HOIST || action == ACT_HAUL || action == ACT_LOCK || action == ACT_LOCKB || action == ACT_HOOK || action == ACT_CLING || action == ACT_FLANK || action == ACT_FLANKB || action == ACT_NUZZLE || action == ACT_LAY || action == ACT_WREST || action == ACT_SNATCH || action == ACT_STAMP || action == ACT_PLUG || action == ACT_SLAM || action == ACT_STOOP || action == ACT_BOOST || action == ACT_PLANT || action == ACT_EDICT || action == ACT_DISCHARGE || action == ACT_ENVENOM || action == ACT_UNSEAT) {
             return state.setAndContinue(anims.actions()[action]); // at once, even out of a run: two animals move by the same clock
         }
         float speed = entity.groundSpeed();

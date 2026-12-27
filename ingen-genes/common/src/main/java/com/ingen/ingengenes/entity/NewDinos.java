@@ -915,6 +915,15 @@ public final class NewDinos {
                 .famousFor(SourceType.SKIN_FEATHER)
                 .envenoms()
                 .render(0.224F, 0.3F);
+        dino("qianzhousaurus", Clade.THEROPOD)
+                .size(6.5, 1.95, 1.2, 0.95, 0.65)
+                .body(757, 8.6, 13)
+                .egg(EggSize.MEDIUM, 11000, 0x5A3A22, 0xE2B64A)
+                .life(Diet.CARNIVORE, Social.PAIR, Hunt.PURSUIT, Activity.CATHEMERAL, 40, 40, Defense.FIGHT)
+                .strike(6, 18)
+                .famousFor(SourceType.TOOTH)
+                .tweezes()
+                .render(0.64F, 1.5F);
         // </new dinos>
     }
 
@@ -1403,6 +1412,12 @@ public final class NewDinos {
         return d != null && d.carver;
     }
 
+    /** Plucks monsters off their mounts, hunts small quick ones and draws arrows out of a player who asks with an empty hand (DinoTweezeGoal). Needs the clips unseat and tweeze. */
+    public static boolean tweezes(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.tweezer;
+    }
+
     /** Bites once, lets go and waits until its venom has put the prey to sleep; also bites a glass bottle or arrows held out to it (DinoVenomGoal). Needs the clips envenom and bide. */
     public static boolean envenoms(String id) {
         NewDino d = ALL.get(id);
@@ -1567,7 +1582,7 @@ public final class NewDinos {
         public Activity activity = Activity.DIURNAL;
         public Defense defense = Defense.STAND;
         public float scale = 1.0F, shadow = 1.0F;
-        public boolean crosser, flagger, browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, shearer, boomer, answerer, singer, hunkerer, ferner, stasher, clamper, basker, loomer, angler, puller, dredger, ringer, thief, treader, flaunter, hider, gardener, wooer, driver, percher, hoister, hooker, flanker, stampeder, plucker, jinker, trailer, climber, relayer, escort, feigner, devourer, pruner, locker, outwitter, nester, rooter, stirrer, blusher, cradler, scarred, grinder, dueller, rattler, flusher, ripper, delver, smasher, scooper, pairer, duster, tracker, baker, rearer, mirer, snatcher, brooder, bulwark, parry, carver, king, attractor, venomous, stamper, plug, boost;
+        public boolean crosser, flagger, browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, shearer, boomer, answerer, singer, hunkerer, ferner, stasher, clamper, basker, loomer, angler, puller, dredger, ringer, thief, treader, flaunter, hider, gardener, wooer, driver, percher, hoister, hooker, flanker, stampeder, plucker, jinker, trailer, climber, relayer, escort, feigner, devourer, pruner, locker, outwitter, nester, rooter, stirrer, blusher, cradler, scarred, grinder, dueller, rattler, flusher, ripper, delver, smasher, scooper, pairer, duster, tracker, baker, rearer, mirer, snatcher, brooder, bulwark, parry, carver, king, attractor, venomous, tweezer, stamper, plug, boost;
         public double smallest = 1.0D, largest = 1.0D, pullAhead, pullHigh;
         public double hookSpot, hookReach;
         public boolean racer, leader;
@@ -2034,6 +2049,11 @@ public final class NewDinos {
 
         NewDino plugs() {
             this.plug = true;
+            return this;
+        }
+
+        NewDino tweezes() {
+            this.tweezer = true;
             return this;
         }
 
