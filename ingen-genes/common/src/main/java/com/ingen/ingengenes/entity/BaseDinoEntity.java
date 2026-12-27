@@ -357,6 +357,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (NewDinos.broods(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoBroodGoal(this)); // before sleep: at night it sits on the eggs or over its young
         if (NewDinos.reigns(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoReignGoal(this)); // before sleep: the pact holds at night too
         if (NewDinos.coils(speciesId()) > 0.0D) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoCoilGoal(this)); // before sleep: a freezing friend wakes it
+        if (NewDinos.homes(speciesId())) safeGoals.add(homing = new com.ingen.ingengenes.entity.ai.DinoHomeGoal(this)); // before sleep: it brings its follower home first
         safeGoals.add(new DinoSleepGoal(this));
         safeGoals.add(new DinoCourtshipGoal(this));
         if (NewDinos.woos(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoWooGoal(this)); // before it eats: the gift is not for him
@@ -2156,6 +2157,17 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         return true;
     }
 
+    // ------------------------------------------------------------------ the way home (NewDinos.homes, DinoHomeGoal); only on the server, not saved
+    @Nullable
+    private com.ingen.ingengenes.entity.ai.DinoHomeGoal homing;
+
+    /** The player keeps the compass. */
+    private boolean shownCompass(Player player, ItemStack stack) {
+        if (growth() < 0.6F || isDinoSleeping() || !com.ingen.ingengenes.entity.ai.DinoHomeGoal.compass(stack)) return false;
+        if (!this.level().isClientSide && homing != null) homing.offer(player, stack);
+        return true;
+    }
+
     /** Beaten in a duel (DinoDethroneGoal): until this tick no monster takes it for an enemy. */
     private int yielded;
     public void yieldFor(int ticks) { yielded = this.tickCount + ticks; }
@@ -2720,6 +2732,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (adorned != null) return adorned;
         if (NewDinos.orchards(speciesId()) && givenSeeds(player, hand, stack)) return InteractionResult.sidedSuccess(this.level().isClientSide);
         if (NewDinos.woos(speciesId()) && givenGift(player, hand, stack)) return InteractionResult.sidedSuccess(this.level().isClientSide);
+        if (NewDinos.homes(speciesId()) && shownCompass(player, stack)) return InteractionResult.sidedSuccess(this.level().isClientSide);
         if (NewDinos.unearths(speciesId()) > 0.0D && shownBrush(player, hand, stack)) return InteractionResult.sidedSuccess(this.level().isClientSide);
         if (NewDinos.lights(speciesId()) > 0.0D && com.ingen.ingengenes.entity.ai.DinoLightGoal.torch(stack) && growth() >= 0.8F && !isDinoSleeping()) {
             if (!this.level().isClientSide && lighter != null) {
