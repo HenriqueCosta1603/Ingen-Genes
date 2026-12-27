@@ -331,6 +331,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (NewDinos.outwits(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoOutwitGoal(this)); // before the hunt: prey behind a fence is seen, but not reached
         if (NewDinos.relays(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoRelayGoal(this)); // before the hunt: only the one in front hunts
         if (NewDinos.drives(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoDriveGoal(this)); // before the hunt it prepares
+        if (NewDinos.snatches(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoSnatchGoal(this)); // before the hunt: prey behind a fence is seen, but not reached
         if (!flyer && (!flees || temp.hunts())) {
             safeGoals.add(new DinoHuntGoal(this));
         }
@@ -624,7 +625,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (NewDinos.hoists(speciesId())) hoist().tick();
         if (NewDinos.mires(speciesId())) wrest().tick();
         if (NewDinos.hooks(speciesId()) && !this.level().isClientSide) hook().tick();
-        if (NewDinos.cradles(speciesId())) tickCradle();
+        if (NewDinos.cradles(speciesId()) || NewDinos.snatches(speciesId())) tickCradle();
         if (NewDinos.dusts(speciesId())) tickDust();
         if (trims != null && !this.level().isClientSide && this.isAlive()) trims.tick();
         if (nesting != null && !this.level().isClientSide && this.isAlive()) nesting.tick();
@@ -1089,13 +1090,13 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         return wits;
     }
 
-    private boolean lifting() { return hoist != null && hoist.active() || hook != null && hook.active() || wrest != null && wrest.active(); }
+    private boolean lifting() { return hoist != null && hoist.active() || hook != null && hook.active() || wrest != null && wrest.active() || snatching; }
 
     /** What hangs in the jaws does not steer. */
     @Override
     @Nullable
     public LivingEntity getControllingPassenger() {
-        return NewDinos.hoists(speciesId()) || NewDinos.cradles(speciesId()) || NewDinos.mires(speciesId()) ? null : super.getControllingPassenger();
+        return NewDinos.hoists(speciesId()) || NewDinos.cradles(speciesId()) || NewDinos.mires(speciesId()) || NewDinos.snatches(speciesId()) ? null : super.getControllingPassenger();
     }
 
     /** What it holds in its jaws hangs there crosswise. */
@@ -1106,6 +1107,15 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
             move.accept(rider, at.x, Math.max(this.getY(), at.y - rider.getBbHeight() * 0.6D), at.z);
             young.setYRot(this.yBodyRot + 90.0F);
             young.yBodyRot = young.yHeadRot = young.getYRot();
+            return;
+        }
+        if (NewDinos.snatches(speciesId()) && com.ingen.ingengenes.entity.ai.DinoSnatchGoal.posed(this)) {
+            net.minecraft.world.phys.Vec3 at = com.ingen.ingengenes.entity.ai.DinoSnatchGoal.hands(this, cradleAge, rider.getBbWidth());
+            move.accept(rider, at.x, Math.max(this.getY(), at.y - rider.getBbHeight() * 0.7D), at.z);
+            if (rider instanceof LivingEntity body && !(rider instanceof Player)) {
+                body.setYRot(this.yBodyRot + 90.0F);
+                body.yBodyRot = body.yHeadRot = body.getYRot();
+            }
             return;
         }
         boolean wrests = NewDinos.mires(speciesId()) && com.ingen.ingengenes.entity.ai.DinoWrest.posed(this);
@@ -1646,12 +1656,17 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     private void tickCradle() {
         cradleAge = cradlePose == dinoAction() ? cradleAge + 1 : 0;
         cradlePose = dinoAction();
-        if (!this.level().isClientSide && this.isVehicle() && cradling == null) this.ejectPassengers(); // the world was closed in the middle of it
+        if (!this.level().isClientSide && this.isVehicle() && cradling == null && !snatching) this.ejectPassengers(); // the world was closed in the middle of it
     }
 
     /** The hatchling it is fetching or carrying. */
     @Nullable
     public BaseDinoEntity cradling() { return cradling; }
+
+    /** It holds stolen prey in its arms (DinoSnatchGoal). */
+    private boolean snatching;
+
+    public void setSnatching(boolean on) { snatching = on; }
 
     public void setCradling(@Nullable BaseDinoEntity young) { cradling = young; }
 

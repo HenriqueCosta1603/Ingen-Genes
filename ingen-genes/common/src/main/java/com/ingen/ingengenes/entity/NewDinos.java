@@ -659,6 +659,17 @@ public final class NewDinos {
                 .locks(1.98)
                 .adorns(1.9)
                 .render(0.8F, 0.95F);
+        dino("herrerasaurus", Clade.THEROPOD)
+                .size(4.8, 1.35, 0.95, 0.85, 0.65)
+                .body(210, 8.8, 12)
+                .egg(EggSize.MEDIUM, 8400, 0xA06A4C, 0xE2CBAA)
+                .life(Diet.CARNIVORE, Social.SOLITARY, Hunt.AMBUSH, Activity.CATHEMERAL, 36, 28, Defense.FIGHT)
+                .strike(6, 18)
+                .famousFor(SourceType.BONE)
+                .snatches()
+                .scars()
+                .noses(4.6)
+                .render(0.4476F, 0.8F);
         // </new dinos>
     }
 
@@ -911,6 +922,12 @@ public final class NewDinos {
         return d != null && d.mirer;
     }
 
+    /** Lifts livestock over the fence with arms and jaws (DinoSnatchGoal); needs the clips snatch, carry and lay. */
+    public static boolean snatches(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.snatcher;
+    }
+
     /** Bathes in dust, which hides it and blinds whoever bites (DinoDustGoal); needs the clip dustbath and the textures dust/male and dust/female. */
     public static boolean dusts(String id) {
         NewDino d = ALL.get(id);
@@ -1146,7 +1163,7 @@ public final class NewDinos {
         public Activity activity = Activity.DIURNAL;
         public Defense defense = Defense.STAND;
         public float scale = 1.0F, shadow = 1.0F;
-        public boolean flagger, browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, shearer, boomer, answerer, singer, hunkerer, ferner, stasher, clamper, basker, loomer, angler, puller, dredger, ringer, thief, treader, flaunter, hider, driver, percher, hoister, hooker, flanker, stampeder, plucker, jinker, trailer, climber, relayer, escort, feigner, devourer, pruner, locker, outwitter, nester, rooter, stirrer, blusher, cradler, scarred, grinder, dueller, rattler, flusher, ripper, delver, smasher, scooper, pairer, duster, tracker, baker, rearer, mirer;
+        public boolean flagger, browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, shearer, boomer, answerer, singer, hunkerer, ferner, stasher, clamper, basker, loomer, angler, puller, dredger, ringer, thief, treader, flaunter, hider, driver, percher, hoister, hooker, flanker, stampeder, plucker, jinker, trailer, climber, relayer, escort, feigner, devourer, pruner, locker, outwitter, nester, rooter, stirrer, blusher, cradler, scarred, grinder, dueller, rattler, flusher, ripper, delver, smasher, scooper, pairer, duster, tracker, baker, rearer, mirer, snatcher;
         public double smallest = 1.0D, largest = 1.0D, pullAhead, pullHigh;
         public double hookSpot, hookReach;
         public double pruneAhead, pruneHigh, cropAhead, cropHigh, grindAhead, ripReach, delveAhead, scoopAhead, pairAhead, noses, termiteReach, groomAhead, groomAside, tugReach, lockAhead, adornAhead;
@@ -1341,6 +1358,11 @@ public final class NewDinos {
 
         NewDino dusts() {
             this.duster = true;
+            return this;
+        }
+
+        NewDino snatches() {
+            this.snatcher = true;
             return this;
         }
 
