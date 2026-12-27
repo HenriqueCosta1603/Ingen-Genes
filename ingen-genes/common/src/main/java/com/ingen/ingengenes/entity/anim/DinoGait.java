@@ -120,6 +120,7 @@ public final class DinoGait {
         put("gryposaurus", 1.85F, 11.78F, 1.02F, 0.52F);
         put("dicraeosaurus", 1.34F, 3.57F, 0.74F, 0.66F);
         put("leaellynasaura", 0.85F, 5.31F, 0.48F, 0.37F);
+        put("rajasaurus", 1.62F, 6.93F, 0.91F, 0.59F);
         put("ostrich", 2.20F, 8.38F, 1.57F, 0.45F);
         put("crocodile", 0.54F, 1.62F, 0.39F, 0.54F);
         put("komodo_dragon", 0.61F, 1.81F, 0.44F, 0.45F);
