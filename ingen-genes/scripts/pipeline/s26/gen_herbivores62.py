@@ -179,7 +179,7 @@ class Maker:
         for i in range(n + 1):
             p = add(zero, pose(i / n))
             for b, v in p.items():
-                b, ch = (b[:-4], "position") if b.endswith("@pos") else (b, "rotation")
+                b, ch = (b[:-4], "position") if b.endswith("@pos") else (b[:-4], "scale") if b.endswith("@scl") else (b, "rotation")
                 bones.setdefault(b, {}).setdefault(ch, {})[f"{round(length * i / n, 4):g}"] = [round(float(x), 2) for x in v]
         self.A[name] = {"animation_length": round(length, 3), **({"loop": True} if loop else {}), "bones": bones}
 

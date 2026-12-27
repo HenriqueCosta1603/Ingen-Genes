@@ -680,6 +680,16 @@ public final class NewDinos {
                 .broods()
                 .warns()
                 .render(0.8F, 1.2F);
+        dino("saurolophus", Clade.ORNITHISCHIAN)
+                .size(9.8, 3.4, 1.9, 0.88, 0.6)
+                .body(3000, 9.2, 8)
+                .egg(EggSize.LARGE, 11500, 0xB9A98A, 0x5C4A36)
+                .life(Diet.HERBIVORE, Social.HERD, Hunt.NONE, Activity.DIURNAL, 58, 50, Defense.FLEE)
+                .strike(7, 28)
+                .famousFor(SourceType.BONE)
+                .balloons(9.8)
+                .noses(9.6)
+                .render(0.8F, 1.5F);
         // </new dinos>
     }
 
@@ -751,6 +761,16 @@ public final class NewDinos {
     public static double lockReach(String id) {
         NewDino d = ALL.get(id);
         return d == null ? 0.0D : d.lockAhead;
+    }
+
+    /** Rival males blow up the skin over the nose at each other; blocks between the middles of two grown ones face to face (DinoBalloonGoal); 0 = does not. Needs the bone sac and the clip balloon. */
+    public static double balloonApart(String id) {
+        NewDino d = get(id);
+        return d == null ? 0.0D : d.balloonApart;
+    }
+
+    public static boolean balloons(String id) {
+        return balloonApart(id) > 0.0D;
     }
 
     /** Hangs plants on its horns to impress its kind; blocks from its middle to the horns in the clip thrash (DinoAdornGoal, DinoTrims); 0 = does not. Needs the bones trim, l_trim0, r_trim0, l_trim1, r_trim1. */
@@ -1182,7 +1202,7 @@ public final class NewDinos {
         public boolean flagger, browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, shearer, boomer, answerer, singer, hunkerer, ferner, stasher, clamper, basker, loomer, angler, puller, dredger, ringer, thief, treader, flaunter, hider, driver, percher, hoister, hooker, flanker, stampeder, plucker, jinker, trailer, climber, relayer, escort, feigner, devourer, pruner, locker, outwitter, nester, rooter, stirrer, blusher, cradler, scarred, grinder, dueller, rattler, flusher, ripper, delver, smasher, scooper, pairer, duster, tracker, baker, rearer, mirer, snatcher, brooder;
         public double smallest = 1.0D, largest = 1.0D, pullAhead, pullHigh;
         public double hookSpot, hookReach;
-        public double pruneAhead, pruneHigh, cropAhead, cropHigh, grindAhead, ripReach, delveAhead, scoopAhead, pairAhead, noses, termiteReach, groomAhead, groomAside, tugReach, lockAhead, adornAhead;
+        public double pruneAhead, pruneHigh, cropAhead, cropHigh, grindAhead, ripReach, delveAhead, scoopAhead, pairAhead, noses, termiteReach, groomAhead, groomAside, tugReach, lockAhead, balloonApart, adornAhead;
         @Nullable
         public SourceType signature;
 
@@ -1286,6 +1306,12 @@ public final class NewDinos {
 
         NewDino outwits() {
             this.outwitter = true;
+            return this;
+        }
+
+        /** apart: blocks between the middles of two grown ones with their noses a step apart, measured on the model. */
+        NewDino balloons(double apart) {
+            this.balloonApart = apart;
             return this;
         }
 
