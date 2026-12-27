@@ -26,6 +26,7 @@ import java.util.EnumSet;
  * the weight rests on the hind legs, so it turns quickly on the spot). It does not chase anybody: it keeps its rump to
  * the enemy and sweeps the tail from side to side. The blow hits every enemy behind it, not only the first one. Its head
  * and neck have no such weapon: whoever gets round to the front is safe until it has turned.
+ * One with brittle points (Tuojiangosaurus, NewDinos.splinters) may lose one in a big hunter: see DinoSplinter.
  * With a club at the end (Euoplocephalus, NewDinos.clubs) the blow comes in low, at the shins: no wound, but a grown one
  * breaks a leg (Arbour 2009: large clubs could break bone, small ones could not), and a hunter with a broken leg gives up.
  * With flat blades along the sides (Gastonia, NewDinos.shears) the tail does not only pass by: it shuts against the left
@@ -41,6 +42,8 @@ public class DinoSweepGoal extends Goal {
     private static final double BREAKS = 2.0D;
     private static final float GROWN = 0.9F;
     private static final int LIMP = 200;
+    /** The clip "wrench": its length in ticks and what is left of it when the point breaks, at 1.7 s. */
+    private static final int WRENCH = 48, BREAK = 14;
     /** Ticks after the blow, matched to the attack clip: it presses at .95 s and 1.32 s and opens at 1.6 s. */
     private static final int SHUT = 23;
     private static final int PRESS_ONE = 13;
@@ -58,6 +61,10 @@ public class DinoSweepGoal extends Goal {
     @Nullable
     private LivingEntity caught;
     private int shutFor;
+    /** The hunter in which a spike is stuck, and for how long (NewDinos.splinters). */
+    @Nullable
+    private BaseDinoEntity speared;
+    private int wrench;
     private int idle;
     private double lastDistance;
 
@@ -78,7 +85,7 @@ public class DinoSweepGoal extends Goal {
 
     @Override
     public boolean canContinueToUse() {
-        return shutFor > 0 && dino.isAlive() || canUse() && dino.getTarget() == enemy && idle < 80; // finishes the cut
+        return (shutFor > 0 || wrench > 0) && dino.isAlive() || canUse() && dino.getTarget() == enemy && idle < 80; // finishes the cut
     }
 
     @Override
@@ -103,6 +110,8 @@ public class DinoSweepGoal extends Goal {
     public void stop() {
         caught = null;
         shutFor = 0;
+        speared = null;
+        wrench = 0;
         if (dino.dinoAction() == DinoAnimations.ACT_DISPLAY) dino.setDinoAction(DinoAnimations.ACT_NONE);
         if (dino.getTarget() == enemy) dino.setTarget(null); // it only defends itself
         enemy = null;
@@ -122,6 +131,13 @@ public class DinoSweepGoal extends Goal {
             hitIn = 0;
             shutFor = 0;
             caught = null;
+            speared = null;
+            wrench = 0;
+            return;
+        }
+        if (wrench > 0) {
+            wrench--;
+            tear();
             return;
         }
         if (shutFor > 0) {
@@ -205,6 +221,13 @@ public class DinoSweepGoal extends Goal {
                 wound(e, 160);
                 if (NewDinos.shears(dino.speciesId()) && dino.growth() >= GROWN) e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 100, 0), dino);
             }
+            if (speared == null && wrench == 0 && e.isAlive() && dino.splinter().catches(e)) {
+                speared = (BaseDinoEntity) e;
+                wrench = WRENCH;
+                dino.triggerAnim(DinoAnimations.ACTION, DinoAnimations.WRENCH);
+                dino.playSound(SoundEvents.TRIDENT_HIT, 1.2F, 0.6F);
+                continue;
+            }
             double push = 1.1D * (1.0D - e.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));
             if (e instanceof BaseDinoEntity o) push *= Mth.clamp(dino.bodyMass() / Math.max(1.0D, o.bodyMass()), 0.0D, 1.0D);
             Vec3 to = left.scale(0.8D).subtract(ahead.scale(0.6D)).scale(push);
@@ -259,6 +282,27 @@ public class DinoSweepGoal extends Goal {
         wound(e, 240);
         e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, LIMP, 1), dino);
         if (e instanceof BaseDinoEntity hunter) hunter.expel(dino.position(), LIMP);
+    }
+
+    /** Both hang together while it pulls; then the point breaks and stays in the hunter. */
+    private void tear() {
+        BaseDinoEntity e = speared;
+        if (e == null) return; // the tail swings free
+        if (!e.isAlive() || dino.distanceToSqr(e) > 144.0D) {
+            speared = null;
+            return;
+        }
+        Vec3 back = Vec3.directionFromRotation(0.0F, dino.getYRot()).scale(-1.0D);
+        double far = NewDinos.honeBack(dino.speciesId()) * 1.2D * dino.getScale() + e.getBbWidth() * 0.4D;
+        Vec3 to = dino.position().add(back.scale(far)).subtract(e.position()).scale(0.3D);
+        e.setDeltaMovement(Mth.clamp(to.x, -0.3D, 0.3D), Math.min(0.0D, e.getDeltaMovement().y), Mth.clamp(to.z, -0.3D, 0.3D));
+        e.hurtMarked = true;
+        e.hold(3);
+        if (wrench % 12 == 6) dino.playSound(SoundEvents.BONE_BLOCK_HIT, 0.9F, 0.6F);
+        if (wrench > BREAK) return;
+        speared = null;
+        e.setDeltaMovement(back.x * 0.5D, 0.15D, back.z * 0.5D);
+        dino.splinter().snap(e);
     }
 
     private void wound(LivingEntity e, int ticks) {

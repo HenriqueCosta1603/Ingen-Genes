@@ -754,6 +754,18 @@ public final class NewDinos {
                 .leads()
                 .noses(4.4)
                 .render(0.45F, 0.95F);
+        dino("tuojiangosaurus", Clade.ORNITHISCHIAN)
+                .size(6.9, 2.6, 2.1, 0.60, 0.5)
+                .body(2800, 5.2, 13)
+                .armor(5)
+                .egg(EggSize.LARGE, 12000, 0x4A3A30, 0xD88A3A)
+                .life(Diet.HERBIVORE, Social.HERD, Hunt.NONE, Activity.DIURNAL, 34, 26, Defense.STAND)
+                .strike(10, 26)
+                .famousFor(SourceType.BONE)
+                .sweeps()
+                .splinters(2.1, 3.0)
+                .noses(6.3)
+                .render(0.8F, 1.1F);
         // </new dinos>
     }
 
@@ -1183,6 +1195,23 @@ public final class NewDinos {
         return d != null && d.gardener;
     }
 
+    /** The points of its tail spikes break off in big hunters (DinoSplinter) and it scrapes the spikes on trees (DinoHoneGoal). Needs the clips wrench and hone, the bones l_tip0, r_tip0, l_tip1, r_tip1, and sweeps(). */
+    public static boolean splinters(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.honeBack > 0.0D;
+    }
+
+    /** Blocks from its middle to the right and to the rear, to where the spikes touch the trunk in the clip hone. */
+    public static double honeAside(String id) {
+        NewDino d = ALL.get(id);
+        return d == null ? 0.0D : d.honeAside;
+    }
+
+    public static double honeBack(String id) {
+        NewDino d = ALL.get(id);
+        return d == null ? 0.0D : d.honeBack;
+    }
+
     /** Hungry, it calls an armed player or a bigger hunter, leads it to prey and wants its share (DinoLeadGoal). Needs the clips beckon and point. */
     public static boolean leads(String id) {
         NewDino d = ALL.get(id);
@@ -1303,7 +1332,7 @@ public final class NewDinos {
         public double smallest = 1.0D, largest = 1.0D, pullAhead, pullHigh;
         public double hookSpot, hookReach;
         public boolean racer, leader;
-        public double fellAhead, pruneAhead, pruneHigh, cropAhead, cropHigh, grindAhead, ripReach, delveAhead, scoopAhead, pairAhead, noses, termiteReach, groomAhead, groomAside, tugReach, lockAhead, balloonApart, adornAhead;
+        public double fellAhead, pruneAhead, pruneHigh, cropAhead, cropHigh, grindAhead, ripReach, delveAhead, scoopAhead, pairAhead, noses, termiteReach, groomAhead, groomAside, tugReach, lockAhead, balloonApart, adornAhead, honeAside, honeBack;
         @Nullable
         public SourceType signature;
 
@@ -1771,6 +1800,12 @@ public final class NewDinos {
 
         NewDino orchards() {
             this.gardener = true;
+            return this;
+        }
+
+        NewDino splinters(double aside, double back) {
+            this.honeAside = aside;
+            this.honeBack = back;
             return this;
         }
 

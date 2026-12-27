@@ -46,6 +46,7 @@ public final class DinoAnimations {
     /** Lunges into the water with the jaws bowed outwards and lifts out what is in them; brings it up again for its young (NewDinos.scoops). */
     public static final String SCOOP = "scoop";
     public static final String DISGORGE = "disgorge";
+    public static final String WRENCH = "wrench";
 
     /** Ticks in which the main controller goes over from one clip to the next; the new clip starts after them. */
     public static final int BLEND = 5;
@@ -181,9 +182,11 @@ public final class DinoAnimations {
     public static final int ACT_BECKON = 70;
     /** Low and stiff, the muzzle towards the prey (DinoLeadGoal). */
     public static final int ACT_POINT = 71;
+    /** 72: tail bent against a trunk, scrapes its spikes on it (DinoHoneGoal). */
+    public static final int ACT_HONE = 72;
     /** Ground speed of the feign clip in m/s. */
     private static final float FEIGN_PACE = 2.19F;
-    private static final String[] ACT_NAMES = {"idle", "rest", "sniff", "eat", "drink", "rub", "stalk", "display", "alert", "pin", "drag", "crane", "bask", "angle", "pull", "dredge", "bow", "hide", "lurk", "hoist", "haul", "lock", "lockb", "hook", "cling", "flank", "flankb", "scent", "muster", "brace", "pant", "reach", "feign", "cower", "crunch", "crop", "sing", "dig", "stir", "blush", "nuzzle", "carry", "lay", "caress", "gulp", "flush", "rip", "delve", "watch", "dance", "mourn", "dustbath", "track", "groom", "tug", "toss", "flag", "wrest", "thrash", "snatch", "brood", "balloon", "sow", "thicket", "offer", "swim", "shake", "gnaw", "race", "waltz", "beckon", "point"};
+    private static final String[] ACT_NAMES = {"idle", "rest", "sniff", "eat", "drink", "rub", "stalk", "display", "alert", "pin", "drag", "crane", "bask", "angle", "pull", "dredge", "bow", "hide", "lurk", "hoist", "haul", "lock", "lockb", "hook", "cling", "flank", "flankb", "scent", "muster", "brace", "pant", "reach", "feign", "cower", "crunch", "crop", "sing", "dig", "stir", "blush", "nuzzle", "carry", "lay", "caress", "gulp", "flush", "rip", "delve", "watch", "dance", "mourn", "dustbath", "track", "groom", "tug", "toss", "flag", "wrest", "thrash", "snatch", "brood", "balloon", "sow", "thicket", "offer", "swim", "shake", "gnaw", "race", "waltz", "beckon", "point", "hone"};
 
     /** What the main controller needs from the entity, without caring which class it is. */
     public interface Animated extends GeoEntity {
@@ -240,7 +243,7 @@ public final class DinoAnimations {
 
     private record Anims(RawAnimation idle, RawAnimation walk, RawAnimation run, RawAnimation sleep,
                          RawAnimation fly, RawAnimation attack, RawAnimation[] actions,
-                         RawAnimation play, RawAnimation call, RawAnimation headbutt, RawAnimation leap, RawAnimation snap, RawAnimation fiddle, RawAnimation dodge, RawAnimation nest, RawAnimation give, RawAnimation shove, RawAnimation shoveb, RawAnimation startle, RawAnimation pluck, RawAnimation termites, RawAnimation jink, RawAnimation scoop, RawAnimation disgorge, RawAnimation dead,
+                         RawAnimation play, RawAnimation call, RawAnimation headbutt, RawAnimation leap, RawAnimation snap, RawAnimation fiddle, RawAnimation dodge, RawAnimation nest, RawAnimation give, RawAnimation shove, RawAnimation shoveb, RawAnimation startle, RawAnimation pluck, RawAnimation termites, RawAnimation jink, RawAnimation scoop, RawAnimation disgorge, RawAnimation wrench, RawAnimation dead,
                          RawAnimation[] flight) {}
 
     private static final Map<String, Anims> CACHE = new ConcurrentHashMap<>();
@@ -273,6 +276,7 @@ public final class DinoAnimations {
                 RawAnimation.begin().thenPlay("animation." + s + ".jink"),
                 RawAnimation.begin().thenPlay("animation." + s + ".scoop"),
                 RawAnimation.begin().thenPlay("animation." + s + ".disgorge"),
+                RawAnimation.begin().thenPlay("animation." + s + ".wrench"),
                 RawAnimation.begin().thenLoop("animation." + s + ".dead"),
                 new RawAnimation[]{RawAnimation.begin().thenLoop("animation." + s + ".fly"),
                         RawAnimation.begin().thenPlayAndHold("animation." + s + ".takeoff"),
@@ -311,7 +315,8 @@ public final class DinoAnimations {
                 .triggerableAnim(TERMITES, anims.termites())
                 .triggerableAnim(JINK, anims.jink())
                 .triggerableAnim(SCOOP, anims.scoop())
-                .triggerableAnim(DISGORGE, anims.disgorge()));
+                .triggerableAnim(DISGORGE, anims.disgorge())
+                .triggerableAnim(WRENCH, anims.wrench()));
     }
 
     private static float pace(float speed, float natural) {

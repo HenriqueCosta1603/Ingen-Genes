@@ -41,6 +41,9 @@ public final class ToyRegistries {
     public static final RegistrySupplier<Item> TOY_BALL = ITEMS.register("toy_ball",
             () -> new ToyBallItem(new Item.Properties().stacksTo(16)));
 
+    /** The broken point of a tail spike (DinoSplinter). */
+    public static final RegistrySupplier<Item> SPIKE_TIP = ITEMS.register("spike_tip", () -> new Item(new Item.Properties()));
+
     public static final RegistrySupplier<BlockEntityType<HangingLogBlockEntity>> HANGING_LOG_BE =
             BLOCK_ENTITIES.register("hanging_log",
                     () -> BlockEntityType.Builder.of(HangingLogBlockEntity::new, HANGING_LOG.get()).build(null));
@@ -54,6 +57,7 @@ public final class ToyRegistries {
 
     static {
         InGenCatalog.add(InGenCatalog.Category.DINOSAURS, TOY_BALL);
+        InGenCatalog.add(InGenCatalog.Category.DINOSAURS, SPIKE_TIP);
         InGenCatalog.add(InGenCatalog.Category.DINOSAURS, HANGING_LOG_ITEM);
         InGenCatalog.add(InGenCatalog.Category.DINOSAURS, SCRATCHING_LOG_ITEM);
     }
