@@ -61,6 +61,7 @@ public class DinoEntityRenderer<T extends LivingEntity & DinoAnimations.Animated
         if (com.ingen.ingengenes.entity.NewDinos.woos(species)) addRenderLayer(new GiftLayer<>(this, 1.05F));
         if (com.ingen.ingengenes.entity.NewDinos.stamps(species)) addRenderLayer(new GiftLayer<>(this, 0.6F));
         if (com.ingen.ingengenes.entity.NewDinos.carves(species)) addRenderLayer(new GiftLayer<>(this, 1.3F));
+        if (com.ingen.ingengenes.entity.NewDinos.lights(species) > 0.0D) addRenderLayer(new GiftLayer<>(this, 0.9F));
         if (com.ingen.ingengenes.entity.NewDinos.cracks(species) > 0.0D) addRenderLayer(new GiftLayer<>(this, 0.62F));
         addRenderLayer(new SplinterLayer<>(this, species));
         this.shadowRadius = baseShadow;
