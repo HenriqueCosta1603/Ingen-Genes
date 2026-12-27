@@ -29,19 +29,21 @@ import java.util.EnumSet;
 /**
  * The strongest bite of the long-necked ones: takes a branch between its jaws, crushes it and twists it off (the "crunch" animation).
  * It chews the wood; the soft leaves fall to the ground and are left to its young, for which an adult does this even when it is not
- * hungry itself. Hungry and near a cactus or another tough low plant, it eats that instead ("crop"). The tree keeps its leaves.
+ * hungry itself. The small Saltasaurus rises on its hind legs for it, propped on its tail (NewDinos.rears). Hungry and near a cactus or another tough low plant, it eats that instead ("crop"). The tree keeps its leaves.
  */
 public class DinoPruneGoal extends Goal {
     private static final int WALK = 600;
-    private static final int CLIP = 100;
     /** Ticks into the clips at which the jaws close, press again, and the branch gives way. */
     private static final int[] PRESSES = {21, 27, 35};
-    private static final int SNAP = 47;
+    /** The same for one that first rises on its hind legs (NewDinos.rears). */
+    private static final int[] REAR_PRESSES = {46, 52, 60};
     private static final int RISE = 6;
     private static final int RANGE = 18;
 
     private final BaseDinoEntity dino;
     private final NewDinos.NewDino species;
+    private final int[] presses;
+    private final int clip, snap, chew;
     @Nullable
     private BlockPos plant;
     @Nullable
@@ -54,6 +56,11 @@ public class DinoPruneGoal extends Goal {
     public DinoPruneGoal(BaseDinoEntity dino) {
         this.dino = dino;
         this.species = NewDinos.get(dino.speciesId());
+        boolean rears = species != null && species.rearer;
+        this.presses = rears ? REAR_PRESSES : PRESSES;
+        this.clip = rears ? 140 : 100;
+        this.snap = rears ? 72 : 47;
+        this.chew = rears ? 80 : 60;
         this.setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
     }
 
@@ -132,8 +139,8 @@ public class DinoPruneGoal extends Goal {
 
     @Override
     public boolean canContinueToUse() {
-        if (plant == null || stand == null || !calm() || walking > WALK || biting >= RISE + CLIP) return false;
-        return biting >= RISE + SNAP || food(dino.level().getBlockState(plant), low); // once it is off, it goes on chewing
+        if (plant == null || stand == null || !calm() || walking > WALK || biting >= RISE + clip) return false;
+        return biting >= RISE + snap || food(dino.level().getBlockState(plant), low); // once it is off, it goes on chewing
     }
 
     @Override
@@ -170,10 +177,11 @@ public class DinoPruneGoal extends Goal {
         dino.setDinoAction(low ? DinoAnimations.ACT_CROP : DinoAnimations.ACT_CRUNCH);
         biting++;
         int t = biting - RISE;
-        for (int press : PRESSES) if (t == press) press();
-        if (t == SNAP) snap();
-        if (t > 60 && t % 10 == 0) dino.playEatSound();
-        if (t == CLIP - 1) dino.feed(low ? 30.0F : 25.0F);
+        for (int press : presses) if (t == press) press();
+        if (t == snap) snap();
+        if (species.rearer && !low && t == 127) land();
+        if (t > chew && t % 10 == 0) dino.playEatSound();
+        if (t == clip - 1) dino.feed(low ? 30.0F : 25.0F);
     }
 
     /** The jaws close a little further: it cracks. */
@@ -204,6 +212,16 @@ public class DinoPruneGoal extends Goal {
         for (ItemStack fruit : Block.getDrops(state, server, plant, null)) if (!fruit.is(ItemTags.LEAVES)) drop(server, at, fruit); // now and then a sapling or an apple comes down with it
     }
 
+    /** The fore feet come down again. */
+    private void land() {
+        if (!(dino.level() instanceof ServerLevel server)) return;
+        Vec3 feet = dino.position().add(dino.getForward().multiply(1.0D, 0.0D, 1.0D).normalize().scale(1.75D * dino.getAgeScale() * dino.getScale()));
+        BlockState ground = server.getBlockState(BlockPos.containing(feet.x, feet.y - 0.2D, feet.z));
+        if (ground.isAir()) return;
+        server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground), feet.x, feet.y + 0.1D, feet.z, 24, 0.5D, 0.05D, 0.5D, 0.08D);
+        server.playSound(null, BlockPos.containing(feet), ground.getSoundType().getFallSound(), dino.getSoundSource(), 1.4F, 0.6F);
+    }
+
     private void drop(ServerLevel server, Vec3 at, ItemStack stack) {
         ItemEntity item = new ItemEntity(server, at.x + dino.getRandom().nextDouble() - 0.5D, stand == null ? at.y : Math.min(at.y - 0.8D, stand.y + 2.0D), at.z + dino.getRandom().nextDouble() - 0.5D, stack,
                 (dino.getRandom().nextDouble() - 0.5D) * 0.25D, 0.0D, (dino.getRandom().nextDouble() - 0.5D) * 0.25D);
@@ -215,7 +233,7 @@ public class DinoPruneGoal extends Goal {
     public void stop() {
         if (dino.dinoAction() == DinoAnimations.ACT_CRUNCH || dino.dinoAction() == DinoAnimations.ACT_CROP) dino.setDinoAction(DinoAnimations.ACT_NONE);
         dino.getNavigation().stop();
-        readyAt = dino.tickCount + (biting >= RISE + SNAP ? 500 : 100);
+        readyAt = dino.tickCount + (biting >= RISE + snap ? 500 : 100);
         plant = null;
         stand = null;
     }

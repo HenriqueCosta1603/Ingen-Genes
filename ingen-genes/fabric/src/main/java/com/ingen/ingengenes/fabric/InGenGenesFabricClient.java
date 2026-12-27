@@ -82,6 +82,7 @@ public final class InGenGenesFabricClient implements ClientModInitializer {
         // 2.0.23: toys
         BlockEntityRendererRegistry.register(com.ingen.ingengenes.toy.ToyRegistries.HANGING_LOG_BE.get(),
                 com.ingen.ingengenes.client.renderer.HangingLogRenderer::new);
+        EntityRendererRegistry.register(com.ingen.ingengenes.entity.FallingTree.TYPE.get(), com.ingen.ingengenes.client.renderer.FallingTreeRenderer::new);
         EntityRendererRegistry.register(com.ingen.ingengenes.toy.ToyRegistries.TOY_BALL_ENTITY.get(),
                 ctx -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(ctx, 1.6F, false));
         ColorProviderRegistry.ITEM.register(DinoEggColors::color, IncubationRegistries.DINO_EGG_SMALL.get(),

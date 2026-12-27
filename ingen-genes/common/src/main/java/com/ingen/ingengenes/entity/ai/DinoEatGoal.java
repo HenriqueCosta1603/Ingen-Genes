@@ -130,6 +130,10 @@ public class DinoEatGoal extends Goal {
             if (dino.feedTicks() % 15 == 0) dino.playEatSound();
             return;
         }
+        if (item != null && (!item.isAlive() || item.getItem().isEmpty())) { // another one got it first, in this very tick
+            item = null;
+            return;
+        }
         if (item != null) {
             dino.getLookControl().setLookAt(item, 30.0F, 30.0F);
             if (dino.distanceToSqr(item) > DinoSenses.reachSqr(dino, 0.0D)) {
@@ -180,6 +184,7 @@ public class DinoEatGoal extends Goal {
             } else {
                 boolean fern = NewDinos.ferns(dino.speciesId()) && (state.is(Blocks.FERN) || state.is(Blocks.LARGE_FERN));
                 if (fern) dino.ateFern();
+                if (NewDinos.orchards(dino.speciesId())) dino.orchard().grazed();
                 dino.feed(25.0F);
                 if (griefing() && fern) {
                     boolean large = state.is(Blocks.LARGE_FERN);

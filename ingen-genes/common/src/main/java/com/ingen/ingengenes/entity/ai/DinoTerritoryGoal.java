@@ -35,6 +35,7 @@ public class DinoTerritoryGoal extends Goal {
     private boolean intrudes(BaseDinoEntity o) {
         return o != dino && o.isAlive() && o.getType() != dino.getType() && o.temperament().hunts() && o.growth() >= 0.5F
                 && !o.isLeashed() && !o.isDinoSleeping() && o.expelledTicks() <= 0
+                && !o.guides() && !(dino.hunger() >= DinoLeadGoal.FOLLOWS && com.ingen.ingengenes.entity.NewDinos.leads(o.speciesId()) && DinoLeadGoal.hopes(o)) // it may show the way to something better
                 && o.dominance() < dino.dominance() * 0.9D && o.dominance() > dino.dominance() * 0.005D
                 && dino.inTerritory(o.position()) && dino.getSensing().hasLineOfSight(o);
     }

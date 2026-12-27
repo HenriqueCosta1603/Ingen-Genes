@@ -179,7 +179,7 @@ class Maker:
         for i in range(n + 1):
             p = add(zero, pose(i / n))
             for b, v in p.items():
-                b, ch = (b[:-4], "position") if b.endswith("@pos") else (b, "rotation")
+                b, ch = (b[:-4], "position") if b.endswith("@pos") else (b[:-4], "scale") if b.endswith("@scl") else (b, "rotation")
                 bones.setdefault(b, {}).setdefault(ch, {})[f"{round(length * i / n, 4):g}"] = [round(float(x), 2) for x in v]
         self.A[name] = {"animation_length": round(length, 3), **({"loop": True} if loop else {}), "bones": bones}
 
@@ -294,7 +294,7 @@ class Maker:
         ck = keyed([(0, f()), (.2, add(f(-.03, 1), n(8, 4))), (.4, add(f(0, -2), n(u, -10), jaw(22))), (.74, add(f(0, -2), n(u, -10), jaw(20))), (1, f())])
         self.put("call", (2.0 if not duck else 2.4) * t0, lambda t: add(ck(t), jaw(2.5 * S(9 * t) if .42 < t < .72 else 0), tl(0, w, t)), 30, False)
         # feeding, drinking, smelling: the mouth really reaches the ground
-        base = f(-.05 if not giant else -.01, 2, fl=(.06, 0, 0), fr=(-.06, 0, 0))
+        base = self.feed() if hasattr(self, "feed") else f(-.05 if not giant else -.01, 2, fl=(.06, 0, 0), fr=(-.06, 0, 0))
         dn = self.reach(base, 52 if sp not in ("triceratops", "ankylosaurus", "stegosaurus") else 38)
         half = {b: [x * .72 for x in v] for b, v in dn.items()}
         crop = keyed([(0, dn), (.06, add(dn, jaw(12))), (.10, add(dn, n(1))), (.15, add(dn, n(-5, -5, 0, 5))), (.21, add(dn, jaw(12))), (.25, add(dn, n(1))), (.31, add(dn, n(-6, -6, 0, -6))),

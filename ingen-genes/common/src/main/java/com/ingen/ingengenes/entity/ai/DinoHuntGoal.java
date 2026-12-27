@@ -107,6 +107,7 @@ public class DinoHuntGoal extends Goal {
         LivingEntity target = dino.getTarget();
         if (gaveUp || target == null || !target.isAlive() || dino.isDinoSleeping()) return false;
         if (target instanceof Player p && (p.isCreative() || p.isSpectator())) return false;
+        if (dino.decoy() != null) return true;
         double follow = dino.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE) * 1.5D;
         return dino.distanceToSqr(target) < follow * follow;
     }
@@ -154,6 +155,7 @@ public class DinoHuntGoal extends Goal {
             dino.onKill(prey);
         }
         prey = null;
+        dino.lose(null);
         if (gaveUp) {
             if (tired > 60) dino.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 200, 1, false, false)); // out of breath
             dino.setTarget(null);
@@ -179,11 +181,17 @@ public class DinoHuntGoal extends Goal {
             biteIn = 0;
             return;
         }
-        if (dino.hoist().active() || dino.hook().active()) { // has something in its jaws
+        if (dino.hoist().active() || dino.hook().active() || dino.wrest().active()) { // has something in its jaws
             biteIn = 0;
             burstTicks = 0;
             repath = 0;
             dino.getNavigation().stop();
+            return;
+        }
+        if (dino.decoy() != null) { // the white tail went out before its eyes
+            biteIn = 0;
+            repath = 0;
+            if (DinoFlagGoal.search(dino)) gaveUp = true;
             return;
         }
         dino.getLookControl().setLookAt(target, 30.0F, 30.0F);
@@ -315,7 +323,7 @@ public class DinoHuntGoal extends Goal {
                 phase = Phase.CHASE;
                 dino.setDinoAction(DinoAnimations.ACT_NONE);
             }
-            if (!dino.hoist().begin(target)) bite();
+            if (!dino.hoist().begin(target) && !dino.wrest().begin(target)) bite();
         }
     }
 

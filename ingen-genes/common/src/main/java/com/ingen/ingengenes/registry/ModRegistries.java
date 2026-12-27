@@ -265,6 +265,7 @@ public final class ModRegistries {
         EFFECTS.register();
         ENTITIES.register();
         com.ingen.ingengenes.toy.ToyRegistries.registerEntities();
+        com.ingen.ingengenes.entity.FallingTree.ENTITIES.register();
         ITEMS.register();
         LabRegistries.registerItems();
         GeneLabRegistries.registerItems();
