@@ -807,6 +807,16 @@ public final class NewDinos {
                 .treads()
                 .bulwarks()
                 .render(1.3F, 2.4F);
+        dino("eoraptor", Clade.SAUROPOD)
+                .size(1.3, 0.55, 0.4, 0.9, 0.18)
+                .body(6, 10.5, 2)
+                .egg(EggSize.SMALL, 6000, 0x6E5A48, 0xE6DCC8)
+                .life(Diet.OMNIVORE, Social.PACK, Hunt.NONE, Activity.DIURNAL, 60, 60, Defense.FLEE)
+                .strike(4, 12)
+                .famousFor(SourceType.BONE)
+                .varies(0.85, 1.15)
+                .unearths(0.24)
+                .render(0.192F, 0.2F);
         // </new dinos>
     }
 
@@ -1265,6 +1275,12 @@ public final class NewDinos {
         return d == null ? 0.0D : d.crackAhead;
     }
 
+    /** Looks for fossils for a player who shows it a brush (DinoUnearthGoal). Needs the clips track, dig and hail. Blocks from its middle to its hands in the clip dig; 0 = does not. */
+    public static double unearths(String id) {
+        NewDino d = ALL.get(id);
+        return d == null ? 0.0D : d.unearthAhead;
+    }
+
     /** Takes the scent of a plant from a player and leads to another one of its kind (DinoScentGoal). Needs the clips savor and track. Blocks from its middle to its nose in the clip sniff; 0 = does not. */
     public static double scents(String id) {
         NewDino d = ALL.get(id);
@@ -1397,7 +1413,7 @@ public final class NewDinos {
         public double smallest = 1.0D, largest = 1.0D, pullAhead, pullHigh;
         public double hookSpot, hookReach;
         public boolean racer, leader;
-        public double fellAhead, pruneAhead, pruneHigh, cropAhead, cropHigh, grindAhead, ripReach, delveAhead, scoopAhead, pairAhead, noses, termiteReach, groomAhead, groomAside, tugReach, lockAhead, balloonApart, adornAhead, honeAside, honeBack, shoveAhead, scentAhead, crackAhead;
+        public double fellAhead, pruneAhead, pruneHigh, cropAhead, cropHigh, grindAhead, ripReach, delveAhead, scoopAhead, pairAhead, noses, termiteReach, groomAhead, groomAside, tugReach, lockAhead, balloonApart, adornAhead, honeAside, honeBack, shoveAhead, scentAhead, crackAhead, unearthAhead;
         @Nullable
         public SourceType signature;
 
@@ -1886,6 +1902,11 @@ public final class NewDinos {
         }
 
         /** ahead: blocks from the middle of a grown one to its nose in the "sniff" clip, measured on the model. */
+        NewDino unearths(double ahead) {
+            this.unearthAhead = ahead;
+            return this;
+        }
+
         NewDino scents(double ahead) {
             this.scentAhead = ahead;
             return this;
