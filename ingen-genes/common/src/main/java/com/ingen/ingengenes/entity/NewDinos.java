@@ -808,7 +808,7 @@ public final class NewDinos {
                 .bulwarks()
                 .render(1.3F, 2.4F);
         dino("eoraptor", Clade.SAUROPOD)
-                .size(1.3, 0.55, 0.4, 0.9, 0.18)
+                .size(1.3, 0.55, 0.4, 0.9, 0.3)
                 .body(6, 10.5, 2)
                 .egg(EggSize.SMALL, 6000, 0x6E5A48, 0xE6DCC8)
                 .life(Diet.OMNIVORE, Social.PACK, Hunt.NONE, Activity.DIURNAL, 60, 60, Defense.FLEE)

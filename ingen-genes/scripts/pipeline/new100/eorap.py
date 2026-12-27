@@ -14,7 +14,7 @@ SHUT = (0, 0, 0); SHUTX = .5; PITCH = 13
 SHOW = ("walk", "dig", "hail"); LABEL = dict(run="corre", dig="cava com as mãos", hail="achou! pula e chama", track="segue o cheiro", attack="mordida")
 INFO = dict(clade="SAUROPOD", regions=["desert"], drops=[("minecraft:bone", 0, 1), ("minecraft:leather", 0, 1)],
     parts=dict(skull=6, jaw=6, tooth=5, claw=4, spine=5, ribcage=3, pelvis=4, hindlimb=5, forelimb=5, tail=4, egg=1),
-    java=["size(1.3, 0.55, 0.4, 0.9, 0.18)", "body(6, 10.5, 2)", "egg(EggSize.SMALL, 6000, 0x6E5A48, 0xE6DCC8)",
+    java=["size(1.3, 0.55, 0.4, 0.9, 0.3)", "body(6, 10.5, 2)", "egg(EggSize.SMALL, 6000, 0x6E5A48, 0xE6DCC8)",
           "life(Diet.OMNIVORE, Social.PACK, Hunt.NONE, Activity.DIURNAL, 60, 60, Defense.FLEE)", "strike(4, 12)", "famousFor(SourceType.BONE)", "varies(0.85, 1.15)", "unearths(0.24)"],
     pt=("Eoraptor", "Triássico Superior · Onívoro", "Um dos primeiros dinossauros. Mostre um pincel: ele fareja um fóssil enterrado, leva você até lá e diz a profundidade.\n\nDNA: Deserto. O osso fóssil é 3x mais provável de ser dele."),
     en=("Eoraptor", "Late Triassic · Omnivore", "One of the first dinosaurs. Show it a brush: it smells out a buried fossil, leads you there and tells how deep.\n\nDNA: Desert. Fossil bones are 3x more likely to be its own."))
