@@ -276,6 +276,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         boolean flees = temp.defense() == DinoTemperament.Defense.FLEE;
         List<net.minecraft.world.entity.ai.goal.Goal> safeGoals = new ArrayList<>();
         safeGoals.add(NewDinos.dredges(speciesId()) || NewDinos.stirs(speciesId()) || NewDinos.scoops(speciesId()) ? new com.ingen.ingengenes.entity.ai.DinoWadeGoal(this) : NewDinos.crosses(speciesId()) ? new com.ingen.ingengenes.entity.ai.DinoCrossGoal.Paddle(this) : new FloatGoal(this));
+        if (species().clade() == DinoSpecies.Clade.SAUROPOD) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoCarveGoal.Bay(this)); // only while somebody baits it
         boolean flyer = flyer(); // 2.0.60: pterosaurs fish and escape in the air (DinoFlyGoal)
         if (flyer) safeGoals.add(new DinoFlyGoal(this));
         if (flees) {
@@ -335,6 +336,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (NewDinos.outwits(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoOutwitGoal(this)); // before the hunt: prey behind a fence is seen, but not reached
         if (NewDinos.relays(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoRelayGoal(this)); // before the hunt: only the one in front hunts
         if (NewDinos.drives(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoDriveGoal(this)); // before the hunt it prepares
+        if (NewDinos.carves(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoCarveGoal(this)); // before the hunt: nobody has to die for this meal
         if (NewDinos.snatches(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoSnatchGoal(this)); // before the hunt: prey behind a fence is seen, but not reached
         if (NewDinos.bulwarks(speciesId())) safeGoals.add(bulwark = new com.ingen.ingengenes.entity.ai.DinoBulwarkGoal(this)); // before the plain stamp of DinoHuntGoal and the guard: it moves for others too
         if (NewDinos.parries(speciesId())) safeGoals.add(parry = new com.ingen.ingengenes.entity.ai.DinoParryGoal(this)); // before the guard: it goes for whoever shoots
@@ -934,7 +936,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     /** 2.0.59: a dinosaur that is running away does not turn back for another bite. */
     @Override
     public void setTarget(@Nullable LivingEntity target) {
-        super.setTarget(expelledTicks > 0 || target != null && splinter != null && splinter.refuses(target) ? null : target);
+        super.setTarget(expelledTicks > 0 || target != null && (splinter != null && splinter.refuses(target) || carve != null && carve.refuses(this, target)) ? null : target);
     }
 
     public void expel(net.minecraft.world.phys.Vec3 from, int ticks) {
@@ -1663,7 +1665,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
             this.yBodyRot = Mth.approachDegrees(this.yBodyRot, this.getYRot(), 5.0F);
             return distance;
         }
-        if (this.level().isClientSide && (dinoAction() == DinoAnimations.ACT_DISPLAY || dinoAction() == DinoAnimations.ACT_SWIM || dinoAction() == DinoAnimations.ACT_SHAKE || dinoAction() == DinoAnimations.ACT_GNAW || dinoAction() == DinoAnimations.ACT_BULWARK || dinoAction() == DinoAnimations.ACT_SWAT || dinoAction() == DinoAnimations.ACT_WALTZ || dinoAction() == DinoAnimations.ACT_BECKON || dinoAction() == DinoAnimations.ACT_HONE || dinoAction() == DinoAnimations.ACT_SHOVE || dinoAction() == DinoAnimations.ACT_SAVOR || dinoAction() == DinoAnimations.ACT_CRACK || dinoAction() == DinoAnimations.ACT_SNIFF && NewDinos.scents(speciesId()) > 0.0D || dinoAction() == DinoAnimations.ACT_HAIL || dinoAction() == DinoAnimations.ACT_SHIELD || dinoAction() == DinoAnimations.ACT_PARRY || dinoAction() == DinoAnimations.ACT_POINT || dinoAction() == DinoAnimations.ACT_BASK || dinoAction() == DinoAnimations.ACT_ANGLE || dinoAction() == DinoAnimations.ACT_PULL || dinoAction() == DinoAnimations.ACT_DREDGE || dinoAction() == DinoAnimations.ACT_BOW || dinoAction() == DinoAnimations.ACT_COWER || dinoAction() == DinoAnimations.ACT_SING || dinoAction() == DinoAnimations.ACT_DIG || dinoAction() == DinoAnimations.ACT_STIR || dinoAction() == DinoAnimations.ACT_BLUSH || dinoAction() == DinoAnimations.ACT_CARESS || dinoAction() == DinoAnimations.ACT_GULP || dinoAction() == DinoAnimations.ACT_FLUSH || dinoAction() == DinoAnimations.ACT_RIP || dinoAction() == DinoAnimations.ACT_DELVE || dinoAction() == DinoAnimations.ACT_WATCH || dinoAction() == DinoAnimations.ACT_DANCE || dinoAction() == DinoAnimations.ACT_MOURN || dinoAction() == DinoAnimations.ACT_DUSTBATH || dinoAction() == DinoAnimations.ACT_GROOM || dinoAction() == DinoAnimations.ACT_TUG || dinoAction() == DinoAnimations.ACT_TOSS || dinoAction() == DinoAnimations.ACT_BROOD || dinoAction() == DinoAnimations.ACT_BALLOON || dinoAction() == DinoAnimations.ACT_SOW || dinoAction() == DinoAnimations.ACT_THICKET || dinoAction() == DinoAnimations.ACT_OFFER || com.ingen.ingengenes.entity.ai.DinoCradleGoal.posed(this) || NewDinos.sweeps(speciesId()) || NewDinos.nests(speciesId()) || pruning() || flanking() || bitesOn()) && !isDinoSleeping()) {
+        if (this.level().isClientSide && (dinoAction() == DinoAnimations.ACT_DISPLAY || dinoAction() == DinoAnimations.ACT_SWIM || dinoAction() == DinoAnimations.ACT_SHAKE || dinoAction() == DinoAnimations.ACT_GNAW || dinoAction() == DinoAnimations.ACT_BULWARK || dinoAction() == DinoAnimations.ACT_SWAT || dinoAction() == DinoAnimations.ACT_WALTZ || dinoAction() == DinoAnimations.ACT_BECKON || dinoAction() == DinoAnimations.ACT_HONE || dinoAction() == DinoAnimations.ACT_SHOVE || dinoAction() == DinoAnimations.ACT_SAVOR || dinoAction() == DinoAnimations.ACT_CRACK || dinoAction() == DinoAnimations.ACT_SNIFF && NewDinos.scents(speciesId()) > 0.0D || dinoAction() == DinoAnimations.ACT_HAIL || dinoAction() == DinoAnimations.ACT_SHIELD || dinoAction() == DinoAnimations.ACT_PARRY || dinoAction() == DinoAnimations.ACT_BAIT || dinoAction() == DinoAnimations.ACT_CARVE || dinoAction() == DinoAnimations.ACT_POINT || dinoAction() == DinoAnimations.ACT_BASK || dinoAction() == DinoAnimations.ACT_ANGLE || dinoAction() == DinoAnimations.ACT_PULL || dinoAction() == DinoAnimations.ACT_DREDGE || dinoAction() == DinoAnimations.ACT_BOW || dinoAction() == DinoAnimations.ACT_COWER || dinoAction() == DinoAnimations.ACT_SING || dinoAction() == DinoAnimations.ACT_DIG || dinoAction() == DinoAnimations.ACT_STIR || dinoAction() == DinoAnimations.ACT_BLUSH || dinoAction() == DinoAnimations.ACT_CARESS || dinoAction() == DinoAnimations.ACT_GULP || dinoAction() == DinoAnimations.ACT_FLUSH || dinoAction() == DinoAnimations.ACT_RIP || dinoAction() == DinoAnimations.ACT_DELVE || dinoAction() == DinoAnimations.ACT_WATCH || dinoAction() == DinoAnimations.ACT_DANCE || dinoAction() == DinoAnimations.ACT_MOURN || dinoAction() == DinoAnimations.ACT_DUSTBATH || dinoAction() == DinoAnimations.ACT_GROOM || dinoAction() == DinoAnimations.ACT_TUG || dinoAction() == DinoAnimations.ACT_TOSS || dinoAction() == DinoAnimations.ACT_BROOD || dinoAction() == DinoAnimations.ACT_BALLOON || dinoAction() == DinoAnimations.ACT_SOW || dinoAction() == DinoAnimations.ACT_THICKET || dinoAction() == DinoAnimations.ACT_OFFER || com.ingen.ingengenes.entity.ai.DinoCradleGoal.posed(this) || NewDinos.sweeps(speciesId()) || NewDinos.nests(speciesId()) || pruning() || flanking() || bitesOn()) && !isDinoSleeping()) {
             this.yBodyRot = Mth.approachDegrees(this.yBodyRot, this.getYRot(), 15.0F);
             return distance;
         }
@@ -2070,6 +2072,18 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     @Nullable
     private com.ingen.ingengenes.entity.ai.DinoCrackGoal cracker;
 
+    // ------------------------------------------------------------------ a meal from a living giant (NewDinos.carves, DinoCarveGoal); the plan is only on the server, not saved
+    @org.jetbrains.annotations.Nullable
+    private com.ingen.ingengenes.entity.ai.DinoCarveGoal.Plan carve;
+    /** Game time until which nobody cuts this giant again. */
+    private long carvedUntil;
+
+    @org.jetbrains.annotations.Nullable
+    public com.ingen.ingengenes.entity.ai.DinoCarveGoal.Plan carve() { return carve; }
+    public void setCarve(@org.jetbrains.annotations.Nullable com.ingen.ingengenes.entity.ai.DinoCarveGoal.Plan plan) { carve = plan; }
+    public long carvedUntil() { return carvedUntil; }
+    public void setCarvedUntil(long time) { carvedUntil = time; }
+
     // ------------------------------------------------------------------ the shield (NewDinos.parries, DinoParryGoal); only on the server, not saved
     @org.jetbrains.annotations.Nullable
     private com.ingen.ingengenes.entity.ai.DinoParryGoal parry;
@@ -2286,6 +2300,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
+        if (carvedUntil > this.level().getGameTime()) tag.putLong("InGenCarvedUntil", carvedUntil);
         tag.putString("InGenDNA", this.entityData.get(DATA_DNA));
         tag.putBoolean("InGenMale", this.entityData.get(DATA_MALE));
         tag.putInt("InGenVariant", this.entityData.get(DATA_VARIANT));
@@ -2342,6 +2357,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
             // 2.0.25: a dinosaur from an older version had random letters where markers M2 / M3 now are
             this.entityData.set(DATA_DNA, RaceMarkers.upgradeLegacy(this.entityData.get(DATA_DNA), getVariant()));
         }
+        carvedUntil = tag.getLong("InGenCarvedUntil");
         setGrowth(tag.contains("InGenGrowth") ? tag.getFloat("InGenGrowth") : 1.0F);
         if (tag.contains("InGenSleeping")) setDinoSleeping(tag.getBoolean("InGenSleeping"));
         if (tag.contains("InGenMutation")) this.entityData.set(DATA_MUTATION, tag.getString("InGenMutation"));
