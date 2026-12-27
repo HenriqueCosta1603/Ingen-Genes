@@ -29,5 +29,6 @@ public final class TrackRegistries {
         BLOCKS.register();
         MireBlock.registerEvents();
         com.ingen.ingengenes.entity.ai.DinoAttractGoal.registerEvents();
+        com.ingen.ingengenes.effect.DrowseEffect.registerEvents();
     }
 }

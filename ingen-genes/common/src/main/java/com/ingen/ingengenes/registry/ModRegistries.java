@@ -48,6 +48,10 @@ public final class ModRegistries {
     public static final RegistrySupplier<net.minecraft.world.effect.MobEffect> BLEEDING = EFFECTS.register("bleeding",
             com.ingen.ingengenes.effect.BleedingEffect::new);
 
+    /** Venom that puts to sleep (new dinosaurs with envenoms()). */
+    public static final RegistrySupplier<net.minecraft.world.effect.MobEffect> DROWSE = EFFECTS.register("drowse",
+            com.ingen.ingengenes.effect.DrowseEffect::new);
+
     // Blocks & Ores
     public static final RegistrySupplier<Block> DNA_EXTRACTOR = BLOCKS.register("dna_extractor",
             () -> new DnaExtractorBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion()));
