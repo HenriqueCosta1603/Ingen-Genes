@@ -180,6 +180,7 @@ public class DinoEatGoal extends Goal {
             } else {
                 boolean fern = NewDinos.ferns(dino.speciesId()) && (state.is(Blocks.FERN) || state.is(Blocks.LARGE_FERN));
                 if (fern) dino.ateFern();
+                if (NewDinos.orchards(dino.speciesId())) dino.orchard().grazed();
                 dino.feed(25.0F);
                 if (griefing() && fern) {
                     boolean large = state.is(Blocks.LARGE_FERN);
