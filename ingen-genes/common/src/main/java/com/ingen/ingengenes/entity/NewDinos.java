@@ -730,6 +730,7 @@ public final class NewDinos {
                 .strike(6, 20)
                 .famousFor(SourceType.TOOTH)
                 .warns()
+                .noses(4.3)
                 .locks(1.45)
                 .fells(1.72)
                 .render(0.6F, 0.95F);

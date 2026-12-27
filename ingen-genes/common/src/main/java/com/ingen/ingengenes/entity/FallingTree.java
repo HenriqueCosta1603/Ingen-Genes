@@ -172,8 +172,11 @@ public class FallingTree extends Entity {
                 continue;
             }
             BlockPos to = p.at.getX() == 0 && p.at.getZ() == 0 ? rest(server, foot.relative(way, p.at.getY() + 1)) : null;
-            if (to != null && p.state.hasProperty(RotatedPillarBlock.AXIS)) server.setBlock(to, p.state.setValue(RotatedPillarBlock.AXIS, way.getAxis()), Block.UPDATE_ALL);
-            else if (server.getGameRules().getBoolean(GameRules.RULE_DOBLOCKDROPS))
+            if (to != null && p.state.hasProperty(RotatedPillarBlock.AXIS)) {
+                server.setBlock(to, p.state.setValue(RotatedPillarBlock.AXIS, way.getAxis()), Block.UPDATE_ALL);
+                for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, new AABB(to).deflate(0.05D), LivingEntity::isAlive)) // nobody ends up inside the wood
+                    if (e.getY() < to.getY() + 1.0D) e.teleportTo(e.getX(), to.getY() + 1.0D, e.getZ());
+            } else if (server.getGameRules().getBoolean(GameRules.RULE_DOBLOCKDROPS))
                 drop(server, end.add(0.0D, 0.6D, 0.0D), new ItemStack(p.state.getBlock()));
         }
         if (leaf == null) return;

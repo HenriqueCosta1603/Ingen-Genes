@@ -73,7 +73,7 @@ public class DinoFellGoal extends Goal {
         private Felling(Tree tree, long now) {
             this.tree = tree;
             this.began = now;
-            this.need = 14 * tree.height;
+            this.need = 22 * tree.height;
         }
 
         /** 0 stands behind the tree, 1 and 2 on the sides. */

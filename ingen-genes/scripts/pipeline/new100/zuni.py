@@ -17,7 +17,7 @@ SHOW = ("walk", "gnaw", "run"); LABEL = dict(gnaw="rói o tronco até derrubar a
 INFO = dict(clade="ORNITHISCHIAN", regions=["badlands"], drops=[("minecraft:bone", 1, 3), ("minecraft:leather", 1, 2)], guide="desert",
     parts=dict(skull=8, jaw=4, tooth=6, spine=3, ribcage=3, pelvis=3, tail=2, forelimb=3, hindlimb=3, egg=1),
     java=["size(3.3, 1.2, 0.95, 0.70, 0.5)", "body(170, 9.0, 12)", "armor(1)", "egg(EggSize.SMALL, 7500, 0x5A4030, 0xB8C48C)",
-          "life(Diet.HERBIVORE, Social.HERD, Hunt.NONE, Activity.DIURNAL, 30, 32, Defense.STAND)", "strike(6, 20)", "famousFor(SourceType.TOOTH)", "warns()", "locks(1.45)", "fells(1.72)"],
+          "life(Diet.HERBIVORE, Social.HERD, Hunt.NONE, Activity.DIURNAL, 30, 32, Defense.STAND)", "strike(6, 20)", "famousFor(SourceType.TOOTH)", "warns()", "noses(4.3)", "locks(1.45)", "fells(1.72)"],
     pt=("Zuniceratops", "Cretáceo Sup. · Herbívoro", "Pequeno, com dois chifres. O grupo rói uma árvore nova até ela cair. As folhas são deles, a madeira é sua.\n\nDNA: Badlands. O dente fóssil é 3x mais provável de ser dele."),
     en=("Zuniceratops", "Late Cretaceous · Herbivore", "Small, with two horns. A group gnaws down a young tree: they eat the leaves, you keep the wood.\n\nDNA: Badlands. Fossil teeth are 3x more likely to be its own."))
 WALK, TROT = (0, .25, .5, .75), (0, .5, .5, 0)

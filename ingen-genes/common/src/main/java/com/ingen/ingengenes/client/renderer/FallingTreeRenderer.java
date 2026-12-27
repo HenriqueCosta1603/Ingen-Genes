@@ -4,6 +4,7 @@ import com.ingen.ingengenes.entity.FallingTree;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
@@ -30,6 +31,7 @@ public class FallingTreeRenderer extends EntityRenderer<FallingTree> {
         float lean = tree.lean(partial);
         // light of the open air over the stump: the tree itself no longer shades anything
         int bright = LevelRenderer.getLightColor(tree.level(), BlockPos.containing(tree.position()).above(2));
+        BlockPos stump = tree.blockPosition();
         pose.pushPose();
         pose.translate(way.getStepX() * 0.5D, 0.0D, way.getStepZ() * 0.5D);
         pose.mulPose(way.getAxis() == Direction.Axis.X ? Axis.ZP.rotationDegrees(-lean * way.getStepX()) : Axis.XP.rotationDegrees(lean * way.getStepZ()));
@@ -37,7 +39,9 @@ public class FallingTreeRenderer extends EntityRenderer<FallingTree> {
         for (FallingTree.Part part : tree.parts()) {
             pose.pushPose();
             pose.translate(part.at().getX(), part.at().getY(), part.at().getZ());
-            blocks.renderSingleBlock(part.state(), pose, buffers, bright, OverlayTexture.NO_OVERLAY);
+            int tint = Minecraft.getInstance().getBlockColors().getColor(part.state(), tree.level(), stump, 0); // the green of this biome, not the plain one of an item
+            blocks.getModelRenderer().renderModel(pose.last(), buffers.getBuffer(ItemBlockRenderTypes.getRenderType(part.state(), false)), part.state(), blocks.getBlockModel(part.state()),
+                    (tint >> 16 & 255) / 255.0F, (tint >> 8 & 255) / 255.0F, (tint & 255) / 255.0F, bright, OverlayTexture.NO_OVERLAY);
             pose.popPose();
         }
         pose.popPose();
