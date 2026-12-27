@@ -79,6 +79,11 @@ public final class DinoTread {
         return dino.position().add(ahead.scale((fore ? 3.8D : -0.4D) * s)).add(new Vec3(ahead.z, 0.0D, -ahead.x).scale(side * 1.2D * s));
     }
 
+    /** The left fore foot comes down hard (DinoBulwarkGoal); hurts nobody. */
+    public void stamp() {
+        if (dino.level() instanceof ServerLevel level) thud(level, foot(true, 1.0D), 1.4F, 40);
+    }
+
     private void thud(ServerLevel level, Vec3 at, float volume, int dust) {
         float size = dino.getAgeScale() * dino.getScale();
         level.playSound(null, at.x, at.y, at.z, SoundEvents.WARDEN_STEP, dino.getSoundSource(), volume * (1.0F + size), 0.55F + 0.3F * (1.0F - Math.min(1.0F, size)));

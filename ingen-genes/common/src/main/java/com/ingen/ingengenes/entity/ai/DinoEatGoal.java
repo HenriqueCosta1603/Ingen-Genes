@@ -137,7 +137,9 @@ public class DinoEatGoal extends Goal {
         if (item != null) {
             dino.getLookControl().setLookAt(item, 30.0F, 30.0F);
             if (dino.distanceToSqr(item) > DinoSenses.reachSqr(dino, 0.0D)) {
-                if (timeout % 10 == 1) dino.getNavigation().moveTo(item, DinoSpecies.STROLL_MULT * 1.6D);
+                if (dino.getNavigation().isDone() && dino.distanceToSqr(item) < 25.0D + dino.getBbWidth() * dino.getBbWidth()) { // the way of a big animal ends a body width before the food
+                    dino.getMoveControl().setWantedPosition(item.getX(), item.getY(), item.getZ(), DinoSpecies.STROLL_MULT * 1.2D);
+                } else if (timeout % 10 == 1) dino.getNavigation().moveTo(item, DinoSpecies.STROLL_MULT * 1.6D);
                 return;
             }
             dino.getNavigation().stop();

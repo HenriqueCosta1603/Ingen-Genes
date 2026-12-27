@@ -16,12 +16,13 @@ import software.bernie.geckolib.renderer.GeoRenderer;
 import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
 import software.bernie.geckolib.util.RenderUtil;
 
-/** What it carries between its teeth (NewDinos.woos, DinoWooGoal), crosswise on the bone "gift" at the tip of the snout. */
+/** What it carries between its teeth (NewDinos.woos, DinoWooGoal; NewDinos.cracks, DinoCrackGoal), crosswise on the bone "gift" of the head. */
 class GiftLayer<T extends LivingEntity & DinoAnimations.Animated> extends GeoRenderLayer<T> {
-    private static final float SIZE = 1.05F;
+    private final float size;
 
-    GiftLayer(GeoRenderer<T> renderer) {
+    GiftLayer(GeoRenderer<T> renderer, float size) {
         super(renderer);
+        this.size = size;
     }
 
     @Override
@@ -31,7 +32,7 @@ class GiftLayer<T extends LivingEntity & DinoAnimations.Animated> extends GeoRen
         RenderUtil.translateAndRotateMatrixForBone(pose, bone);
         pose.mulPose(Axis.XP.rotationDegrees(78.0F));
         pose.mulPose(Axis.ZP.rotationDegrees(45.0F));
-        pose.scale(SIZE, SIZE, SIZE);
+        pose.scale(size, size, size);
         Minecraft.getInstance().getItemRenderer().renderStatic(dino.gift(), ItemDisplayContext.FIXED, packedLight, OverlayTexture.NO_OVERLAY, pose, buffers, dino.level(), dino.getId());
         pose.popPose();
         buffers.getBuffer(type); // back to the animal
