@@ -76,10 +76,10 @@ public class DinoGeoModel<T extends LivingEntity & DinoAnimations.Animated> exte
                 b.setScaleZ(horns);
             });
         }
-        if (NewDinos.feigns(species)) {
-            // Struthiomimus: only the grown ones have wings, as in Ornithomimus (Zelenitsky et al. 2012)
+        if (NewDinos.feigns(species) || NewDinos.races(species)) {
+            // only the grown ones have wings, as in Ornithomimus (Zelenitsky et al. 2012); the tail plumes come with them
             float wing = Mth.clamp((animatable.growth() - 0.5F) / 0.4F, 0.0F, 1.0F);
-            for (String side : new String[]{"l_wing", "r_wing"}) getBone(side).ifPresent(b -> {
+            for (String side : new String[]{"l_wing", "r_wing", "train_2", "train_3", "train_4"}) getBone(side).ifPresent(b -> {
                 b.setScaleX(wing);
                 b.setScaleY(wing);
                 b.setScaleZ(wing);

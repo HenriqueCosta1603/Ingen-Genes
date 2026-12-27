@@ -105,6 +105,7 @@ public final class DinoGait {
         put("guanlong", 1.37F, 6.05F, 0.70F, 0.37F);
         put("europasaurus", 0.69F, 2.52F, 0.38F, 0.52F);
         put("zuniceratops", 0.83F, 4.66F, 0.46F, 0.49F);
+        put("ornithomimus", 1.57F, 11.98F, 1.05F, 0.43F);
         put("ostrich", 2.20F, 8.38F, 1.57F, 0.45F);
         put("crocodile", 0.54F, 1.62F, 0.39F, 0.54F);
         put("komodo_dragon", 0.61F, 1.81F, 0.44F, 0.45F);

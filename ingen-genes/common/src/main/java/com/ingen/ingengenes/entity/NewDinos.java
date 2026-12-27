@@ -734,6 +734,16 @@ public final class NewDinos {
                 .locks(1.45)
                 .fells(1.72)
                 .render(0.6F, 0.95F);
+        dino("ornithomimus", Clade.THEROPOD)
+                .size(3.8, 1.8, 0.80, 0.92, 0.45)
+                .body(165, 17.0, 6)
+                .egg(EggSize.MEDIUM, 9000, 0xCFD6C4, 0x6C7A66)
+                .life(Diet.OMNIVORE, Social.HERD, Hunt.NONE, Activity.DIURNAL, 60, 50, Defense.FLEE)
+                .strike(6, 20)
+                .famousFor(SourceType.SKIN_FEATHER)
+                .noses(4.4)
+                .races()
+                .render(0.4F, 0.7F);
         // </new dinos>
     }
 
@@ -1163,6 +1173,12 @@ public final class NewDinos {
         return d != null && d.gardener;
     }
 
+    /** Races whoever runs beside it and crosses in front when it has won; wings only when grown (DinoRaceGoal). Needs the clips race and waltz. */
+    public static boolean races(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.racer;
+    }
+
     /** Blocks from the middle of a grown one to its beak at the foot of a trunk: hungry, it fells a small tree together with others (DinoFellGoal). 0 = does not. Needs the clip gnaw. */
     public static double fells(String id) {
         NewDino d = ALL.get(id);
@@ -1270,6 +1286,7 @@ public final class NewDinos {
         public boolean crosser, flagger, browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, shearer, boomer, answerer, singer, hunkerer, ferner, stasher, clamper, basker, loomer, angler, puller, dredger, ringer, thief, treader, flaunter, hider, gardener, wooer, driver, percher, hoister, hooker, flanker, stampeder, plucker, jinker, trailer, climber, relayer, escort, feigner, devourer, pruner, locker, outwitter, nester, rooter, stirrer, blusher, cradler, scarred, grinder, dueller, rattler, flusher, ripper, delver, smasher, scooper, pairer, duster, tracker, baker, rearer, mirer, snatcher, brooder;
         public double smallest = 1.0D, largest = 1.0D, pullAhead, pullHigh;
         public double hookSpot, hookReach;
+        public boolean racer;
         public double fellAhead, pruneAhead, pruneHigh, cropAhead, cropHigh, grindAhead, ripReach, delveAhead, scoopAhead, pairAhead, noses, termiteReach, groomAhead, groomAside, tugReach, lockAhead, balloonApart, adornAhead;
         @Nullable
         public SourceType signature;
@@ -1738,6 +1755,11 @@ public final class NewDinos {
 
         NewDino orchards() {
             this.gardener = true;
+            return this;
+        }
+
+        NewDino races() {
+            this.racer = true;
             return this;
         }
 
