@@ -196,9 +196,13 @@ public final class DinoAnimations {
     public static final int ACT_SWAT = 77;
     /** It has found something: hops on the spot, rears up and calls (DinoUnearthGoal). */
     public static final int ACT_HAIL = 78;
+    /** Walks with the chin on the chest, the frill upright as a shield (DinoParryGoal). */
+    public static final int ACT_SHIELD = 79;
+    /** Throws a shot back with a jerk of the head (DinoParryGoal). */
+    public static final int ACT_PARRY = 80;
     /** Ground speed of the feign clip in m/s. */
     private static final float FEIGN_PACE = 2.19F;
-    private static final String[] ACT_NAMES = {"idle", "rest", "sniff", "eat", "drink", "rub", "stalk", "display", "alert", "pin", "drag", "crane", "bask", "angle", "pull", "dredge", "bow", "hide", "lurk", "hoist", "haul", "lock", "lockb", "hook", "cling", "flank", "flankb", "scent", "muster", "brace", "pant", "reach", "feign", "cower", "crunch", "crop", "sing", "dig", "stir", "blush", "nuzzle", "carry", "lay", "caress", "gulp", "flush", "rip", "delve", "watch", "dance", "mourn", "dustbath", "track", "groom", "tug", "toss", "flag", "wrest", "thrash", "snatch", "brood", "balloon", "sow", "thicket", "offer", "swim", "shake", "gnaw", "race", "waltz", "beckon", "point", "hone", "shove", "savor", "crack", "bulwark", "swat", "hail"};
+    private static final String[] ACT_NAMES = {"idle", "rest", "sniff", "eat", "drink", "rub", "stalk", "display", "alert", "pin", "drag", "crane", "bask", "angle", "pull", "dredge", "bow", "hide", "lurk", "hoist", "haul", "lock", "lockb", "hook", "cling", "flank", "flankb", "scent", "muster", "brace", "pant", "reach", "feign", "cower", "crunch", "crop", "sing", "dig", "stir", "blush", "nuzzle", "carry", "lay", "caress", "gulp", "flush", "rip", "delve", "watch", "dance", "mourn", "dustbath", "track", "groom", "tug", "toss", "flag", "wrest", "thrash", "snatch", "brood", "balloon", "sow", "thicket", "offer", "swim", "shake", "gnaw", "race", "waltz", "beckon", "point", "hone", "shove", "savor", "crack", "bulwark", "swat", "hail", "shield", "parry"};
 
     /** What the main controller needs from the entity, without caring which class it is. */
     public interface Animated extends GeoEntity {
@@ -370,10 +374,11 @@ public final class DinoAnimations {
                     state.setControllerSpeed(pace(speed, walk));
                     return state.setAndContinue(anims.actions()[ACT_DRAG]);
                 }
-                if (action == ACT_TRACK) {
+                if (action == ACT_TRACK || action == ACT_SHIELD) {
                     state.setControllerSpeed(pace(speed, walk));
-                    return state.setAndContinue(anims.actions()[ACT_TRACK]);
+                    return state.setAndContinue(anims.actions()[action]);
                 }
+                if (action == ACT_PARRY) return state.setAndContinue(anims.actions()[ACT_PARRY]); // stops in the middle of a step
                 if (action == ACT_SHOVE) { // no other gait, however slow it starts
                     state.setControllerSpeed(pace(speed, DinoGait.run(entity.speciesId()) * size));
                     return state.setAndContinue(anims.actions()[ACT_SHOVE]);
@@ -398,7 +403,7 @@ public final class DinoAnimations {
             return state.setAndContinue(run ? anims.run() : anims.walk());
         }
         if (action > ACT_NONE && action < ACT_NAMES.length) {
-            if (action == ACT_CARRY || action == ACT_TRACK || action == ACT_SHOVE) state.setControllerSpeed(0.05F); // waits in the middle of a step
+            if (action == ACT_CARRY || action == ACT_TRACK || action == ACT_SHIELD || action == ACT_SHOVE) state.setControllerSpeed(0.05F); // waits in the middle of a step
             return state.setAndContinue(anims.actions()[action == ACT_FLAG || action == ACT_RACE ? ACT_ALERT : action]); // these two are runs
         }
         return state.setAndContinue(anims.idle());
