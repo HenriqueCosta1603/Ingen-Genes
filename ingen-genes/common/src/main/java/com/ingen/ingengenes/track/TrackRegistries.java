@@ -28,5 +28,6 @@ public final class TrackRegistries {
     public static void registerBlocks() {
         BLOCKS.register();
         MireBlock.registerEvents();
+        com.ingen.ingengenes.entity.ai.DinoAttractGoal.registerEvents();
     }
 }
