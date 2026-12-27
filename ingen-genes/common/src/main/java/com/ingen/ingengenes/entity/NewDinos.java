@@ -766,6 +766,17 @@ public final class NewDinos {
                 .splinters(2.1, 3.0)
                 .noses(6.3)
                 .render(0.8F, 1.1F);
+        dino("homalocephale", Clade.ORNITHISCHIAN)
+                .size(1.8, 0.65, 0.45, 0.85, 0.35)
+                .body(45, 11.0, 4)
+                .egg(EggSize.SMALL, 6500, 0xC9A878, 0x5A4636)
+                .life(Diet.HERBIVORE, Social.HERD, Hunt.NONE, Activity.DIURNAL, 60, 45, Defense.STAND)
+                .strike(6, 20)
+                .famousFor(SourceType.BONE)
+                .locks(0.55)
+                .shoves(0.56)
+                .noses(1.75)
+                .render(0.2F, 0.45F);
         // </new dinos>
     }
 
@@ -1212,6 +1223,12 @@ public final class NewDinos {
         return d == null ? 0.0D : d.honeBack;
     }
 
+    /** Pushes the minecart a player sits in with its flat head and ends with a butt (DinoShoveGoal). Needs the clip shove. Blocks from its middle to the flat of the skull in that clip; 0 = does not. */
+    public static double shoves(String id) {
+        NewDino d = ALL.get(id);
+        return d == null ? 0.0D : d.shoveAhead;
+    }
+
     /** Hungry, it calls an armed player or a bigger hunter, leads it to prey and wants its share (DinoLeadGoal). Needs the clips beckon and point. */
     public static boolean leads(String id) {
         NewDino d = ALL.get(id);
@@ -1332,7 +1349,7 @@ public final class NewDinos {
         public double smallest = 1.0D, largest = 1.0D, pullAhead, pullHigh;
         public double hookSpot, hookReach;
         public boolean racer, leader;
-        public double fellAhead, pruneAhead, pruneHigh, cropAhead, cropHigh, grindAhead, ripReach, delveAhead, scoopAhead, pairAhead, noses, termiteReach, groomAhead, groomAside, tugReach, lockAhead, balloonApart, adornAhead, honeAside, honeBack;
+        public double fellAhead, pruneAhead, pruneHigh, cropAhead, cropHigh, grindAhead, ripReach, delveAhead, scoopAhead, pairAhead, noses, termiteReach, groomAhead, groomAside, tugReach, lockAhead, balloonApart, adornAhead, honeAside, honeBack, shoveAhead;
         @Nullable
         public SourceType signature;
 
@@ -1806,6 +1823,11 @@ public final class NewDinos {
         NewDino splinters(double aside, double back) {
             this.honeAside = aside;
             this.honeBack = back;
+            return this;
+        }
+
+        NewDino shoves(double ahead) {
+            this.shoveAhead = ahead;
             return this;
         }
 
