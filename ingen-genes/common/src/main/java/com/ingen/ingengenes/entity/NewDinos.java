@@ -721,6 +721,18 @@ public final class NewDinos {
                 .noses(7.3)
                 .crosses()
                 .render(0.7F, 2.4F);
+        dino("zuniceratops", Clade.ORNITHISCHIAN)
+                .size(3.3, 1.2, 0.95, 0.70, 0.5)
+                .body(170, 9.0, 12)
+                .armor(1)
+                .egg(EggSize.SMALL, 7500, 0x5A4030, 0xB8C48C)
+                .life(Diet.HERBIVORE, Social.HERD, Hunt.NONE, Activity.DIURNAL, 30, 32, Defense.STAND)
+                .strike(6, 20)
+                .famousFor(SourceType.TOOTH)
+                .warns()
+                .locks(1.45)
+                .fells(1.72)
+                .render(0.6F, 0.95F);
         // </new dinos>
     }
 
@@ -1150,6 +1162,12 @@ public final class NewDinos {
         return d != null && d.gardener;
     }
 
+    /** Blocks from the middle of a grown one to its beak at the foot of a trunk: hungry, it fells a small tree together with others (DinoFellGoal). 0 = does not. Needs the clip gnaw. */
+    public static double fells(String id) {
+        NewDino d = ALL.get(id);
+        return d == null ? 0.0D : d.fellAhead;
+    }
+
     /** The herd swims over to the far shore, the young beside the grown ones, and carries a player who has fed one of them (DinoCrossGoal). Needs the clips swim and shake. */
     public static boolean crosses(String id) {
         NewDino d = ALL.get(id);
@@ -1251,7 +1269,7 @@ public final class NewDinos {
         public boolean crosser, flagger, browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, shearer, boomer, answerer, singer, hunkerer, ferner, stasher, clamper, basker, loomer, angler, puller, dredger, ringer, thief, treader, flaunter, hider, gardener, wooer, driver, percher, hoister, hooker, flanker, stampeder, plucker, jinker, trailer, climber, relayer, escort, feigner, devourer, pruner, locker, outwitter, nester, rooter, stirrer, blusher, cradler, scarred, grinder, dueller, rattler, flusher, ripper, delver, smasher, scooper, pairer, duster, tracker, baker, rearer, mirer, snatcher, brooder;
         public double smallest = 1.0D, largest = 1.0D, pullAhead, pullHigh;
         public double hookSpot, hookReach;
-        public double pruneAhead, pruneHigh, cropAhead, cropHigh, grindAhead, ripReach, delveAhead, scoopAhead, pairAhead, noses, termiteReach, groomAhead, groomAside, tugReach, lockAhead, balloonApart, adornAhead;
+        public double fellAhead, pruneAhead, pruneHigh, cropAhead, cropHigh, grindAhead, ripReach, delveAhead, scoopAhead, pairAhead, noses, termiteReach, groomAhead, groomAside, tugReach, lockAhead, balloonApart, adornAhead;
         @Nullable
         public SourceType signature;
 
@@ -1719,6 +1737,12 @@ public final class NewDinos {
 
         NewDino orchards() {
             this.gardener = true;
+            return this;
+        }
+
+        /** ahead: blocks from the middle of a grown one to its beak in the "gnaw" clip, measured on the model. */
+        NewDino fells(double ahead) {
+            this.fellAhead = ahead;
             return this;
         }
 

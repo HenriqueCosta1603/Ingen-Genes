@@ -171,9 +171,11 @@ public final class DinoAnimations {
     /** Paddles with all four legs, the neck out of the water; shakes the water off on the shore (DinoCrossGoal). */
     public static final int ACT_SWIM = 65;
     public static final int ACT_SHAKE = 66;
+    /** Head on its side round a trunk, three bites and a pull on each side (DinoFellGoal). */
+    public static final int ACT_GNAW = 67;
     /** Ground speed of the feign clip in m/s. */
     private static final float FEIGN_PACE = 2.19F;
-    private static final String[] ACT_NAMES = {"idle", "rest", "sniff", "eat", "drink", "rub", "stalk", "display", "alert", "pin", "drag", "crane", "bask", "angle", "pull", "dredge", "bow", "hide", "lurk", "hoist", "haul", "lock", "lockb", "hook", "cling", "flank", "flankb", "scent", "muster", "brace", "pant", "reach", "feign", "cower", "crunch", "crop", "sing", "dig", "stir", "blush", "nuzzle", "carry", "lay", "caress", "gulp", "flush", "rip", "delve", "watch", "dance", "mourn", "dustbath", "track", "groom", "tug", "toss", "flag", "wrest", "thrash", "snatch", "brood", "balloon", "sow", "thicket", "offer", "swim", "shake"};
+    private static final String[] ACT_NAMES = {"idle", "rest", "sniff", "eat", "drink", "rub", "stalk", "display", "alert", "pin", "drag", "crane", "bask", "angle", "pull", "dredge", "bow", "hide", "lurk", "hoist", "haul", "lock", "lockb", "hook", "cling", "flank", "flankb", "scent", "muster", "brace", "pant", "reach", "feign", "cower", "crunch", "crop", "sing", "dig", "stir", "blush", "nuzzle", "carry", "lay", "caress", "gulp", "flush", "rip", "delve", "watch", "dance", "mourn", "dustbath", "track", "groom", "tug", "toss", "flag", "wrest", "thrash", "snatch", "brood", "balloon", "sow", "thicket", "offer", "swim", "shake", "gnaw"};
 
     /** What the main controller needs from the entity, without caring which class it is. */
     public interface Animated extends GeoEntity {

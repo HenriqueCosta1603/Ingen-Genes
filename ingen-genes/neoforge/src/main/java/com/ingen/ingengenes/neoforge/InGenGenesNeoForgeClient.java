@@ -127,6 +127,7 @@ public final class InGenGenesNeoForgeClient {
         // 2.0.23: toys
         event.registerBlockEntityRenderer(com.ingen.ingengenes.toy.ToyRegistries.HANGING_LOG_BE.get(),
                 com.ingen.ingengenes.client.renderer.HangingLogRenderer::new);
+        event.registerEntityRenderer(com.ingen.ingengenes.entity.FallingTree.TYPE.get(), com.ingen.ingengenes.client.renderer.FallingTreeRenderer::new);
         event.registerEntityRenderer(com.ingen.ingengenes.toy.ToyRegistries.TOY_BALL_ENTITY.get(),
                 ctx -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(ctx, 1.6F, false));
     }
