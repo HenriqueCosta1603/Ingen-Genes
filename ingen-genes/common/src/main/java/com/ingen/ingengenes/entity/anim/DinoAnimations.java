@@ -177,9 +177,13 @@ public final class DinoAnimations {
     public static final int ACT_RACE = 68;
     /** The dance of the winner: high steps, wings up (DinoRaceGoal). */
     public static final int ACT_WALTZ = 69;
+    /** Looks back over its shoulder, chatters, nods and throws its head forward (DinoLeadGoal). */
+    public static final int ACT_BECKON = 70;
+    /** Low and stiff, the muzzle towards the prey (DinoLeadGoal). */
+    public static final int ACT_POINT = 71;
     /** Ground speed of the feign clip in m/s. */
     private static final float FEIGN_PACE = 2.19F;
-    private static final String[] ACT_NAMES = {"idle", "rest", "sniff", "eat", "drink", "rub", "stalk", "display", "alert", "pin", "drag", "crane", "bask", "angle", "pull", "dredge", "bow", "hide", "lurk", "hoist", "haul", "lock", "lockb", "hook", "cling", "flank", "flankb", "scent", "muster", "brace", "pant", "reach", "feign", "cower", "crunch", "crop", "sing", "dig", "stir", "blush", "nuzzle", "carry", "lay", "caress", "gulp", "flush", "rip", "delve", "watch", "dance", "mourn", "dustbath", "track", "groom", "tug", "toss", "flag", "wrest", "thrash", "snatch", "brood", "balloon", "sow", "thicket", "offer", "swim", "shake", "gnaw", "race", "waltz"};
+    private static final String[] ACT_NAMES = {"idle", "rest", "sniff", "eat", "drink", "rub", "stalk", "display", "alert", "pin", "drag", "crane", "bask", "angle", "pull", "dredge", "bow", "hide", "lurk", "hoist", "haul", "lock", "lockb", "hook", "cling", "flank", "flankb", "scent", "muster", "brace", "pant", "reach", "feign", "cower", "crunch", "crop", "sing", "dig", "stir", "blush", "nuzzle", "carry", "lay", "caress", "gulp", "flush", "rip", "delve", "watch", "dance", "mourn", "dustbath", "track", "groom", "tug", "toss", "flag", "wrest", "thrash", "snatch", "brood", "balloon", "sow", "thicket", "offer", "swim", "shake", "gnaw", "race", "waltz", "beckon", "point"};
 
     /** What the main controller needs from the entity, without caring which class it is. */
     public interface Animated extends GeoEntity {

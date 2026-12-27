@@ -348,6 +348,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (NewDinos.groomAhead(speciesId()) > 0.0D) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoGroomGoal(this));
         if (NewDinos.pairs(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoPairGoal(this));
         if (NewDinos.crosses(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoCrossGoal(this)); // before the young follow their mother: they swim beside her
+        if (NewDinos.leads(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoLeadGoal(this)); // before it eats: the big prey first
         if (NewDinos.races(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoRaceGoal(this)); // before it grazes: nobody waits for it
         if (NewDinos.fells(speciesId()) > 0.0D) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoFellGoal(this)); // before it grazes: the leaves of a whole tree are better
         if (NewDinos.trails(speciesId())) safeGoals.add(new com.ingen.ingengenes.entity.ai.DinoTrailGoal(this)); // before the young follow their mother: they walk in the file
@@ -1644,7 +1645,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
             this.yBodyRot = Mth.approachDegrees(this.yBodyRot, this.getYRot(), 5.0F);
             return distance;
         }
-        if (this.level().isClientSide && (dinoAction() == DinoAnimations.ACT_DISPLAY || dinoAction() == DinoAnimations.ACT_SWIM || dinoAction() == DinoAnimations.ACT_SHAKE || dinoAction() == DinoAnimations.ACT_GNAW || dinoAction() == DinoAnimations.ACT_WALTZ || dinoAction() == DinoAnimations.ACT_BASK || dinoAction() == DinoAnimations.ACT_ANGLE || dinoAction() == DinoAnimations.ACT_PULL || dinoAction() == DinoAnimations.ACT_DREDGE || dinoAction() == DinoAnimations.ACT_BOW || dinoAction() == DinoAnimations.ACT_COWER || dinoAction() == DinoAnimations.ACT_SING || dinoAction() == DinoAnimations.ACT_DIG || dinoAction() == DinoAnimations.ACT_STIR || dinoAction() == DinoAnimations.ACT_BLUSH || dinoAction() == DinoAnimations.ACT_CARESS || dinoAction() == DinoAnimations.ACT_GULP || dinoAction() == DinoAnimations.ACT_FLUSH || dinoAction() == DinoAnimations.ACT_RIP || dinoAction() == DinoAnimations.ACT_DELVE || dinoAction() == DinoAnimations.ACT_WATCH || dinoAction() == DinoAnimations.ACT_DANCE || dinoAction() == DinoAnimations.ACT_MOURN || dinoAction() == DinoAnimations.ACT_DUSTBATH || dinoAction() == DinoAnimations.ACT_GROOM || dinoAction() == DinoAnimations.ACT_TUG || dinoAction() == DinoAnimations.ACT_TOSS || dinoAction() == DinoAnimations.ACT_BROOD || dinoAction() == DinoAnimations.ACT_BALLOON || dinoAction() == DinoAnimations.ACT_SOW || dinoAction() == DinoAnimations.ACT_THICKET || dinoAction() == DinoAnimations.ACT_OFFER || com.ingen.ingengenes.entity.ai.DinoCradleGoal.posed(this) || NewDinos.sweeps(speciesId()) || NewDinos.nests(speciesId()) || pruning() || flanking() || bitesOn()) && !isDinoSleeping()) {
+        if (this.level().isClientSide && (dinoAction() == DinoAnimations.ACT_DISPLAY || dinoAction() == DinoAnimations.ACT_SWIM || dinoAction() == DinoAnimations.ACT_SHAKE || dinoAction() == DinoAnimations.ACT_GNAW || dinoAction() == DinoAnimations.ACT_WALTZ || dinoAction() == DinoAnimations.ACT_BECKON || dinoAction() == DinoAnimations.ACT_POINT || dinoAction() == DinoAnimations.ACT_BASK || dinoAction() == DinoAnimations.ACT_ANGLE || dinoAction() == DinoAnimations.ACT_PULL || dinoAction() == DinoAnimations.ACT_DREDGE || dinoAction() == DinoAnimations.ACT_BOW || dinoAction() == DinoAnimations.ACT_COWER || dinoAction() == DinoAnimations.ACT_SING || dinoAction() == DinoAnimations.ACT_DIG || dinoAction() == DinoAnimations.ACT_STIR || dinoAction() == DinoAnimations.ACT_BLUSH || dinoAction() == DinoAnimations.ACT_CARESS || dinoAction() == DinoAnimations.ACT_GULP || dinoAction() == DinoAnimations.ACT_FLUSH || dinoAction() == DinoAnimations.ACT_RIP || dinoAction() == DinoAnimations.ACT_DELVE || dinoAction() == DinoAnimations.ACT_WATCH || dinoAction() == DinoAnimations.ACT_DANCE || dinoAction() == DinoAnimations.ACT_MOURN || dinoAction() == DinoAnimations.ACT_DUSTBATH || dinoAction() == DinoAnimations.ACT_GROOM || dinoAction() == DinoAnimations.ACT_TUG || dinoAction() == DinoAnimations.ACT_TOSS || dinoAction() == DinoAnimations.ACT_BROOD || dinoAction() == DinoAnimations.ACT_BALLOON || dinoAction() == DinoAnimations.ACT_SOW || dinoAction() == DinoAnimations.ACT_THICKET || dinoAction() == DinoAnimations.ACT_OFFER || com.ingen.ingengenes.entity.ai.DinoCradleGoal.posed(this) || NewDinos.sweeps(speciesId()) || NewDinos.nests(speciesId()) || pruning() || flanking() || bitesOn()) && !isDinoSleeping()) {
             this.yBodyRot = Mth.approachDegrees(this.yBodyRot, this.getYRot(), 15.0F);
             return distance;
         }
@@ -2027,6 +2028,20 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
             }
         }
         return !food;
+    }
+
+    // ------------------------------------------------------------------ leading others to prey (NewDinos.leads, DinoLeadGoal); only on the server, not saved
+    private boolean leading;
+    private int ledUntil;
+
+    public void leading(boolean on) {
+        leading = on;
+        ledUntil = this.tickCount + 1200;
+    }
+
+    /** Leads somebody, or did so within the last minute: no hunter eats its guide. */
+    public boolean guides() {
+        return leading || ledUntil > this.tickCount;
     }
 
     // ------------------------------------------------------------------ a race between two of a herd (NewDinos.races, DinoRaceGoal); only on the server, not saved

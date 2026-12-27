@@ -744,6 +744,16 @@ public final class NewDinos {
                 .noses(4.4)
                 .races()
                 .render(0.4F, 0.7F);
+        dino("rugops", Clade.THEROPOD)
+                .size(5.0, 1.55, 1.0, 0.95, 0.6)
+                .body(345, 9.2, 12)
+                .egg(EggSize.MEDIUM, 9000, 0xC08A54, 0x6E4A34)
+                .life(Diet.CARNIVORE, Social.SOLITARY, Hunt.AMBUSH, Activity.DIURNAL, 35, 28, Defense.FLEE)
+                .strike(6, 20)
+                .famousFor(SourceType.BONE)
+                .leads()
+                .noses(4.4)
+                .render(0.45F, 0.95F);
         // </new dinos>
     }
 
@@ -1173,6 +1183,12 @@ public final class NewDinos {
         return d != null && d.gardener;
     }
 
+    /** Hungry, it calls an armed player or a bigger hunter, leads it to prey and wants its share (DinoLeadGoal). Needs the clips beckon and point. */
+    public static boolean leads(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.leader;
+    }
+
     /** Races whoever runs beside it and crosses in front when it has won; wings only when grown (DinoRaceGoal). Needs the clips race and waltz. */
     public static boolean races(String id) {
         NewDino d = ALL.get(id);
@@ -1286,7 +1302,7 @@ public final class NewDinos {
         public boolean crosser, flagger, browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, shearer, boomer, answerer, singer, hunkerer, ferner, stasher, clamper, basker, loomer, angler, puller, dredger, ringer, thief, treader, flaunter, hider, gardener, wooer, driver, percher, hoister, hooker, flanker, stampeder, plucker, jinker, trailer, climber, relayer, escort, feigner, devourer, pruner, locker, outwitter, nester, rooter, stirrer, blusher, cradler, scarred, grinder, dueller, rattler, flusher, ripper, delver, smasher, scooper, pairer, duster, tracker, baker, rearer, mirer, snatcher, brooder;
         public double smallest = 1.0D, largest = 1.0D, pullAhead, pullHigh;
         public double hookSpot, hookReach;
-        public boolean racer;
+        public boolean racer, leader;
         public double fellAhead, pruneAhead, pruneHigh, cropAhead, cropHigh, grindAhead, ripReach, delveAhead, scoopAhead, pairAhead, noses, termiteReach, groomAhead, groomAside, tugReach, lockAhead, balloonApart, adornAhead;
         @Nullable
         public SourceType signature;
@@ -1755,6 +1771,11 @@ public final class NewDinos {
 
         NewDino orchards() {
             this.gardener = true;
+            return this;
+        }
+
+        NewDino leads() {
+            this.leader = true;
             return this;
         }
 

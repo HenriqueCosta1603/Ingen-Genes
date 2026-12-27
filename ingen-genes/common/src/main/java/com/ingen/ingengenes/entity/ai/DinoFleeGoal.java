@@ -71,6 +71,7 @@ public class DinoFleeGoal extends Goal {
         BaseDinoEntity best = null;
         for (BaseDinoEntity o : DinoSenses.predators(dino, radius)) {
             if (hunting != (o.getTarget() != null)) continue;
+            if (NewDinos.leads(dino.speciesId()) && o.getTarget() != dino && (dino.guides() || DinoLeadGoal.hopes(dino))) continue; // it needs just that one
             if (hunting) {
                 boolean mine = o.getTarget() == dino || o.getTarget().getType() == dino.getType();
                 boolean stalks = o.sneaks();
