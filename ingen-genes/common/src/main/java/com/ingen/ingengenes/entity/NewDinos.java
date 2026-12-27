@@ -956,6 +956,16 @@ public final class NewDinos {
                 .composts()
                 .warns()
                 .render(0.32F, 0.6F);
+        dino("shantungosaurus", Clade.ORNITHISCHIAN)
+                .size(15.0, 4.6, 2.5, 0.88, 0.55)
+                .body(13000, 7.2, 16)
+                .egg(EggSize.LARGE, 14000, 0x5A3828, 0xE4D8C0)
+                .life(Diet.HERBIVORE, Social.HERD, Hunt.NONE, Activity.DIURNAL, 34, 30, Defense.STAND)
+                .strike(8, 30)
+                .famousFor(SourceType.BONE)
+                .mills()
+                .answers()
+                .render(1.3F, 1.3F);
         // </new dinos>
     }
 
@@ -1456,6 +1466,12 @@ public final class NewDinos {
         return d != null && d.composter;
     }
 
+    /** Grinds flowers, cane, pumpkins and logs that a player hands to it and spits the paste out again (DinoMillGoal). Needs the clips mill and spit and the bone gift on the head. */
+    public static boolean mills(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.miller;
+    }
+
     /** Lets dew and rain run together on its plates and shakes the water over fires, fields and whoever burns; fills bottles and buckets (DinoDewGoal). Needs the clips gather and drench. */
     public static boolean dews(String id) {
         NewDino d = ALL.get(id);
@@ -1632,7 +1648,7 @@ public final class NewDinos {
         public Activity activity = Activity.DIURNAL;
         public Defense defense = Defense.STAND;
         public float scale = 1.0F, shadow = 1.0F;
-        public boolean composter, crosser, flagger, browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, shearer, boomer, answerer, singer, hunkerer, ferner, stasher, clamper, basker, loomer, angler, puller, dredger, ringer, thief, treader, flaunter, hider, gardener, wooer, driver, percher, hoister, hooker, flanker, stampeder, plucker, jinker, trailer, climber, relayer, escort, feigner, devourer, pruner, locker, outwitter, nester, rooter, stirrer, blusher, cradler, scarred, grinder, dueller, rattler, flusher, ripper, delver, smasher, scooper, pairer, duster, tracker, baker, rearer, mirer, snatcher, brooder, bulwark, parry, carver, king, attractor, venomous, tweezer, jouster, dewer, stamper, plug, boost;
+        public boolean miller, composter, crosser, flagger, browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, shearer, boomer, answerer, singer, hunkerer, ferner, stasher, clamper, basker, loomer, angler, puller, dredger, ringer, thief, treader, flaunter, hider, gardener, wooer, driver, percher, hoister, hooker, flanker, stampeder, plucker, jinker, trailer, climber, relayer, escort, feigner, devourer, pruner, locker, outwitter, nester, rooter, stirrer, blusher, cradler, scarred, grinder, dueller, rattler, flusher, ripper, delver, smasher, scooper, pairer, duster, tracker, baker, rearer, mirer, snatcher, brooder, bulwark, parry, carver, king, attractor, venomous, tweezer, jouster, dewer, stamper, plug, boost;
         public double smallest = 1.0D, largest = 1.0D, pullAhead, pullHigh;
         public double hookSpot, hookReach;
         public boolean racer, leader;
@@ -2109,6 +2125,11 @@ public final class NewDinos {
 
         NewDino composts() {
             this.composter = true;
+            return this;
+        }
+
+        NewDino mills() {
+            this.miller = true;
             return this;
         }
 
