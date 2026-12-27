@@ -11,6 +11,7 @@ import guanlong_head as CH
 SP, HIP, SCALE = "guanlong", 39.0, .327
 SHUT = (0, 0, 0); SHUTX = .84; PITCH = 13; CUTOUT = ("lock", "lockdown", "hang")
 SHOW = ("walk", "offer", "run"); LABEL = dict(offer="oferece o presente e mostra a crista", attack="mordida", display="mostra a crista", run="corre")
+LENS, LIFT = 42, 1.22  # room for the raised tail in the clips
 INFO = dict(clade="THEROPOD", regions=["desert"], drops=[("minecraft:bone", 1, 2), ("minecraft:feather", 1, 4)], guide="desert",
     parts=dict(skull=6, jaw=5, tooth=5, claw=5, spine=4, ribcage=3, pelvis=4, tail=3, hindlimb=4, forelimb=5, skin_feather=4, egg=2),
     java=["size(3.5, 1.05, 0.75, 0.82, 0.50)", "body(125, 9.4, 7)", "egg(EggSize.SMALL, 7800, 0xD8C49C, 0x4A5E8C)",
