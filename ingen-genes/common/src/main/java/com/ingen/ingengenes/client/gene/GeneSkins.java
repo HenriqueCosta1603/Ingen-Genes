@@ -1,0 +1,321 @@
+package com.ingen.ingengenes.client.gene;
+
+import com.ingen.ingengenes.InGenGenes;
+import com.ingen.ingengenes.genetics.ExtraGene;
+import com.mojang.blaze3d.platform.NativeImage;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.core.Direction;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
+import software.bernie.geckolib.cache.GeckoLibCache;
+import software.bernie.geckolib.cache.object.BakedGeoModel;
+import software.bernie.geckolib.cache.object.GeoBone;
+import software.bernie.geckolib.cache.object.GeoCube;
+import software.bernie.geckolib.cache.object.GeoQuad;
+
+import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * 2.0.75: coats that come from genes of other animals. They are painted on the coat of the species while the game runs: every pixel knows where on the body
+ * it sits, so that stripes run round a leg and rosettes go on from the trunk to the neck. Teeth, claws, horns and the eyes keep their own colours.
+ */
+public final class GeneSkins {
+    private GeneSkins() {}
+
+    /** WINTER, GREY and GLOW are drawn over the coat and come and go; COAT is the coat itself. */
+    public enum Kind { COAT, WINTER, GREY, GLOW }
+
+    private static final Set<ExtraGene> PAINTED = EnumSet.of(ExtraGene.MELANISM, ExtraGene.ALBINISM, ExtraGene.LEUCISM, ExtraGene.PARROT_COLOURS, ExtraGene.STRIPES, ExtraGene.ROSETTES, ExtraGene.NAKED_NECK);
+    private static final int KEPT = 96;
+
+    private record Skin(BakedGeoModel model, ResourceLocation texture, int tone, boolean made) {}
+
+    private static final LinkedHashMap<String, Skin> SKINS = new LinkedHashMap<>(64, 0.75F, true);
+    private static int count;
+
+    public static boolean paints(Set<ExtraGene> genes) {
+        for (ExtraGene g : genes) if (PAINTED.contains(g)) return true;
+        return false;
+    }
+
+    public static ResourceLocation coat(ResourceLocation base, ResourceLocation geo, Set<ExtraGene> genes) {
+        return paints(genes) ? skin(base, geo, genes, Kind.COAT).texture : base;
+    }
+
+    public static ResourceLocation over(ResourceLocation base, ResourceLocation geo, Kind kind) {
+        return skin(base, geo, Set.of(), kind).texture;
+    }
+
+    /** The middle colour of the coat, for what grows on it. */
+    public static int tone(ResourceLocation base, ResourceLocation geo, Set<ExtraGene> genes) {
+        return skin(base, geo, genes, Kind.COAT).tone;
+    }
+
+    private static Skin skin(ResourceLocation base, ResourceLocation geo, Set<ExtraGene> genes, Kind kind) {
+        StringBuilder key = new StringBuilder(base.getPath()).append('|').append(kind.ordinal());
+        for (ExtraGene g : PAINTED) if (genes.contains(g)) key.append('|').append(g.code);
+        BakedGeoModel model = GeckoLibCache.getBakedModels().get(geo);
+        Skin known = SKINS.get(key.toString());
+        if (known != null && known.model == model) return known; // another model means that the resources were loaded anew
+        if (known != null && known.made) Minecraft.getInstance().getTextureManager().release(known.texture);
+        Skin fresh = new Skin(model, base, 0xFFFFFF, false);
+        if (model != null) {
+            try (InputStream in = Minecraft.getInstance().getResourceManager().open(base); NativeImage from = NativeImage.read(in)) {
+                int[] tone = {0xFFFFFF};
+                NativeImage to = paint(from, model, genes, kind, tone);
+                ResourceLocation id = ResourceLocation.fromNamespaceAndPath(InGenGenes.MOD_ID, "gene_skin/" + count++);
+                Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(to));
+                fresh = new Skin(model, id, tone[0], true);
+            } catch (Exception e) {
+                InGenGenes.LOGGER.error("[InGen] could not paint {} for {}", base, genes, e);
+            }
+        }
+        SKINS.put(key.toString(), fresh);
+        if (SKINS.size() > KEPT) {
+            var oldest = SKINS.entrySet().iterator();
+            Skin gone = oldest.next().getValue();
+            oldest.remove();
+            if (gone.made) Minecraft.getInstance().getTextureManager().release(gone.texture);
+        }
+        return fresh;
+    }
+
+    // ------------------------------------------------------------------ painting
+
+    private static NativeImage paint(NativeImage from, BakedGeoModel model, Set<ExtraGene> genes, Kind kind, int[] tone) {
+        int w = from.getWidth(), h = from.getHeight();
+        NativeImage to = new NativeImage(NativeImage.Format.RGBA, w, h, false);
+        for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) to.setPixelRGBA(x, y, kind == Kind.COAT ? from.getPixelRGBA(x, y) : 0);
+        List<GeoBone> bones = new ArrayList<>();
+        for (GeoBone b : model.topLevelBones()) GeneShape.collect(b, bones);
+        GeneShape shape = GeneShape.of(model);
+
+        // where the eyes are: right under the lids
+        List<float[]> eyes = new ArrayList<>();
+        for (GeoBone b : bones) if (b.getName().equals("l_lid") || b.getName().equals("r_lid")) {
+            Matrix4f at = GeneShape.atRest(b);
+            float[] box = {Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE};
+            for (GeoCube c : b.getCubes()) for (Vector3f p : GeneShape.corners(c)) {
+                at.transformPosition(p);
+                for (int i = 0; i < 3; i++) {
+                    box[i] = Math.min(box[i], p.get(i) - 0.02F);
+                    box[i + 3] = Math.max(box[i + 3], p.get(i) + 0.02F);
+                }
+            }
+            eyes.add(box);
+        }
+
+        // how bright the coat is in the middle: light and shade are kept as they were painted
+        long sum = 0, r = 0, g = 0, bl = 0;
+        int n = 0;
+        for (GeoBone b : bones) if (b.getName().equals("body")) for (GeoCube c : b.getCubes()) for (GeoQuad q : c.quads()) {
+            if (q == null) continue;
+            int[] area = area(q, w, h);
+            for (int v = area[1]; v < area[3]; v += 2) for (int u = area[0]; u < area[2]; u += 2) {
+                int p = from.getPixelRGBA(u, v);
+                if (p >>> 24 < 128) continue;
+                sum += lum(p);
+                r += p & 255;
+                g += p >> 8 & 255;
+                bl += p >> 16 & 255;
+                n++;
+            }
+        }
+        float mean = n == 0 ? 110.0F : Math.max(12.0F, sum / (float) n);
+
+        float size = Math.max(0.35F, shape.bodyTop - shape.bodyBottom);
+        boolean[] done = new boolean[w * h];
+        Vector3f p = new Vector3f();
+        int[] rgb = new int[3];
+        for (GeoBone b : bones) {
+            String name = b.getName();
+            if (name.equals("gift") || name.startsWith("tongue") || name.startsWith("horn")) continue;
+            Part part = Part.of(name);
+            Matrix4f bone = GeneShape.atRest(b);
+            for (GeoCube c : b.getCubes()) {
+                if (c.size().x * c.size().y * c.size().z <= 4.0D && Math.max(c.size().x, Math.max(c.size().y, c.size().z)) < 4.0D && part != Part.LID) continue; // teeth, claws
+                Matrix4f at = new Matrix4f(bone).mul(GeneShape.ofCube(c));
+                for (GeoQuad q : c.quads()) {
+                    if (q == null) continue;
+                    boolean mouth = name.equals("jaw") && q.direction() == Direction.UP || name.equals("head") && q.direction() == Direction.DOWN;
+                    int[] area = area(q, w, h);
+                    float u0 = q.vertices()[0].texU() * w, u1 = q.vertices()[1].texU() * w, v0 = q.vertices()[0].texV() * h, v1 = q.vertices()[3].texV() * h;
+                    for (int v = area[1]; v < area[3]; v++) for (int u = area[0]; u < area[2]; u++) {
+                        if (done[v * w + u]) continue;
+                        done[v * w + u] = true;
+                        int old = from.getPixelRGBA(u, v);
+                        if (old >>> 24 < 16) continue;
+                        rgb[0] = old & 255;
+                        rgb[1] = old >> 8 & 255;
+                        rgb[2] = old >> 16 & 255;
+                        if (mouth && rgb[0] > rgb[1] * 1.45F && rgb[0] > 80) continue;
+                        at.transformPosition(GeneShape.point(q, u1 == u0 ? 0 : (u + 0.5F - u0) / (u1 - u0), v1 == v0 ? 0 : (v + 0.5F - v0) / (v1 - v0), p));
+                        float shade = Mth.clamp(lum(old) / mean, 0.25F, 1.8F);
+                        boolean eye = false;
+                        if (part == Part.HEAD) for (float[] e : eyes) eye |= p.x > e[0] && p.y > e[1] && p.z > e[2] && p.x < e[3] && p.y < e[4] && p.z < e[5];
+                        int alpha = old >>> 24;
+                        switch (kind) {
+                            case COAT -> {
+                                if (eye) {
+                                    if (genes.contains(ExtraGene.ALBINISM)) set(rgb, 205, 52, 62, 0.35F + 0.5F * Math.min(1.3F, lum(old) / 120.0F));
+                                    else continue;
+                                } else coat(rgb, genes, part, p, shape, size, shade);
+                            }
+                            case WINTER -> {
+                                if (eye) continue;
+                                set(rgb, 240, 244, 249, 0.74F + 0.24F * Math.min(1.2F, shade));
+                            }
+                            case GREY -> {
+                                if (eye) continue;
+                                set(rgb, 255, 255, 255, Math.min(1.0F, 0.32F + 0.5F * shade));
+                            }
+                            case GLOW -> {
+                                if (eye || part == Part.LIMB || part == Part.LID) continue;
+                                float level = (p.y - shape.bodyBottom) / size;
+                                float cell = Math.max(0.28F, size * 0.21F);
+                                float[] near = cell(p.x / cell + 40.0F, p.y / cell, p.z / cell);
+                                if (near[1] < 0.42F || near[0] > 0.17F + 0.16F * near[1] || part == Part.BODY && level < 0.25F) continue;
+                                set(rgb, 118, 255, 214, near[0] < 0.17F ? 1.0F : 0.72F);
+                            }
+                        }
+                        to.setPixelRGBA(u, v, alpha << 24 | Mth.clamp(rgb[2], 0, 255) << 16 | Mth.clamp(rgb[1], 0, 255) << 8 | Mth.clamp(rgb[0], 0, 255));
+                    }
+                }
+            }
+        }
+        if (n > 0) {
+            rgb[0] = (int) (r / n);
+            rgb[1] = (int) (g / n);
+            rgb[2] = (int) (bl / n);
+            whole(rgb, genes, Part.BODY, new Vector3f(0.0F, shape.bodyTop, 0.0F), shape, size, 1.0F);
+            tone[0] = Mth.clamp(rgb[0], 0, 255) << 16 | Mth.clamp(rgb[1], 0, 255) << 8 | Mth.clamp(rgb[2], 0, 255);
+        }
+        return to;
+    }
+
+    private enum Part {
+        BODY, NECK, HEAD, TAIL, LIMB, LID;
+
+        static Part of(String bone) {
+            if (bone.endsWith("_lid")) return LID;
+            if (bone.startsWith("neck")) return NECK;
+            if (bone.startsWith("tail") || bone.startsWith("club")) return TAIL;
+            if (bone.equals("head") || bone.equals("jaw") || bone.equals("crest") || bone.equals("frill") || bone.endsWith("_ear")) return HEAD;
+            if (bone.matches("(l|r|fl|fr|bl|br)_(thigh|shin|foot|toe|arm|forearm|hand|upper|lower).*")) return LIMB;
+            return BODY;
+        }
+    }
+
+    /** The colours of the whole animal. */
+    private static void whole(int[] rgb, Set<ExtraGene> genes, Part part, Vector3f p, GeneShape shape, float size, float shade) {
+        if (genes.contains(ExtraGene.PARROT_COLOURS)) {
+            float level = (p.y - shape.bodyBottom) / size + (noise(p.x * 3.0F, p.y * 3.0F, p.z * 3.0F) - 0.5F) * 0.25F;
+            float light = 0.45F + 0.55F * shade;
+            if (part == Part.LIMB) set(rgb, 222, 178, 52, light);
+            else if (part == Part.HEAD || part == Part.LID) set(rgb, 236, 196, 48, light);
+            else if (level < 0.3F && part == Part.BODY) set(rgb, 240, 208, 66, light);
+            else if (part == Part.TAIL && level < 0.45F) set(rgb, 48, 120, 176, light);
+            else set(rgb, 58, 164, 66, light);
+        }
+        if (genes.contains(ExtraGene.LEUCISM)) set(rgb, 238, 232, 220, 0.70F + 0.28F * Math.min(1.15F, shade));
+        if (genes.contains(ExtraGene.ALBINISM)) set(rgb, 250, 232, 224, 0.72F + 0.27F * Math.min(1.1F, shade));
+        if (genes.contains(ExtraGene.MELANISM)) for (int i = 0; i < 3; i++) rgb[i] = (int) (rgb[i] * 0.13F + (i == 2 ? 30 : 25) * (0.45F + 0.55F * shade));
+    }
+
+    private static void coat(int[] rgb, Set<ExtraGene> genes, Part part, Vector3f p, GeneShape shape, float size, float shade) {
+        whole(rgb, genes, part, p, shape, size, shade);
+        float level = Mth.clamp((p.y - shape.bodyBottom) / size, 0.0F, 1.0F);
+        if (part == Part.NECK || part == Part.TAIL || part == Part.HEAD) level = 0.8F;
+        if (genes.contains(ExtraGene.STRIPES) && part != Part.LID) {
+            float period = Math.max(0.36F, size * 0.30F) * (part == Part.HEAD ? 0.6F : 1.0F);
+            float along = part == Part.LIMB ? p.y * 1.25F : p.z + (p.y - shape.bodyTop) * 0.18F;
+            float wave = along / period + (noise(p.x / period * 0.8F + 9.0F, p.y / period * 0.8F, p.z / period * 0.8F) - 0.5F) * 1.1F;
+            float in = Math.abs(wave - (float) Math.floor(wave) - 0.5F) * 2.0F; // 0 in the middle of a stripe
+            float wide = (part == Part.LIMB ? 0.36F : 0.16F + 0.34F * level) * (0.7F + 0.6F * noise(p.x * 2.0F, p.y / period, (float) Math.floor(wave) * 7.3F));
+            if (in < wide) darken(rgb, in < wide * 0.75F ? 0.80F : 0.55F);
+        }
+        if (genes.contains(ExtraGene.ROSETTES) && part != Part.LID) {
+            boolean spots = part == Part.LIMB || part == Part.HEAD || part == Part.TAIL;
+            float cell = Math.max(0.30F, size * 0.24F) * (spots ? 0.62F : 1.0F);
+            float[] near = cell(p.x / cell + 20.0F, p.y / cell, p.z / cell);
+            if (spots) {
+                if (near[0] < 0.30F) darken(rgb, 0.78F);
+            } else if (near[0] < 0.24F) mix(rgb, 150, 92, 40, 0.35F);
+            else if (near[0] < 0.43F && noise(p.x / cell * 2.3F, p.y / cell * 2.3F, p.z / cell * 2.3F + 5.0F) > 0.36F) darken(rgb, 0.80F);
+        }
+        if (genes.contains(ExtraGene.NAKED_NECK) && part == Part.NECK) {
+            float fold = noise(p.x * 5.0F, p.y * 9.0F, p.z * 9.0F);
+            set(rgb, 208, 128, 112, (0.62F + 0.36F * Math.min(1.3F, shade)) * (0.88F + 0.2F * fold));
+        }
+    }
+
+    private static void set(int[] rgb, int r, int g, int b, float light) {
+        rgb[0] = (int) (r * light);
+        rgb[1] = (int) (g * light);
+        rgb[2] = (int) (b * light);
+    }
+
+    private static void mix(int[] rgb, int r, int g, int b, float k) {
+        rgb[0] += (int) ((r - rgb[0]) * k);
+        rgb[1] += (int) ((g - rgb[1]) * k);
+        rgb[2] += (int) ((b - rgb[2]) * k);
+    }
+
+    /** Towards a warm black. */
+    private static void darken(int[] rgb, float k) {
+        mix(rgb, 26, 20, 16, k);
+    }
+
+    private static int lum(int abgr) {
+        return ((abgr & 255) * 77 + (abgr >> 8 & 255) * 150 + (abgr >> 16 & 255) * 29) >> 8;
+    }
+
+    /** The pixels of a face: left, top, right, bottom. */
+    private static int[] area(GeoQuad q, int w, int h) {
+        float u0 = 1.0F, v0 = 1.0F, u1 = 0.0F, v1 = 0.0F;
+        for (var v : q.vertices()) {
+            u0 = Math.min(u0, v.texU());
+            u1 = Math.max(u1, v.texU());
+            v0 = Math.min(v0, v.texV());
+            v1 = Math.max(v1, v.texV());
+        }
+        return new int[]{Mth.clamp((int) Math.floor(u0 * w + 0.01F), 0, w), Mth.clamp((int) Math.floor(v0 * h + 0.01F), 0, h), Mth.clamp((int) Math.ceil(u1 * w - 0.01F), 0, w), Mth.clamp((int) Math.ceil(v1 * h - 0.01F), 0, h)};
+    }
+
+    private static float hash(int x, int y, int z) {
+        int n = x * 374761393 + y * 668265263 + z * 1440662683;
+        n = (n ^ n >>> 13) * 1274126177;
+        return ((n ^ n >>> 16) & 0xFFFF) / 65535.0F;
+    }
+
+    private static float noise(float x, float y, float z) {
+        int i = Mth.floor(x), j = Mth.floor(y), k = Mth.floor(z);
+        float a = (float) Mth.smoothstep(x - i), b = (float) Mth.smoothstep(y - j), c = (float) Mth.smoothstep(z - k);
+        return Mth.lerp(c, Mth.lerp(b, Mth.lerp(a, hash(i, j, k), hash(i + 1, j, k)), Mth.lerp(a, hash(i, j + 1, k), hash(i + 1, j + 1, k))),
+                Mth.lerp(b, Mth.lerp(a, hash(i, j, k + 1), hash(i + 1, j, k + 1)), Mth.lerp(a, hash(i, j + 1, k + 1), hash(i + 1, j + 1, k + 1))));
+    }
+
+    /** Distance to the nearest of many scattered points, and a number of that point. */
+    private static float[] cell(float x, float y, float z) {
+        int i = Mth.floor(x), j = Mth.floor(y), k = Mth.floor(z);
+        float best = 9.0F, id = 0.0F;
+        for (int a = i - 1; a <= i + 1; a++) for (int b = j - 1; b <= j + 1; b++) for (int c = k - 1; c <= k + 1; c++) {
+            float dx = a + 0.2F + 0.6F * hash(a, b, c) - x, dy = b + 0.2F + 0.6F * hash(a + 71, b, c) - y, dz = c + 0.2F + 0.6F * hash(a, b + 37, c) - z;
+            float d = Mth.sqrt(dx * dx + dy * dy + dz * dz);
+            if (d < best) {
+                best = d;
+                id = hash(a, b, c + 53);
+            }
+        }
+        return new float[]{best, id};
+    }
+}

@@ -70,6 +70,7 @@ public final class DinoSenses {
         // the two of a pair of big slicers take prey that one alone leaves in peace
         // and so do pouncers: one holds while the other bites
         else if ((NewDinos.slashes(hunter.speciesId()) || NewDinos.pounces(hunter.speciesId()) || NewDinos.drives(hunter.speciesId()) || NewDinos.hooks(hunter.speciesId())) && !mates(hunter, 20.0D).isEmpty()) k += 0.8D;
+        if (hunter.hasGene(com.ingen.ingengenes.genetics.ExtraGene.FEARLESS)) k *= 2.5D;
         return own * k;
     }
 
@@ -127,6 +128,7 @@ public final class DinoSenses {
     @Nullable
     public static BaseDinoEntity findCarcass(BaseDinoEntity dino, double radius) {
         if (dino.temperament().diet() == DinoTemperament.Diet.HERBIVORE) return null;
+        if (dino.hasGene(com.ingen.ingengenes.genetics.ExtraGene.DRAGON_NOSE)) radius = Math.min(96.0D, radius * 4.0D);
         BaseDinoEntity best = null;
         for (BaseDinoEntity b : dino.level().getEntitiesOfClass(BaseDinoEntity.class, dino.getBoundingBox().inflate(radius, 8.0D, radius),
                 b -> b != dino && b.meat() > 0.0F && (b.getType() != dino.getType() || dino.starving() || NewDinos.devours(dino.speciesId())) && !b.hiddenFrom(dino))) {

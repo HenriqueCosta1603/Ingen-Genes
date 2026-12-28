@@ -179,6 +179,7 @@ public class SampleItem extends Item {
                         .append(" " + codes[g] + " - ").withStyle(ChatFormatting.DARK_AQUA)
                         .append(origin(origins[g]).withStyle(ChatFormatting.GRAY)));
             }
+            com.ingen.ingengenes.genetics.ExtraGenes.describe(data.extras(), lines); // 2.0.75
             // 2.0.21: lab mutation with its severity, and the genetic stress an egg made from this DNA would have
             com.ingen.ingengenes.genetics.DinoMutation labMut = com.ingen.ingengenes.genetics.DinoMutation.byId(data.mutation());
             if (labMut != com.ingen.ingengenes.genetics.DinoMutation.NONE) {

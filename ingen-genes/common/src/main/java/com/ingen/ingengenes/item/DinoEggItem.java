@@ -86,6 +86,7 @@ public class DinoEggItem extends Item {
             lines.add(Component.translatable("tooltip.ingen_genes.dino_egg.mutation", mutation.describe())
                     .withStyle(ChatFormatting.LIGHT_PURPLE));
         }
+        com.ingen.ingengenes.genetics.ExtraGenes.describe(data.extras(), lines); // 2.0.75
         // 2.0.21: genetic stress and what it means at hatching
         lines.add(com.ingen.ingengenes.genetics.GeneticStress.describe(data.stress(), false));
         if (data.stress() > 0) lines.add(com.ingen.ingengenes.genetics.GeneticStress.odds(data.stress()));

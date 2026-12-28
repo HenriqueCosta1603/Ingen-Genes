@@ -126,6 +126,7 @@ public class FieldGuideScreen extends Screen {
             case SPECIES -> drawSpecies(g, page, x, y);
             case CATALOG -> drawCatalog(g, page, x, y);
             case PARTS -> drawParts(g, page, x, y);
+            case GENES -> drawGenes(g, page, x, y);
             case PROGRESS -> drawProgress(g, page, x, y);
             default -> {
                 drawTitle(g, page, x, y);
@@ -238,6 +239,17 @@ public class FieldGuideScreen extends Screen {
         g.fill(x + 10, y + 50, x + PAGE_W - 10, y + 56, 0x55705532);
         g.fill(x + 10, y + 50, x + 10 + (PAGE_W - 20) * known / total, y + 56, GOLD);
         drawWrapped(g, Component.translatable(page.bodyKey()), x + 4, y + 66, PAGE_W - 8, 76, INK);
+    }
+
+    /** 2.0.75: number, name, donor and effect of a few extra genes. */
+    private void drawGenes(GuiGraphics g, GuideContent.Page page, int x, int y) {
+        drawTitle(g, page, x, y);
+        int rowY = y + 20;
+        for (com.ingen.ingengenes.genetics.ExtraGene gene : GuideContent.genesOn(page)) {
+            drawFitted(g, Component.literal(gene.code + " ").append(gene.title()), x + 2, rowY, PAGE_W - 4, 0.75F, GOLD);
+            drawWrapped(g, Component.translatable(gene.donorKey()).append(". ").append(gene.description()), x + 2, rowY + 7, PAGE_W - 4, 18, INK);
+            rowY += 26;
+        }
     }
 
     /** 2.0.13: which genes every part reads best (static, from {@link BodyPart}). */

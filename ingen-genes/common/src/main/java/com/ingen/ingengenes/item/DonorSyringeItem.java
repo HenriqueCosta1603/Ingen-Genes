@@ -29,6 +29,16 @@ public class DonorSyringeItem extends Item {
         super(properties);
     }
 
+    /** 2.0.75: before the animal has its say: a horse or a llama nobody tamed shies away from any item, and a dolphin or a villager may want something else. */
+    public static void registerEvents() {
+        dev.architectury.event.events.common.InteractionEvent.INTERACT_ENTITY.register((player, entity, hand) -> {
+            ItemStack stack = player.getItemInHand(hand);
+            if (!(stack.getItem() instanceof DonorSyringeItem syringe) || player.isSpectator() || !(entity instanceof LivingEntity living) || !living.isAlive()) return dev.architectury.event.EventResult.pass();
+            if (!(entity instanceof com.ingen.ingengenes.entity.GeneAnimalEntity) && AnimalDonor.byEntity(BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString()) == null) return dev.architectury.event.EventResult.pass();
+            return syringe.interactLivingEntity(stack, player, living, hand).consumesAction() ? dev.architectury.event.EventResult.interruptTrue() : dev.architectury.event.EventResult.pass();
+        });
+    }
+
     @Override
     public InteractionResult interactLivingEntity(ItemStack stack, Player player, LivingEntity target, InteractionHand hand) {
         String id = BuiltInRegistries.ENTITY_TYPE.getKey(target.getType()).toString();

@@ -285,6 +285,18 @@ public final class LabRegistries {
             });
         }
 
+        // 2.0.75: one vial per extra gene, set to it
+        for (com.ingen.ingengenes.genetics.ExtraGene gene : com.ingen.ingengenes.genetics.ExtraGene.values()) {
+            InGenCatalog.addStack(InGenCatalog.Category.GENETICS, () -> {
+                com.ingen.ingengenes.lab.GeneAnimal animal = com.ingen.ingengenes.lab.GeneAnimal.byId(gene.donor);
+                AnimalDonor donor = AnimalDonor.byEntity(gene.donor);
+                ItemStack stack = new ItemStack(animal != null ? GENE_FRAGMENT.get() : ANIMAL_GENES.get());
+                if (animal != null) stack.set(GENE_FRAGMENT_DATA.get(), com.ingen.ingengenes.lab.GeneFragmentData.of(animal, 100).at(gene.code));
+                else if (donor != null) stack.set(ANIMAL_GENE_DATA.get(), new AnimalGeneData(donor.entityId, 100, donor.strand(), gene.code));
+                return stack;
+            });
+        }
+
         InGenCatalog.add(InGenCatalog.Category.STORAGE, DNA_FRIDGE_ITEM);
         InGenCatalog.add(InGenCatalog.Category.STORAGE, SAMPLE_ARCHIVE_ITEM);
     }

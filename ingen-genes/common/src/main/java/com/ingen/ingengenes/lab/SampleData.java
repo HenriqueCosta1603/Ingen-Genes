@@ -24,14 +24,23 @@ import io.netty.buffer.ByteBuf;
  *                  part are already decided (stamped when found) but hidden: "Unidentified bone"
  * @param origins   2.0.13: where each of the 6 genes came from, ";" separated, each "species/part" (a fossil) or an
  *                  animal id ("minecraft:chicken"); "" = every gene comes from {@code species}/{@code part}
+ * @param extras    2.0.75: genes of living animals written into this DNA, "201,306" (ExtraGenes)
  */
 public record SampleData(String species, String region, String source, int quality, int ageMa, int integrity,
                          String sequence, int foreign, String donors, String part, boolean identified, String origins,
-                         String mutation, int edits, int purity) {
+                         String mutation, int edits, int purity, String extras) {
 
     public static final int GENES = 6;
     /** 2.0.22: stored purity of data made before 2.0.22; {@link #purityValue()} gives a default by material. */
     public static final int PURITY_UNKNOWN = -1;
+
+    /** 2.0.22 shape (no extra genes yet). */
+    public SampleData(String species, String region, String source, int quality, int ageMa, int integrity,
+                      String sequence, int foreign, String donors, String part, boolean identified, String origins,
+                      String mutation, int edits, int purity) {
+        this(species, region, source, quality, ageMa, integrity, sequence, foreign, donors, part, identified, origins, mutation,
+                edits, purity, "");
+    }
 
     /** 2.0.21 shape (no DNA purity yet). */
     public SampleData(String species, String region, String source, int quality, int ageMa, int integrity,
@@ -86,7 +95,8 @@ public record SampleData(String species, String region, String source, int quali
             Codec.STRING.optionalFieldOf("origins", "").forGetter(SampleData::origins),
             Codec.STRING.optionalFieldOf("mutation", "").forGetter(SampleData::mutation),
             Codec.INT.optionalFieldOf("edits", 0).forGetter(SampleData::edits),
-            Codec.INT.optionalFieldOf("purity", PURITY_UNKNOWN).forGetter(SampleData::purity)
+            Codec.INT.optionalFieldOf("purity", PURITY_UNKNOWN).forGetter(SampleData::purity),
+            Codec.STRING.optionalFieldOf("extras", "").forGetter(SampleData::extras)
     ).apply(i, SampleData::new));
 
     public static final StreamCodec<ByteBuf, SampleData> STREAM_CODEC = ByteBufCodecs.fromCodec(CODEC);
@@ -102,12 +112,12 @@ public record SampleData(String species, String region, String source, int quali
 
     public SampleData withPart(BodyPart newPart) {
         return new SampleData(species, region, source, quality, ageMa, integrity, sequence, foreign, donors,
-                newPart == null ? "" : newPart.id, identified, origins, mutation, edits, purity);
+                newPart == null ? "" : newPart.id, identified, origins, mutation, edits, purity, extras);
     }
 
     public SampleData withQuality(int newQuality) {
         return new SampleData(species, region, source, Math.max(1, Math.min(100, newQuality)), ageMa, integrity, sequence,
-                foreign, donors, part, identified, origins, mutation, edits, purity);
+                foreign, donors, part, identified, origins, mutation, edits, purity, extras);
     }
 
     /** Origin of the whole sample: "tyrannosaurus/skull" ("tyrannosaurus/" while the part is unknown). */
@@ -129,7 +139,7 @@ public record SampleData(String species, String region, String source, int quali
         boolean uniform = true;
         for (String o : perGene) uniform &= o.equals(ownOrigin());
         return new SampleData(species, region, source, quality, ageMa, integrity, sequence, foreign, donors, part, identified,
-                uniform ? "" : String.join(";", perGene), mutation, edits, purity);
+                uniform ? "" : String.join(";", perGene), mutation, edits, purity, extras);
     }
 
     /** Species of a gene origin ("tyrannosaurus/skull" -> "tyrannosaurus"); "" for an animal ("minecraft:cow"). */
@@ -159,25 +169,25 @@ public record SampleData(String species, String region, String source, int quali
     }
 
     public SampleData withIdentified(boolean value) {
-        return new SampleData(species, region, source, quality, ageMa, integrity, sequence, foreign, donors, part, value, origins, mutation, edits, purity);
+        return new SampleData(species, region, source, quality, ageMa, integrity, sequence, foreign, donors, part, value, origins, mutation, edits, purity, extras);
     }
 
     /** 2.0.20: visible mutation written by the Mutation Chamber / Hybrid Composer (DinoMutation id, "" = none). */
     public SampleData withMutation(String id) {
         return new SampleData(species, region, source, quality, ageMa, integrity, sequence, foreign, donors, part, identified,
-                origins, id == null ? "" : id, edits, purity);
+                origins, id == null ? "" : id, edits, purity, extras);
     }
 
     /** 2.0.20: foreign letters (mutations waiting in the egg) set to {@code value}. */
     public SampleData withForeign(int value) {
         return new SampleData(species, region, source, quality, ageMa, integrity, sequence, Math.max(0, value), donors, part,
-                identified, origins, mutation, edits, purity);
+                identified, origins, mutation, edits, purity, extras);
     }
 
     /** 2.0.21: forced edits (Genetic Workbench letters, Mutation Chamber runs, Race Generator) add genetic stress. */
     public SampleData withEdits(int value) {
         return new SampleData(species, region, source, quality, ageMa, integrity, sequence, foreign, donors, part, identified,
-                origins, mutation, Math.max(0, Math.min(1000, value)), purity);
+                origins, mutation, Math.max(0, Math.min(1000, value)), purity, extras);
     }
 
     /** 2.0.20: a hybrid has genes of another species (see {@link #pureSpecies()}). */
@@ -207,25 +217,25 @@ public record SampleData(String species, String region, String source, int quali
     }
 
     public SampleData withSpecies(String newSpecies) {
-        return new SampleData(newSpecies, region, source, quality, ageMa, integrity, sequence, foreign, donors, part, identified, origins, mutation, edits, purity);
+        return new SampleData(newSpecies, region, source, quality, ageMa, integrity, sequence, foreign, donors, part, identified, origins, mutation, edits, purity, extras);
     }
 
     public SampleData withSource(SourceType newSource) {
-        return new SampleData(species, region, newSource.id, quality, ageMa, integrity, sequence, foreign, donors, part, identified, origins, mutation, edits, purity);
+        return new SampleData(species, region, newSource.id, quality, ageMa, integrity, sequence, foreign, donors, part, identified, origins, mutation, edits, purity, extras);
     }
 
     public SampleData withIntegrity(int newIntegrity) {
-        return new SampleData(species, region, source, quality, ageMa, Math.max(0, Math.min(100, newIntegrity)), sequence, foreign, donors, part, identified, origins, mutation, edits, purity);
+        return new SampleData(species, region, source, quality, ageMa, Math.max(0, Math.min(100, newIntegrity)), sequence, foreign, donors, part, identified, origins, mutation, edits, purity, extras);
     }
 
     public SampleData withSequence(String newSequence) {
-        return new SampleData(species, region, source, quality, ageMa, integrity, newSequence, foreign, donors, part, identified, origins, mutation, edits, purity);
+        return new SampleData(species, region, source, quality, ageMa, integrity, newSequence, foreign, donors, part, identified, origins, mutation, edits, purity, extras);
     }
 
     /** 2.0.12: after the Gene Splicer filled some gaps with the DNA of {@code donor}. */
     public SampleData withSplice(String newSequence, int extraForeign, String donor) {
         String list = donors.isEmpty() ? donor : (("," + donors + ",").contains("," + donor + ",") ? donors : donors + "," + donor);
-        return new SampleData(species, region, source, quality, ageMa, integrity, newSequence, foreign + extraForeign, list, part, identified, origins, mutation, edits, purity);
+        return new SampleData(species, region, source, quality, ageMa, integrity, newSequence, foreign + extraForeign, list, part, identified, origins, mutation, edits, purity, extras);
     }
 
     /**
@@ -238,6 +248,12 @@ public record SampleData(String species, String region, String source, int quali
 
     public SampleData withPurity(int value) {
         return new SampleData(species, region, source, quality, ageMa, integrity, sequence, foreign, donors, part, identified,
-                origins, mutation, edits, Math.max(0, Math.min(100, value)));
+                origins, mutation, edits, Math.max(0, Math.min(100, value)), extras);
+    }
+
+    /** 2.0.75: the genes of living animals in this DNA (ExtraGenes). */
+    public SampleData withExtras(String value) {
+        return new SampleData(species, region, source, quality, ageMa, integrity, sequence, foreign, donors, part, identified,
+                origins, mutation, edits, purity, value);
     }
 }

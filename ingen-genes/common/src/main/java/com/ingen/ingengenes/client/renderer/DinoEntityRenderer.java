@@ -67,6 +67,10 @@ public class DinoEntityRenderer<T extends LivingEntity & DinoAnimations.Animated
         if (com.ingen.ingengenes.entity.NewDinos.carves(species)) addRenderLayer(new GiftLayer<>(this, 1.3F));
         if (com.ingen.ingengenes.entity.NewDinos.lights(species) > 0.0D) addRenderLayer(new GiftLayer<>(this, 0.9F));
         if (com.ingen.ingengenes.entity.NewDinos.cracks(species) > 0.0D) addRenderLayer(new GiftLayer<>(this, 0.62F));
+        if (animal == null) { // 2.0.75
+            addRenderLayer(new com.ingen.ingengenes.client.gene.GeneCoatLayer<>(this));
+            addRenderLayer(new com.ingen.ingengenes.client.gene.GeneArmourLayer<>(this));
+        }
         addRenderLayer(new SplinterLayer<>(this, species));
         this.shadowRadius = baseShadow;
         // 2.0.12: real height; horizontal stretch towards the real length (see DinoRenderDefs.stretch)
@@ -138,6 +142,7 @@ public class DinoEntityRenderer<T extends LivingEntity & DinoAnimations.Animated
         if (!(entity instanceof BaseDinoEntity dino)) return;
         float[] xz = dino.getMutation().bodyScaleXZ();
         if (xz[0] != 1.0F || xz[1] != 1.0F) poseStack.scale(xz[0], 1.0F, xz[1]);
+        if (dino.hasGene(com.ingen.ingengenes.genetics.ExtraGene.DOUBLE_MUSCLE)) poseStack.scale(1.26F, 1.05F, 1.04F);
         if (dino.isTrembling() && entity.deathTime <= 0) {
             poseStack.mulPose(Axis.ZP.rotationDegrees(Mth.sin(ageInTicks * 2.7F) * 3.0F));
             poseStack.mulPose(Axis.XP.rotationDegrees(Mth.cos(ageInTicks * 3.1F) * 2.0F));

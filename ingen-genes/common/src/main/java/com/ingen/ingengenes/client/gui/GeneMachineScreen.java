@@ -465,6 +465,7 @@ public class GeneMachineScreen extends LabMachineScreen {
             }
             DinoMutation m = DinoMutation.byId(data.mutation());
             if (m != DinoMutation.NONE) lines.add(kv("mutation", m.describe()));
+            com.ingen.ingengenes.genetics.ExtraGenes.describe(data.extras(), lines); // 2.0.75
             if (data.isSequenced() && data.hasSpecies()) {
                 lines.add(com.ingen.ingengenes.genetics.GeneticStress.describe(com.ingen.ingengenes.genetics.GeneticStress
                         .ofSample(data, com.ingen.ingengenes.genetics.GeneticStress.gaps(data)), true));
@@ -481,6 +482,7 @@ public class GeneMachineScreen extends LabMachineScreen {
                     : "gui.ingen_genes.genome_analyzer.age_generation", egg.generation())));
             DinoMutation m = DinoMutation.byId(egg.mutation());
             if (m != DinoMutation.NONE) lines.add(kv("mutation", m.describe()));
+            com.ingen.ingengenes.genetics.ExtraGenes.describe(egg.extras(), lines);
             lines.add(com.ingen.ingengenes.genetics.GeneticStress.describe(egg.stress(), false));
         } else if (frag != null) {
             GeneAnimal src = frag.source();
