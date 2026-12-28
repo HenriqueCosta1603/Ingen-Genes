@@ -46,6 +46,9 @@ public class LivingTrunkGoal extends Goal {
     public boolean canUse() {
         if (--wait > 0) return false;
         wait = 100;
+        com.ingen.ingengenes.entity.LivingHabits habits = com.ingen.ingengenes.entity.LivingHabits.of(animal.kind());
+        if (habits.climber != null && animal.getVariant() != habits.climber) return false;
+        double length = habits.climbLength * animal.getScale() * animal.getAgeScale();
         if (!calm() || !animal.onGround() || animal.dinoAction() != DinoAnimations.ACT_NONE || !animal.level().isDay()) return false;
         BlockPos at = animal.blockPosition();
         foot = null;
@@ -57,10 +60,10 @@ public class LivingTrunkGoal extends Goal {
                 if (foot != null && f.distSqr(at) >= foot.distSqr(at)) continue;
                 int high = 0;
                 while (high < 6 && log(p.above(high)) && free(f.above(high))) high++;
-                if (high < 2 || free(f.below())) continue;
+                if (high < 2 || high < length + 0.6D || free(f.below())) continue;
                 foot = f;
                 side = d.getOpposite();
-                top = f.getY() + high - 0.35D * animal.getScale() - 0.1D;
+                top = f.getY() + high - length - 0.1D;
             }
         }
         return foot != null;

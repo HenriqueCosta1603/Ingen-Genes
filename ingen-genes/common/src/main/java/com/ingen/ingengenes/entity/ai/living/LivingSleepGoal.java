@@ -19,7 +19,7 @@ public class LivingSleepGoal extends Goal {
 
     private boolean night() {
         long t = animal.level().getDayTime() % 24000L;
-        return t > 15000L && t < 22500L;
+        return com.ingen.ingengenes.entity.LivingHabits.of(animal.kind()).nocturnal ? t > 2000L && t < 10000L : t > 15000L && t < 22500L;
     }
 
     private boolean undisturbed() {
@@ -53,6 +53,6 @@ public class LivingSleepGoal extends Goal {
     @Override
     public void stop() {
         animal.setDinoSleeping(false);
-        wait = adjustedTickDelay(400);
+        wait = adjustedTickDelay(com.ingen.ingengenes.entity.LivingHabits.of(animal.kind()).nocturnal ? 2400 : 400); // the day sleeper is seen about now and then
     }
 }

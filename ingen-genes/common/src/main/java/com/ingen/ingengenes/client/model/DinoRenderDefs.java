@@ -131,6 +131,9 @@ public final class DinoRenderDefs {
         SCALE.put("kangaroo", 0.2857F);
         SHADOW.put("kangaroo", 0.4F);
         STRETCH.put("kangaroo", 1.0F);
+        SCALE.put("pangolin", 0.2F);
+        SHADOW.put("pangolin", 0.3F);
+        STRETCH.put("pangolin", 1.0F);
     }
 
     private DinoRenderDefs() {}

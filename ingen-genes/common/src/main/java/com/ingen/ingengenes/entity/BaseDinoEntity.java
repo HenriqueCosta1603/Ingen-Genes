@@ -2770,7 +2770,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (instance != null) instance.setBaseValue(value);
     }
 
-    private boolean carnivore() {
+    public boolean carnivore() {
         return CARNIVORES.contains(speciesId()) || NewDinos.eats(speciesId(), DinoTemperament.Diet.CARNIVORE);
     }
 

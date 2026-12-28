@@ -148,7 +148,9 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         goals.add(new FloatGoal(this));
         if (habits.climbs) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingTrunkGoal(this, pace));
         if (habits.burrows) goals.add(new LivingBurrowGoal(this, habits));
-        if (a.skittish || a.damage <= 0) {
+        if (habits.rollsUp) {
+            goals.add(new com.ingen.ingengenes.entity.ai.living.LivingCurlGoal(this));
+        } else if (a.skittish || a.damage <= 0) {
             goals.add(new PanicGoal(this, flee));
         } else {
             if (habits.rams) goals.add(new LivingChargeGoal(this, habits.charge));
@@ -288,6 +290,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         if (kind() == GeneAnimal.SPITTING_COBRA) this.playSound(net.minecraft.sounds.SoundEvents.CAT_HISS, 0.8F, isBaby() ? 1.3F : 0.7F);
         if (kind() == GeneAnimal.RATTLESNAKE) rattle();
         if (kind() == GeneAnimal.KANGAROO) this.playSound(net.minecraft.sounds.SoundEvents.GENERIC_BIG_FALL, 0.9F, isBaby() ? 1.0F : 0.6F); // no voice: the feet strike the ground
+        if (kind() == GeneAnimal.PANGOLIN) hiss();
         if (kind() == GeneAnimal.CHAMELEON) this.playSound(net.minecraft.sounds.SoundEvents.CAT_HISS, 0.25F, isBaby() ? 2.0F : 1.7F);
         if (kind() == GeneAnimal.HONEY_BADGER) this.playSound(net.minecraft.sounds.SoundEvents.POLAR_BEAR_WARNING, 0.8F, isBaby() ? 2.0F : 1.7F);
         if (kind() == GeneAnimal.MEERKAT) this.playSound(net.minecraft.sounds.SoundEvents.FOX_AMBIENT, 0.9F, isBaby() ? 2.0F : 1.8F);
@@ -377,22 +380,53 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         return tickCount < scaredUntil;
     }
 
+    public void frighten(int ticks) {
+        scaredUntil = Math.max(scaredUntil, tickCount + ticks);
+    }
+
+    /** In a ball, scales outwards; this is also how it sleeps. */
+    public boolean rolledUp() {
+        return LivingHabits.of(kind()).rollsUp && (dinoAction() == DinoAnimations.ACT_CURL || isDinoSleeping());
+    }
+
+    /** A hunter that finds no hold goes away. */
+    public void loseInterest(net.minecraft.world.entity.Mob hunter) {
+        if (hunter instanceof net.minecraft.world.entity.NeutralMob n) n.stopBeingAngry();
+        hunter.setLastHurtByMob(null);
+        hunter.setTarget(null);
+        if (hunter instanceof net.minecraft.world.entity.PathfinderMob p) {
+            net.minecraft.world.phys.Vec3 away = net.minecraft.world.entity.ai.util.DefaultRandomPos.getPosAway(p, 12, 5, position());
+            if (away != null) p.getNavigation().moveTo(away.x, away.y, away.z, 1.0D);
+        }
+    }
+
+    @Override
+    public void knockback(double strength, double x, double z) {
+        super.knockback(rolledUp() ? strength * 0.4D : strength, x, z);
+    }
+
+    /** Lets the air out between its scales. */
+    public void hiss() {
+        this.playSound(net.minecraft.sounds.SoundEvents.CAT_HISS, 0.4F, isBaby() ? 1.2F : 0.6F);
+    }
+
     /** Once a second: takes its young in when it is tiny, at night and in danger, and lets it out to play when all is quiet. */
     private void mindPouch() {
         if (isMale() || isBaby()) return;
-        boolean fear = frightened(), night = !level().isDay();
+        LivingHabits habits = LivingHabits.of(kind());
+        boolean fear = frightened() || rolledUp(), night = !level().isDay() && !habits.ridesTail;
         if (young != null) {
             int age = young.getInt("Age") + (int) Math.min(24000L, level().getGameTime() - youngSince);
             if (age > TOO_BIG || !fear && !night && !isDinoSleeping() && onGround() && dinoAction() != DinoAnimations.ACT_REST && level().getGameTime() - youngSince > 600L && random.nextInt(age < NEWBORN ? 90 : 25) == 0) letOut();
             return;
         }
         for (GeneAnimalEntity b : level().getEntitiesOfClass(GeneAnimalEntity.class, getBoundingBox().inflate(10.0D, 3.0D, 10.0D), o -> o.kind() == kind() && o.isBaby() && o.getAge() < TOO_BIG)) {
-            if (!(fear || night || b.frightened() || b.getAge() < NEWBORN && tickCount > outUntil)) continue;
+            if (!(fear || night || habits.ridesTail && tickCount > outUntil || b.frightened() || b.getAge() < NEWBORN && tickCount > outUntil)) continue;
             if (distanceTo(b) < 1.6F) {
                 takeIn(b);
                 return;
             }
-            b.getNavigation().moveTo(this, LivingHabits.of(kind()).hops);
+            b.getNavigation().moveTo(this, habits.hops > 0.0D ? habits.hops : habits.flee);
         }
     }
 
@@ -414,7 +448,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         this.entityData.set(DATA_POUCH, false);
         outUntil = tickCount + 1200;
         EntityType.create(tag, server).ifPresent(e -> {
-            net.minecraft.world.phys.Vec3 f = net.minecraft.world.phys.Vec3.directionFromRotation(0.0F, this.yBodyRot).scale(0.7D);
+            net.minecraft.world.phys.Vec3 f = net.minecraft.world.phys.Vec3.directionFromRotation(0.0F, this.yBodyRot).scale(LivingHabits.of(kind()).ridesTail ? -0.6D : 0.7D);
             if (!server.noCollision(e.getType().getSpawnAABB(getX() + f.x, getY(), getZ() + f.z))) f = net.minecraft.world.phys.Vec3.ZERO;
             e.moveTo(getX() + f.x, getY(), getZ() + f.z, this.yBodyRot, 0.0F);
             if (e instanceof AgeableMob a) a.setAge(Math.min(0, a.getAge() + (int) Math.min(24000L, level().getGameTime() - youngSince)));
@@ -576,6 +610,14 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
 
     @Override
     public boolean hurt(net.minecraft.world.damagesource.DamageSource source, float amount) {
+        if (rolledUp() && !level().isClientSide && source.getEntity() != null && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_ARMOR)) {
+            amount *= 0.15F;
+            playSound(net.minecraft.sounds.SoundEvents.ARMADILLO_HURT_REDUCED, 1.0F, isBaby() ? 1.3F : 0.9F);
+            if (source.getDirectEntity() instanceof net.minecraft.world.entity.LivingEntity e && e != this && e.isAlive()) {
+                e.hurt(damageSources().thorns(this), 1.5F); // cuts itself on the edges
+                if (e instanceof net.minecraft.world.entity.Mob m) loseInterest(m);
+            }
+        }
         boolean hit = super.hurt(source, amount);
         if (hit && LivingHabits.of(kind()).stinks && getHealth() < getMaxHealth() * 0.4F) stink();
         if (hit && !level().isClientSide && LivingHabits.of(kind()).stamps && source.getEntity() != null) alarm(source.getEntity());

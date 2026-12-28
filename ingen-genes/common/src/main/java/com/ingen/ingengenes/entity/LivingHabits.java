@@ -81,6 +81,15 @@ public final class LivingHabits {
     public boolean moods;
     /** Climbs up the trunks of trees and stays there for a while (LivingTrunkGoal). */
     public boolean climbs;
+    /** Only this race climbs; null = all of them. How far its body reaches up the trunk from its middle (blocks, female). */
+    public com.ingen.ingengenes.genetics.DinoVariant climber;
+    public double climbLength = 0.35D;
+    /** Rolls into a ball instead of running away: hardly a blow gets through, and whoever strikes it cuts himself (LivingCurlGoal). */
+    public boolean rollsUp;
+    /** The mother carries her young on the base of the tail (same as the pouch, but by day as well). */
+    public boolean ridesTail;
+    /** Sleeps by day. */
+    public boolean nocturnal;
     /** Shoots its tongue at insects, and at food in the hand of a player, from this far (blocks from the middle of the body, female); 0 = never (LivingTongueGoal). */
     public double tongue;
     /** Travels in leaps: speed relative to its walk at which it follows, and now and then moves on, instead of creeping along; 0 = no (kangaroo). */
@@ -292,6 +301,27 @@ public final class LivingHabits {
         k.sparHits = new int[]{9, 19, 29, 69};
         k.stepHeight = 1.1D;
         k.knockback = 1.6D;
+    }
+
+    static {
+        LivingHabits p = put(GeneAnimal.PANGOLIN);
+        p.pastimes = List.of(new Pastime(DinoAnimations.ACT_DIG, 320, 12, Place.EARTH), new Pastime(DinoAnimations.ACT_ALERT, 160, 4, Place.ANY),
+                new Pastime(DinoAnimations.ACT_DRINK, 180, 3, Place.WATER));
+        p.pace = 0.5D;
+        p.flee = 0.75D;
+        p.hide = 4.0D;
+        p.rollsUp = true;
+        p.pouch = true;
+        p.ridesTail = true;
+        p.climbs = true;
+        p.climber = com.ingen.ingengenes.genetics.DinoVariant.FOREST_130001;
+        p.climbLength = 1.0D;
+        p.tongue = 0.62D;
+        p.sleeps = true;
+        p.nocturnal = true;
+        p.venomProof = true;
+        p.stepHeight = 1.0D;
+        p.steadiness = 0.6D;
     }
 
     private static LivingHabits put(GeneAnimal animal) {
