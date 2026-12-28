@@ -129,6 +129,10 @@ public final class LivingHabits {
     public boolean ridesTail;
     /** Skin between its paws: blocks it gets ahead for every block it loses, from tree to tree (LivingGlideGoal); 0 = none. */
     public double glides;
+    /** One mate for life (LivingPairGoal). */
+    public boolean pairs;
+    /** Runs into the grass before a hunter and lies flat there (LivingHideGoal). */
+    public boolean hides;
     /** Travels under the turf and throws up molehills (LivingTunnelGoal). */
     public boolean tunnels;
     /** Smells and feels its food under water as well: blows bubbles and draws them in again. */
@@ -677,6 +681,18 @@ public final class LivingHabits {
         m.bubbles = true;
         m.swims = 0.06D;
         m.stepHeight = 1.0D;
+    }
+
+    static {
+        // prairie vole: always two, side by side, combing each other; a hunter sends both into the grass
+        LivingHabits v = put(GeneAnimal.PRAIRIE_VOLE);
+        v.pastimes = List.of(new Pastime(DinoAnimations.ACT_EAT, 160, 9, Place.GRASS), new Pastime(DinoAnimations.ACT_ALERT, 80, 4, Place.ANY), new Pastime(DinoAnimations.ACT_DIG, 80, 2, Place.EARTH), new Pastime(DinoAnimations.ACT_DRINK, 120, 2, Place.WATER));
+        v.pace = 0.55D;
+        v.flee = 1.25D;
+        v.pairs = true;
+        v.hides = true;
+        v.pecks = true;
+        v.stepHeight = 1.0D;
     }
 
     static {

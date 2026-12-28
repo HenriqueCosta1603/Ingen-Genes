@@ -58,7 +58,8 @@ public class LivingTunnelGoal extends Goal {
         return true;
     }
 
-    private boolean frightening(LivingEntity e) {
+    /** A hunter, a dinosaur that eats meat, or a player who runs or comes too near. */
+    static boolean frightening(GeneAnimalEntity animal, LivingEntity e) {
         if (e == animal || !e.isAlive() || e.isSpectator()) return false;
         double d = animal.distanceToSqr(e);
         if (e instanceof Player p) return EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(p) && !p.isShiftKeyDown() && (p.isSprinting() ? d < 25.0D : d < 4.0D && !animal.isFood(p.getMainHandItem()) && !animal.isFood(p.getOffhandItem()));
@@ -72,7 +73,7 @@ public class LivingTunnelGoal extends Goal {
     }
 
     private boolean danger() {
-        for (LivingEntity e : animal.level().getEntitiesOfClass(LivingEntity.class, animal.getBoundingBox().inflate(7.0D, 4.0D, 7.0D), this::frightening)) if (animal.hasLineOfSight(e) || step == Step.UNDER) return true;
+        for (LivingEntity e : animal.level().getEntitiesOfClass(LivingEntity.class, animal.getBoundingBox().inflate(7.0D, 4.0D, 7.0D), e -> frightening(animal, e))) if (animal.hasLineOfSight(e) || step == Step.UNDER) return true;
         return false;
     }
 

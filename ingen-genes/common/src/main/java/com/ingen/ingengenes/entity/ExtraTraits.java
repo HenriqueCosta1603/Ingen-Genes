@@ -369,6 +369,7 @@ public final class ExtraTraits {
         if (has(ExtraGene.HALF_SLEEP) && dino.isDinoSleeping()) openEye(level);
         if (has(ExtraGene.ELEPHANT_MEMORY) && !grudges.isEmpty()) remember(level);
         if (has(ExtraGene.TUNNELLER) && tuck == TUCK_NONE && tuckAgain == 0 && dino.isDinoSleeping() && night() && diggable()) tuck(TUCK_EARTH, 400); // the night in its burrow
+        if (has(ExtraGene.PAIR_BOND)) set(Attributes.ATTACK_DAMAGE, "mate", dino.cornered() && dino.bond().mate() != null ? 0.4D : 0.0D, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         if (has(ExtraGene.SENTINEL)) watch();
         if (has(ExtraGene.WIDE_SIGHT)) behind(level);
         if (has(ExtraGene.WATER_SENSE)) ripples(level);

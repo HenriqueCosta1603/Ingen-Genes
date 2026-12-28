@@ -166,6 +166,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         } else goals.add(new FloatGoal(this));
         if (habits.flight != null) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingFlyGoal(this, habits.flight));
         if (habits.glides > 0.0D) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingGlideGoal(this, habits));
+        if (habits.hides) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingHideGoal(this, flee));
         if (habits.climbs) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingTrunkGoal(this, pace));
         if (habits.burrows) goals.add(new LivingBurrowGoal(this, habits));
         if (habits.tunnels) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingTunnelGoal(this, pace));
@@ -211,6 +212,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         if (habits.rubs) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingRubGoal(this, pace));
         if (habits.gnaws > 0.0D) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingGnawGoal(this, pace));
         goals.add(habits.trails ? new com.ingen.ingengenes.entity.ai.living.LivingTrailGoal(this, follow) : new FollowParentGoal(this, follow));
+        if (habits.pairs) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingPairGoal(this, pace));
         if (habits.sleeps) goals.add(new LivingSleepGoal(this));
         if (habits.fightsMirror) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingMirrorGoal(this, pace));
         if (habits.courts) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingCourtGoal(this, pace));
@@ -301,6 +303,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
             DinoVariant race = level.getRandom().nextBoolean() || !(partner instanceof GeneAnimalEntity other)
                     ? this.getVariant() : other.getVariant();
             baby.setLook(level.getRandom().nextBoolean(), race);
+            if (LivingHabits.of(kind()).pairs && partner instanceof GeneAnimalEntity p && mate == null && p.mate == null) joinWith(p);
             return baby;
         }
         return null;
@@ -308,7 +311,55 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
 
     @Override
     public boolean canMate(Animal other) {
-        return super.canMate(other) && other instanceof GeneAnimalEntity g && g.isMale() != this.isMale();
+        return super.canMate(other) && other instanceof GeneAnimalEntity g && g.isMale() != this.isMale() && (mate() == null || mate() == g) && (g.mate() == null || g.mate() == this);
+    }
+
+    // ------------------------------------------------------------------ 2.0.77: a mate for life (LivingHabits.pairs, LivingPairGoal)
+    @Nullable
+    public java.util.UUID mate;
+    /** Its mate is dead; it takes no other until somebody feeds it. */
+    public boolean widowed;
+    @Nullable
+    public com.ingen.ingengenes.entity.ai.living.LivingPairGoal.Nest nest;
+    @Nullable
+    public net.minecraft.world.phys.Vec3 mournAt;
+    public int mournTicks;
+    private int upsetUntil;
+
+    /** The living mate, when it is anywhere near. */
+    @Nullable
+    public GeneAnimalEntity mate() {
+        return mate != null && level() instanceof ServerLevel s && s.getEntity(mate) instanceof GeneAnimalEntity g && g.isAlive() ? g : null;
+    }
+
+    public void joinWith(GeneAnimalEntity other) {
+        mate = other.getUUID();
+        other.mate = getUUID();
+        widowed = other.widowed = false;
+    }
+
+    /** Hurt or frightened not long ago: its mate comes and combs its fur. */
+    public boolean needsComfort() {
+        return tickCount < upsetUntil;
+    }
+
+    public void comforted() {
+        upsetUntil = 0;
+    }
+
+    /** Runs from another of its kind that has just nipped it. */
+    public void drivenOff(GeneAnimalEntity by) {
+        if (nest != null) nest.over = true;
+        frighten(40);
+        net.minecraft.world.phys.Vec3 away = net.minecraft.world.entity.ai.util.DefaultRandomPos.getPosAway(this, 10, 4, by.position());
+        if (away != null) getNavigation().moveTo(away.x, away.y, away.z, LivingHabits.of(kind()).flee);
+    }
+
+    /** Lying against its mate it is not pushed away. */
+    @Override
+    public void push(Entity other) {
+        if (nest != null && other instanceof GeneAnimalEntity g && g.nest == nest) return;
+        super.push(other);
     }
 
     // ------------------------------------------------------------------ 2.0.74: habits
@@ -379,6 +430,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         if (kind() == GeneAnimal.CARDINAL) this.playSound(com.ingen.ingengenes.registry.ModSounds.CARDINAL.get(), 1.0F, (isBaby() ? 1.3F : getVariant() == DinoVariant.DESERT_130002 ? 0.9F : 1.0F) * (0.96F + this.random.nextFloat() * 0.08F));
         if (kind() == GeneAnimal.GLIDER) this.playSound(net.minecraft.sounds.SoundEvents.WOLF_AMBIENT, 0.6F, (isBaby() ? 2.0F : getVariant() == DinoVariant.DESERT_130002 ? 1.6F : 1.9F)); // barks like a tiny dog
         if (kind() == GeneAnimal.STAR_NOSED_MOLE) this.playSound(net.minecraft.sounds.SoundEvents.RABBIT_AMBIENT, 0.35F, isBaby() ? 2.0F : 1.7F); // a thin squeak
+        if (kind() == GeneAnimal.PRAIRIE_VOLE) this.playSound(net.minecraft.sounds.SoundEvents.RABBIT_HURT, 0.25F, isBaby() ? 2.0F : 1.8F); // a short squeak
         if (kind() == GeneAnimal.PORCUPINE) rattle(); // the hollow quills of the tail, or the teeth
         if (kind() == GeneAnimal.MEERKAT) this.playSound(net.minecraft.sounds.SoundEvents.FOX_AMBIENT, 0.9F, isBaby() ? 2.0F : 1.8F);
         if (kind() == GeneAnimal.RHINOCEROS) this.playSound(net.minecraft.sounds.SoundEvents.HOGLIN_ANGRY, 1.0F, isBaby() ? 1.5F : 0.7F);
@@ -593,6 +645,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
 
     public void frighten(int ticks) {
         scaredUntil = Math.max(scaredUntil, tickCount + ticks);
+        if (LivingHabits.of(kind()).pairs) upsetUntil = tickCount + ticks + 600;
     }
 
     /** In a ball, scales outwards; this is also how it sleeps. */
@@ -671,6 +724,13 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
     @Override
     public void die(net.minecraft.world.damagesource.DamageSource source) {
         letOut();
+        GeneAnimalEntity left = mate();
+        if (left != null) {
+            left.mate = null;
+            left.widowed = true;
+            left.mournAt = position();
+            left.mournTicks = 1200;
+        }
         super.die(source);
     }
 
@@ -724,7 +784,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
 
     @Override
     public boolean canBeSeenAsEnemy() {
-        return super.canBeSeenAsEnemy() && !underGround() && (stench == null || !stench.unwanted());
+        return super.canBeSeenAsEnemy() && !underGround() && !(LivingHabits.of(kind()).hides && dinoAction() == DinoAnimations.ACT_COWER) && (stench == null || !stench.unwanted());
     }
 
     @Override
@@ -872,6 +932,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
             }
         }
         boolean hit = super.hurt(source, amount);
+        if (hit && !level().isClientSide && LivingHabits.of(kind()).pairs && source.getEntity() != null) frighten(100);
         if (hit && !level().isClientSide && LivingHabits.of(kind()).quills > 0.0D && !isBaby() && source.getDirectEntity() instanceof net.minecraft.world.entity.LivingEntity e && e == source.getEntity() && !source.is(net.minecraft.world.damagesource.DamageTypes.THORNS) && Quills.touches(e)) Quills.prick(this, e, 3.0F);
         if (hit && LivingHabits.of(kind()).stinks && getHealth() < getMaxHealth() * 0.4F) stink();
         if (hit && !level().isClientSide && LivingHabits.of(kind()).stamps && source.getEntity() != null) alarm(source.getEntity());
@@ -973,6 +1034,8 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
             tag.put("InGenYoung", young);
             tag.putLong("InGenYoungSince", youngSince);
         }
+        if (mate != null) tag.putUUID("InGenMate", mate);
+        if (widowed) tag.putBoolean("InGenWidowed", true);
         if (home != null) tag.putLong("InGenHome", home.asLong());
         if (fedUntil > 0L) tag.putLong("InGenFedUntil", fedUntil);
         if (friend != null) {
@@ -1000,6 +1063,8 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         young = tag.contains("InGenYoung") ? tag.getCompound("InGenYoung") : null;
         youngSince = tag.getLong("InGenYoungSince");
         this.entityData.set(DATA_POUCH, young != null);
+        mate = tag.hasUUID("InGenMate") ? tag.getUUID("InGenMate") : null;
+        widowed = tag.getBoolean("InGenWidowed");
         home = tag.contains("InGenHome") ? BlockPos.of(tag.getLong("InGenHome")) : null;
         fedUntil = tag.getLong("InGenFedUntil");
         if (tag.hasUUID("InGenFriend")) {

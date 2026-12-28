@@ -93,7 +93,9 @@ public enum GeneAnimal {
     GLIDER("glider", DnaGenome.GENE_SKIN, 72, 58, 40, 70, "skin", "glider_food", 4, 0, 0.22, 0.25, 0.25, 0.45, 0.06, true, 9, 3, 6,
             List.of(BiomeTags.IS_FOREST, BiomeTags.IS_JUNGLE)),
     STAR_NOSED_MOLE("star_nosed_mole", DnaGenome.GENE_SKIN, 72, 56, 42, 68, "skin", "mole_food", 4, 0, 0.20, 0.3, 0.22, 0.45, 0.0, true, 9, 1, 3,
-            List.of(tag("swamps"), BiomeTags.IS_RIVER, BiomeTags.IS_TAIGA));
+            List.of(tag("swamps"), BiomeTags.IS_RIVER, BiomeTags.IS_TAIGA)),
+    PRAIRIE_VOLE("prairie_vole", DnaGenome.GENE_AGGRESSION, 72, 56, 42, 68, "skin", "vole_food", 4, 0, 0.21, 0.28, 0.24, 0.6, 0.0, true, 12, 2, 4,
+            List.of(tag("plains"), BiomeTags.IS_FOREST));
 
     public final String id;
     public final int gene;
@@ -198,11 +200,12 @@ public enum GeneAnimal {
      *   <li>Glider: FOREST = woods, blue grey with a cream belly (sugar glider); DESERT = jungle, half as large again, dusky brown with a yellow belly and black feet (yellow-bellied glider).
      *       Drawn one and a half times as large as they are.</li>
      *   <li>Star-nosed mole: FOREST = river banks and taiga, blackish (northern); DESERT = swamps, smaller and browner (southern). Drawn twice as large as they are, or nobody would see the star.</li>
+     *   <li>Prairie vole: FOREST = plains, grizzled brown (Microtus ochrogaster); DESERT = woods, chestnut and smaller (woodland vole, M. pinetorum). Both pair for life. Drawn twice as large as they are.</li>
      * </ul>
      */
     public boolean hasRace(DinoVariant race) {
         return switch (this) {
-            case OSTRICH, CROCODILE, KOMODO_DRAGON, GIANT_TORTOISE, GECKO, ELEPHANT, GIRAFFE, RHINOCEROS, CHEETAH, MEERKAT, HONEY_BADGER, SPITTING_COBRA, RATTLESNAKE, CHAMELEON, KANGAROO, PANGOLIN, SKUNK, PORCUPINE, GOLDEN_EAGLE, CROW, BLACK_VULTURE, PIGEON, CARDINAL, ROBIN, HUMMINGBIRD, DUCK, GLIDER, STAR_NOSED_MOLE -> race != DinoVariant.ARCTIC_130003;
+            case OSTRICH, CROCODILE, KOMODO_DRAGON, GIANT_TORTOISE, GECKO, ELEPHANT, GIRAFFE, RHINOCEROS, CHEETAH, MEERKAT, HONEY_BADGER, SPITTING_COBRA, RATTLESNAKE, CHAMELEON, KANGAROO, PANGOLIN, SKUNK, PORCUPINE, GOLDEN_EAGLE, CROW, BLACK_VULTURE, PIGEON, CARDINAL, ROBIN, HUMMINGBIRD, DUCK, GLIDER, STAR_NOSED_MOLE, PRAIRIE_VOLE -> race != DinoVariant.ARCTIC_130003;
             case OWL -> true;
             case BROWN_BEAR, BEAVER -> race != DinoVariant.DESERT_130002;
         };
@@ -232,6 +235,7 @@ public enum GeneAnimal {
             case CARDINAL -> biome.is(BiomeTags.IS_BADLANDS) || biome.is(tag("deserts")) ? DinoVariant.DESERT_130002 : DinoVariant.FOREST_130001;
             case ROBIN -> biome.is(BiomeTags.IS_JUNGLE) ? DinoVariant.DESERT_130002 : DinoVariant.FOREST_130001;
             case STAR_NOSED_MOLE -> biome.is(tag("swamps")) ? DinoVariant.DESERT_130002 : DinoVariant.FOREST_130001;
+            case PRAIRIE_VOLE -> biome.is(BiomeTags.IS_FOREST) ? DinoVariant.DESERT_130002 : DinoVariant.FOREST_130001;
             case GLIDER -> biome.is(BiomeTags.IS_JUNGLE) ? DinoVariant.DESERT_130002 : DinoVariant.FOREST_130001;
             case DUCK -> biome.is(BiomeTags.IS_JUNGLE) || biome.is(Biomes.MANGROVE_SWAMP) ? DinoVariant.DESERT_130002 : DinoVariant.FOREST_130001;
             case HUMMINGBIRD -> biome.is(BiomeTags.IS_JUNGLE) || biome.is(BiomeTags.IS_SAVANNA) ? DinoVariant.DESERT_130002 : DinoVariant.FOREST_130001;
@@ -248,6 +252,7 @@ public enum GeneAnimal {
     public double raceScale(DinoVariant race) {
         if (this == CROCODILE && race == DinoVariant.FOREST_130001) return 0.7D;
         if (this == STAR_NOSED_MOLE && race == DinoVariant.DESERT_130002) return 0.85D;
+        if (this == PRAIRIE_VOLE && race == DinoVariant.DESERT_130002) return 0.85D;
         if (this == GLIDER && race == DinoVariant.DESERT_130002) return 1.45D;
         if (this == DUCK && race == DinoVariant.DESERT_130002) return 1.25D;
         if (this == HUMMINGBIRD) return race == DinoVariant.DESERT_130002 ? 2.3D : 2.0D;

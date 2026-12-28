@@ -429,4 +429,209 @@ public final class DinoGeneGoals {
             dino.getNavigation().stop();
         }
     }
+
+    /** Two that touch noses and then lie down side by side; both hold the same. */
+    static final class Couple {
+        final BaseDinoEntity a, b;
+        final float yaw;
+        final int rest;
+        int time = -1, waits;
+        boolean over;
+
+        Couple(BaseDinoEntity a, BaseDinoEntity b, int rest) {
+            this.a = a;
+            this.b = b;
+            this.rest = rest;
+            Vec3 way = b.position().subtract(a.position());
+            this.yaw = (float) Math.toDegrees(Math.atan2(way.z, way.x)); // across the line between them
+        }
+    }
+
+    /** One mate for life (ExtraGene.PAIR_BOND, DinoBond): finds it, stays near it, lies beside it so that the wounds of both heal, sends rivals away, and does not leave the body when it dies. */
+    public static class Devotion extends Goal {
+        private enum Mode { TOGETHER, FOLLOW, MOURN }
+
+        private static final int TOUCH = 60;
+        private final BaseDinoEntity dino;
+        private Mode mode = Mode.FOLLOW;
+        private int time, wait = 40;
+        private long rivalAgain;
+
+        public Devotion(BaseDinoEntity dino) {
+            this.dino = dino;
+            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK, Flag.JUMP));
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
+
+        private static boolean calm(BaseDinoEntity d) {
+            return d.isAlive() && !d.isDinoSleeping() && !d.isInWater() && !d.isPassenger() && !d.isLeashed() && !d.isHeld() && !d.isInLove() && d.alarmTicks() <= 0 && d.expelledTicks() <= 0
+                    && d.getTarget() == null && d.hurtTime == 0 && d.hunger() < 80.0F && d.thirst() < 80.0F && d.flight() == BaseDinoEntity.FLIGHT_NONE;
+        }
+
+        private static double gap(BaseDinoEntity a, BaseDinoEntity b) {
+            return (a.getBbWidth() + b.getBbWidth()) * 0.55D;
+        }
+
+        @Override
+        public boolean canUse() {
+            if (!calm(dino)) return false;
+            DinoBond bond = dino.bond();
+            if (bond.couple != null) {
+                if (bond.couple.over) bond.couple = null;
+                else {
+                    mode = Mode.TOGETHER;
+                    return true;
+                }
+            }
+            if (bond.body() != null) {
+                mode = Mode.MOURN;
+                return bond.body().distanceToSqr(dino) < 2304.0D;
+            }
+            BaseDinoEntity mate = bond.mate();
+            if (mate != null) {
+                rival(mate);
+                double far = 8.0D + gap(dino, mate) * 2.0D;
+                if (!mate.isDinoSleeping() && dino.isMale() && mate.distanceToSqr(dino) > far * far && mate.distanceToSqr(dino) < 4096.0D) {
+                    mode = Mode.FOLLOW;
+                    return true;
+                }
+            }
+            if (--wait > 0) return false;
+            wait = 40;
+            if (dino.growth() < 1.0F || dino.dinoAction() != DinoAnimations.ACT_NONE) return false;
+            BaseDinoEntity with = mate;
+            if (!bond.paired()) {
+                if (!bond.free() || !dino.hasGene(com.ingen.ingengenes.genetics.ExtraGene.PAIR_BOND)) return false;
+                for (BaseDinoEntity o : DinoSenses.mates(dino, 20.0D))
+                    if (o.isMale() != dino.isMale() && o.growth() >= 1.0F && o.bond().free() && (with == null || dino.distanceToSqr(o) < dino.distanceToSqr(with))) with = o;
+            }
+            if (with == null || with.bond().couple != null || !calm(with) || with.dinoAction() != DinoAnimations.ACT_NONE || with.distanceToSqr(dino) > 900.0D) return false;
+            with.keepsToMate();
+            bond.couple = with.bond().couple = new Couple(dino, with, 300 + dino.getRandom().nextInt(300));
+            mode = Mode.TOGETHER;
+            return true;
+        }
+
+        /** Another of its sex that has no mate and comes too near to its own. */
+        private void rival(BaseDinoEntity mate) {
+            long now = dino.level().getGameTime();
+            if (now < rivalAgain || dino.tickCount % 20 > 1 || dino.growth() < 1.0F) return;
+            for (BaseDinoEntity o : DinoSenses.mates(mate, 5.0D + mate.getBbWidth())) {
+                if (o == dino || o.isMale() != dino.isMale() || o.growth() < 1.0F || !o.bond().free() || o.expelledTicks() > 0) continue;
+                rivalAgain = now + 1200L;
+                dino.getLookControl().setLookAt(o, 60.0F, 40.0F);
+                dino.triggerAnim(DinoAnimations.ACTION, DinoAnimations.CALL);
+                dino.callSound();
+                o.expel(dino.position(), 120);
+                return;
+            }
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            if (!calm(dino)) return false;
+            DinoBond bond = dino.bond();
+            return switch (mode) {
+                case TOGETHER -> bond.couple != null && !bond.couple.over;
+                case FOLLOW -> bond.couple == null && bond.mate() != null && time < 400 && bond.mate().distanceToSqr(dino) > Math.pow(2.5D + gap(dino, bond.mate()), 2.0D);
+                case MOURN -> bond.body() != null;
+            };
+        }
+
+        @Override
+        public void start() {
+            time = 0;
+            dino.getNavigation().stop();
+            dino.setDinoAction(DinoAnimations.ACT_NONE);
+        }
+
+        @Override
+        public void tick() {
+            time++;
+            DinoBond bond = dino.bond();
+            switch (mode) {
+                case TOGETHER -> together(bond.couple);
+                case FOLLOW -> {
+                    BaseDinoEntity m = bond.mate();
+                    if (m == null) return;
+                    dino.getLookControl().setLookAt(m, 10.0F, 20.0F);
+                    if (time % 15 == 1) dino.getNavigation().moveTo(m, DinoSpecies.STROLL_MULT * (m.distanceToSqr(dino) > 400.0D ? 2.2D : 1.5D));
+                }
+                case MOURN -> {
+                    BaseDinoEntity body = bond.body();
+                    if (body == null) return;
+                    if (dino.distanceTo(body) > gap(dino, body) + 1.0D && time < 300 && dino.dinoAction() != DinoAnimations.ACT_REST) {
+                        if (time % 15 == 1) dino.getNavigation().moveTo(body, DinoSpecies.STROLL_MULT * 1.5D);
+                        return;
+                    }
+                    dino.getNavigation().stop();
+                    dino.setDinoAction(DinoAnimations.ACT_REST);
+                    if (time % 240 == 200) dino.callSound();
+                }
+            }
+        }
+
+        private void together(Couple c) {
+            if (c == null || c.over) return;
+            boolean first = c.a == dino;
+            BaseDinoEntity o = first ? c.b : c.a;
+            if (!calm(o) || o.bond().couple != c) {
+                c.over = true;
+                return;
+            }
+            double near = gap(dino, o);
+            if (c.time < 0) {
+                dino.getLookControl().setLookAt(o, 30.0F, 30.0F);
+                if (dino.distanceTo(o) <= near * 1.9D + 0.3D) { // nose to nose
+                    dino.getNavigation().stop();
+                    if (first) c.time = 0;
+                } else if (first && time % 10 == 1) dino.getNavigation().moveTo(o, DinoSpecies.STROLL_MULT * 1.5D);
+                if (first && ++c.waits > 400) c.over = true;
+                return;
+            }
+            if (c.time < TOUCH) {
+                dino.getNavigation().stop();
+                DinoPairGoal.turn(dino, o.position(), 10.0F);
+                if (dino.dinoAction() != DinoAnimations.ACT_SNIFF) dino.setDinoAction(DinoAnimations.ACT_SNIFF);
+            } else if (c.time < TOUCH + 100 && dino.dinoAction() != DinoAnimations.ACT_REST && dino.distanceTo(o) > near + 0.4D) { // a few steps closer
+                if (dino.dinoAction() != DinoAnimations.ACT_NONE) dino.setDinoAction(DinoAnimations.ACT_NONE);
+                dino.getLookControl().setLookAt(o, 20.0F, 20.0F);
+                if (time % 10 == 0) dino.getNavigation().moveTo(o, DinoSpecies.STROLL_MULT);
+            } else {
+                dino.getNavigation().stop();
+                dino.setYRot(net.minecraft.util.Mth.approachDegrees(dino.getYRot(), c.yaw, 6.0F));
+                dino.yBodyRot = dino.getYRot();
+                boolean turned = Math.abs(net.minecraft.util.Mth.degreesDifference(dino.getYRot(), c.yaw)) < 5.0F;
+                int act = turned ? DinoAnimations.ACT_REST : DinoAnimations.ACT_NONE;
+                if (dino.dinoAction() != act) dino.setDinoAction(act);
+                if (c.time % 40 == 0) dino.heal(Math.max(1.0F, dino.getMaxHealth() * 0.02F));
+            }
+            if (!first) return;
+            if (++c.time == TOUCH) {
+                DinoBond.join(c.a, c.b);
+                if (dino.level() instanceof ServerLevel level) {
+                    Vec3 mid = dino.position().add(o.position()).scale(0.5D);
+                    level.sendParticles(ParticleTypes.HEART, mid.x, mid.y + dino.getBbHeight() * 0.9D, mid.z, 5, 0.4D, 0.2D, 0.4D, 0.0D);
+                }
+                dino.callSound();
+            }
+            if (c.time > TOUCH + c.rest) c.over = true;
+        }
+
+        @Override
+        public void stop() {
+            DinoBond bond = dino.bond();
+            if (mode == Mode.TOGETHER && bond.couple != null) {
+                bond.couple.over = true;
+                bond.couple = null;
+            }
+            dino.setDinoAction(DinoAnimations.ACT_NONE);
+            dino.getNavigation().stop();
+            wait = 600 + dino.getRandom().nextInt(600); // counts every other tick
+        }
+    }
 }

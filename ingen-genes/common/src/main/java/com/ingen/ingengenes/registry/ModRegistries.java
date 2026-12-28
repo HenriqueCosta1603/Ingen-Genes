@@ -192,6 +192,7 @@ public final class ModRegistries {
     public static final RegistrySupplier<Item> STAR_NOSED_MOLE_EGG = egg("star_nosed_mole", GENE_ANIMALS.get(GeneAnimal.STAR_NOSED_MOLE), 0x2A2422, 0xE58A94);
     public static final RegistrySupplier<Item> DUCK_EGG = egg("duck", GENE_ANIMALS.get(GeneAnimal.DUCK), 0x1E6B45, 0xC9B23C);
     public static final RegistrySupplier<Item> CARDINAL_EGG = egg("cardinal", GENE_ANIMALS.get(GeneAnimal.CARDINAL), 0xC21F1F, 0x1A1212);
+    public static final RegistrySupplier<Item> PRAIRIE_VOLE_EGG = egg("prairie_vole", GENE_ANIMALS.get(GeneAnimal.PRAIRIE_VOLE), 0x7A6248, 0xD8B880);
 
     // Creative tab catalog ----------------------------------------------------------------------
     static {
@@ -259,6 +260,7 @@ public final class ModRegistries {
         InGenCatalog.add(InGenCatalog.Category.GENETICS, DUCK_EGG);
         InGenCatalog.add(InGenCatalog.Category.GENETICS, GLIDER_EGG);
         InGenCatalog.add(InGenCatalog.Category.GENETICS, STAR_NOSED_MOLE_EGG);
+        InGenCatalog.add(InGenCatalog.Category.GENETICS, PRAIRIE_VOLE_EGG);
         // 2.0.12: one fertile lab egg per species (wild genome of the forest race), for creative testing
         for (DinoSpecies spec : DinoSpecies.all()) {
             InGenCatalog.addStack(InGenCatalog.Category.DINOSAURS, () -> DinoEggItem.create(new DinoEggData(spec.id(),

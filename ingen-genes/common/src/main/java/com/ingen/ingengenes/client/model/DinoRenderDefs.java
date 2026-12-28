@@ -176,6 +176,9 @@ public final class DinoRenderDefs {
         SCALE.put("star_nosed_mole", 0.125F);
         SHADOW.put("star_nosed_mole", 0.15F);
         STRETCH.put("star_nosed_mole", 1.0F);
+        SCALE.put("prairie_vole", 0.125F);
+        SHADOW.put("prairie_vole", 0.15F);
+        STRETCH.put("prairie_vole", 1.0F);
     }
 
     private DinoRenderDefs() {}

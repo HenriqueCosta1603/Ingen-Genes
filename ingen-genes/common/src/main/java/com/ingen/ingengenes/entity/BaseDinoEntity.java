@@ -618,11 +618,21 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
                 this.goalSelector.addGoal(first, new com.ingen.ingengenes.entity.ai.DinoWitGoals.Gate(this));
                 if (!carriesByNature()) this.goalSelector.addGoal(first, new com.ingen.ingengenes.entity.ai.DinoWitGoals.Fetch(this));
             }
+            case PAIR_BOND -> keepsToMate();
             case STAR_NOSE -> this.goalSelector.addGoal(before(DinoEatGoal.class), new com.ingen.ingengenes.entity.ai.DinoGeneGoals.StarNose(this));
             case INNER_COMPASS -> this.goalSelector.addGoal(before(DinoHerdGoal.class, com.ingen.ingengenes.entity.ai.DinoTerritoryGoal.class, com.ingen.ingengenes.entity.ai.DinoPairGoal.class), new com.ingen.ingengenes.entity.ai.DinoGeneGoals.WayHome(this));
             case WALL_CLIMBING -> this.navigation = new net.minecraft.world.entity.ai.navigation.WallClimberNavigation(this, this.level());
             default -> { }
         }
+    }
+
+    private boolean devoted;
+
+    /** Has a mate for life, or looks for one (ExtraGene.PAIR_BOND); species that pair by nature have their own way (DinoPairGoal). */
+    public void keepsToMate() {
+        if (devoted || NewDinos.pairs(speciesId())) return;
+        devoted = true;
+        this.goalSelector.addGoal(before(DinoHerdGoal.class, com.ingen.ingengenes.entity.ai.DinoTerritoryGoal.class), new com.ingen.ingengenes.entity.ai.DinoGeneGoals.Devotion(this));
     }
 
     /** One of its kind wants it there (ExtraGene.INFRASOUND, BEE_DANCE); it goes when nothing else matters more. */
@@ -1164,7 +1174,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     private int corneredUntil;
     public boolean cornered() { return corneredUntil > this.tickCount; }
     /** A plant-eater that would run turns on this one for so many ticks instead (DinoBond). */
-    public void standsUpTo(BaseDinoEntity foe, int ticks) {
+    public void standsUpTo(LivingEntity foe, int ticks) {
         corneredUntil = this.tickCount + ticks;
         setTarget(foe);
     }
@@ -2994,7 +3004,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (NewDinos.nests(speciesId()) || NewDinos.broods(speciesId())) nesting().load(tag);
         if (NewDinos.trails(speciesId())) trail().load(tag);
         if (NewDinos.delves(speciesId())) wells().load(tag, this.registryAccess());
-        if (NewDinos.pairs(speciesId())) bond().load(tag);
+        if (NewDinos.pairs(speciesId()) || tag.hasUUID("InGenMate") || tag.contains("InGenWidowed")) bond().load(tag);
         meat = tag.getFloat("InGenMeat");
         carcassTicks = tag.getInt("InGenCarcass");
         opened = tag.getInt("InGenOpened");
@@ -3232,6 +3242,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         // 2.0.21: inbreeding and the parents' mutations stress the egg
         int stress = com.ingen.ingengenes.genetics.GeneticStress.ofBreeding(mother.lineageName(), father.lineageName(),
                 mother.lineage(), father.lineage(), mother.getMutation(), father.getMutation());
+        if (mother.hasGene(com.ingen.ingengenes.genetics.ExtraGene.PAIR_BOND) && mother.bond().mate() == father) stress -= 10; // a calm pair, a calm egg
         String extras = ExtraTraits.inherited(mother, father); // 2.0.75
         return new DinoEggData(mother.speciesId(), child.genome(), mother.lineageName(), father.lineageName(),
                 mother.genome().getSequence(), father.genome().getSequence(), child.mutations(), child.visible().id,
