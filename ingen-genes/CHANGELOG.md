@@ -1,5 +1,12 @@
 # Changelog — InGen Genes
 
+## [2.0.70] — Correções antes do lançamento (MC 1.21.1)
+
+- **Menos memória:** as animações perderam os quadros repetidos ou que uma linha reta já resolve: de 2,1 milhões para 783 mil. O maior desvio é de 6 cm, na ponta da cauda do Apatosaurus; nos pés fica abaixo de 1 cm.
+- **Fóssil de pena:** Anzu, Gigantoraptor, Ornithomimus, Sinosauropteryx e Struthiomimus agora podem dar o fóssil de pele e penas. Antes o jogo ignorava essa peça deles.
+- **Livro-guia:** saiu o capítulo "Avançado (em breve)". Híbridos e aberrações já existem e estão em "Engenharia Genética". O atavismo nunca funcionou no jogo e deixou de ser citado, também na descrição do mod.
+- Versão **2.0.70** em todos os arquivos e no `dev.bat`.
+
 ## [2.0.69] — 100 dinossauros novos (MC 1.21.1)
 
 - **100 dinossauros reais novos**, com ovo de spawn, DNA, fóssil e página no livro-guia. Com os 22 de antes, o mod tem 122 dinossauros e pterossauros, mais os 6 animais vivos.
