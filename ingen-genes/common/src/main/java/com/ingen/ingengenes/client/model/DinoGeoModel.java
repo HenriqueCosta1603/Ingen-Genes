@@ -112,6 +112,13 @@ public class DinoGeoModel<T extends LivingEntity & DinoAnimations.Animated> exte
         });
         getBone("neck_1").ifPresent(b -> b.setRotY(b.getRotY() + yaw * 0.15F * rest));
         if (aim > 0.0F) aimNeck(pitch * aim, yaw * aim);
+        int act = animatable.dinoAction();
+        if (act == DinoAnimations.ACT_FEEL || act == DinoAnimations.ACT_EASE) {
+            // Neovenator: trunk and neck go along, so that the lips come to the block, on the ground or over its head
+            getBone("body").ifPresent(b -> b.setRotX(b.getRotX() + pitch * 0.6F));
+            getBone("neck_1").ifPresent(b -> b.setRotX(b.getRotX() + pitch * 0.5F));
+            getBone("neck_2").ifPresent(b -> b.setRotX(b.getRotX() + pitch * 0.3F));
+        }
         getBone("neck").ifPresent(b -> b.setRotY(b.getRotY() + yaw * 0.15F));
     }
 
