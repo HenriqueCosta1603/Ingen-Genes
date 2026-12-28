@@ -2445,7 +2445,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
 
     @Override
     public boolean canBeSeenAsEnemy() {
-        return this.tickCount >= yielded && super.canBeSeenAsEnemy();
+        return this.tickCount >= yielded && (traits == null || !traits.reeks()) && super.canBeSeenAsEnemy();
     }
 
     /** Its snout as a pair of tweezers (NewDinos.tweezes); only on the server. */

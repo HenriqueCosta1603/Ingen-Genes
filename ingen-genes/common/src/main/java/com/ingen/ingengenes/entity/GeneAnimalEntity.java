@@ -169,6 +169,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         } else {
             if (habits.rams) goals.add(new LivingChargeGoal(this, habits.charge));
             if (habits.spits > 0.0D) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingSpitGoal(this, habits));
+            if (habits.sprays > 0.0D) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingSprayGoal(this, habits));
             goals.add(new LivingStrikeGoal(this, habits.charge, habits.hitTicks));
             if (habits.timid) goals.add(new PanicGoal(this, flee) {
                 @Override
@@ -323,6 +324,10 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         if (kind() == GeneAnimal.HONEY_BADGER) this.playSound(net.minecraft.sounds.SoundEvents.POLAR_BEAR_WARNING, 0.8F, isBaby() ? 2.0F : 1.7F);
         if (kind() == GeneAnimal.BROWN_BEAR) this.playSound(net.minecraft.sounds.SoundEvents.POLAR_BEAR_WARNING, 1.2F, isBaby() ? 1.4F : 0.75F);
         if (kind() == GeneAnimal.BEAVER) slapAt = tickCount + 8; // no voice: the tail comes down
+        if (kind() == GeneAnimal.SKUNK) { // stamps with the fore feet and hisses
+            this.playSound(net.minecraft.sounds.SoundEvents.CAT_HISS, 0.5F, isBaby() ? 2.0F : 1.5F);
+            this.playSound(net.minecraft.sounds.SoundEvents.GRASS_STEP, 1.0F, 0.6F);
+        }
         if (kind() == GeneAnimal.MEERKAT) this.playSound(net.minecraft.sounds.SoundEvents.FOX_AMBIENT, 0.9F, isBaby() ? 2.0F : 1.8F);
         if (kind() == GeneAnimal.RHINOCEROS) this.playSound(net.minecraft.sounds.SoundEvents.HOGLIN_ANGRY, 1.0F, isBaby() ? 1.5F : 0.7F);
         if (kind() == GeneAnimal.ELEPHANT) this.playSound(net.minecraft.sounds.SoundEvents.RAVAGER_ROAR, 1.2F, isBaby() ? 1.9F : 1.55F);
@@ -363,6 +368,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         super.aiStep();
         LivingHabits habits = LivingHabits.of(kind());
         if (!level().isClientSide) {
+            if (stench != null) stench.tick();
             if (habits.pouch && tickCount % 20 == 0) mindPouch();
             if (tickCount == slapAt || tickCount == slapAt + 7) slap();
             if (tickCount == barkAt) setDinoAction(DinoAnimations.ACT_EAT);
@@ -592,7 +598,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
 
     @Override
     public boolean canBeSeenAsEnemy() {
-        return super.canBeSeenAsEnemy() && !underGround();
+        return super.canBeSeenAsEnemy() && !underGround() && (stench == null || !stench.unwanted());
     }
 
     @Override
@@ -672,6 +678,14 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
     }
 
     private int stinkAgain;
+    @Nullable
+    private Stench stench;
+
+    /** Its musk (LivingHabits.sprays). */
+    public Stench stench() {
+        if (stench == null) stench = new Stench(this, 400);
+        return stench;
+    }
 
     /** The liquid of the anal pouch, once in half a minute. */
     private void stink() {

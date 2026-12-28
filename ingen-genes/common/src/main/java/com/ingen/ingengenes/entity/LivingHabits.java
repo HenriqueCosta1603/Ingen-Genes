@@ -114,6 +114,8 @@ public final class LivingHabits {
     public double hide;
     /** Badly hurt it lets go a stinking cloud: whoever stands near feels sick, monsters run. */
     public boolean stinks;
+    /** Turns its rear to the enemy and sprays musk this far (LivingSprayGoal, blocks); 0 = never. */
+    public double sprays;
     public double stepHeight = 0.6D;
     public double knockback;
     public double steadiness;
@@ -373,6 +375,25 @@ public final class LivingHabits {
         b.sleeps = true;
         b.nocturnal = true;
         b.stepHeight = 1.0D;
+    }
+
+    static {
+        LivingHabits k = put(GeneAnimal.SKUNK);
+        k.pastimes = List.of(new Pastime(DinoAnimations.ACT_DIG, 320, 8, Place.EARTH), new Pastime(DinoAnimations.ACT_EAT, 160, 3, Place.GRASS),
+                new Pastime(DinoAnimations.ACT_DRINK, 120, 2, Place.WATER), new Pastime(DinoAnimations.ACT_ALERT, 80, 2, Place.ANY), new Pastime(DinoAnimations.ACT_REST, 480, 1, Place.ANY));
+        k.hitTicks = 7;
+        k.pace = 0.42D;
+        k.charge = 0.8D;
+        k.flee = 0.85D;
+        k.warnRange = 3.2D;
+        k.warnRangeYoung = 5.0D;
+        k.warnTicks = 64;
+        k.timid = true;
+        k.sprays = 4.5D;
+        k.mobs = e -> e instanceof net.minecraft.world.entity.monster.Silverfish || e instanceof net.minecraft.world.entity.monster.Endermite;
+        k.sleeps = true;
+        k.nocturnal = true;
+        k.stepHeight = 1.0D;
     }
 
     private static LivingHabits put(GeneAnimal animal) {

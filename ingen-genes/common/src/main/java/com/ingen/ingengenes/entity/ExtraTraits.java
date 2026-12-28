@@ -77,6 +77,8 @@ public final class ExtraTraits {
     private float tuckYaw;
     private int mood;
     private int stillTicks;
+    @Nullable
+    private Stench stench;
     private int burst;
     private int burstAgain;
     private int gripAgain;
@@ -215,6 +217,7 @@ public final class ExtraTraits {
         if (has(ExtraGene.HORSE_SPRINT) || has(ExtraGene.CHEETAH_BURST)) sprint();
         if (has(ExtraGene.FROG_LEAP) || has(ExtraGene.KANGAROO_HOP)) hop();
         if (!webs.isEmpty()) unravel(level);
+        if (stench != null) stench.tick();
         moves();
         if (has(ExtraGene.AXOLOTL_HEALING)) heal();
         if (has(ExtraGene.MIMICRY) && dino.getRandom().nextInt(500) == 0 && !dino.isDinoSleeping()) Parrot.imitateNearbyMobs(level, dino);
@@ -288,6 +291,7 @@ public final class ExtraTraits {
         if (has(ExtraGene.ECHOLOCATION) || has(ExtraGene.OWL_HEARING) || has(ExtraGene.HEAT_SIGHT)) sense(level);
         if (has(ExtraGene.INFRASOUND) && dino.tickCount % 2400 < 20 && dino.temperament().groupLiving() && dino.growth() >= 0.8F && !dino.isDinoSleeping() && DinoSenses.mates(dino, 24.0D).isEmpty()) rumble();
         if (has(ExtraGene.HIBERNATION)) winter();
+        if (has(ExtraGene.UNBEARABLE_SMELL) && dino.level().getEntitiesOfClass(Mob.class, dino.getBoundingBox().inflate(4.0D, 2.0D, 4.0D), m -> m.getTarget() == dino && m != dino.getTarget()).stream().anyMatch(Stench::smells)) reek();
         if (has(ExtraGene.VIRGIN_BIRTH)) alone(level);
         if (has(ExtraGene.SEX_CHANGE) && dino.tickCount % 1200 < 20) change(level);
     }
@@ -461,7 +465,24 @@ public final class ExtraTraits {
         }
         if (has(ExtraGene.DROP_TAIL) && tailless == 0 && left < 0.35F && dino.isAlive()) dropTail(by);
         if (has(ExtraGene.INFRASOUND) && dino.tickCount % 3 == 0) rumble();
+        boolean winning = dino.temperament().hunts() && dino.getTarget() == by && left > 0.5F; // no hunter drives away its own prey
+        if (has(ExtraGene.UNBEARABLE_SMELL) && !winning && Stench.smells(by) && !(by instanceof Player p && !matters(p))) reek();
         if (has(ExtraGene.FEARLESS) && dino.growth() >= 0.5F && !(by instanceof Player p && !matters(p))) dino.standsUp(by, 400);
+    }
+
+    /** The hunters that had it as a target have just lost it. */
+    boolean reeks() {
+        return stench != null && stench.unwanted();
+    }
+
+    /** The musk of the skunk, from the root of the tail: a cloud as wide as the animal is big. Hunters lose their appetite and leave. */
+    private void reek() {
+        if (stench == null) stench = new Stench(dino, 600);
+        if (!stench.ready() || dino.growth() < 0.2F || !dino.isAlive()) return;
+        dino.setDinoSleeping(false);
+        double w = dino.getBbWidth();
+        stench.spray(dino.position().add(0.0D, dino.getBbHeight() * 0.5D, 0.0D), null, 4.0D + w * 1.2D);
+        if (dino.getTarget() != null && !dino.temperament().hunts()) dino.setTarget(null);
     }
 
     /** Whoever eats of it, or bites it, has the poison of the pufferfish in its mouth. */

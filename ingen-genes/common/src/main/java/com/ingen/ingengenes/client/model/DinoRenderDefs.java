@@ -140,6 +140,9 @@ public final class DinoRenderDefs {
         SCALE.put("beaver", 0.38F);
         SHADOW.put("beaver", 0.42F);
         STRETCH.put("beaver", 1.0F);
+        SCALE.put("skunk", 0.2F);
+        SHADOW.put("skunk", 0.26F);
+        STRETCH.put("skunk", 1.0F);
     }
 
     private DinoRenderDefs() {}

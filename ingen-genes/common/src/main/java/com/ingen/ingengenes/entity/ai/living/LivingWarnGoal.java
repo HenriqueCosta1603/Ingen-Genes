@@ -57,6 +57,7 @@ public class LivingWarnGoal extends Goal {
             boolean foe = animal.remembers(e);
             if (e instanceof Player p && !foe && (animal.isFood(p.getMainHandItem()) || animal.isFood(p.getOffhandItem()) || p.isShiftKeyDown() && !habits.feelsHeat)) continue;
             if (habits.feelsHeat ? e.getType().is(EntityTypeTags.UNDEAD) : e.isInvisible() && !foe) continue;
+            if (habits.sprays > 0.0D && e.getType().is(EntityTypeTags.UNDEAD)) continue; // they have no nose
             double d = animal.distanceTo(e);
             double r = foe ? 14.0D : grazer ? 3.0D : near;
             if (habits.dimSighted && !foe && d > animal.getBbWidth() * 0.5D + 1.5D && still(e)) continue;

@@ -56,6 +56,7 @@ public enum ExtraGene {
     NUMBING_VENOM(505, "spitting_cobra"),
     VENOM_SPIT(506, "spitting_cobra"),
     BLOOD_VENOM(507, "rattlesnake"),
+    UNBEARABLE_SMELL(511, "skunk"),
     IRON_TEETH(513, "beaver"),
     // 600: what the body can stand
     ANTIFREEZE(601, "minecraft:cod"),
