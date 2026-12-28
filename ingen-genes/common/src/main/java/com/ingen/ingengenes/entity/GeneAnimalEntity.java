@@ -101,6 +101,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
                 .add(Attributes.FOLLOW_RANGE, habits.prey != null ? 32.0D : 16.0D)
                 .add(Attributes.ARMOR, habits.hide)
                 .add(Attributes.STEP_HEIGHT, habits.stepHeight)
+                .add(Attributes.WATER_MOVEMENT_EFFICIENCY, habits.swims > 0.0D ? 1.0D : 0.0D)
                 .add(Attributes.ATTACK_KNOCKBACK, habits.knockback)
                 .add(Attributes.KNOCKBACK_RESISTANCE, habits.steadiness)
                 .add(Attributes.SCALE, 1.0D);
@@ -110,7 +111,16 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
     public static boolean checkSpawnRules(EntityType<? extends Animal> type, LevelAccessor level, MobSpawnType reason,
                                           BlockPos pos, RandomSource random) {
         BlockPos below = pos.below();
+        GeneAnimal animal = GeneAnimal.byId(BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath());
+        if (animal != null && LivingHabits.of(animal).swims > 0.0D && !waterNear(level, pos)) return false;
         return level.getBlockState(below).isValidSpawn(level, below, type) && level.getRawBrightness(pos, 0) > 8;
+    }
+
+    private static boolean waterNear(LevelAccessor level, BlockPos pos) {
+        for (int dx = -6; dx <= 6; dx += 2)
+            for (int dz = -6; dz <= 6; dz += 2)
+                for (int dy = -2; dy <= 0; dy++) if (level.getFluidState(pos.offset(dx, dy, dz)).is(net.minecraft.tags.FluidTags.WATER)) return true;
+        return false;
     }
 
     /** The animal this entity is, read from its entity type (safe inside Mob's constructor). */
@@ -145,7 +155,11 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         double pace = a == GeneAnimal.GECKO ? 0.37D : a == GeneAnimal.OWL ? 0.55D : LivingHabits.of(a).pace;
         LivingHabits habits = LivingHabits.of(a);
         double flee = a == GeneAnimal.GECKO ? 0.85D : a == GeneAnimal.OWL ? 1.1D : habits.flee;
-        goals.add(new FloatGoal(this));
+        if (habits.swims > 0.0D) {
+            getNavigation().setCanFloat(true); // it floats by itself (float())
+            setPathfindingMalus(net.minecraft.world.level.pathfinder.PathType.WATER, 0.0F);
+            setPathfindingMalus(net.minecraft.world.level.pathfinder.PathType.WATER_BORDER, 0.0F);
+        } else goals.add(new FloatGoal(this));
         if (habits.climbs) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingTrunkGoal(this, pace));
         if (habits.burrows) goals.add(new LivingBurrowGoal(this, habits));
         if (habits.rollsUp) {
@@ -161,6 +175,16 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
                 protected boolean shouldPanic() {
                     return getTarget() == null && super.shouldPanic();
                 }
+
+                @Override
+                protected boolean findRandomPosition() {
+                    BlockPos water = habits.swims > 0.0D && !isInWater() ? com.ingen.ingengenes.entity.ai.living.LivingSwimGoal.water(GeneAnimalEntity.this, 18, true) : null;
+                    if (water == null) return super.findRandomPosition();
+                    posX = water.getX() + 0.5D;
+                    posY = water.getY();
+                    posZ = water.getZ() + 0.5D;
+                    return true;
+                }
             });
         }
         if (Math.max(habits.warnRange, habits.warnRangeYoung) > 0.0D) goals.add(new LivingWarnGoal(this, habits));
@@ -173,10 +197,12 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         if (habits.raidsHives) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingRaidGoal(this));
         if (habits.fishes > 0.0D) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingFishGoal(this, habits, pace));
         if (habits.rubs) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingRubGoal(this, pace));
+        if (habits.gnaws > 0.0D) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingGnawGoal(this, pace));
         goals.add(new FollowParentGoal(this, follow));
         if (habits.sleeps) goals.add(new LivingSleepGoal(this));
         if (habits.spar != LivingHabits.Spar.NONE) goals.add(new LivingSparGoal(this, habits));
         if (!habits.pastimes.isEmpty()) goals.add(new LivingPastimeGoal(this, habits));
+        if (habits.swims > 0.0D) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingSwimGoal(this, pace));
         if (habits.hops > 0.0D) goals.add(new net.minecraft.world.entity.ai.goal.RandomStrollGoal(this, habits.hops, 500));
         goals.add(new WaterAvoidingRandomStrollGoal(this, pace));
         goals.add(new LookAtPlayerGoal(this, Player.class, 6.0F));
@@ -296,6 +322,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         if (kind() == GeneAnimal.CHAMELEON) this.playSound(net.minecraft.sounds.SoundEvents.CAT_HISS, 0.25F, isBaby() ? 2.0F : 1.7F);
         if (kind() == GeneAnimal.HONEY_BADGER) this.playSound(net.minecraft.sounds.SoundEvents.POLAR_BEAR_WARNING, 0.8F, isBaby() ? 2.0F : 1.7F);
         if (kind() == GeneAnimal.BROWN_BEAR) this.playSound(net.minecraft.sounds.SoundEvents.POLAR_BEAR_WARNING, 1.2F, isBaby() ? 1.4F : 0.75F);
+        if (kind() == GeneAnimal.BEAVER) slapAt = tickCount + 8; // no voice: the tail comes down
         if (kind() == GeneAnimal.MEERKAT) this.playSound(net.minecraft.sounds.SoundEvents.FOX_AMBIENT, 0.9F, isBaby() ? 2.0F : 1.8F);
         if (kind() == GeneAnimal.RHINOCEROS) this.playSound(net.minecraft.sounds.SoundEvents.HOGLIN_ANGRY, 1.0F, isBaby() ? 1.5F : 0.7F);
         if (kind() == GeneAnimal.ELEPHANT) this.playSound(net.minecraft.sounds.SoundEvents.RAVAGER_ROAR, 1.2F, isBaby() ? 1.9F : 1.55F);
@@ -337,11 +364,18 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         LivingHabits habits = LivingHabits.of(kind());
         if (!level().isClientSide) {
             if (habits.pouch && tickCount % 20 == 0) mindPouch();
+            if (tickCount == slapAt || tickCount == slapAt + 7) slap();
+            if (tickCount == barkAt) setDinoAction(DinoAnimations.ACT_EAT);
+            if (tickCount == barkAt + 200) {
+                if (dinoAction() == DinoAnimations.ACT_EAT) setDinoAction(DinoAnimations.ACT_NONE);
+                heal(4.0F);
+            }
             if (boltFrom != null && tickCount >= boltAt) {
                 if (boltFrom.isAlive()) runFrom(boltFrom);
                 if (!boltFrom.isAlive() || getNavigation().isInProgress() || tickCount > boltAt + 60) boltFrom = null; // there is not always a way out at the first try
             }
         }
+        if (habits.swims > 0.0D) floatAbout(habits.swims);
         if (habits.climbs && !level().isClientSide && isNoGravity() && dinoAction() != DinoAnimations.ACT_CLING && dinoAction() != DinoAnimations.ACT_CLAMBER) setNoGravity(false);
         if (!habits.moods) return;
         if (!level().isClientSide) {
@@ -359,6 +393,48 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
             int c = level().getBlockState(on).getMapColor(level(), on).col;
             if (c != 0) shade = net.minecraft.util.FastColor.ARGB32.lerp(0.18F, 0xFF000000 | c, 0xFFFFFFFF) & 0xFFFFFF;
         }
+    }
+
+    // ---- in the water (LivingHabits.swims)
+    private int slapAt = -100, barkAt = -1000;
+
+    /** Lies in the water at its own depth, without bobbing up and down as others do. */
+    private void floatAbout(double deep) {
+        double depth = getFluidHeight(net.minecraft.tags.FluidTags.WATER), want = deep * getScale() * getAgeScale();
+        boolean afloat = isInWater() && depth > want * 0.8D;
+        if (afloat && !horizontalCollision) {
+            net.minecraft.world.phys.Vec3 v = getDeltaMovement();
+            setDeltaMovement(v.x, net.minecraft.util.Mth.lerp(0.4D, v.y, net.minecraft.util.Mth.clamp((depth - want) * 0.3D, -0.08D, 0.12D)), v.z);
+        }
+        if (level().isClientSide) return;
+        if (afloat && dinoAction() != DinoAnimations.ACT_SWIM) setDinoAction(DinoAnimations.ACT_SWIM);
+        else if (!isInWater() && dinoAction() == DinoAnimations.ACT_SWIM) setDinoAction(DinoAnimations.ACT_NONE);
+    }
+
+    /** The flat tail on the water, or on the ground. */
+    private void slap() {
+        net.minecraft.world.phys.Vec3 back = position().subtract(net.minecraft.world.phys.Vec3.directionFromRotation(0.0F, this.yBodyRot).scale(0.6D * getScale() * getAgeScale()));
+        if (isInWater() && level() instanceof ServerLevel server) {
+            double top = getY() + getFluidHeight(net.minecraft.tags.FluidTags.WATER);
+            server.sendParticles(net.minecraft.core.particles.ParticleTypes.SPLASH, back.x, top, back.z, 40, 0.3D, 0.1D, 0.3D, 0.2D);
+            playSound(net.minecraft.sounds.SoundEvents.GENERIC_SPLASH, 1.0F, isBaby() ? 1.6F : 1.2F);
+        }
+        playSound(net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_STRONG, 1.2F, isBaby() ? 0.9F : 0.6F);
+    }
+
+    /** On its way to a trunk, or at work on it (LivingGnawGoal). */
+    public boolean gnawing() {
+        return goalSelector.getAvailableGoals().stream().anyMatch(g -> g.isRunning() && g.getGoal() instanceof com.ingen.ingengenes.entity.ai.TreeGnawGoal);
+    }
+
+    /** Something is down: there is fresh bark to eat, now and not again for a while (LivingGnawGoal). */
+    public void eatBark() {
+        if (isInWater() || getTarget() != null || isDinoSleeping()) return;
+        getNavigation().stop();
+        barkAt = tickCount + 1 + random.nextInt(20);
+        goalSelector.getAvailableGoals().forEach(g -> {
+            if (g.getGoal() instanceof com.ingen.ingengenes.entity.ai.TreeGnawGoal t) t.rest();
+        });
     }
 
     // ---- the pouch (LivingHabits.pouch)
@@ -550,6 +626,11 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
 
     /** Heads for a place away from somebody, at the pace of its flight. */
     public void runFrom(Entity other) {
+        BlockPos water = LivingHabits.of(kind()).swims > 0.0D && !isInWater() ? com.ingen.ingengenes.entity.ai.living.LivingSwimGoal.water(this, 18, true) : null;
+        if (water != null) {
+            getNavigation().moveTo(water.getX() + 0.5D, water.getY(), water.getZ() + 0.5D, LivingHabits.of(kind()).flee);
+            return;
+        }
         net.minecraft.world.phys.Vec3 away = net.minecraft.world.entity.ai.util.DefaultRandomPos.getPosAway(this, 16, 7, other.position());
         if (away != null) getNavigation().moveTo(away.x, away.y, away.z, LivingHabits.of(kind()).flee);
     }

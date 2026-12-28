@@ -609,6 +609,9 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
                 this.goalSelector.addGoal(before(DinoParentGoal.class), new TemptGoal(this, DinoSpecies.STROLL_MULT * 1.6D, stack -> isFood(stack), false));
                 this.goalSelector.addGoal(before(DinoCarcassGoal.class, TemptGoal.class), new com.ingen.ingengenes.entity.ai.DinoGeneGoals.Follow(this));
             }
+            case IRON_TEETH -> {
+                if (com.ingen.ingengenes.entity.NewDinos.fells(speciesId()) <= 0.0D) this.goalSelector.addGoal(before(DinoEatGoal.class), new com.ingen.ingengenes.entity.ai.DinoGeneGoals.Gnaw(this));
+            }
             case WALL_CLIMBING -> this.navigation = new net.minecraft.world.entity.ai.navigation.WallClimberNavigation(this, this.level());
             default -> { }
         }

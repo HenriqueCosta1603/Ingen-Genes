@@ -28,7 +28,7 @@ public class LivingSleepGoal extends Goal {
     }
 
     private boolean undisturbed() {
-        if (animal.getTarget() != null || animal.hurtTime > 0 || animal.isInWater() || !animal.onGround()) return false;
+        if (animal.getTarget() != null || animal.hurtTime > 0 || animal.frightened() || animal.isInWater() || !animal.onGround()) return false;
         var p = animal.level().getNearestPlayer(animal.getX(), animal.getY(), animal.getZ(), winter() ? 4.0D : 7.0D, EntitySelector.NO_CREATIVE_OR_SPECTATOR);
         return p == null || p.isShiftKeyDown();
     }

@@ -137,6 +137,9 @@ public final class DinoRenderDefs {
         SCALE.put("brown_bear", 0.5333F);
         SHADOW.put("brown_bear", 0.75F);
         STRETCH.put("brown_bear", 1.0F);
+        SCALE.put("beaver", 0.38F);
+        SHADOW.put("beaver", 0.42F);
+        STRETCH.put("beaver", 1.0F);
     }
 
     private DinoRenderDefs() {}

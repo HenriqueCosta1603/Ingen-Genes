@@ -14,6 +14,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.GameRules;
@@ -191,18 +192,35 @@ public class DinoFellGoal extends Goal {
 
     /** The middle of the animal that gnaws from this side, its beak at the trunk. */
     private static Vec3 stand(BaseDinoEntity d, BlockPos foot, Direction side) {
-        double far = NewDinos.fells(d.speciesId()) * d.getAgeScale() * d.getScale() + 0.40D;
+        return stand(foot, side, far(d));
+    }
+
+    private static double far(BaseDinoEntity d) {
+        return NewDinos.fells(d.speciesId()) * d.getAgeScale() * d.getScale() + 0.40D;
+    }
+
+    static Vec3 stand(BlockPos foot, Direction side, double far) {
         return new Vec3(foot.getX() + 0.5D + side.getStepX() * far, foot.getY(), foot.getZ() + 0.5D + side.getStepZ() * far);
     }
 
     private static boolean room(BaseDinoEntity d, BlockPos foot, Direction side) {
-        Vec3 s = stand(d, foot, side);
+        return room(d, foot, side, far(d));
+    }
+
+    private static boolean room(LivingEntity d, BlockPos foot, Direction side, double far) {
+        Vec3 s = stand(foot, side, far);
         return DinoSenses.firm(d.level(), BlockPos.containing(s)) && d.level().noCollision(d, d.getBoundingBox().move(s.x - d.getX(), s.y + 0.1D - d.getY(), s.z - d.getZ()));
     }
 
     /** The nearest tree with a place to stand behind it. */
     @Nullable
     public static Tree look(BaseDinoEntity dino) {
+        return look(dino, far(dino));
+    }
+
+    /** The same for any animal that gnaws from this far (blocks from its middle to that of the trunk). */
+    @Nullable
+    public static Tree look(LivingEntity dino, double far) {
         Level level = dino.level();
         BlockPos o = dino.blockPosition();
         List<BlockPos> feet = new ArrayList<>();
@@ -220,7 +238,7 @@ public class DinoFellGoal extends Goal {
             if (++tried > 12) break;
             Direction away = Direction.getNearest(foot.getX() - dino.getX(), 0.0D, foot.getZ() - dino.getZ());
             Tree tree = read(level, foot, away.getAxis().isVertical() ? Direction.NORTH : away);
-            if (tree != null && room(dino, foot, tree.way.getOpposite())) return tree;
+            if (tree != null && room(dino, foot, tree.way.getOpposite(), far)) return tree;
         }
         return null;
     }

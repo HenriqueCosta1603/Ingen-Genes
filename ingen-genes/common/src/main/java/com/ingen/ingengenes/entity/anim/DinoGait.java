@@ -152,6 +152,7 @@ public final class DinoGait {
         put("kangaroo", 0.61F, 4.57F, 0.43F, 0.40F);
         put("pangolin", 0.28F, 0.38F, 0.20F, 0.71F);
         put("brown_bear", 0.71F, 3.62F, 0.51F, 0.55F);
+        put("beaver", 0.31F, 1.20F, 0.22F, 0.45F);
     }
 
     private DinoGait() {}

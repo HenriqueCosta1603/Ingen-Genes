@@ -106,6 +106,10 @@ public final class LivingHabits {
     public boolean rubs;
     /** Where it snows it sleeps for days on end, and its wounds heal (LivingSleepGoal). */
     public boolean hibernates;
+    /** Gnaws through the trunks of small trees (LivingGnawGoal): how far its nose is then in front of the middle of the body (blocks, female); 0 = never. */
+    public double gnaws;
+    /** At home in the water (LivingSwimGoal): how deep it lies in it (blocks, female), and flees into it; 0 = no. */
+    public double swims;
     /** Armour points of a thick hide. */
     public double hide;
     /** Badly hurt it lets go a stinking cloud: whoever stands near feels sick, monsters run. */
@@ -350,6 +354,25 @@ public final class LivingHabits {
         b.stepHeight = 1.1D;
         b.knockback = 1.2D;
         b.steadiness = 0.7D;
+    }
+
+    static {
+        LivingHabits b = put(GeneAnimal.BEAVER);
+        b.pastimes = List.of(new Pastime(DinoAnimations.ACT_EAT, 240, 6, Place.GRASS), new Pastime(DinoAnimations.ACT_GROOM, 240, 6, Place.ANY),
+                new Pastime(DinoAnimations.ACT_DIG, 160, 2, Place.EARTH), new Pastime(DinoAnimations.ACT_ALERT, 80, 2, Place.ANY), new Pastime(DinoAnimations.ACT_REST, 480, 1, Place.ANY));
+        b.hitTicks = 7;
+        b.pace = 0.42D;
+        b.charge = 0.9D;
+        b.flee = 0.95D;
+        b.warnRangeYoung = 4.0D;
+        b.warnTicks = 48;
+        b.timid = true;
+        b.stamps = true;
+        b.gnaws = 0.46D;
+        b.swims = 0.42D;
+        b.sleeps = true;
+        b.nocturnal = true;
+        b.stepHeight = 1.0D;
     }
 
     private static LivingHabits put(GeneAnimal animal) {

@@ -152,6 +152,46 @@ public final class DinoGeneGoals {
         }
     }
 
+    /** Bites through the trunk of a small tree (ExtraGene.IRON_TEETH). */
+    public static class Gnaw extends TreeGnawGoal {
+        private static final int EVERY = 24;
+        private final BaseDinoEntity dino;
+
+        public Gnaw(BaseDinoEntity dino) {
+            super(dino, DinoSpecies.STROLL_MULT * 1.4D);
+            this.dino = dino;
+        }
+
+        @Override
+        protected double far() {
+            double size = dino.getAgeScale() * dino.getScale();
+            return Math.max(dino.getBbWidth() * 0.5D + 0.55D, dino.species().attackReach() * size * 1.25D + 0.45D);
+        }
+
+        @Override
+        protected boolean calm() {
+            return dino.growth() >= 0.6F && dino.getTarget() == null && dino.alarmTicks() <= 0 && !dino.isDinoSleeping() && !dino.isHeld() && !dino.isInWater() && !dino.isPassenger() && !dino.isVehicle()
+                    && !dino.isLeashed() && !dino.isInLove() && dino.hurtTime == 0;
+        }
+
+        @Override
+        protected boolean hour() {
+            return dino.level().isDay();
+        }
+
+        @Override
+        protected boolean bites(int time) {
+            if (time % EVERY == 1) dino.triggerAnim(DinoAnimations.ACTION, DinoAnimations.ATTACK);
+            return time % EVERY == 11;
+        }
+
+        /** The heavier the animal the fewer bites it takes: some thirty for a small one, three for a giant. */
+        @Override
+        protected double strength() {
+            return 4.0D + 8.0D * dino.getBbWidth();
+        }
+    }
+
     /** Goes along with the player who fed it (ExtraGene.DOG_TAMENESS). */
     public static class Follow extends Goal {
         private final BaseDinoEntity dino;
