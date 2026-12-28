@@ -39,9 +39,12 @@ def cell(a):
 if __name__ == "__main__":
     mod = sys.argv[1]; M = importlib.import_module(mod); m = M.fit()[0]; V = views(m); sp = M.SP; J, U = [], []; want = sys.argv[2:] or ["corpo", "variantes", "animacoes"]
     R = list(dict.fromkeys(v for v, _ in M.Coat.RAMP)); R0 = "forest" if len(R) == 3 else M.INFO["guide"]; R.sort(key=lambda v: v != R0); A = [(s, v) for s in ("male", "female") for v in R]      # a living animal has only its real races
+    PH = ({}, {})
+    if hasattr(M, "PHOTO"):                                             # a snake is not photographed lying straight: (clip, share of its length, camera)
+        an = json.load(open(HERE / f"assets/animations/entity/{sp}.animation.json"))["animations"][f"animation.{sp}.{M.PHOTO[0]}"]; PH = BA.pose_from_anim(an, M.PHOTO[1] * an["animation_length"]); V["q"] = {**V["q"], **M.PHOTO[2]}
     for s, v in A:
-        n = f"{sp}_{s}_{v}"; shutil.copy(HERE / f"assets/textures/entity/{sp}/{s}_{v}.png", OUT / f"{n}.png"); BA.export_obj(m, f"{n}.png", OUT / f"{n}.obj", {}, {}, 1.0, 1.0)
-        J.append(dict(obj=str(OUT / f"{n}.obj"), out=str(OUT / f"{n}_r.png"), res=[740, 460], **{**V["q"], "lens": 48}))
+        n = f"{sp}_{s}_{v}"; shutil.copy(HERE / f"assets/textures/entity/{sp}/{s}_{v}.png", OUT / f"{n}.png"); BA.export_obj(m, f"{n}.png", OUT / f"{n}.obj", *PH, 1.0, 1.0)
+        J.append(dict(obj=str(OUT / f"{n}.obj"), out=str(OUT / f"{n}_r.png"), res=[740, 460], **{"lens": 48, **V["q"], **({} if hasattr(M, "PHOTO") else {"lens": 48})}))
     if "corpo" in want:
         o = J[0]["obj"]; f = [str(OUT / f"_{sp}_c{k}.png") for k in range(3)]
         blender([dict(obj=o, out=f[0], res=[1400, 900], **V["q"]), dict(obj=o, out=f[1], res=[700, 450], **{**V["head"], "lens": 38}), dict(obj=o, out=f[2], res=[700, 450], **V["qb"])], 24, "c")

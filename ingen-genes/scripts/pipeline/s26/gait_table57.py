@@ -23,6 +23,9 @@ species += re.findall(r'^        dino\("(\w+)"', NEW, re.M)
 species += [a for a in re.findall(r'^    [A-Z_]+\("(\w+)", DnaGenome', (J / "lab/GeneAnimal.java").read_text(encoding="utf-8"), re.M)]      # 2.0.67: living animals
 
 
+SLITHER = {"spitting_cobra": dict(walk=.475, run=.575, stalk=.45)}          # snakes: length of the standing wave in blocks (new100/serpente.py), covered once per cycle
+
+
 def measure(s, cyc):
     geo = json.loads((AS / f"geo/entity/{s}.geo.json").read_text(encoding="utf-8"))["minecraft:geometry"][0]["bones"]
     B = {b["name"]: b for b in geo}
@@ -45,6 +48,8 @@ def measure(s, cyc):
         return -p[2], -p[1]
     feet = [n for n in B if re.search(r"(toe|foot|paw)$" if "l_thigh" in B else r"(toe|foot|hand|paw)$", n) and not any(b.get("parent") == n and re.search(r"(toe|foot|hand|paw)$", b["name"]) for b in geo)]
     T = an["animation_length"]
+    if s in SLITHER:
+        return SLITHER[s][cyc] / T
     out = []
 
     def contact(f):

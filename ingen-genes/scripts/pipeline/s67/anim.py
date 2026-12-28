@@ -57,7 +57,7 @@ if __name__ == "__main__":
     for g in [g for g in ("walk", "run", "stalk") if g in mk.c]: c = list(mk.c[g]); [c.__setitem__(*e) for e in getattr(M, "GAIT", {}).get(g, {}).items()]; c[1] *= k; mk.c[g] = tuple(c)
     lows = mk.make(); lift(mk)
     if hasattr(M, "post") and mod != "trex": M.post(mk)
-    mk.A["dead"] = dead(mk.m)
+    mk.A["dead"] = M.dead(mk) if hasattr(M, "dead") else dead(mk.m)
     if "l_lid" in mk.m.parts: lids(mk)
     (K.ASSETS / f"animations/entity/{SP}.animation.json").write_text(json.dumps({"format_version": "1.8.0", "animations": {f"animation.{SP}.{n}": a for n, a in mk.A.items()}}, indent=1) + "\n", encoding="utf-8")
     print("m/s", {a: round(v, 2) for a, v in mk.speed.items()}, "k", round(k, 3), "hit ticks", round(mk.hit * 20, 1), "\nbelow floor before lifting", lows)

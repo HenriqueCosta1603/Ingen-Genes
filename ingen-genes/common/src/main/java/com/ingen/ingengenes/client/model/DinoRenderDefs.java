@@ -119,6 +119,9 @@ public final class DinoRenderDefs {
         SCALE.put("honey_badger", 0.2667F);
         SHADOW.put("honey_badger", 0.32F);
         STRETCH.put("honey_badger", 1.0F);
+        SCALE.put("spitting_cobra", 0.2F);
+        SHADOW.put("spitting_cobra", 0.22F);
+        STRETCH.put("spitting_cobra", 1.0F);
     }
 
     private DinoRenderDefs() {}

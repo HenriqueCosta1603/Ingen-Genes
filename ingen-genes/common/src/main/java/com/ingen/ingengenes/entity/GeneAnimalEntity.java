@@ -145,6 +145,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
             goals.add(new PanicGoal(this, flee));
         } else {
             if (habits.rams) goals.add(new LivingChargeGoal(this, habits.charge));
+            if (habits.spits > 0.0D) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingSpitGoal(this, habits));
             goals.add(new LivingStrikeGoal(this, habits.charge, habits.hitTicks));
             if (habits.timid) goals.add(new PanicGoal(this, flee) {
                 @Override
@@ -157,6 +158,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         goals.add(new BreedGoal(this, pace));
         goals.add(new TemptGoal(this, 1.1D * pace, Ingredient.of(food()), false));
         if (habits.prey != null) goals.add(new LivingHuntGoal(this, habits));
+        if (habits.swallows != null) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingSwallowGoal(this, habits));
         if (habits.raidsHives) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingRaidGoal(this));
         goals.add(new FollowParentGoal(this, 1.1D * pace));
         if (habits.sleeps) goals.add(new LivingSleepGoal(this));
@@ -273,6 +275,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         triggerAnim(DinoAnimations.ACTION, DinoAnimations.CALL);
         if (kind() == GeneAnimal.GIRAFFE) this.playSound(net.minecraft.sounds.SoundEvents.HORSE_BREATHE, 1.0F, 0.7F);
         if (kind() == GeneAnimal.CHEETAH) this.playSound(net.minecraft.sounds.SoundEvents.CAT_STRAY_AMBIENT, 0.8F, isBaby() ? 2.0F : 1.7F); // chirps like a bird
+        if (kind() == GeneAnimal.SPITTING_COBRA) this.playSound(net.minecraft.sounds.SoundEvents.CAT_HISS, 0.8F, isBaby() ? 1.3F : 0.7F);
         if (kind() == GeneAnimal.HONEY_BADGER) this.playSound(net.minecraft.sounds.SoundEvents.POLAR_BEAR_WARNING, 0.8F, isBaby() ? 2.0F : 1.7F);
         if (kind() == GeneAnimal.MEERKAT) this.playSound(net.minecraft.sounds.SoundEvents.FOX_AMBIENT, 0.9F, isBaby() ? 2.0F : 1.8F);
         if (kind() == GeneAnimal.RHINOCEROS) this.playSound(net.minecraft.sounds.SoundEvents.HOGLIN_ANGRY, 1.0F, isBaby() ? 1.5F : 0.7F);
@@ -349,6 +352,23 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
     private void resent(java.util.UUID who) {
         grudges.merge(who, 3, (a, b) -> Math.min(9, a + b));
         while (grudges.size() > 16) grudges.remove(grudges.keySet().iterator().next());
+    }
+
+    /** Snakes leave poison in the bite. */
+    @Override
+    public boolean doHurtTarget(Entity target) {
+        boolean hit = super.doHurtTarget(target);
+        int venom = LivingHabits.of(kind()).venom;
+        if (hit && venom > 0 && !isBaby() && target instanceof net.minecraft.world.entity.LivingEntity e) {
+            e.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.POISON, venom, 1), this);
+        }
+        return hit;
+    }
+
+    /** A snake makes no steps. */
+    @Override
+    protected void playStepSound(BlockPos pos, net.minecraft.world.level.block.state.BlockState state) {
+        if (LivingHabits.of(kind()).venom <= 0) super.playStepSound(pos, state);
     }
 
     private int stinkAgain;

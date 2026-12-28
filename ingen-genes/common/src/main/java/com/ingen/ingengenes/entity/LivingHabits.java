@@ -67,6 +67,12 @@ public final class LivingHabits {
     public java.util.function.Predicate<net.minecraft.world.entity.LivingEntity> mobs;
     /** Poison does nothing to it. */
     public boolean venomProof;
+    /** Ticks of poison in its bite (snakes); 0 = none. Whoever mobs snakes knows them by this. */
+    public int venom;
+    /** Spits venom into the eyes of whoever does not heed the threat, up to this many blocks (LivingSpitGoal); 0 = never. */
+    public double spits;
+    /** Small animals it bites and swallows whole (LivingSwallowGoal); null = none. */
+    public java.util.function.Predicate<net.minecraft.world.entity.LivingEntity> swallows;
     /** Tears open bees' nests for the honey (LivingRaidGoal); stings do nothing to it. */
     public boolean raidsHives;
     /** Armour points of a thick hide. */
@@ -164,7 +170,7 @@ public final class LivingHabits {
         m.burrows = true;
         m.sleeps = true;
         m.venomProof = true;
-        m.mobs = e -> e instanceof net.minecraft.world.entity.monster.Silverfish || e instanceof net.minecraft.world.entity.monster.Endermite
+        m.mobs = e -> viper(e) || e instanceof net.minecraft.world.entity.monster.Silverfish || e instanceof net.minecraft.world.entity.monster.Endermite
                 || e instanceof net.minecraft.world.entity.monster.CaveSpider;
         m.stepHeight = 1.0D;
     }
@@ -184,11 +190,35 @@ public final class LivingHabits {
         h.raidsHives = true;
         h.stinks = true;
         h.hide = 8.0D;
-        h.mobs = e -> e instanceof net.minecraft.world.entity.monster.Silverfish || e instanceof net.minecraft.world.entity.monster.Endermite
+        h.mobs = e -> viper(e) || e instanceof net.minecraft.world.entity.monster.Silverfish || e instanceof net.minecraft.world.entity.monster.Endermite
                 || e instanceof net.minecraft.world.entity.monster.CaveSpider;
         h.stepHeight = 1.0D;
         h.knockback = 0.4D;
         h.steadiness = 0.7D;
+    }
+
+    /** A snake whose bite is dangerous. */
+    private static boolean viper(net.minecraft.world.entity.LivingEntity e) {
+        return e instanceof GeneAnimalEntity g && of(g.kind()).venom > 0;
+    }
+
+    static {
+        LivingHabits n = put(GeneAnimal.SPITTING_COBRA);
+        n.pastimes = List.of(new Pastime(DinoAnimations.ACT_REST, 640, 5, Place.ANY), new Pastime(DinoAnimations.ACT_BASK, 480, 6, Place.SUN),
+                new Pastime(DinoAnimations.ACT_ALERT, 80, 2, Place.ANY), new Pastime(DinoAnimations.ACT_DRINK, 120, 2, Place.WATER));
+        n.hitTicks = 7;
+        n.charge = 1.0D;
+        n.flee = 1.1D;
+        n.warnRange = 6.0D;
+        n.warnRangeYoung = 6.0D;
+        n.warnTicks = 60;
+        n.timid = true;
+        n.venom = 160;
+        n.spits = 5.5D;
+        n.venomProof = true;
+        n.pace = 0.6D;
+        n.swallows = e -> e instanceof net.minecraft.world.entity.animal.Rabbit || e instanceof net.minecraft.world.entity.animal.frog.Frog
+                || e instanceof net.minecraft.world.entity.animal.Chicken c && c.isBaby() || e instanceof GeneAnimalEntity g && g.kind() == GeneAnimal.GECKO;
     }
 
     private static LivingHabits put(GeneAnimal animal) {

@@ -53,7 +53,9 @@ public enum GeneAnimal {
     MEERKAT("meerkat", DnaGenome.GENE_REGENERATION, 70, 65, 45, 60, "blood", "insectivore_food", 6, 2, 0.22, 0.3, 0.35, 0.45, 0.0, false, 6, 4, 7,
             List.of(BiomeTags.IS_SAVANNA, tag("deserts"))),
     HONEY_BADGER("honey_badger", DnaGenome.GENE_AGGRESSION, 88, 70, 50, 60, "blood", "omnivore_food", 20, 6, 0.20, 0.55, 0.45, 0.42, 0.14, false, 4, 1, 2,
-            List.of(BiomeTags.IS_SAVANNA, tag("deserts"), BiomeTags.IS_JUNGLE));
+            List.of(BiomeTags.IS_SAVANNA, tag("deserts"), BiomeTags.IS_JUNGLE)),
+    SPITTING_COBRA("spitting_cobra", DnaGenome.GENE_AGGRESSION, 72, 60, 50, 70, "skin", "carnivore_food", 10, 3, 0.20, 0.5, 0.35, 0.35, 0.10, false, 4, 1, 1,
+            List.of(BiomeTags.IS_SAVANNA, tag("deserts")));
 
     public final String id;
     public final int gene;
@@ -130,11 +132,12 @@ public enum GeneAnimal {
      *       (Saharan cheetah).</li>
      *   <li>Meerkat: FOREST = dry savanna, darker (Kalahari and South Africa); DESERT = desert, paler (Namib).</li>
      *   <li>Honey badger: DESERT = savanna and dry country, white mantle (Cape ratel); FOREST = jungle, entirely black (black ratel of the Congo).</li>
+     *   <li>Spitting cobra: FOREST = savanna, tan with black bars (zebra spitting cobra); DESERT = desert, matt black (black spitting cobra).</li>
      * </ul>
      */
     public boolean hasRace(DinoVariant race) {
         return switch (this) {
-            case OSTRICH, CROCODILE, KOMODO_DRAGON, GIANT_TORTOISE, GECKO, ELEPHANT, GIRAFFE, RHINOCEROS, CHEETAH, MEERKAT, HONEY_BADGER -> race != DinoVariant.ARCTIC_130003;
+            case OSTRICH, CROCODILE, KOMODO_DRAGON, GIANT_TORTOISE, GECKO, ELEPHANT, GIRAFFE, RHINOCEROS, CHEETAH, MEERKAT, HONEY_BADGER, SPITTING_COBRA -> race != DinoVariant.ARCTIC_130003;
             case OWL -> true;
         };
     }
@@ -151,7 +154,7 @@ public enum GeneAnimal {
             case OSTRICH, GIRAFFE, RHINOCEROS -> biome.is(Biomes.SAVANNA_PLATEAU) || biome.is(Biomes.WINDSWEPT_SAVANNA)
                     || DinoVariant.fromBiome(biome) == DinoVariant.FOREST_130001
                     ? DinoVariant.FOREST_130001 : DinoVariant.DESERT_130002;
-            case CHEETAH, MEERKAT -> biome.is(tag("deserts")) ? DinoVariant.DESERT_130002 : DinoVariant.FOREST_130001;
+            case CHEETAH, MEERKAT, SPITTING_COBRA -> biome.is(tag("deserts")) ? DinoVariant.DESERT_130002 : DinoVariant.FOREST_130001;
             case CROCODILE -> biome.is(tag("swamps")) || biome.is(BiomeTags.IS_JUNGLE) || biome.is(BiomeTags.IS_FOREST)
                     ? DinoVariant.FOREST_130001 : DinoVariant.DESERT_130002;
             case ELEPHANT, HONEY_BADGER -> biome.is(BiomeTags.IS_JUNGLE) || biome.is(BiomeTags.IS_FOREST) ? DinoVariant.FOREST_130001 : DinoVariant.DESERT_130002;

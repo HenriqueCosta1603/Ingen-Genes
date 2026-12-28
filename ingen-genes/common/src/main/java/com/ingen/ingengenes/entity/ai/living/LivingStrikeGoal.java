@@ -72,6 +72,10 @@ public class LivingStrikeGoal extends MeleeAttackGoal {
         if (windup < 0 && animal.getNavigation().isDone() && !near(target) && !animal.isWithinMeleeAttackRange(target)) {
             animal.getMoveControl().setWantedPosition(target.getX(), target.getY(), target.getZ(), 1.0D);
         }
+        if (LivingHabits.of(animal.kind()).venom > 0 && animal.distanceTo(target) > 6.5F) { // a snake defends itself, it never gives chase
+            animal.setTarget(null);
+            return;
+        }
         if (++chase > 300 && animal.distanceTo(target) > 8.0F) animal.setTarget(null); // gives up a chase that leads nowhere
     }
 
