@@ -34,6 +34,7 @@ public enum ExtraGene {
     ALBINISM(302, "minecraft:rabbit"),
     LEUCISM(303, "minecraft:axolotl"),
     PARROT_COLOURS(304, "minecraft:parrot"),
+    CARDINAL_RED(305, "cardinal"),
     STRIPES(306, "minecraft:cat"),
     ROSETTES(307, "minecraft:ocelot"),
     WINTER_COAT(308, "minecraft:fox"),
@@ -193,6 +194,7 @@ public enum ExtraGene {
     private static boolean clash(ExtraGene a, ExtraGene b) {
         return switch (a) {
             case DOUBLE_MUSCLE -> b == MINI;
+            case CARDINAL_RED -> b == MELANISM || b == ALBINISM || b == LEUCISM || b == PARROT_COLOURS;
             case MELANISM -> b == ALBINISM || b == LEUCISM || b == PARROT_COLOURS;
             case ALBINISM -> b == LEUCISM || b == PARROT_COLOURS || b == STRIPES || b == ROSETTES; // no pigment, no pattern
             case LEUCISM -> b == PARROT_COLOURS || b == STRIPES || b == ROSETTES;

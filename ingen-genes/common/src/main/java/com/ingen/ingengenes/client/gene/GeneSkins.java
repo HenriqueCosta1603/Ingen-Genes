@@ -34,7 +34,7 @@ public final class GeneSkins {
     /** WINTER, GREY and GLOW are drawn over the coat and come and go; COAT is the coat itself. */
     public enum Kind { COAT, WINTER, GREY, GLOW }
 
-    private static final Set<ExtraGene> PAINTED = EnumSet.of(ExtraGene.MELANISM, ExtraGene.ALBINISM, ExtraGene.LEUCISM, ExtraGene.PARROT_COLOURS, ExtraGene.STRIPES, ExtraGene.ROSETTES, ExtraGene.NAKED_NECK);
+    private static final Set<ExtraGene> PAINTED = EnumSet.of(ExtraGene.MELANISM, ExtraGene.ALBINISM, ExtraGene.LEUCISM, ExtraGene.PARROT_COLOURS, ExtraGene.CARDINAL_RED, ExtraGene.STRIPES, ExtraGene.ROSETTES, ExtraGene.NAKED_NECK);
     private static final int KEPT = 96;
 
     private record Skin(BakedGeoModel model, ResourceLocation texture, int tone, boolean made) {}
@@ -71,7 +71,7 @@ public final class GeneSkins {
         if (model != null) {
             try (InputStream in = Minecraft.getInstance().getResourceManager().open(base); NativeImage from = NativeImage.read(in)) {
                 int[] tone = {0xFFFFFF};
-                NativeImage to = paint(from, model, genes, kind, tone);
+                NativeImage to = paint(from, model, genes, kind, tone, !base.getPath().contains("/female"));
                 ResourceLocation id = ResourceLocation.fromNamespaceAndPath(InGenGenes.MOD_ID, "gene_skin/" + count++);
                 Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(to));
                 fresh = new Skin(model, id, tone[0], true);
@@ -91,7 +91,7 @@ public final class GeneSkins {
 
     // ------------------------------------------------------------------ painting
 
-    private static NativeImage paint(NativeImage from, BakedGeoModel model, Set<ExtraGene> genes, Kind kind, int[] tone) {
+    private static NativeImage paint(NativeImage from, BakedGeoModel model, Set<ExtraGene> genes, Kind kind, int[] tone, boolean male) {
         int w = from.getWidth(), h = from.getHeight();
         NativeImage to = new NativeImage(NativeImage.Format.RGBA, w, h, false);
         for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) to.setPixelRGBA(x, y, kind == Kind.COAT ? from.getPixelRGBA(x, y) : 0);
@@ -112,6 +112,14 @@ public final class GeneSkins {
                 }
             }
             eyes.add(box);
+        }
+
+        // from the eyes (0) to the tip of the snout (1)
+        float eyeZ = 0.0F, tipZ = Float.MAX_VALUE;
+        for (float[] e : eyes) eyeZ += (e[2] + e[5]) * 0.5F / eyes.size();
+        for (GeoBone b : bones) if (b.getName().equals("head")) {
+            Matrix4f at = GeneShape.atRest(b);
+            for (GeoCube c : b.getCubes()) for (Vector3f q : GeneShape.corners(c)) tipZ = Math.min(tipZ, at.transformPosition(q).z);
         }
 
         // how bright the coat is in the middle: light and shade are kept as they were painted
@@ -168,7 +176,10 @@ public final class GeneSkins {
                                 if (eye) {
                                     if (genes.contains(ExtraGene.ALBINISM)) set(rgb, 205, 52, 62, 0.35F + 0.5F * Math.min(1.3F, lum(old) / 120.0F));
                                     else continue;
-                                } else coat(rgb, genes, part, p, shape, size, shade);
+                                } else {
+                                    coat(rgb, genes, part, p, shape, size, shade);
+                                    if (genes.contains(ExtraGene.CARDINAL_RED)) cardinal(rgb, part, eyes.isEmpty() || part != Part.HEAD || name.equals("crest") || name.equals("frill") ? -1.0F : (p.z - eyeZ) / Math.min(-0.01F, tipZ - eyeZ), shade, male);
+                                }
                             }
                             case WINTER -> {
                                 if (eye) continue;
@@ -197,6 +208,7 @@ public final class GeneSkins {
             rgb[1] = (int) (g / n);
             rgb[2] = (int) (bl / n);
             whole(rgb, genes, Part.BODY, new Vector3f(0.0F, shape.bodyTop, 0.0F), shape, size, 1.0F);
+            if (genes.contains(ExtraGene.CARDINAL_RED)) cardinal(rgb, Part.BODY, -1.0F, 1.0F, male);
             tone[0] = Mth.clamp(rgb[0], 0, 255) << 16 | Mth.clamp(rgb[1], 0, 255) << 8 | Mth.clamp(rgb[2], 0, 255);
         }
         return to;
@@ -255,6 +267,20 @@ public final class GeneSkins {
         if (genes.contains(ExtraGene.NAKED_NECK) && part == Part.NECK) {
             float fold = noise(p.x * 5.0F, p.y * 9.0F, p.z * 9.0F);
             set(rgb, 208, 128, 112, (0.62F + 0.36F * Math.min(1.3F, shade)) * (0.88F + 0.2F * fold));
+        }
+    }
+
+    /** Crimson with a black mask and a coral snout; the female keeps her own coat with a red tinge on tail and legs. */
+    private static void cardinal(int[] rgb, Part part, float snout, float shade, boolean male) {
+        float light = 0.42F + 0.58F * Math.min(1.35F, shade);
+        if (snout > 0.08F && snout < 0.70F) {
+            if (male) set(rgb, 30, 22, 24, light);
+            else mix(rgb, 62, 52, 50, 0.6F);
+        } else if (snout >= 0.70F) set(rgb, 236, 96, 50, light);
+        else if (male) set(rgb, part == Part.LIMB || part == Part.TAIL ? 176 : 206, part == Part.LIMB || part == Part.TAIL ? 24 : 30, 28, light);
+        else {
+            boolean red = part == Part.TAIL || part == Part.LIMB || part == Part.HEAD;
+            mix(rgb, (int) ((red ? 192 : 186) * light), (int) ((red ? 58 : 128) * light), (int) ((red ? 44 : 92) * light), red ? 0.72F : 0.6F);
         }
     }
 

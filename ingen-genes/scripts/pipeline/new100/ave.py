@@ -30,10 +30,10 @@ def build(P, hip):
     # ---- tail: a fan of plates, each with its own bone
     z, y = T["at"]; L, w, N = T["L"], T["w"], T["n"]
     m.add("tail_1", "body", (0, y, z), (T.get("rest", 0), 0, 0), [box("tl_top", T["root"], (0, .3, -T["root"][2] / 2 + 1), (0, 0, 0), "torso"), *P.get("tailextra", lambda: [])()])
-    m.add("tail_f0", "tail_1", (0, 0, -1), (0, 0, 0), [box("rect0", (w, 1, L), (0, 0, -L / 2), (0, 0, 0), "rect", -.32, n=0, L=L)])
+    m.add("tail_f0", "tail_1", (0, 0, -1), (0, 0, 0), [box("rect0", (w, 1, L), (0, 0, -L / 2), (0, 0, 0), "rect", T.get("thin", -.32), n=0, L=L)])
     for i in range(1, N + 1):
         Li = L - T["short"][i - 1]
-        for s, k in (("l", 1), ("r", -1)): m.add(f"tail_f{i}{s}", "tail_1", (k * T["dx"] * i, -.13 * i, -1), (0, k * T["yaw"] * i, 0), [box(f"rect{i}_{s}", (w, 1, Li), (0, 0, -Li / 2), (0, 0, 0), "rect", -.32, n=i, L=Li)])
+        for s, k in (("l", 1), ("r", -1)): m.add(f"tail_f{i}{s}", "tail_1", (k * T["dx"] * i, -T.get("dy", .13) * i, -1), (0, k * T["yaw"] * i, 0), [box(f"rect{i}_{s}", (w, 1, Li), (0, 0, -Li / 2), (0, 0, 0), "rect", T.get("thin", -.32), n=i, L=Li)])
     for s, k in (("l", 1), ("r", -1)): folded(m, P, s, k); spread(m, P, s, k); leg(m, P, s, k, hip)
     return m
 
@@ -255,8 +255,9 @@ class Coat(Skin):
             return self.wingcolor("prim", a, b, under, c, face, i, j)
         if r == "fwing": return self.foldcolor(c.n, x * c.k, y, z, c, face, i, j, rw, rh, nx, ny, nz)
         if r == "rect":
-            if not flat: return None
+            if not flat and "thin" not in self.P["tail"]: return None                          # a tail of some depth shows from the side too
             a, b = (1 - nz) * c.d, nx * c.w
+            if not flat: return mul(self.tailcolor(a, 1, False, c, i, j), .9)
             if a > c.L - 1 and (b < 1 or b > c.w - 1) and self.P["tail"].get("round", 1): return None
             return self.tailcolor(a, b, under, c, i, j)
         if r == "talon": return mul(self.CLAW, 1.25 if face == "top" else .9)

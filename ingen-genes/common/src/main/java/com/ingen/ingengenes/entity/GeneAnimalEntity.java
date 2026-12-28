@@ -209,6 +209,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         if (habits.gnaws > 0.0D) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingGnawGoal(this, pace));
         goals.add(new FollowParentGoal(this, follow));
         if (habits.sleeps) goals.add(new LivingSleepGoal(this));
+        if (habits.fightsMirror) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingMirrorGoal(this, pace));
         if (habits.courts) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingCourtGoal(this, pace));
         if (habits.spar != LivingHabits.Spar.NONE) goals.add(new LivingSparGoal(this, habits));
         if (!habits.pastimes.isEmpty()) goals.add(new LivingPastimeGoal(this, habits));
@@ -325,6 +326,20 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         this.entityData.set(DATA_ASLEEP, asleep);
     }
 
+    private int songAt = -1, sungAt = -1000;
+
+    /** Now and then a song, the males far more often; one of its kind that hears it answers. */
+    private void sing() {
+        if (songAt < 0) songAt = tickCount + (isMale() ? 200 : 900) + random.nextInt(isMale() ? 700 : 2400);
+        if (tickCount < songAt) return;
+        songAt = -1;
+        if (isBaby() || isDinoSleeping() || isDinoFlying() || hurtTime > 0 || !level().isDay() || level().isRaining()) return;
+        sungAt = tickCount;
+        callOut();
+        for (GeneAnimalEntity o : level().getEntitiesOfClass(GeneAnimalEntity.class, getBoundingBox().inflate(32.0D, 16.0D, 32.0D), o -> o != this && o.kind() == kind() && o.tickCount - o.sungAt > 300))
+            if (random.nextInt(3) != 0) o.songAt = o.tickCount + 40 + random.nextInt(50);
+    }
+
     /** The voice of a pigeon, without the clip. */
     public void coo() {
         this.playSound(com.ingen.ingengenes.registry.ModSounds.PIGEON.get(), 0.6F, (isBaby() ? 1.4F : 1.0F) * (0.94F + this.random.nextFloat() * 0.12F));
@@ -351,6 +366,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         if (kind() == GeneAnimal.CROW) this.playSound(com.ingen.ingengenes.registry.ModSounds.CROW.get(), 0.9F, (isBaby() ? 1.3F : 1.0F) * (0.94F + this.random.nextFloat() * 0.12F));
         if (kind() == GeneAnimal.BLACK_VULTURE) this.playSound(com.ingen.ingengenes.registry.ModSounds.VULTURE.get(), 0.8F, (isBaby() ? 1.3F : 1.0F) * (0.94F + this.random.nextFloat() * 0.12F)); // no voice: it hisses
         if (kind() == GeneAnimal.PIGEON) coo();
+        if (kind() == GeneAnimal.CARDINAL) this.playSound(com.ingen.ingengenes.registry.ModSounds.CARDINAL.get(), 1.0F, (isBaby() ? 1.3F : getVariant() == DinoVariant.DESERT_130002 ? 0.9F : 1.0F) * (0.96F + this.random.nextFloat() * 0.08F));
         if (kind() == GeneAnimal.PORCUPINE) rattle(); // the hollow quills of the tail, or the teeth
         if (kind() == GeneAnimal.MEERKAT) this.playSound(net.minecraft.sounds.SoundEvents.FOX_AMBIENT, 0.9F, isBaby() ? 2.0F : 1.8F);
         if (kind() == GeneAnimal.RHINOCEROS) this.playSound(net.minecraft.sounds.SoundEvents.HOGLIN_ANGRY, 1.0F, isBaby() ? 1.5F : 0.7F);
@@ -393,6 +409,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         LivingHabits habits = LivingHabits.of(kind());
         if (!level().isClientSide) {
             if (stench != null) stench.tick();
+            if (habits.sings) sing();
             if (habits.pouch && tickCount % 20 == 0) mindPouch();
             if (tickCount == slapAt || tickCount == slapAt + 7) slap();
             if (tickCount == barkAt) setDinoAction(DinoAnimations.ACT_EAT);

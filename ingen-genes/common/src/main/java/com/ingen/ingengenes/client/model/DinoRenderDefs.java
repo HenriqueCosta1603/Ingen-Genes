@@ -158,6 +158,9 @@ public final class DinoRenderDefs {
         SCALE.put("pigeon", 0.1667F);
         SHADOW.put("pigeon", 0.16F);
         STRETCH.put("pigeon", 1.0F);
+        SCALE.put("cardinal", 0.125F);
+        SHADOW.put("cardinal", 0.11F);
+        STRETCH.put("cardinal", 1.0F);
     }
 
     private DinoRenderDefs() {}

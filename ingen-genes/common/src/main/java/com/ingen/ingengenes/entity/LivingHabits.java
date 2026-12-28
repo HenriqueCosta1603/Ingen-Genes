@@ -139,6 +139,12 @@ public final class LivingHabits {
     public boolean pecks;
     /** The male bows and turns before the females (LivingCourtGoal). */
     public boolean courts;
+    /** The male carries some of the food he finds to a female (LivingCollectGoal). */
+    public boolean feedsMate;
+    /** Sings by day, and the neighbours answer (GeneAnimalEntity.sing). */
+    public boolean sings;
+    /** The male fights his own reflection in glass (LivingMirrorGoal). */
+    public boolean fightsMirror;
     /** Mothers carry their small young in a pouch (GeneAnimalEntity.takeIn). */
     public boolean pouch;
     /** When one is hurt the nearest other stamps on the ground, and all of them make off. */
@@ -549,6 +555,33 @@ public final class LivingHabits {
         p.flight.beat = 5;
         p.flight.loud = 0.45F;
         p.flight.pitch = 1.3F;
+    }
+
+    static {
+        LivingHabits c = put(GeneAnimal.CARDINAL);
+        c.pastimes = List.of(new Pastime(DinoAnimations.ACT_EAT, 144, 6, Place.EARTH), new Pastime(DinoAnimations.ACT_ALERT, 60, 4, Place.ANY), new Pastime(DinoAnimations.ACT_DRINK, 102, 2, Place.WATER), new Pastime(DinoAnimations.ACT_REST, 272, 2, Place.ANY));
+        c.pace = 0.6D;
+        c.flee = 1.4D;
+        c.sleeps = true;
+        c.pecks = true;
+        c.feedsMate = true;
+        c.sings = true;
+        c.fightsMirror = true;
+        c.stepHeight = 1.0D;
+        c.flight = new Flight();
+        c.flight.top = 0.4D;
+        c.flight.climb = 0.2D;
+        c.flight.height = 5.0D;
+        c.flight.range = 14.0D;
+        c.flight.turn = 9.0F;
+        c.flight.air = 100;
+        c.flight.rest = 600;
+        c.flight.shy = 4.0D;
+        c.flight.ground = 0.3F;
+        c.flight.crouch = 3;
+        c.flight.beat = 4;
+        c.flight.loud = 0.2F;
+        c.flight.pitch = 1.7F;
     }
 
     static {

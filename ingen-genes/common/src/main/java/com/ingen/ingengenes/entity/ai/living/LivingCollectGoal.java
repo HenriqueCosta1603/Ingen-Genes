@@ -27,6 +27,8 @@ public class LivingCollectGoal extends Goal {
     private final boolean pecks;
     private ItemEntity thing;
     private Player friend;
+    /** The female that gets what he holds in his bill (LivingHabits.feedsMate). */
+    private GeneAnimalEntity mate;
     private int wait = 60, ticks, peck, held;
 
     public LivingCollectGoal(GeneAnimalEntity bird, double pace) {
@@ -73,12 +75,13 @@ public class LivingCollectGoal extends Goal {
 
     @Override
     public boolean canContinueToUse() {
-        return calm() && ticks < 300 && (peck > 0 || thing != null && thing.isAlive() || friend != null && loaded());
+        return calm() && ticks < 300 && (peck > 0 || thing != null && thing.isAlive() || mate != null && mate.isAlive() && loaded() || friend != null && loaded());
     }
 
     @Override
     public void start() {
         ticks = peck = 0;
+        mate = null;
         bird.setDinoAction(DinoAnimations.ACT_NONE);
     }
 
@@ -86,6 +89,8 @@ public class LivingCollectGoal extends Goal {
     public void stop() {
         bird.getNavigation().stop();
         thing = null;
+        mate = null;
+        if (pecks && loaded()) bird.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY); // swallows it himself
         wait = pecks ? 4 + bird.getRandom().nextInt(8) : 100 + bird.getRandom().nextInt(200);
     }
 
@@ -111,6 +116,14 @@ public class LivingCollectGoal extends Goal {
             }
             bird.triggerAnim(DinoAnimations.ACTION, DinoAnimations.ATTACK);
             peck = 1;
+        } else if (mate != null) {
+            bird.getLookControl().setLookAt(mate, 30.0F, 30.0F);
+            if (flat(mate.position()) > bird.getBbWidth() + 0.22D) {
+                if (ticks % 10 == 1) bird.getNavigation().moveTo(mate, pace * 1.4D);
+                if (bird.getNavigation().isDone()) bird.getMoveControl().setWantedPosition(mate.getX(), mate.getY(), mate.getZ(), pace);
+                return;
+            }
+            give();
         } else if (friend != null) {
             bird.getLookControl().setLookAt(friend, 30.0F, 30.0F);
             if (bird.distanceToSqr(friend) > 4.5D) {
@@ -129,6 +142,11 @@ public class LivingCollectGoal extends Goal {
         ItemStack one = thing.getItem().split(1);
         if (thing.getItem().isEmpty()) thing.discard();
         if (bird.isFood(one)) {
+            mate = pecks ? bride() : null;
+            if (mate != null) {
+                bird.setItemSlot(EquipmentSlot.MAINHAND, one);
+                return;
+            }
             bird.playSound(SoundEvents.PARROT_EAT, 0.5F, 1.0F);
             bird.heal(2.0F);
             if (pecks) bird.trustUntil = Math.max(bird.trustUntil, bird.level().getGameTime() + 400L); // whoever throws grain may stand close
@@ -138,6 +156,29 @@ public class LivingCollectGoal extends Goal {
         bird.setGuaranteedDrop(EquipmentSlot.MAINHAND);
         bird.playSound(SoundEvents.ITEM_PICKUP, 0.4F, 1.5F);
         held = 0;
+    }
+
+    private GeneAnimalEntity bride() {
+        if (!com.ingen.ingengenes.entity.LivingHabits.of(bird.kind()).feedsMate || !bird.isMale() || bird.getRandom().nextBoolean()) return null;
+        GeneAnimalEntity best = null;
+        for (GeneAnimalEntity o : bird.level().getEntitiesOfClass(GeneAnimalEntity.class, bird.getBoundingBox().inflate(10.0D, 2.0D, 10.0D), o -> o.kind() == bird.kind() && !o.isMale() && !o.isBaby() && o.onGround() && !o.isDinoSleeping() && !o.isDinoFlying()))
+            if (best == null || bird.distanceToSqr(o) < bird.distanceToSqr(best)) best = o;
+        return best;
+    }
+
+    /** Beak to beak; now and then a pair comes of it. */
+    private void give() {
+        bird.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+        bird.triggerAnim(DinoAnimations.ACTION, DinoAnimations.ATTACK);
+        mate.getLookControl().setLookAt(bird, 60.0F, 60.0F);
+        mate.playSound(SoundEvents.PARROT_EAT, 0.5F, 1.2F);
+        mate.heal(2.0F);
+        if (bird.level() instanceof net.minecraft.server.level.ServerLevel level) level.sendParticles(net.minecraft.core.particles.ParticleTypes.HEART, (bird.getX() + mate.getX()) * 0.5D, mate.getY() + 0.5D, (bird.getZ() + mate.getZ()) * 0.5D, 1, 0.05D, 0.05D, 0.05D, 0.0D);
+        if (bird.getAge() == 0 && mate.getAge() == 0 && bird.getRandom().nextInt(4) == 0 && bird.level().getEntitiesOfClass(GeneAnimalEntity.class, bird.getBoundingBox().inflate(24.0D), o -> o.kind() == bird.kind()).size() < 6) {
+            bird.setInLove(null);
+            mate.setInLove(null);
+        }
+        mate = null;
     }
 
     /** Lays it down, before the feet of a friend. */
