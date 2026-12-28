@@ -10,7 +10,7 @@ cd /d "%~dp0"
 if not exist "gradle.properties" if exist "..\gradle.properties" cd /d "%~dp0.."
 set "MOD_VERSION="
 for /f "tokens=2 delims==" %%V in ('findstr /b /c:"mod_version=" gradle.properties') do set "MOD_VERSION=%%V"
-if not defined MOD_VERSION set "MOD_VERSION=2.0.70"
+if not defined MOD_VERSION set "MOD_VERSION=2.0.71"
 if not defined INGEN_BUILD_DIR set "INGEN_BUILD_DIR=%USERPROFILE%\.ingen-build"
 title InGen Genes v%MOD_VERSION% - Build Java 21
 
@@ -113,12 +113,17 @@ for %%F in ("%INGEN_BUILD_DIR%\fabric\libs\ingen_genes-fabric-%MOD_VERSION%.jar"
     )
 )
 
-set "CF_INSTANCE=%USERPROFILE%\curseforge\minecraft\Instances\Ingen\mods"
-if exist "%CF_INSTANCE%" (
-    del /q "%CF_INSTANCE%\ingen_genes-*.jar" 2>nul
-    if exist "%INGEN_BUILD_DIR%\neoforge\libs\ingen_genes-neoforge-%MOD_VERSION%.jar" (
-        copy /y "%INGEN_BUILD_DIR%\neoforge\libs\ingen_genes-neoforge-%MOD_VERSION%.jar" "%CF_INSTANCE%\" >nul
-        echo   + Copiado para a instancia Ingen do CurseForge
+:: instancias do app CurseForge em que o mod e jogado (NeoForge): "i" e "Ingen"
+set "NEO_JAR=%INGEN_BUILD_DIR%\neoforge\libs\ingen_genes-neoforge-%MOD_VERSION%.jar"
+for %%I in ("i" "Ingen") do (
+    if exist "%USERPROFILE%\curseforge\minecraft\Instances\%%~I\mods" if exist "%NEO_JAR%" (
+        del /q "%USERPROFILE%\curseforge\minecraft\Instances\%%~I\mods\ingen_genes-*.jar" 2>nul
+        copy /y "%NEO_JAR%" "%USERPROFILE%\curseforge\minecraft\Instances\%%~I\mods\" >nul
+        if errorlevel 1 (
+            echo   [AVISO] Nao copiou para a instancia %%~I. Feche o jogo e rode de novo.
+        ) else (
+            echo   + Copiado para a instancia %%~I do CurseForge
+        )
     )
 )
 copy /y "%~f0" "%DIST_DIR%\dev.bat" >nul 2>nul

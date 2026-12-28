@@ -1,12 +1,19 @@
 package com.ingen.ingengenes.client.gui;
 
+import com.ingen.ingengenes.lab.CatalogData;
+
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
-/** Page list of the field guide. All text lives in the lang files (guide.ingen_genes.*). */
+/**
+ * Page list of one field guide. 2.0.71: built for the catalogue of the book being read, so a species only has pages
+ * after a fossil of it was catalogued with that book. All text lives in the lang files (guide.ingen_genes.*).
+ */
 public final class GuideContent {
-    /** 2.0.13: CATALOG = fossil catalogue page of one species (locked until catalogued), PARTS = part -> genes table. */
-    public enum Kind { COVER, CONTENTS, TEXT, SPECIES, CREDITS, CATALOG, PARTS }
+    /** 2.0.13: CATALOG = fossil catalogue page of one species, PARTS = part -> genes table.
+     *  2.0.71: PROGRESS = how many species this guide has catalogued. */
+    public enum Kind { COVER, CONTENTS, TEXT, SPECIES, CREDITS, CATALOG, PARTS, PROGRESS }
 
     /** @param id lang key stem; for SPECIES pages it is also the species id (texture + entity name). */
     public record Page(Kind kind, String id) {
@@ -41,12 +48,12 @@ public final class GuideContent {
             "allosaurus", "baryonyx", "oviraptor", "iguanodon", "diplodocus", "dimorphodon"),
             com.ingen.ingengenes.entity.NewDinos.all().stream().map(d -> d.id)).toArray(String[]::new);
 
-    public static final List<Page> PAGES = new ArrayList<>();
-    public static final List<Chapter> CHAPTERS = new ArrayList<>();
+    public final List<Page> pages = new ArrayList<>();
+    public final List<Chapter> chapters = new ArrayList<>();
 
-    static {
-        PAGES.add(new Page(Kind.COVER, "cover"));
-        PAGES.add(new Page(Kind.CONTENTS, "contents"));
+    public GuideContent(CatalogData catalog) {
+        pages.add(new Page(Kind.COVER, "cover"));
+        pages.add(new Page(Kind.CONTENTS, "contents"));
 
         chapter("guide.ingen_genes.chapter.genome", new Page(Kind.TEXT, "genome"), new Page(Kind.TEXT, "loci"));
         chapter("guide.ingen_genes.chapter.field", new Page(Kind.TEXT, "ores"), new Page(Kind.TEXT, "extractor"));
@@ -89,35 +96,40 @@ public final class GuideContent {
                 new Page(Kind.TEXT, "behaviour_social"), new Page(Kind.TEXT, "behaviour_hunt"),
                 new Page(Kind.TEXT, "behaviour_rank"), new Page(Kind.TEXT, "behaviour_defend"),
                 new Page(Kind.TEXT, "behaviour_fly"), new Page(Kind.TEXT, "behaviour_toys"));
-        // 2.0.13: fossil catalogue (one page per species, unlocked by the Cataloguing Table)
-        CHAPTERS.add(new Chapter("guide.ingen_genes.chapter.catalog", PAGES.size()));
-        PAGES.add(new Page(Kind.TEXT, "catalog_intro"));
-        PAGES.add(new Page(Kind.TEXT, "catalog_origin"));
-        PAGES.add(new Page(Kind.PARTS, "catalog_parts"));
-        for (String species : SPECIES) {
-            PAGES.add(new Page(Kind.CATALOG, species));
+        // 2.0.13: fossil catalogue (one page per species catalogued on the Cataloguing Table)
+        chapters.add(new Chapter("guide.ingen_genes.chapter.catalog", pages.size()));
+        pages.add(new Page(Kind.TEXT, "catalog_intro"));
+        pages.add(new Page(Kind.TEXT, "catalog_origin"));
+        pages.add(new Page(Kind.PARTS, "catalog_parts"));
+        List<String> known = Arrays.stream(SPECIES).filter(catalog::knows).toList();
+        for (String species : known) {
+            pages.add(new Page(Kind.CATALOG, species));
         }
 
-        CHAPTERS.add(new Chapter("guide.ingen_genes.chapter.species", PAGES.size()));
-        for (String species : SPECIES) {
-            PAGES.add(new Page(Kind.SPECIES, species));
+        chapters.add(new Chapter("guide.ingen_genes.chapter.species", pages.size()));
+        pages.add(new Page(Kind.PROGRESS, "species_progress"));
+        for (String species : known) {
+            pages.add(new Page(Kind.SPECIES, species));
         }
-        PAGES.add(new Page(Kind.CREDITS, "credits"));
-        if (PAGES.size() % 2 != 0) {
-            PAGES.add(new Page(Kind.CREDITS, "blank"));
+        pages.add(new Page(Kind.CREDITS, "credits"));
+        if (pages.size() % 2 != 0) {
+            pages.add(new Page(Kind.CREDITS, "blank"));
         }
     }
 
-    private GuideContent() {}
-
-    private static void chapter(String titleKey, Page... pages) {
-        CHAPTERS.add(new Chapter(titleKey, PAGES.size()));
+    private void chapter(String titleKey, Page... pages) {
+        chapters.add(new Chapter(titleKey, this.pages.size()));
         for (Page p : pages) {
-            PAGES.add(p);
+            this.pages.add(p);
         }
     }
 
-    public static int spreadCount() {
-        return PAGES.size() / 2;
+    /** Species with pages in this guide. */
+    public int knownSpecies() {
+        return (int) pages.stream().filter(p -> p.kind() == Kind.SPECIES).count();
+    }
+
+    public int spreadCount() {
+        return pages.size() / 2;
     }
 }
