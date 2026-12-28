@@ -28,10 +28,11 @@ import java.util.EnumSet;
  * 2.0.77: the flight of the living birds (LivingHabits.flight). It takes off when it is scared, now and then of its own accord and at dusk, flaps or circles with still wings,
  * and comes down on a tree top, a rock or the ground. A bird of prey looks for small animals from up there, folds its wings and strikes with its feet first.
  * One that lives on the dead (Flight.scavenges) circles over a body until the coast is clear and then feeds beside it.
+ * One that lives on nectar (Flight.hovers) goes from flower to flower and stands still in the air before each; it carries pollen, and the male drives other males off.
  * <p>The state of the wings is synced (GeneAnimalEntity.flight); while it is not NONE the bird moves by its own speed alone (GeneAnimalEntity.travel).
  */
 public class LivingFlyGoal extends Goal {
-    private enum Phase { TAKEOFF, CRUISE, SOAR, APPROACH, DIVE, LAND, FEAST }
+    private enum Phase { TAKEOFF, CRUISE, SOAR, APPROACH, DIVE, LAND, FEAST, SIP, CHASE }
 
     private final GeneAnimalEntity bird;
     private final LivingHabits.Flight wings;
@@ -48,6 +49,14 @@ public class LivingFlyGoal extends Goal {
     /** A dead dinosaur or a piece of meat, and how long it has been circling over it. */
     private Entity carrion;
     private int circled;
+    /** The flower it drinks from, or the player who holds one; how long it has hung there, and the flowers it has emptied (until when). */
+    private BlockPos flower;
+    private Player cup;
+    private int sipped, sipFor;
+    private final java.util.Map<BlockPos, Long> emptied = new java.util.HashMap<>();
+    private GeneAnimalEntity rival;
+    private Vec3 post = Vec3.ZERO;
+    private int calm;
 
     public LivingFlyGoal(GeneAnimalEntity bird, LivingHabits.Flight wings) {
         this.bird = bird;
@@ -105,6 +114,7 @@ public class LivingFlyGoal extends Goal {
             if (quarry != null || carrion != null) return begin(false);
         }
         if (bird.joins != null) return begin(false);
+        if (wings.hovers && !dusk() && (cup = cup()) != null) return begin(false);
         if (wait > 0 || bird.dinoAction() != DinoAnimations.ACT_NONE) return false;
         if (dusk() && bird.perched()) return false; // stays where it will sleep
         return begin(false);
@@ -165,6 +175,9 @@ public class LivingFlyGoal extends Goal {
         vy = speed = 0.0D;
         climbing = true;
         caught = false;
+        flower = null;
+        rival = null;
+        calm = 0;
         airTime = fleeing ? 100 + rnd().nextInt(100) : wings.air / 2 + rnd().nextInt(wings.air);
         altitude = wings.height * (0.7D + 0.6D * rnd().nextDouble());
         last = bird.position();
@@ -196,6 +209,7 @@ public class LivingFlyGoal extends Goal {
         quarry = null;
         carrion = null;
         bird.joins = null;
+        cup = null;
         wait = wings.rest / 2 + rnd().nextInt(wings.rest);
         if (dusk() && !bird.perched()) wait = 40;
         if (airTicks > 60 && !fleeing) bird.findGift();
@@ -209,7 +223,7 @@ public class LivingFlyGoal extends Goal {
     /** Off the ground: after the prey, or to the next point. */
     private void aloft() {
         if (quarry != null) set(Phase.APPROACH);
-        else {
+        else if (!thirsty()) {
             nextPoint();
             set(Phase.CRUISE);
         }
@@ -293,6 +307,7 @@ public class LivingFlyGoal extends Goal {
         }
         airTicks++;
         if (ticks % 5 == 0) measure();
+        if (wings.hovers && (ticks + bird.getId()) % 10 == 0) quarrel();
         if (ticks % 40 == 0) {
             if (bird.position().distanceTo(last) < 1.5D && phase != Phase.LAND && !wings.hovers) { // caught in a tree or a corner
                 if (++stuck > 6) {
@@ -328,9 +343,15 @@ public class LivingFlyGoal extends Goal {
             case APPROACH -> approach();
             case DIVE -> dive();
             case LAND -> land();
+            case SIP -> sip();
+            case CHASE -> chase();
             default -> { }
         }
-        if ((bird.flight() == BaseDinoEntity.FLIGHT_FLAP || bird.flight() == BaseDinoEntity.FLIGHT_LAND) && ticks % wings.beat == 0) bird.playSound(SoundEvents.PARROT_FLY, wings.loud, wings.pitch);
+        if ((bird.flight() == BaseDinoEntity.FLIGHT_FLAP || bird.flight() == BaseDinoEntity.FLIGHT_HOVER || bird.flight() == BaseDinoEntity.FLIGHT_LAND) && ticks % wings.beat == 0) flap(1.0F, 1.0F);
+    }
+
+    private void flap(float loud, float pitch) {
+        bird.playSound(wings.hovers ? com.ingen.ingengenes.registry.ModSounds.HUM.get() : SoundEvents.PARROT_FLY, wings.loud * loud, wings.pitch * pitch);
     }
 
     private void takeOff() {
@@ -344,7 +365,7 @@ public class LivingFlyGoal extends Goal {
         speed = Math.min(wings.top * 0.6D, 0.06D * (phaseTicks - wings.crouch + 1));
         vy = wings.climb * 1.6D;
         bird.setDeltaMovement(dir.x * speed, vy, dir.z * speed);
-        if (phaseTicks == wings.crouch) bird.playSound(SoundEvents.PARROT_FLY, wings.loud * 1.5F, wings.pitch * 0.9F);
+        if (phaseTicks == wings.crouch) flap(1.5F, 0.9F);
         if (phaseTicks == wings.crouch + 4) bird.setFlight(BaseDinoEntity.FLIGHT_FLAP);
         if (phaseTicks >= wings.crouch + 9 || bird.verticalCollision && phaseTicks > wings.crouch + 4) {
             bird.setFlight(BaseDinoEntity.FLIGHT_FLAP);
@@ -365,9 +386,10 @@ public class LivingFlyGoal extends Goal {
         double rise = climbing ? wings.climb : bird.getY() > wanted + 6.0D ? -0.15D : -0.04D;
         steer(point, fleeing ? wings.top : wings.top * 0.75D, rise, wings.turn);
         pose(climbing || !wings.soars && (airTicks / 12) % 5 < 3 || fleeing && airTicks < 80);
-        if (fleeing && airTicks > 100) fleeing = false;
+        if (fleeing && airTicks > (wings.hovers ? 50 : 100)) fleeing = false;
         boolean there = bird.position().multiply(1.0D, 0.0D, 1.0D).distanceToSqr(point.x, 0.0D, point.z) < 16.0D + (wings.soars ? 48.0D : 0.0D);
         boolean late = dusk() && airTicks > 60 && !fleeing;
+        if (!late && airTicks < airTime && phaseTicks % 40 == 20 && thirsty()) return;
         if (!there && !late && phaseTicks < 300 && !(airTicks > airTime && phaseTicks > 60)) return;
         boolean leader = bird.joins != null && bird.joins.isDinoFlying();
         if ((airTicks > airTime || late) && !fleeing && !leader) {
@@ -592,6 +614,193 @@ public class LivingFlyGoal extends Goal {
             Vec3 f = heading(bird.yBodyRot).scale(0.45D);
             level.sendParticles(new net.minecraft.core.particles.ItemParticleOption(net.minecraft.core.particles.ParticleTypes.ITEM, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BEEF)), bird.getX() + f.x, bird.getY() + 0.15D, bird.getZ() + f.z, 4, 0.06D, 0.03D, 0.06D, 0.03D);
         }
+    }
+
+    // ------------------------------------------------------------------ nectar
+    private static final java.util.Set<net.minecraft.world.level.block.Block> LOVED = java.util.Set.of(net.minecraft.world.level.block.Blocks.POPPY, net.minecraft.world.level.block.Blocks.RED_TULIP, net.minecraft.world.level.block.Blocks.ORANGE_TULIP,
+            net.minecraft.world.level.block.Blocks.PINK_TULIP, net.minecraft.world.level.block.Blocks.ROSE_BUSH, net.minecraft.world.level.block.Blocks.PEONY, net.minecraft.world.level.block.Blocks.PINK_PETALS, net.minecraft.world.level.block.Blocks.TORCHFLOWER);
+
+    /** A player who holds out something sweet. */
+    private Player cup() {
+        return bird.level().getNearestPlayer(bird.getX(), bird.getY(), bird.getZ(), 10.0D, e -> e instanceof Player p && !p.isSpectator() && (bird.isFood(p.getMainHandItem()) || bird.isFood(p.getOffhandItem())) && bird.hasLineOfSight(p));
+    }
+
+    private boolean blooms(BlockPos at) {
+        BlockState s = bird.level().getBlockState(at);
+        if (s.getBlock() instanceof net.minecraft.world.level.block.FlowerPotBlock pot) return pot.getPotted().defaultBlockState().is(BlockTags.FLOWERS) && pot.getPotted() != net.minecraft.world.level.block.Blocks.WITHER_ROSE;
+        return s.is(BlockTags.FLOWERS) && !s.is(net.minecraft.world.level.block.Blocks.WITHER_ROSE) && s.getCollisionShape(bird.level(), at).isEmpty()
+                && !(s.hasProperty(net.minecraft.world.level.block.DoublePlantBlock.HALF) && s.getValue(net.minecraft.world.level.block.DoublePlantBlock.HALF) == net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER);
+    }
+
+    /** Chooses the next one to drink from: a hand before a flower, red before other colours, near before far. False = nothing in bloom around it. */
+    private boolean thirsty() {
+        if (!wings.hovers || fleeing || dusk()) return false;
+        flower = null;
+        sipped = 0;
+        sipFor = 30 + rnd().nextInt(40);
+        if (cup == null || !sweet(cup)) cup = cup();
+        if (cup != null) {
+            set(Phase.SIP);
+            return true;
+        }
+        long now = bird.level().getGameTime();
+        emptied.values().removeIf(t -> t < now);
+        double best = -1.0E9D;
+        BlockPos from = BlockPos.containing(bird.getX(), Math.min(bird.getY(), floorY + 2.0D), bird.getZ());
+        for (BlockPos p : BlockPos.betweenClosed(from.offset(-9, -4, -9), from.offset(9, 4, 9))) {
+            if (!bird.level().hasChunkAt(p) || !blooms(p) || emptied.containsKey(p)) continue;
+            double score = (LOVED.contains(bird.level().getBlockState(p).getBlock()) ? 3.0D : 0.0D) - Math.sqrt(p.distToCenterSqr(bird.position())) + rnd().nextDouble() * 4.0D;
+            if (score > best) {
+                best = score;
+                flower = p.immutable();
+            }
+        }
+        if (flower == null) return false;
+        set(Phase.SIP);
+        return true;
+    }
+
+    private boolean sweet(Player p) {
+        return p.isAlive() && !p.isSpectator() && p.distanceToSqr(bird) < 196.0D && (bird.isFood(p.getMainHandItem()) || bird.isFood(p.getOffhandItem()));
+    }
+
+    /** The middle of the flower itself, or the hand. */
+    private Vec3 nectar() {
+        if (cup != null) {
+            boolean right = bird.isFood(cup.getMainHandItem()) == (cup.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT);
+            return cup.getEyePosition().add(heading(cup.getYRot()).scale(0.75D)).add(heading(cup.getYRot() + (right ? 90.0F : -90.0F)).scale(0.3D)).add(0.0D, -0.25D, 0.0D);
+        }
+        BlockState s = bird.level().getBlockState(flower);
+        net.minecraft.world.phys.shapes.VoxelShape shape = s.getShape(bird.level(), flower);
+        double top = s.getBlock() instanceof net.minecraft.world.level.block.FlowerPotBlock ? 0.8D : shape.isEmpty() ? 0.6D : shape.max(net.minecraft.core.Direction.Axis.Y);
+        Vec3 o = s.getOffset(bird.level(), flower);
+        return new Vec3(flower.getX() + 0.5D + o.x, flower.getY() + Math.max(0.15D, top - 0.12D), flower.getZ() + 0.5D + o.z);
+    }
+
+    /** Darts to it, stands still in the air with the bill inside, backs off a little and comes in again. */
+    private void sip() {
+        if (cup != null ? !sweet(cup) : flower == null || !blooms(flower)) {
+            cup = null;
+            onwards();
+            return;
+        }
+        if (dusk()) {
+            chooseLanding();
+            return;
+        }
+        double size = bird.getScale() * bird.getAgeScale();
+        Vec3 at = nectar(), away = bird.position().subtract(at).multiply(1.0D, 0.0D, 1.0D);
+        away = away.lengthSqr() < 1.0E-4D ? heading(bird.getYRot() + 180.0F) : away.normalize();
+        double back = sipped > 0 && (sipped / 9) % 3 == 2 ? 0.14D : 0.0D;
+        Vec3 to = at.add(away.scale(0.11D * size + 0.08D + back)).add(0.0D, -0.04D * size + Math.sin(ticks * 0.35D) * 0.006D, 0.0D).subtract(bird.position());
+        double d = to.length();
+        if (d > 1.6D) {
+            if (phaseTicks > 160) {
+                skip();
+                return;
+            }
+            steer(at, wings.top * Mth.clamp(d * 0.25D, 0.35D, 1.0D), Mth.clamp((at.y + Math.min(1.0D, d * 0.15D) - bird.getY()) * 0.2D, -0.25D, wings.climb), wings.turn);
+            pose(true);
+            return;
+        }
+        // the last stretch, and while it hangs there: straight in whatever direction, as no other bird can
+        Vec3 v = to.scale(0.3D);
+        double max = 0.22D;
+        if (v.length() > max) v = v.normalize().scale(max);
+        bird.setDeltaMovement(v);
+        speed = 0.0D;
+        vy = 0.0D;
+        face(Mth.approachDegrees(bird.getYRot(), yawTo(at.subtract(bird.position())), 24.0F));
+        bird.setFlight(BaseDinoEntity.FLIGHT_HOVER);
+        if (d > 0.2D) {
+            if (phaseTicks > 260 && sipped == 0) skip();
+            return;
+        }
+        sipped++;
+        if (sipped % 9 == 1 && rnd().nextInt(4) == 0 && bird.level() instanceof ServerLevel level) level.sendParticles(net.minecraft.core.particles.ParticleTypes.FALLING_NECTAR, at.x, at.y, at.z, 1, 0.02D, 0.0D, 0.02D, 0.0D);
+        if (sipped < sipFor || cup != null && sipped < 160) return;
+        bird.heal(1.0F);
+        if (cup != null) {
+            bird.trustUntil = bird.level().getGameTime() + 6000L;
+            cup = null;
+            sipped = 0;
+            onwards();
+            return;
+        }
+        pollinate();
+        skip();
+    }
+
+    private void skip() {
+        if (flower != null) emptied.put(flower, bird.level().getGameTime() + 1200L + rnd().nextInt(1200));
+        flower = null;
+        cup = null;
+        onwards();
+    }
+
+    /** The next flower; to a branch when it has flown long enough or found none. */
+    private void onwards() {
+        if (airTicks > airTime) {
+            chooseLanding();
+            return;
+        }
+        if (thirsty()) return;
+        nextPoint();
+        set(Phase.CRUISE);
+    }
+
+    /** Pollen on its forehead: now and then another flower of the same kind comes up beside this one. */
+    private void pollinate() {
+        if (rnd().nextInt(25) != 0 || !(bird.level() instanceof ServerLevel level)) return;
+        BlockState s = level.getBlockState(flower);
+        if (!s.is(BlockTags.SMALL_FLOWERS)) return;
+        int near = 0;
+        for (BlockPos p : BlockPos.betweenClosed(flower.offset(-3, -1, -3), flower.offset(3, 1, 3))) if (level.getBlockState(p).is(BlockTags.FLOWERS) && ++near > 9) return;
+        for (int i = 0; i < 8; i++) {
+            BlockPos p = flower.offset(rnd().nextInt(5) - 2, rnd().nextInt(3) - 1, rnd().nextInt(5) - 2);
+            if (!level.isEmptyBlock(p) || !s.canSurvive(level, p)) continue;
+            level.setBlock(p, s, 3);
+            level.sendParticles(net.minecraft.core.particles.ParticleTypes.HAPPY_VILLAGER, p.getX() + 0.5D, p.getY() + 0.4D, p.getZ() + 0.5D, 5, 0.2D, 0.2D, 0.2D, 0.0D);
+            return;
+        }
+    }
+
+    /** One male cannot stand another at his flowers: the one who is at home there goes for the newcomer. */
+    private void quarrel() {
+        if (bird.scare != null) { // driven off while in the air
+            danger = bird.scare;
+            bird.scare = null;
+            fleeing = true;
+            airTicks = Math.min(airTicks, 20);
+            rival = null;
+            nextPoint();
+            set(Phase.CRUISE);
+            return;
+        }
+        if (fleeing || ticks < calm || phase == Phase.CHASE || phase == Phase.LAND || !bird.isMale() || dusk()) return;
+        for (GeneAnimalEntity m : mates(6.0D)) {
+            if (!m.isMale() || m.getId() < bird.getId() || !bird.hasLineOfSight(m)) continue;
+            rival = m;
+            post = bird.position();
+            flower = null;
+            bird.callOut();
+            set(Phase.CHASE);
+            return;
+        }
+    }
+
+    private void chase() {
+        if (rival == null || !rival.isAlive() || phaseTicks > 28 || rival.distanceToSqr(bird) > 144.0D) {
+            rival = null;
+            calm = ticks + 200;
+            point = post; // back to his flowers
+            set(Phase.CRUISE);
+            return;
+        }
+        if (phaseTicks % 10 == 1) rival.scare = bird.position();
+        if (phaseTicks % 25 == 0) bird.callOut();
+        steer(rival.position(), wings.top * 1.15D, Mth.clamp((rival.getY() + 0.1D - bird.getY()) * 0.25D, -0.25D, wings.climb), wings.turn * 1.3F);
+        pose(true);
     }
 
     // ------------------------------------------------------------------ landing

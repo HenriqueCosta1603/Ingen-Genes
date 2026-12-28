@@ -11,7 +11,7 @@ public final class FlightAttitude {
         pitchO = pitch;
         rollO = roll;
         float p = 0.0F, r = 0.0F;
-        if (flight != BaseDinoEntity.FLIGHT_NONE && flight != BaseDinoEntity.FLIGHT_TAKEOFF && flight != BaseDinoEntity.FLIGHT_LAND && e.isAlive()) {
+        if (flight != BaseDinoEntity.FLIGHT_NONE && flight != BaseDinoEntity.FLIGHT_TAKEOFF && flight != BaseDinoEntity.FLIGHT_LAND && flight != BaseDinoEntity.FLIGHT_HOVER && e.isAlive()) {
             double dx = e.getX() - e.xo, dy = e.getY() - e.yo, dz = e.getZ() - e.zo, flat = Math.sqrt(dx * dx + dz * dz);
             if (flat + Math.abs(dy) > 0.02D) p = Mth.clamp((float) Math.toDegrees(Math.atan2(dy, flat)), -70.0F, 35.0F) * (flight == BaseDinoEntity.FLIGHT_DIVE ? 1.0F : 0.7F);
             r = Mth.clamp(Mth.wrapDegrees(e.yBodyRot - e.yBodyRotO) * 8.0F, -50.0F, 50.0F);

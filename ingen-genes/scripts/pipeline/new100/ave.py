@@ -257,7 +257,7 @@ class Coat(Skin):
         if r == "rect":
             if not flat and "thin" not in self.P["tail"]: return None                          # a tail of some depth shows from the side too
             a, b = (1 - nz) * c.d, nx * c.w
-            if not flat: return mul(self.tailcolor(a, 1, False, c, i, j), .9)
+            if not flat: q = self.tailcolor(a, 1, False, c, i, j); return q and mul(q, .9)
             if a > c.L - 1 and (b < 1 or b > c.w - 1) and self.P["tail"].get("round", 1): return None
             return self.tailcolor(a, b, under, c, i, j)
         if r == "talon": return mul(self.CLAW, 1.25 if face == "top" else .9)

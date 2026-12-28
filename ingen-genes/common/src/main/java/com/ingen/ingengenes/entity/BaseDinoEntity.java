@@ -1762,6 +1762,8 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     public static final int FLIGHT_GLIDE = 3;
     public static final int FLIGHT_DIVE = 4;
     public static final int FLIGHT_LAND = 5;
+    /** 2.0.77: stands still in the air (LivingHabits.Flight.hovers). */
+    public static final int FLIGHT_HOVER = 6;
     private static final EntityDataAccessor<Integer> DATA_FLIGHT = SynchedEntityData.defineId(BaseDinoEntity.class, EntityDataSerializers.INT);
     private int flightCall;
     /** Client: nose up / down and bank, in degrees, with the value of the last tick. */

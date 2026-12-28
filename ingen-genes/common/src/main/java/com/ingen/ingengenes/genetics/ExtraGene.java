@@ -41,6 +41,7 @@ public enum ExtraGene {
     GLOW(309, "minecraft:glow_squid"),
     LIVING_CAMOUFLAGE(311, "minecraft:squid"),
     MOOD_COLOURS(312, "chameleon"),
+    IRIDESCENCE(313, "hummingbird"),
     // 400: senses
     ECHOLOCATION(401, "minecraft:bat"),
     OWL_HEARING(402, "owl"),
@@ -72,6 +73,7 @@ public enum ExtraGene {
     BAT_IMMUNITY(607, "minecraft:bat"),
     HIBERNATION(608, "brown_bear"),
     VULTURE_STOMACH(609, "black_vulture"),
+    HUMMINGBIRD_ENGINE(612, "hummingbird"),
     // 700: movement
     WALL_CLIMBING(701, "gecko", 60),
     HORSE_SPRINT(702, "minecraft:horse"),

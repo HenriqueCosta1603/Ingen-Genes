@@ -368,6 +368,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         if (kind() == GeneAnimal.BLACK_VULTURE) this.playSound(com.ingen.ingengenes.registry.ModSounds.VULTURE.get(), 0.8F, (isBaby() ? 1.3F : 1.0F) * (0.94F + this.random.nextFloat() * 0.12F)); // no voice: it hisses
         if (kind() == GeneAnimal.PIGEON) coo();
         if (kind() == GeneAnimal.ROBIN) this.playSound(com.ingen.ingengenes.registry.ModSounds.ROBIN.get(), 0.8F, (isBaby() ? 1.3F : 1.0F) * (0.96F + this.random.nextFloat() * 0.08F));
+        if (kind() == GeneAnimal.HUMMINGBIRD) this.playSound(com.ingen.ingengenes.registry.ModSounds.HUMMINGBIRD.get(), 0.6F, (isBaby() ? 1.2F : 1.0F) * (0.94F + this.random.nextFloat() * 0.12F));
         if (kind() == GeneAnimal.CARDINAL) this.playSound(com.ingen.ingengenes.registry.ModSounds.CARDINAL.get(), 1.0F, (isBaby() ? 1.3F : getVariant() == DinoVariant.DESERT_130002 ? 0.9F : 1.0F) * (0.96F + this.random.nextFloat() * 0.08F));
         if (kind() == GeneAnimal.PORCUPINE) rattle(); // the hollow quills of the tail, or the teeth
         if (kind() == GeneAnimal.MEERKAT) this.playSound(net.minecraft.sounds.SoundEvents.FOX_AMBIENT, 0.9F, isBaby() ? 2.0F : 1.8F);

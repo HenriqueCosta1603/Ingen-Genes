@@ -389,7 +389,8 @@ public final class DinoAnimations {
                         RawAnimation.begin().thenLoop("animation." + s + ".fly"),
                         RawAnimation.begin().thenLoop("animation." + s + ".glide"),
                         RawAnimation.begin().thenLoop("animation." + s + ".dive"),
-                        RawAnimation.begin().thenLoop("animation." + s + ".land")}));
+                        RawAnimation.begin().thenLoop("animation." + s + ".land"),
+                        RawAnimation.begin().thenLoop("animation." + s + (s.equals("hummingbird") ? ".hover" : ".fly"))}));
     }
 
     private static RawAnimation[] actions(String s) {

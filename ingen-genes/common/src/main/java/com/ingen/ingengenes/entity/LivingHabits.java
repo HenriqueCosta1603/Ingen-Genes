@@ -41,7 +41,7 @@ public final class LivingHabits {
         public float ground = 0.4F;
         /** Swims, so water does not make it take off. */
         public boolean floats;
-        /** Can stand still in the air. */
+        /** Lives on nectar: stands still in the air before flowers, or before a hand that holds one (LivingFlyGoal). */
         public boolean hovers;
         /** What it strikes from above, and from how far it sees it; null = nothing. */
         public java.util.function.Predicate<net.minecraft.world.entity.LivingEntity> swoops;
@@ -616,6 +616,31 @@ public final class LivingHabits {
         r.flight.beat = 4;
         r.flight.loud = 0.15F;
         r.flight.pitch = 1.9F;
+    }
+
+    static {
+        // hummingbird: from flower to flower, still in the air before each one; the male drives every other male away
+        LivingHabits h = put(GeneAnimal.HUMMINGBIRD);
+        h.pastimes = List.of(new Pastime(DinoAnimations.ACT_ALERT, 60, 6, Place.ANY), new Pastime(DinoAnimations.ACT_REST, 272, 3, Place.ANY));
+        h.pace = 0.4D; // its feet are only good for sitting
+        h.flee = 1.2D;
+        h.sleeps = true;
+        h.stepHeight = 0.6D;
+        h.flight = new Flight();
+        h.flight.hovers = true;
+        h.flight.top = 0.5D;
+        h.flight.climb = 0.28D;
+        h.flight.height = 3.0D;
+        h.flight.range = 10.0D;
+        h.flight.turn = 20.0F;
+        h.flight.air = 500;
+        h.flight.rest = 160;
+        h.flight.shy = 1.2D;
+        h.flight.ground = 0.0F;
+        h.flight.crouch = 2;
+        h.flight.beat = 20; // the hum lasts a second
+        h.flight.loud = 0.35F;
+        h.flight.pitch = 1.0F;
     }
 
     static {

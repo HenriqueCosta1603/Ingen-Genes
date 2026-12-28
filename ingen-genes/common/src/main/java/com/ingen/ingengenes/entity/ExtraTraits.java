@@ -124,7 +124,7 @@ public final class ExtraTraits {
     void apply() {
         double health = sum(ExtraGene.DOUBLE_MUSCLE, 0.40D) + sum(ExtraGene.MINI, -0.50D) + sum(ExtraGene.BEAR_FAT, 0.10D) + sum(ExtraGene.LONG_LIFE, 0.20D);
         double damage = sum(ExtraGene.DOUBLE_MUSCLE, 0.35D) + sum(ExtraGene.MINI, -0.50D) + sum(ExtraGene.CROCODILE_BITE, 0.30D);
-        double speed = sum(ExtraGene.BONE_PLATES, -0.06D) + sum(ExtraGene.KERATIN_SCALES, -0.06D) + sum(ExtraGene.DOUBLE_MUSCLE, -0.05D) + sum(ExtraGene.SHELL, -0.08D);
+        double speed = sum(ExtraGene.BONE_PLATES, -0.06D) + sum(ExtraGene.KERATIN_SCALES, -0.06D) + sum(ExtraGene.DOUBLE_MUSCLE, -0.05D) + sum(ExtraGene.SHELL, -0.08D) + sum(ExtraGene.HUMMINGBIRD_ENGINE, 0.35D);
         set(Attributes.MAX_HEALTH, "health", health, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         set(Attributes.ATTACK_DAMAGE, "damage", damage, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         set(Attributes.MOVEMENT_SPEED, "speed", pace(1.0D + speed), AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
@@ -161,7 +161,9 @@ public final class ExtraTraits {
 
     double hungerRate() {
         if (winterSleep() && dino.isDinoSleeping()) return 0.0D;
-        return (has(ExtraGene.DOUBLE_MUSCLE) ? 1.5D : 1.0D) * (has(ExtraGene.MINI) ? 0.5D : 1.0D) * (has(ExtraGene.BEAR_FAT) ? 0.65D : 1.0D) * (has(ExtraGene.FAST_GROWTH) ? 1.3D : 1.0D);
+        // burns sugar three times as fast, and lets the fire nearly go out at night, as the bird does (torpor)
+        double engine = !has(ExtraGene.HUMMINGBIRD_ENGINE) ? 1.0D : dino.isDinoSleeping() ? 0.1D : 3.0D;
+        return engine * (has(ExtraGene.DOUBLE_MUSCLE) ? 1.5D : 1.0D) * (has(ExtraGene.MINI) ? 0.5D : 1.0D) * (has(ExtraGene.BEAR_FAT) ? 0.65D : 1.0D) * (has(ExtraGene.FAST_GROWTH) ? 1.3D : 1.0D);
     }
 
     double thirstRate() {

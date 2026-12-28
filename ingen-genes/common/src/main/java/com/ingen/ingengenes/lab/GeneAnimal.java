@@ -85,7 +85,9 @@ public enum GeneAnimal {
     CARDINAL("cardinal", DnaGenome.GENE_SKIN, 80, 48, 35, 86, "feather", "grain_food", 4, 0, 0.20, 0.25, 0.3, 0.50, 0.05, true, 9, 2, 2,
             List.of(BiomeTags.IS_FOREST, BiomeTags.IS_BADLANDS, tag("deserts"))),
     ROBIN("robin", DnaGenome.GENE_NIGHT_VISION, 80, 48, 35, 86, "feather", "insectivore_food", 3, 0, 0.20, 0.2, 0.2, 0.50, 0.05, true, 9, 1, 2,
-            List.of(BiomeTags.IS_FOREST, BiomeTags.IS_TAIGA, BiomeTags.IS_JUNGLE));
+            List.of(BiomeTags.IS_FOREST, BiomeTags.IS_TAIGA, BiomeTags.IS_JUNGLE)),
+    HUMMINGBIRD("hummingbird", DnaGenome.GENE_SPEED_RACE, 78, 46, 35, 88, "feather", "nectar_food", 2, 0, 0.12, 0.2, 0.2, 0.50, -0.06, true, 9, 1, 2,
+            List.of(tag("flower_fields"), BiomeTags.IS_JUNGLE, BiomeTags.IS_SAVANNA));
 
     public final String id;
     public final int gene;
@@ -183,11 +185,13 @@ public enum GeneAnimal {
      *   <li>Cardinal: FOREST = woods, male crimson with a black mask, female fawn (northern cardinal); DESERT = deserts and badlands, grey with red, yellow parrot bill (pyrrhuloxia).</li>
      *   <li>Robin: FOREST = woods and taiga, olive brown with an orange breast (European robin); DESERT = jungle, deeper orange, white belly and a white ring round the eye (Tenerife robin,
      *       of the evergreen laurel woods of the Canary Islands).</li>
+     *   <li>Hummingbird: FOREST = meadows and woods full of flowers, green, the male with a ruby throat (ruby-throated hummingbird); DESERT = savanna and jungle, larger, blue head and breast,
+     *       long forked tail (swallow-tailed hummingbird, the beija-flor-tesoura of Brazil). Both are drawn twice as large as they are, or nobody would see them.</li>
      * </ul>
      */
     public boolean hasRace(DinoVariant race) {
         return switch (this) {
-            case OSTRICH, CROCODILE, KOMODO_DRAGON, GIANT_TORTOISE, GECKO, ELEPHANT, GIRAFFE, RHINOCEROS, CHEETAH, MEERKAT, HONEY_BADGER, SPITTING_COBRA, RATTLESNAKE, CHAMELEON, KANGAROO, PANGOLIN, SKUNK, PORCUPINE, GOLDEN_EAGLE, CROW, BLACK_VULTURE, PIGEON, CARDINAL, ROBIN -> race != DinoVariant.ARCTIC_130003;
+            case OSTRICH, CROCODILE, KOMODO_DRAGON, GIANT_TORTOISE, GECKO, ELEPHANT, GIRAFFE, RHINOCEROS, CHEETAH, MEERKAT, HONEY_BADGER, SPITTING_COBRA, RATTLESNAKE, CHAMELEON, KANGAROO, PANGOLIN, SKUNK, PORCUPINE, GOLDEN_EAGLE, CROW, BLACK_VULTURE, PIGEON, CARDINAL, ROBIN, HUMMINGBIRD -> race != DinoVariant.ARCTIC_130003;
             case OWL -> true;
             case BROWN_BEAR, BEAVER -> race != DinoVariant.DESERT_130002;
         };
@@ -216,6 +220,7 @@ public enum GeneAnimal {
             case BLACK_VULTURE -> biome.is(BiomeTags.IS_BADLANDS) || biome.is(tag("deserts")) ? DinoVariant.DESERT_130002 : DinoVariant.FOREST_130001;
             case CARDINAL -> biome.is(BiomeTags.IS_BADLANDS) || biome.is(tag("deserts")) ? DinoVariant.DESERT_130002 : DinoVariant.FOREST_130001;
             case ROBIN -> biome.is(BiomeTags.IS_JUNGLE) ? DinoVariant.DESERT_130002 : DinoVariant.FOREST_130001;
+            case HUMMINGBIRD -> biome.is(BiomeTags.IS_JUNGLE) || biome.is(BiomeTags.IS_SAVANNA) ? DinoVariant.DESERT_130002 : DinoVariant.FOREST_130001;
             case PIGEON -> biome.is(BiomeTags.IS_SAVANNA) || biome.is(tag("deserts")) ? DinoVariant.DESERT_130002 : DinoVariant.FOREST_130001;
             case BROWN_BEAR -> biome.is(BiomeTags.IS_MOUNTAIN) || biome.value().getBaseTemperature() < 0.15F ? DinoVariant.ARCTIC_130003 : DinoVariant.FOREST_130001;
             case BEAVER -> biome.is(BiomeTags.IS_TAIGA) || biome.value().getBaseTemperature() < 0.3F ? DinoVariant.ARCTIC_130003 : DinoVariant.FOREST_130001;
@@ -228,6 +233,7 @@ public enum GeneAnimal {
     /** Size of a race relative to the model (West African crocodiles, saddleback tortoises and leopard geckos are smaller). */
     public double raceScale(DinoVariant race) {
         if (this == CROCODILE && race == DinoVariant.FOREST_130001) return 0.7D;
+        if (this == HUMMINGBIRD) return race == DinoVariant.DESERT_130002 ? 2.3D : 2.0D;
         if (this == GECKO && race == DinoVariant.DESERT_130002) return 0.8D;
         if (this == ELEPHANT && race == DinoVariant.FOREST_130001) return 0.77D;
         if (this == RHINOCEROS && race == DinoVariant.FOREST_130001) return 0.88D;
