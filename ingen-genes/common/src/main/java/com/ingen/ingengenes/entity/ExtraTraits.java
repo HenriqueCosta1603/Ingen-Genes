@@ -136,8 +136,18 @@ public final class ExtraTraits {
         set(Attributes.STEP_HEIGHT, "hop", sum(ExtraGene.FROG_LEAP, 1.0D) + sum(ExtraGene.KANGAROO_HOP, 1.0D), AttributeModifier.Operation.ADD_VALUE);
         set(Attributes.SAFE_FALL_DISTANCE, "landing", sum(ExtraGene.FROG_LEAP, 7.0D) + sum(ExtraGene.KANGAROO_HOP, 7.0D), AttributeModifier.Operation.ADD_VALUE);
         set(Attributes.OXYGEN_BONUS, "breath", sum(ExtraGene.DIVING_BREATH, 40.0D), AttributeModifier.Operation.ADD_VALUE); // 15 seconds become ten minutes
-        set(Attributes.WATER_MOVEMENT_EFFICIENCY, "swim", sum(ExtraGene.DIVING_BREATH, 0.6D), AttributeModifier.Operation.ADD_VALUE);
+        set(Attributes.WATER_MOVEMENT_EFFICIENCY, "swim", sum(ExtraGene.DIVING_BREATH, 0.6D) + sum(ExtraGene.WEBBED_FEET, 1.0D), AttributeModifier.Operation.ADD_VALUE);
         set(Attributes.FOLLOW_RANGE, "ears", sum(ExtraGene.OWL_HEARING, 0.4D), AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+    }
+
+    /** Webs push against the water, and flap on the ground. */
+    private void paddle() {
+        boolean wet = dino.isInWater();
+        set(Attributes.MOVEMENT_SPEED, "webs", pace(wet ? 1.3D : 0.95D), AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        if (dino.getPathfindingMalus(net.minecraft.world.level.pathfinder.PathType.WATER) != 0.0F) { // no way round a lake any more
+            dino.setPathfindingMalus(net.minecraft.world.level.pathfinder.PathType.WATER, 0.0F);
+            dino.setPathfindingMalus(net.minecraft.world.level.pathfinder.PathType.WATER_BORDER, 0.0F);
+        }
     }
 
     private double sum(ExtraGene gene, double value) {
@@ -222,6 +232,7 @@ public final class ExtraTraits {
         if (has(ExtraGene.HORSE_SPRINT) || has(ExtraGene.CHEETAH_BURST)) sprint();
         if (has(ExtraGene.FROG_LEAP) || has(ExtraGene.KANGAROO_HOP)) hop();
         if (!webs.isEmpty()) unravel(level);
+        if (has(ExtraGene.WEBBED_FEET) && dino.tickCount % 5 == 0) paddle();
         if (stench != null) stench.tick();
         moves();
         if (has(ExtraGene.CROW_WIT)) tricks(level);

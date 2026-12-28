@@ -147,6 +147,10 @@ public final class LivingHabits {
     public boolean fightsMirror;
     /** Comes to where a player digs in the ground, or a pig, and picks up the worms (robin). */
     public boolean gleans;
+    /** Tips over in the water to feed from the bottom, and is on it most of the day (LivingSwimGoal). */
+    public boolean dabbles;
+    /** The young follow their mother in single file (LivingTrailGoal). */
+    public boolean trails;
     /** Sings at night as well, where a lamp shines (robin). */
     public boolean singsByLamp;
     /** Mothers carry their small young in a pouch (GeneAnimalEntity.takeIn). */
@@ -641,6 +645,36 @@ public final class LivingHabits {
         h.flight.beat = 20; // the hum lasts a second
         h.flight.loud = 0.35F;
         h.flight.pitch = 1.0F;
+    }
+
+    static {
+        // duck: afloat most of the day, head down and tail up; bread brings the whole flock; the ducklings swim behind their mother in a row
+        LivingHabits d = put(GeneAnimal.DUCK);
+        d.pastimes = List.of(new Pastime(DinoAnimations.ACT_EAT, 100, 5, Place.GRASS), new Pastime(DinoAnimations.ACT_DRINK, 108, 3, Place.WATER), new Pastime(DinoAnimations.ACT_ALERT, 72, 2, Place.ANY), new Pastime(DinoAnimations.ACT_REST, 288, 3, Place.ANY));
+        d.pace = 0.6D;
+        d.flee = 1.3D;
+        d.sleeps = true;
+        d.pecks = true;
+        d.dabbles = true;
+        d.trails = true;
+        d.swims = 0.115D;
+        d.stepHeight = 1.0D;
+        d.flight = new Flight();
+        d.flight.top = 0.55D;
+        d.flight.climb = 0.22D;
+        d.flight.height = 9.0D;
+        d.flight.range = 26.0D;
+        d.flight.turn = 7.0F;
+        d.flight.air = 140;
+        d.flight.rest = 1600;
+        d.flight.shy = 3.0D;
+        d.flight.flock = true;
+        d.flight.floats = true;
+        d.flight.ground = 1.0F;
+        d.flight.crouch = 3;
+        d.flight.beat = 4;
+        d.flight.loud = 0.4F;
+        d.flight.pitch = 1.2F;
     }
 
     static {

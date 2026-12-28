@@ -12,13 +12,17 @@ import java.util.EnumSet;
 
 /** 2.0.77: goes into the water now and then, swims about on the surface and comes out again (LivingHabits.swims). Frightened, it stays in. */
 public class LivingSwimGoal extends Goal {
+    /** Ticks of the clip in which it tips over and comes up again. */
+    private static final int LENGTH = 100;
     private final GeneAnimalEntity animal;
     private final double pace;
-    private int wait = 100, legs, time;
+    private int wait = 100, legs, time, dabble;
+    private final boolean dabbles;
 
     public LivingSwimGoal(GeneAnimalEntity animal, double pace) {
         this.animal = animal;
         this.pace = pace;
+        this.dabbles = com.ingen.ingengenes.entity.LivingHabits.of(animal.kind()).dabbles;
         setFlags(EnumSet.of(Flag.MOVE, Flag.JUMP));
     }
 
@@ -47,12 +51,12 @@ public class LivingSwimGoal extends Goal {
     public boolean canUse() {
         if (!calm()) return false;
         if (animal.isInWater()) {
-            legs = animal.frightened() ? 3 : 1;
+            legs = dabbles ? 6 + animal.getRandom().nextInt(10) : animal.frightened() ? 3 : 1;
             return true;
         }
         if (--wait > 0) return false;
         wait = 200;
-        if (animal.getRandom().nextInt(3) != 0) return false;
+        if (!dabbles && animal.getRandom().nextInt(3) != 0 || animal.isDinoFlying()) return false;
         legs = 5 + animal.getRandom().nextInt(6);
         return water(animal, 16, true) != null;
     }
@@ -60,6 +64,7 @@ public class LivingSwimGoal extends Goal {
     @Override
     public void start() {
         time = 0;
+        dabble = 0;
         next();
     }
 
@@ -87,12 +92,49 @@ public class LivingSwimGoal extends Goal {
 
     @Override
     public void tick() {
+        if (dabble > 0) {
+            dabble();
+            return;
+        }
+        if (dabbles && time > 10 && animal.getNavigation().isDone() && animal.isInWater() && !animal.isBaby() && !animal.frightened() && animal.getRandom().nextInt(3) != 0) {
+            dabble = LENGTH * (1 + animal.getRandom().nextInt(2));
+            animal.getNavigation().stop();
+            return;
+        }
         if (++time > 300 || animal.getNavigation().isDone() && time > 10) next();
     }
 
+    /** Tail up; it grubs about on the bottom, and now and then something tasty comes of it. */
+    private void dabble() {
+        dabble--;
+        if (animal.frightened() || !animal.isInWater() || dabble == 0) {
+            dabble = 0;
+            if (animal.dinoAction() == com.ingen.ingengenes.entity.anim.DinoAnimations.ACT_DABBLE) animal.setDinoAction(com.ingen.ingengenes.entity.anim.DinoAnimations.ACT_SWIM);
+            next();
+            return;
+        }
+        animal.setDinoAction(com.ingen.ingengenes.entity.anim.DinoAnimations.ACT_DABBLE);
+        animal.setDeltaMovement(animal.getDeltaMovement().multiply(0.6D, 1.0D, 0.6D));
+        int at = LENGTH - 1 - dabble % LENGTH;
+        if (at > LENGTH / 5 && at < LENGTH * 4 / 5 && at % 8 == 0 && animal.level() instanceof net.minecraft.server.level.ServerLevel level) {
+            Vec3 f = Vec3.directionFromRotation(0.0F, animal.yBodyRot).scale(0.12D);
+            double top = animal.getY() + animal.getFluidHeight(FluidTags.WATER);
+            level.sendParticles(net.minecraft.core.particles.ParticleTypes.SPLASH, animal.getX() + f.x, top, animal.getZ() + f.z, 5, 0.12D, 0.0D, 0.12D, 0.05D);
+            level.sendParticles(net.minecraft.core.particles.ParticleTypes.BUBBLE, animal.getX() + f.x, top - 0.25D, animal.getZ() + f.z, 3, 0.1D, 0.05D, 0.1D, 0.02D);
+        }
+        if (at == LENGTH - 6) {
+            animal.heal(1.0F);
+            animal.playSound(net.minecraft.sounds.SoundEvents.GENERIC_SPLASH, 0.15F, 1.8F);
+        }
+    }
+
+    @Override
+    public boolean requiresUpdateEveryTick() { return dabbles; }
+
     @Override
     public void stop() {
+        if (animal.dinoAction() == com.ingen.ingengenes.entity.anim.DinoAnimations.ACT_DABBLE) animal.setDinoAction(com.ingen.ingengenes.entity.anim.DinoAnimations.ACT_NONE);
         animal.getNavigation().stop();
-        wait = 800 + animal.getRandom().nextInt(1200);
+        wait = dabbles ? 200 + animal.getRandom().nextInt(400) : 800 + animal.getRandom().nextInt(1200);
     }
 }

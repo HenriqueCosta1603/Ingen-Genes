@@ -208,7 +208,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         if (habits.fishes > 0.0D) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingFishGoal(this, habits, pace));
         if (habits.rubs) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingRubGoal(this, pace));
         if (habits.gnaws > 0.0D) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingGnawGoal(this, pace));
-        goals.add(new FollowParentGoal(this, follow));
+        goals.add(habits.trails ? new com.ingen.ingengenes.entity.ai.living.LivingTrailGoal(this, follow) : new FollowParentGoal(this, follow));
         if (habits.sleeps) goals.add(new LivingSleepGoal(this));
         if (habits.fightsMirror) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingMirrorGoal(this, pace));
         if (habits.courts) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingCourtGoal(this, pace));
@@ -282,7 +282,8 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
 
     @Override
     public ResourceLocation getActiveTexture() {
-        return getVariant().resolveTexture(speciesId(), isMale());
+        ResourceLocation skin = getVariant().resolveTexture(speciesId(), isMale());
+        return isBaby() && kind() == GeneAnimal.DUCK ? skin.withPath(p -> p.substring(0, p.lastIndexOf('/')) + "/baby" + p.substring(p.lastIndexOf('/'))) : skin; // yellow down
     }
 
     @Override
@@ -369,6 +370,10 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         if (kind() == GeneAnimal.PIGEON) coo();
         if (kind() == GeneAnimal.ROBIN) this.playSound(com.ingen.ingengenes.registry.ModSounds.ROBIN.get(), 0.8F, (isBaby() ? 1.3F : 1.0F) * (0.96F + this.random.nextFloat() * 0.08F));
         if (kind() == GeneAnimal.HUMMINGBIRD) this.playSound(com.ingen.ingengenes.registry.ModSounds.HUMMINGBIRD.get(), 0.6F, (isBaby() ? 1.2F : 1.0F) * (0.94F + this.random.nextFloat() * 0.12F));
+        if (kind() == GeneAnimal.DUCK) { // the wild muscovy has hardly any voice, the drake of the mallard only a low one
+            if (getVariant() == DinoVariant.DESERT_130002 && !isBaby()) this.playSound(net.minecraft.sounds.SoundEvents.CAT_HISS, 0.25F, 0.8F);
+            else this.playSound(com.ingen.ingengenes.registry.ModSounds.DUCK.get(), isBaby() ? 0.35F : isMale() ? 0.45F : 0.9F, (isBaby() ? 1.9F : isMale() ? 0.82F : 1.0F) * (0.95F + this.random.nextFloat() * 0.1F));
+        }
         if (kind() == GeneAnimal.CARDINAL) this.playSound(com.ingen.ingengenes.registry.ModSounds.CARDINAL.get(), 1.0F, (isBaby() ? 1.3F : getVariant() == DinoVariant.DESERT_130002 ? 0.9F : 1.0F) * (0.96F + this.random.nextFloat() * 0.08F));
         if (kind() == GeneAnimal.PORCUPINE) rattle(); // the hollow quills of the tail, or the teeth
         if (kind() == GeneAnimal.MEERKAT) this.playSound(net.minecraft.sounds.SoundEvents.FOX_AMBIENT, 0.9F, isBaby() ? 2.0F : 1.8F);
@@ -514,6 +519,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
 
     /** Lies in the water at its own depth, without bobbing up and down as others do. */
     private void floatAbout(double deep) {
+        if (isDinoFlying()) return;
         double depth = getFluidHeight(net.minecraft.tags.FluidTags.WATER), want = deep * getScale() * getAgeScale();
         boolean afloat = isInWater() && depth > want * 0.8D;
         if (afloat && !horizontalCollision) {
@@ -521,8 +527,8 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
             setDeltaMovement(v.x, net.minecraft.util.Mth.lerp(0.4D, v.y, net.minecraft.util.Mth.clamp((depth - want) * 0.3D, -0.08D, 0.12D)), v.z);
         }
         if (level().isClientSide) return;
-        if (afloat && dinoAction() != DinoAnimations.ACT_SWIM) setDinoAction(DinoAnimations.ACT_SWIM);
-        else if (!isInWater() && dinoAction() == DinoAnimations.ACT_SWIM) setDinoAction(DinoAnimations.ACT_NONE);
+        if (afloat && dinoAction() != DinoAnimations.ACT_SWIM && dinoAction() != DinoAnimations.ACT_DABBLE) setDinoAction(DinoAnimations.ACT_SWIM);
+        else if (!isInWater() && (dinoAction() == DinoAnimations.ACT_SWIM || dinoAction() == DinoAnimations.ACT_DABBLE)) setDinoAction(DinoAnimations.ACT_NONE);
     }
 
     /** The flat tail on the water, or on the ground. */

@@ -64,6 +64,7 @@ def leg(m, P, s, k, hip):
     for n, x, z, yaw, L in G_["toes"]:                                                # toes: name, root, turn outwards, length; negative length = the hind toe
         R = ry(math.radians(k * yaw)); d = R @ np.array([0, 0, 1.0]) * (1 if L > 0 else -1); o = np.array([k * x, 0, z]); l = abs(L); t = G_["t"]
         q += [box(f"{s}_toe{n}", (t, t, l), o + d * l / 2 + (0, -t / 2 + .3, 0), euler(R), "toe", G_.get("thin", 0)), box(f"{s}_cl{n}", (1, G_["claw"][0], G_["claw"][1]), o + d * (l + G_["claw"][1] / 2 - .3) + (0, -G_["claw"][0] / 2 + .2, 0), euler(R @ rx(math.radians(24 if L > 0 else -24))), "talon", G_["claw"][2])]
+    for n, (size, z) in enumerate(G_.get("web", ())): q.append(box(f"{s}_web{n}", size, (0, -size[1] / 2 + .34, z), (0, 0, 0), "toe", G_.get("webthin", -.3)))   # skin between the toes
     m.add(f"{s}_toe", f"{s}_foot", (0, -L3, 0), (-sum(a), 0, 0), q)
 
 

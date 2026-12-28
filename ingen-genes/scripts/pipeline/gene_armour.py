@@ -83,6 +83,18 @@ def crest():
     im.save(os.path.join(OUT, "crest.png"))
 
 
+def web():
+    """32 x 16: the skin between a duck's toes, from the ankle (top) to the edge (bottom); darker ribs where the toes lie, a dark rim (GeneWebLayer)."""
+    im = Image.new("RGBA", (32, 16)); px = im.load()
+    for y in range(16):
+        for x in range(32):
+            rib = min(abs((x + .5) / 32 - k) for k in (.03, .34, .66, .97)) * 32 < 1.6; n = ((x * 7 + y * 13) % 5 - 2) * 3
+            r, g, b = (196, 92, 28) if rib else (232, 132, 48) if y % 4 else (222, 120, 42)
+            if y == 15: r, g, b = 168, 76, 26
+            px[x, y] = (max(0, min(255, r + n)), max(0, min(255, g + n)), max(0, min(255, b + n)), 255)
+    im.save(os.path.join(OUT, "web.png"))
+
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     plate()
@@ -90,3 +102,4 @@ if __name__ == "__main__":
     quill()
     eye()
     crest()
+    web()

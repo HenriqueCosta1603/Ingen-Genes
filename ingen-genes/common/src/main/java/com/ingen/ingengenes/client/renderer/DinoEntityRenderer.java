@@ -55,7 +55,7 @@ public class DinoEntityRenderer<T extends LivingEntity & DinoAnimations.Animated
             this.hatchlingScale = spec.hatchlingScale();
         }
         if (animal != null && com.ingen.ingengenes.entity.LivingHabits.of(animal).moods) addRenderLayer(new MoodLayer<>(this));
-        if (animal == null || animal == com.ingen.ingengenes.lab.GeneAnimal.HUMMINGBIRD) addRenderLayer(new com.ingen.ingengenes.client.gene.SheenLayer<>(this));
+        if (animal == null || animal == com.ingen.ingengenes.lab.GeneAnimal.HUMMINGBIRD || animal == com.ingen.ingengenes.lab.GeneAnimal.DUCK) addRenderLayer(new com.ingen.ingengenes.client.gene.SheenLayer<>(this));
         if (com.ingen.ingengenes.entity.NewDinos.blushes(species)) addRenderLayer(new BlushLayer<>(this));
         if (com.ingen.ingengenes.entity.NewDinos.scars(species)) addRenderLayer(new ScarLayer<>(this));
         if (com.ingen.ingengenes.entity.NewDinos.dusts(species)) addRenderLayer(new DustLayer<>(this));
@@ -75,6 +75,7 @@ public class DinoEntityRenderer<T extends LivingEntity & DinoAnimations.Animated
             addRenderLayer(new com.ingen.ingengenes.client.gene.GeneQuillLayer<>(this));
             addRenderLayer(new com.ingen.ingengenes.client.gene.GeneEyeLayer<>(this));
             addRenderLayer(new com.ingen.ingengenes.client.gene.GeneCrestLayer<>(this));
+            addRenderLayer(new com.ingen.ingengenes.client.gene.GeneWebLayer<>(this));
         }
         addRenderLayer(new SplinterLayer<>(this, species));
         this.shadowRadius = baseShadow;

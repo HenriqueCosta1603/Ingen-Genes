@@ -49,6 +49,8 @@ public class LivingFlyGoal extends Goal {
     /** A dead dinosaur or a piece of meat, and how long it has been circling over it. */
     private Entity carrion;
     private int circled;
+    /** The water it took off from, or the nearest: a flight ends there (Flight.floats). */
+    private BlockPos pond;
     /** The flower it drinks from, or the player who holds one; how long it has hung there, and the flowers it has emptied (until when). */
     private BlockPos flower;
     private Player cup;
@@ -86,6 +88,11 @@ public class LivingFlyGoal extends Goal {
         return !LivingHabits.of(bird.kind()).nocturnal && t > 12000L && t < 22500L;
     }
 
+    /** Where it will spend the night: on a tree, or on the water or beside it for a mallard. */
+    private boolean settled() {
+        return bird.perched() || wings.floats && bird.getVariant() == com.ingen.ingengenes.genetics.DinoVariant.FOREST_130001;
+    }
+
     private boolean hungry() {
         return (wings.swoops != null || wings.scavenges) && !dusk() && bird.level().getGameTime() >= bird.fedUntil && huntAgain <= 0;
     }
@@ -116,7 +123,7 @@ public class LivingFlyGoal extends Goal {
         if (bird.joins != null) return begin(false);
         if (wings.hovers && !dusk() && (cup = cup()) != null) return begin(false);
         if (wait > 0 || bird.dinoAction() != DinoAnimations.ACT_NONE) return false;
-        if (dusk() && bird.perched()) return false; // stays where it will sleep
+        if (dusk() && settled()) return false; // stays where it will sleep
         return begin(false);
     }
 
@@ -197,7 +204,12 @@ public class LivingFlyGoal extends Goal {
             aloft();
         }
         if (wings.flock && !fleeing && bird.joins == null) for (GeneAnimalEntity m : mates(14.0D)) if (rnd().nextInt(4) != 0) m.joins = bird;
+        if (bird.joins != null && bird.joins.joins == bird) bird.joins = null; // two that follow each other would never come down
         if (bird.joins != null) airTime = 80 + rnd().nextInt(200);
+        if (wings.floats) {
+            BlockPos near = bird.isInWater() ? bird.blockPosition() : LivingSwimGoal.water(bird, 20, true);
+            if (near != null) pond = near;
+        }
     }
 
     @Override
@@ -211,7 +223,7 @@ public class LivingFlyGoal extends Goal {
         bird.joins = null;
         cup = null;
         wait = wings.rest / 2 + rnd().nextInt(wings.rest);
-        if (dusk() && !bird.perched()) wait = 40;
+        if (dusk() && !settled()) wait = 40;
         if (airTicks > 60 && !fleeing) bird.findGift();
     }
 
@@ -279,6 +291,10 @@ public class LivingFlyGoal extends Goal {
         if (bird.joins != null && bird.joins.isAlive() && bird.joins.isDinoFlying()) { // stays with the one that started
             point = bird.joins.position().add(bird.joins.getDeltaMovement().scale(20.0D)).add(rnd().nextGaussian() * 2.0D, 0.0D, rnd().nextGaussian() * 2.0D);
             altitude = Math.max(3.0D, bird.joins.getY() - floorY + rnd().nextGaussian());
+            return;
+        }
+        if (pond != null && !fleeing && pond.distToCenterSqr(bird.getX(), pond.getY(), bird.getZ()) > wings.range * wings.range) { // rounds over its own water
+            point = new Vec3(pond.getX() + rnd().nextGaussian() * 5.0D, 0.0D, pond.getZ() + rnd().nextGaussian() * 5.0D);
             return;
         }
         if (bird.home != null && !fleeing && bird.home.distToCenterSqr(bird.getX(), bird.getY(), bird.getZ()) > wings.range * wings.range) { // too far out: back to where it lives
@@ -391,7 +407,7 @@ public class LivingFlyGoal extends Goal {
         boolean late = dusk() && airTicks > 60 && !fleeing;
         if (!late && airTicks < airTime && phaseTicks % 40 == 20 && thirsty()) return;
         if (!there && !late && phaseTicks < 300 && !(airTicks > airTime && phaseTicks > 60)) return;
-        boolean leader = bird.joins != null && bird.joins.isDinoFlying();
+        boolean leader = bird.joins != null && bird.joins.isDinoFlying() && airTicks < airTime + 200;
         if ((airTicks > airTime || late) && !fleeing && !leader) {
             chooseLanding();
         } else if (wings.soars && !fleeing && !bird.level().isRaining() && ceilingY > bird.getY() + 12.0D && rnd().nextInt(5) < 4) {
@@ -806,7 +822,12 @@ public class LivingFlyGoal extends Goal {
     // ------------------------------------------------------------------ landing
     /** The best of some tries: a tree top or another height, or the ground for those that feed there. */
     private void chooseLanding() {
-        boolean down = !dusk() && rnd().nextFloat() < wings.ground;
+        if (pond != null && airTicks < airTime + 300 && (!dusk() || settled()) && pond.distToCenterSqr(bird.getX(), pond.getY(), bird.getZ()) > 400.0D && alive(Vec3.atCenterOf(pond))) { // home to its own water first
+            point = new Vec3(pond.getX() + 0.5D, 0.0D, pond.getZ() + 0.5D);
+            set(Phase.CRUISE);
+            return;
+        }
+        boolean lake = wings.floats && (!dusk() || settled()), down = (!dusk() || lake) && rnd().nextFloat() < wings.ground;
         Vec3 best = null;
         double value = -1.0E9D;
         for (int i = 0; i < 100; i++) {
@@ -815,14 +836,16 @@ public class LivingFlyGoal extends Goal {
             if (!alive(p)) continue;
             BlockPos top = bird.level().getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, BlockPos.containing(p));
             BlockState on = bird.level().getBlockState(top.below());
-            if (!on.getFluidState().isEmpty() || on.getCollisionShape(bird.level(), top.below()).isEmpty()) continue;
+            boolean wet = lake && on.getFluidState().is(net.minecraft.tags.FluidTags.WATER);
+            if (!wet && !on.getFluidState().isEmpty() || !wet && on.getCollisionShape(bird.level(), top.below()).isEmpty()) continue;
             if (danger != null && top.distToCenterSqr(danger) < 300.0D) continue;
             boolean tree = on.is(BlockTags.LEAVES) || on.is(BlockTags.LOGS);
             double score = down ? (tree ? -20.0D : 0.0D) + rnd().nextDouble() * 6.0D : (tree ? 7.0D : 0.0D) + Math.min(20, top.getY() - floorY) * 0.8D + rnd().nextDouble() * 5.0D;
+            if (wet) score += 16.0D;
             if (top.getY() > bird.getY() + 6.0D) score -= 8.0D;
             if (score > value) {
                 value = score;
-                best = Vec3.atBottomCenterOf(top).add(0.0D, on.getCollisionShape(bird.level(), top.below()).max(net.minecraft.core.Direction.Axis.Y) - 1.0D, 0.0D);
+                best = Vec3.atBottomCenterOf(top).add(0.0D, wet ? -0.3D : on.getCollisionShape(bird.level(), top.below()).max(net.minecraft.core.Direction.Axis.Y) - 1.0D, 0.0D);
             }
         }
         if (best == null) {
@@ -860,6 +883,12 @@ public class LivingFlyGoal extends Goal {
                 bird.setDeltaMovement(Vec3.ZERO);
                 set(Phase.FEAST);
             }
+            return;
+        }
+        if (wings.floats && bird.isInWater()) { // glides out on the water with its feet forward
+            if (bird.level() instanceof ServerLevel level) level.sendParticles(net.minecraft.core.particles.ParticleTypes.SPLASH, bird.getX(), bird.getY() + 0.25D, bird.getZ(), 14, 0.25D, 0.02D, 0.25D, 0.1D);
+            bird.playSound(SoundEvents.GENERIC_SPLASH, 0.35F, 1.5F);
+            bird.setFlight(BaseDinoEntity.FLIGHT_NONE);
             return;
         }
         if (phaseTicks > 300 || bird.isInWater()) {

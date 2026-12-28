@@ -167,6 +167,9 @@ public final class DinoRenderDefs {
         SCALE.put("hummingbird", 0.05F);
         SHADOW.put("hummingbird", 0.06F);
         STRETCH.put("hummingbird", 1.0F);
+        SCALE.put("duck", 0.25F);
+        SHADOW.put("duck", 0.24F);
+        STRETCH.put("duck", 1.0F);
     }
 
     private DinoRenderDefs() {}
