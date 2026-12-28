@@ -1,5 +1,17 @@
 # Changelog — InGen Genes
 
+## [2.0.72] — Tablet de status dos dinossauros (MC 1.21.1)
+
+- **Tablet de Campo InGen**, em latão e cobre envelhecido como as máquinas. Use no dinossauro ou aponte de até 32 blocos, por cima da cerca. Usado no vazio, lista os dinossauros em 48 blocos, com o que está pior primeiro.
+- **Status:** vida, comida, água, diversão, companhia, agressividade, humor e uma lista do que o animal precisa agora.
+- **Ambiente:** o que ele quer em volta (água, comida, companhia, segurança, brinquedo e o gosto de cada espécie), com o que já tem e o que falta. Mostra também o horário de sono e o território.
+- **Comida:** o que ele come da sua mão, o que acha sozinho e em quanto tempo volta a ter fome e sede.
+- **Ficha:** a espécie, o tamanho, a raça e os genes.
+- O tablet só lê: não muda o comportamento do animal. Fome, sede, tédio e agressividade são os valores que a IA já usa; humor e companhia são calculados para o tablet.
+- **Receita:** 4 cobres nos cantos, vidraça em cima, redstone dos lados, fragmento de âmbar no meio e ferro embaixo.
+- **Livro-guia:** página do tablet em "Comportamento e Brinquedos".
+- Versão **2.0.72** em todos os arquivos e no `dev.bat`.
+
 ## [2.0.71] — Livro-guia: catálogo e imagens (MC 1.21.1)
 
 - **Espécies só depois de catalogadas:** cada dinossauro ganha as páginas dele no livro quando um fóssil dele é catalogado com aquele livro. Vale para os 122, antigos e novos. Antes o capítulo "Espécies" já vinha completo. O que um livro já catalogou continua nele.

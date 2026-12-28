@@ -260,7 +260,7 @@ public class TabletScreen extends Screen {
         }
         BaseDinoEntity dino = animal();
         g.enableScissor(x + 1, y + 1, x + LEFT_W - 4, y + 75);
-        if (dino != null) picture(g, dino, mid, y + 66, LEFT_W - 12, 60, (ticks + partialTick) * 0.02F);
+        if (dino != null) picture(g, dino, mid, y + 66, LEFT_W - 22, 60, (ticks + partialTick) * 0.02F);
         int sweep = y + 1 + (int) ((ticks + partialTick) * 1.2F % 74);
         g.pose().pushPose();
         g.pose().translate(0, 0, 400);

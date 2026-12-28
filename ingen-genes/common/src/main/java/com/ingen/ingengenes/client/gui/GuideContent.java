@@ -95,7 +95,8 @@ public final class GuideContent {
         chapter("guide.ingen_genes.chapter.behaviour", new Page(Kind.TEXT, "behaviour_needs"), new Page(Kind.TEXT, "behaviour_day"),
                 new Page(Kind.TEXT, "behaviour_social"), new Page(Kind.TEXT, "behaviour_hunt"),
                 new Page(Kind.TEXT, "behaviour_rank"), new Page(Kind.TEXT, "behaviour_defend"),
-                new Page(Kind.TEXT, "behaviour_fly"), new Page(Kind.TEXT, "behaviour_toys"));
+                new Page(Kind.TEXT, "behaviour_fly"), new Page(Kind.TEXT, "behaviour_toys"),
+                new Page(Kind.TEXT, "behaviour_tablet"));
         // 2.0.13: fossil catalogue (one page per species catalogued on the Cataloguing Table)
         chapters.add(new Chapter("guide.ingen_genes.chapter.catalog", pages.size()));
         pages.add(new Page(Kind.TEXT, "catalog_intro"));
