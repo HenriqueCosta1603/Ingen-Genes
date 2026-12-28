@@ -274,9 +274,13 @@ public final class DinoAnimations {
     public static final int ACT_SCUFF = 116;
     /** Shakes the loose flakes off (DinoShedGoal). */
     public static final int ACT_MOLT = 117;
+    /** Clings to the back of a player (DinoLendGoal). */
+    public static final int ACT_PERCHED = 118;
+    /** On the head of a player, wings open: both glide (DinoLendGoal). */
+    public static final int ACT_LIFT = 119;
     /** Ground speed of the feign clip in m/s. */
     private static final float FEIGN_PACE = 2.19F;
-    private static final String[] ACT_NAMES = {"idle", "rest", "sniff", "eat", "drink", "rub", "stalk", "display", "alert", "pin", "drag", "crane", "bask", "angle", "pull", "dredge", "bow", "hide", "lurk", "hoist", "haul", "lock", "lockb", "hook", "cling", "flank", "flankb", "scent", "muster", "brace", "pant", "reach", "feign", "cower", "crunch", "crop", "sing", "dig", "stir", "blush", "nuzzle", "carry", "lay", "caress", "gulp", "flush", "rip", "delve", "watch", "dance", "mourn", "dustbath", "track", "groom", "tug", "toss", "flag", "wrest", "thrash", "snatch", "brood", "balloon", "sow", "thicket", "offer", "swim", "shake", "gnaw", "race", "waltz", "beckon", "point", "hone", "shove", "savor", "crack", "bulwark", "swat", "hail", "shield", "parry", "bait", "carve", "stamp", "plug", "slam", "stoop", "boost", "sense", "plant", "coil", "demand", "edict", "attract", "discharge", "envenom", "bide", "unseat", "tweeze", "challenge", "joust", "homage", "gather", "drench", "rake", "heap", "mill", "spit", "scout", "recall", "hearken", "probe", "feel", "ease", "heft", "batter", "scuff", "molt"};
+    private static final String[] ACT_NAMES = {"idle", "rest", "sniff", "eat", "drink", "rub", "stalk", "display", "alert", "pin", "drag", "crane", "bask", "angle", "pull", "dredge", "bow", "hide", "lurk", "hoist", "haul", "lock", "lockb", "hook", "cling", "flank", "flankb", "scent", "muster", "brace", "pant", "reach", "feign", "cower", "crunch", "crop", "sing", "dig", "stir", "blush", "nuzzle", "carry", "lay", "caress", "gulp", "flush", "rip", "delve", "watch", "dance", "mourn", "dustbath", "track", "groom", "tug", "toss", "flag", "wrest", "thrash", "snatch", "brood", "balloon", "sow", "thicket", "offer", "swim", "shake", "gnaw", "race", "waltz", "beckon", "point", "hone", "shove", "savor", "crack", "bulwark", "swat", "hail", "shield", "parry", "bait", "carve", "stamp", "plug", "slam", "stoop", "boost", "sense", "plant", "coil", "demand", "edict", "attract", "discharge", "envenom", "bide", "unseat", "tweeze", "challenge", "joust", "homage", "gather", "drench", "rake", "heap", "mill", "spit", "scout", "recall", "hearken", "probe", "feel", "ease", "heft", "batter", "scuff", "molt", "perched", "lift"};
 
     /** What the main controller needs from the entity, without caring which class it is. */
     public interface Animated extends GeoEntity {
