@@ -155,6 +155,9 @@ public final class DinoRenderDefs {
         SCALE.put("black_vulture", 0.25F);
         SHADOW.put("black_vulture", 0.32F);
         STRETCH.put("black_vulture", 1.0F);
+        SCALE.put("pigeon", 0.1667F);
+        SHADOW.put("pigeon", 0.16F);
+        STRETCH.put("pigeon", 1.0F);
     }
 
     private DinoRenderDefs() {}

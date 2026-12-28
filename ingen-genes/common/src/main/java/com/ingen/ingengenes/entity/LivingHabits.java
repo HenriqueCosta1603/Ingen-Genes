@@ -135,6 +135,10 @@ public final class LivingHabits {
     public double hops;
     /** Picks up things from the ground and gives them to the player who feeds it (LivingCollectGoal). */
     public boolean collects;
+    /** Comes running to food thrown on the ground, the whole flock, and picks it up (LivingCollectGoal). */
+    public boolean pecks;
+    /** The male bows and turns before the females (LivingCourtGoal). */
+    public boolean courts;
     /** Mothers carry their small young in a pouch (GeneAnimalEntity.takeIn). */
     public boolean pouch;
     /** When one is hurt the nearest other stamps on the ground, and all of them make off. */
@@ -519,6 +523,32 @@ public final class LivingHabits {
         c.flight.beat = 9;
         c.flight.loud = 0.3F;
         c.flight.pitch = 0.9F;
+    }
+
+    static {
+        LivingHabits p = put(GeneAnimal.PIGEON);
+        p.pastimes = List.of(new Pastime(DinoAnimations.ACT_EAT, 144, 10, Place.ANY), new Pastime(DinoAnimations.ACT_ALERT, 68, 3, Place.ANY), new Pastime(DinoAnimations.ACT_DRINK, 102, 2, Place.WATER), new Pastime(DinoAnimations.ACT_REST, 272, 2, Place.ANY));
+        p.pace = 0.5D;
+        p.flee = 1.4D;
+        p.sleeps = true;
+        p.pecks = true;
+        p.courts = true;
+        p.stepHeight = 1.0D;
+        p.flight = new Flight();
+        p.flight.top = 0.5D;
+        p.flight.climb = 0.24D;
+        p.flight.height = 9.0D;
+        p.flight.range = 24.0D;
+        p.flight.turn = 8.0F;
+        p.flight.air = 200;
+        p.flight.rest = 800;
+        p.flight.shy = 2.5D; // used to people
+        p.flight.flock = true;
+        p.flight.ground = 0.7F;
+        p.flight.crouch = 3;
+        p.flight.beat = 5;
+        p.flight.loud = 0.45F;
+        p.flight.pitch = 1.3F;
     }
 
     static {

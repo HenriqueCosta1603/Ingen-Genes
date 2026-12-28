@@ -98,7 +98,8 @@ public enum ExtraGene {
     SEX_CHANGE(907, "minecraft:tropical_fish"),
     LONG_LIFE(908, "giant_tortoise"),
     ANTI_TUMOUR(910, "elephant"),
-    NAKED_NECK(913, "minecraft:chicken");
+    NAKED_NECK(913, "minecraft:chicken"),
+    FEATHER_CREST(914, "pigeon");
 
     /** How far the donor stands from a dinosaur: the further, the more its gene upsets the egg. */
     public enum Distance {

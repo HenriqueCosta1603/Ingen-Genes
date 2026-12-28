@@ -198,6 +198,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         goals.add(new BreedGoal(this, pace));
         if (habits.tongue > 0.0D) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingTongueGoal(this, habits));
         double follow = habits.hops > 0.0D ? habits.hops : 1.1D * pace;
+        if (habits.pecks) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingCollectGoal(this, pace)); // rather what lies there than what a hand holds
         goals.add(new TemptGoal(this, follow, Ingredient.of(food()), false));
         if (habits.collects) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingCollectGoal(this, pace));
         if (habits.prey != null) goals.add(new LivingHuntGoal(this, habits));
@@ -208,6 +209,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         if (habits.gnaws > 0.0D) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingGnawGoal(this, pace));
         goals.add(new FollowParentGoal(this, follow));
         if (habits.sleeps) goals.add(new LivingSleepGoal(this));
+        if (habits.courts) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingCourtGoal(this, pace));
         if (habits.spar != LivingHabits.Spar.NONE) goals.add(new LivingSparGoal(this, habits));
         if (!habits.pastimes.isEmpty()) goals.add(new LivingPastimeGoal(this, habits));
         if (habits.swims > 0.0D) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingSwimGoal(this, pace));
@@ -323,6 +325,11 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         this.entityData.set(DATA_ASLEEP, asleep);
     }
 
+    /** The voice of a pigeon, without the clip. */
+    public void coo() {
+        this.playSound(com.ingen.ingengenes.registry.ModSounds.PIGEON.get(), 0.6F, (isBaby() ? 1.4F : 1.0F) * (0.94F + this.random.nextFloat() * 0.12F));
+    }
+
     /** Its loud call, with the clip. */
     public void callOut() {
         triggerAnim(DinoAnimations.ACTION, DinoAnimations.CALL);
@@ -343,6 +350,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         if (kind() == GeneAnimal.GOLDEN_EAGLE) this.playSound(com.ingen.ingengenes.registry.ModSounds.EAGLE.get(), 1.0F, (isBaby() ? 1.35F : 1.0F) * (0.96F + this.random.nextFloat() * 0.08F));
         if (kind() == GeneAnimal.CROW) this.playSound(com.ingen.ingengenes.registry.ModSounds.CROW.get(), 0.9F, (isBaby() ? 1.3F : 1.0F) * (0.94F + this.random.nextFloat() * 0.12F));
         if (kind() == GeneAnimal.BLACK_VULTURE) this.playSound(com.ingen.ingengenes.registry.ModSounds.VULTURE.get(), 0.8F, (isBaby() ? 1.3F : 1.0F) * (0.94F + this.random.nextFloat() * 0.12F)); // no voice: it hisses
+        if (kind() == GeneAnimal.PIGEON) coo();
         if (kind() == GeneAnimal.PORCUPINE) rattle(); // the hollow quills of the tail, or the teeth
         if (kind() == GeneAnimal.MEERKAT) this.playSound(net.minecraft.sounds.SoundEvents.FOX_AMBIENT, 0.9F, isBaby() ? 2.0F : 1.8F);
         if (kind() == GeneAnimal.RHINOCEROS) this.playSound(net.minecraft.sounds.SoundEvents.HOGLIN_ANGRY, 1.0F, isBaby() ? 1.5F : 0.7F);
@@ -423,6 +431,9 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
     public net.minecraft.world.phys.Vec3 scare;
     @Nullable
     public GeneAnimalEntity joins;
+    /** Where it lives, and flies back to (PigeonFlocks); null = anywhere. */
+    @Nullable
+    public BlockPos home;
     /** Fed by a player not long ago: lets people come near until then (game time). */
     public long trustUntil;
     private final FlightAttitude attitude = new FlightAttitude();
@@ -918,6 +929,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
             tag.put("InGenYoung", young);
             tag.putLong("InGenYoungSince", youngSince);
         }
+        if (home != null) tag.putLong("InGenHome", home.asLong());
         if (fedUntil > 0L) tag.putLong("InGenFedUntil", fedUntil);
         if (friend != null) {
             tag.putUUID("InGenFriend", friend);
@@ -944,6 +956,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         young = tag.contains("InGenYoung") ? tag.getCompound("InGenYoung") : null;
         youngSince = tag.getLong("InGenYoungSince");
         this.entityData.set(DATA_POUCH, young != null);
+        home = tag.contains("InGenHome") ? BlockPos.of(tag.getLong("InGenHome")) : null;
         fedUntil = tag.getLong("InGenFedUntil");
         if (tag.hasUUID("InGenFriend")) {
             friend = tag.getUUID("InGenFriend");

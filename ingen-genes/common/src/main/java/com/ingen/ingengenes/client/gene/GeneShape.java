@@ -51,7 +51,7 @@ public final class GeneShape {
             boolean neckBone = name.matches("neck(_\\d+)?"), tailBone = name.matches("tail(_\\d+)?");
             if (neckBone) necks++;
             if (tailBone) tails++;
-            if (!neckBone && !tailBone && !name.equals("body")) continue;
+            if (!neckBone && !tailBone && !name.equals("body") && !name.equals("head")) continue;
             slices.put(name, slice(b));
             if (name.equals("body")) {
                 Matrix4f at = atRest(b);

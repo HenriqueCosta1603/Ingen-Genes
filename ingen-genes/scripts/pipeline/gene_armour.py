@@ -67,9 +67,26 @@ def eye():
     im.save(os.path.join(OUT, "eagle_eye.png"))
 
 
+def crest():
+    """64 x 32: four broad feathers, roots at the bottom: slate blue with a pale shaft, green to purple gloss towards the tip as on the neck of a pigeon (GeneCrestLayer)."""
+    rnd, im = random.Random(8), Image.new("RGBA", (64, 32))
+    for q in range(4):
+        for y in range(32):
+            up = 31 - y
+            half = 3.2 + 4.0 * min(1, up / 18) if up < 25 else 7.2 - (up - 24) * 0.85
+            for x in range(16):
+                d = abs(x - 7.5)
+                if d > half or d > half - 1.2 and (y + q) % 7 == 3: continue
+                c = (74, 84, 104) if up < 12 else (62, 116, 104) if up < 20 else (112, 84, 136) if up < 27 else (44, 42, 60)
+                if d < 1: c = (150, 156, 170) if up < 22 else c
+                put(im, q * 16 + x, y, c, rnd.uniform(0.93, 1.07) * (0.84 if (int(d) + y // 2) % 3 == 0 else 1.0) * (0.8 if d > half - 1 else 1.0))
+    im.save(os.path.join(OUT, "crest.png"))
+
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     plate()
     shell()
     quill()
     eye()
+    crest()

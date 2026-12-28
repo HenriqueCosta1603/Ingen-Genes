@@ -15,7 +15,7 @@ import java.util.EnumSet;
 
 /**
  * 2.0.77: picks up what lies about (LivingHabits.collects), carries it in its bill and brings it to the player who fed it; without one it drops it somewhere else after a while.
- * Food it eats on the spot. The gifts it finds by itself come from GeneAnimalEntity.findGift.
+ * Food it eats on the spot; one that only pecks (LivingHabits.pecks) takes nothing else, and keeps coming while there is some. The gifts it finds by itself come from GeneAnimalEntity.findGift.
  */
 public class LivingCollectGoal extends Goal {
     private static final double FAR = 12.0D;
@@ -23,6 +23,8 @@ public class LivingCollectGoal extends Goal {
     private static final int SHUT = 5, END = 11;
     private final GeneAnimalEntity bird;
     private final double pace;
+    /** Food only. */
+    private final boolean pecks;
     private ItemEntity thing;
     private Player friend;
     private int wait = 60, ticks, peck, held;
@@ -30,6 +32,8 @@ public class LivingCollectGoal extends Goal {
     public LivingCollectGoal(GeneAnimalEntity bird, double pace) {
         this.bird = bird;
         this.pace = pace;
+        this.wait = 10;
+        this.pecks = !com.ingen.ingengenes.entity.LivingHabits.of(bird.kind()).collects;
         setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
     }
 
@@ -49,19 +53,21 @@ public class LivingCollectGoal extends Goal {
             return false;
         }
         if (--wait > 0) return false;
-        wait = 20;
+        wait = pecks ? 8 : 20;
         if (!calm()) return false;
         thing = null;
         friend = bird.friend();
         if (loaded()) return friend != null && bird.distanceToSqr(friend) < 576.0D;
         double best = FAR * FAR;
-        for (ItemEntity e : bird.level().getEntitiesOfClass(ItemEntity.class, bird.getBoundingBox().inflate(FAR, 3.0D, FAR), e -> e.isAlive() && e.onGround() && !e.isInWater() && !e.hasPickUpDelay() && !e.getTags().contains("InGenGiven"))) {
-            double d = bird.distanceToSqr(e);
+        int spread = pecks ? 3 : 0; // a flock does not fight for one grain
+        for (ItemEntity e : bird.level().getEntitiesOfClass(ItemEntity.class, bird.getBoundingBox().inflate(FAR, 3.0D, FAR), e -> e.isAlive() && e.onGround() && !e.isInWater() && !e.hasPickUpDelay() && !e.getTags().contains("InGenGiven") && (!pecks || bird.isFood(e.getItem())))) {
+            double d = bird.distanceToSqr(e) + (spread > 0 ? bird.getRandom().nextInt(spread) : 0);
             if (d < best) {
                 best = d;
                 thing = e;
             }
         }
+        if (thing != null && pecks) bird.trustUntil = Math.max(bird.trustUntil, bird.level().getGameTime() + 200L);
         return thing != null;
     }
 
@@ -80,7 +86,7 @@ public class LivingCollectGoal extends Goal {
     public void stop() {
         bird.getNavigation().stop();
         thing = null;
-        wait = 100 + bird.getRandom().nextInt(200);
+        wait = pecks ? 4 + bird.getRandom().nextInt(8) : 100 + bird.getRandom().nextInt(200);
     }
 
     @Override
@@ -125,6 +131,7 @@ public class LivingCollectGoal extends Goal {
         if (bird.isFood(one)) {
             bird.playSound(SoundEvents.PARROT_EAT, 0.5F, 1.0F);
             bird.heal(2.0F);
+            if (pecks) bird.trustUntil = Math.max(bird.trustUntil, bird.level().getGameTime() + 400L); // whoever throws grain may stand close
             return;
         }
         bird.setItemSlot(EquipmentSlot.MAINHAND, one);

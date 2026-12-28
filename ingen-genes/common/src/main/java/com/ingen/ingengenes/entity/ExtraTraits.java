@@ -279,7 +279,7 @@ public final class ExtraTraits {
     // ------------------------------------------------------------------ once a second
 
     private void second(ServerLevel level) {
-        mood = !has(ExtraGene.MOOD_COLOURS) && !has(ExtraGene.LOOSE_QUILLS) ? MOOD_CALM : dino.isInLove() ? MOOD_COURTING : dino.getTarget() != null ? MOOD_ANGRY : dino.alarmTicks() > 0 || dino.expelledTicks() > 0 || dino.hurtTime > 0 ? MOOD_AFRAID : MOOD_CALM;
+        mood = !has(ExtraGene.MOOD_COLOURS) && !has(ExtraGene.LOOSE_QUILLS) && !has(ExtraGene.FEATHER_CREST) ? MOOD_CALM : dino.isInLove() ? MOOD_COURTING : dino.getTarget() != null ? MOOD_ANGRY : dino.alarmTicks() > 0 || dino.expelledTicks() > 0 || dino.hurtTime > 0 ? MOOD_AFRAID : MOOD_CALM;
         boolean day = level.isDay();
         if (has(ExtraGene.ALBINISM)) set(Attributes.FOLLOW_RANGE, "glare", day && level.canSeeSky(dino.blockPosition()) ? -0.5D : 0.0D, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         if (has(ExtraGene.HEAT_SIGHT)) set(Attributes.FOLLOW_RANGE, "heat", day ? 0.0D : 0.5D, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
@@ -296,6 +296,7 @@ public final class ExtraTraits {
         if (has(ExtraGene.HIBERNATION)) winter();
         if (has(ExtraGene.UNBEARABLE_SMELL) && dino.level().getEntitiesOfClass(Mob.class, dino.getBoundingBox().inflate(4.0D, 2.0D, 4.0D), m -> m.getTarget() == dino && m != dino.getTarget()).stream().anyMatch(Stench::smells)) reek();
         if (has(ExtraGene.VIRGIN_BIRTH)) alone(level);
+        if (has(ExtraGene.FEATHER_CREST)) charm(level);
         if (has(ExtraGene.SEX_CHANGE) && dino.tickCount % 1200 < 20) change(level);
     }
 
@@ -418,6 +419,8 @@ public final class ExtraTraits {
         for (BaseDinoEntity mate : DinoSenses.mates(dino, 160.0D)) if (mate.getTarget() == null && mate.growth() >= 0.5F && mate.alarmTicks() <= 0) mate.callTo(dino.blockPosition(), 1200);
     }
 
+    private long charmAgain;
+
     /** In love and nobody there: after a while the egg does without a father. Only males come out of it. */
     private void alone(ServerLevel level) {
         if (dino.isMale() || dino.growth() < 1.0F || !dino.isInLove() || DinoSenses.mates(dino, 32.0D).stream().anyMatch(BaseDinoEntity::isMale)) {
@@ -427,6 +430,25 @@ public final class ExtraTraits {
         if (++courting < 20) return;
         courting = 0;
         dino.layAlone(level);
+    }
+
+    /** With the crest of a pigeon it finds a mate by itself, once a day, without anybody feeding the two; not while the herd is large. */
+    private void charm(ServerLevel level) {
+        if (level.getGameTime() < charmAgain || dino.hunger() > 60.0F || !free(dino) || dino.getRandom().nextInt(10) != 0) return;
+        List<BaseDinoEntity> herd = DinoSenses.mates(dino, 24.0D);
+        if (herd.size() >= 7) return;
+        for (BaseDinoEntity m : herd) {
+            if (m.isMale() == dino.isMale() || !free(m)) continue;
+            charmAgain = level.getGameTime() + 24000L;
+            dino.triggerAnim(DinoAnimations.ACTION, DinoAnimations.CALL);
+            dino.setInLove(null);
+            m.setInLove(null);
+            return;
+        }
+    }
+
+    private static boolean free(BaseDinoEntity d) {
+        return d.growth() >= 1.0F && d.getAge() == 0 && !d.isInLove() && !d.isDinoSleeping() && d.getTarget() == null && d.alarmTicks() <= 0;
     }
 
     /** The biggest one of a group that lacks one sex becomes it, as the clownfish do. */

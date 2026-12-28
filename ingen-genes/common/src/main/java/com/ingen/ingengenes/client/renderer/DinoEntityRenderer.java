@@ -73,6 +73,7 @@ public class DinoEntityRenderer<T extends LivingEntity & DinoAnimations.Animated
             addRenderLayer(new com.ingen.ingengenes.client.gene.GeneArmourLayer<>(this));
             addRenderLayer(new com.ingen.ingengenes.client.gene.GeneQuillLayer<>(this));
             addRenderLayer(new com.ingen.ingengenes.client.gene.GeneEyeLayer<>(this));
+            addRenderLayer(new com.ingen.ingengenes.client.gene.GeneCrestLayer<>(this));
         }
         addRenderLayer(new SplinterLayer<>(this, species));
         this.shadowRadius = baseShadow;

@@ -92,7 +92,10 @@ public class LivingFlyGoal extends Goal {
         danger = threat();
         bird.scare = null;
         if (danger != null) {
-            if (wings.flock) for (GeneAnimalEntity m : mates(12.0D)) if (m.flight() == BaseDinoEntity.FLIGHT_NONE) m.scare = danger;
+            if (wings.flock) for (GeneAnimalEntity m : mates(12.0D)) if (m.flight() == BaseDinoEntity.FLIGHT_NONE) {
+                m.scare = danger;
+                if (bird.joins == null && m.joins == null) m.joins = bird; // they stay together
+            }
             return begin(true);
         }
         if (bird.isDinoSleeping() || bird.isInLove() || bird.dinoAction() == DinoAnimations.ACT_EAT) return false;
@@ -262,6 +265,10 @@ public class LivingFlyGoal extends Goal {
         if (bird.joins != null && bird.joins.isAlive() && bird.joins.isDinoFlying()) { // stays with the one that started
             point = bird.joins.position().add(bird.joins.getDeltaMovement().scale(20.0D)).add(rnd().nextGaussian() * 2.0D, 0.0D, rnd().nextGaussian() * 2.0D);
             altitude = Math.max(3.0D, bird.joins.getY() - floorY + rnd().nextGaussian());
+            return;
+        }
+        if (bird.home != null && !fleeing && bird.home.distToCenterSqr(bird.getX(), bird.getY(), bird.getZ()) > wings.range * wings.range) { // too far out: back to where it lives
+            point = new Vec3(bird.home.getX() + rnd().nextGaussian() * 6.0D, 0.0D, bird.home.getZ() + rnd().nextGaussian() * 6.0D);
             return;
         }
         Vec3 from = fleeing && danger != null ? bird.position().add(bird.position().subtract(danger).multiply(1.0D, 0.0D, 1.0D).normalize().scale(24.0D)) : bird.position();

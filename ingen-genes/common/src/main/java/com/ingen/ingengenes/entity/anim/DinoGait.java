@@ -158,6 +158,7 @@ public final class DinoGait {
         put("golden_eagle", 0.47F, 1.74F, 0.34F, 0.36F);
         put("crow", 0.39F, 1.18F, 0.28F, 0.23F);
         put("black_vulture", 0.41F, 1.39F, 0.29F, 0.34F);
+        put("pigeon", 0.32F, 0.83F, 0.23F, 0.28F);
     }
 
     private DinoGait() {}

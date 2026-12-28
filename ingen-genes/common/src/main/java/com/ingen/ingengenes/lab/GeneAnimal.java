@@ -78,7 +78,10 @@ public enum GeneAnimal {
     CROW("crow", DnaGenome.GENE_NIGHT_VISION, 88, 50, 45, 85, "feather", "omnivore_food", 6, 1, 0.20, 0.35, 0.45, 0.45, 0.05, true, 8, 3, 5,
             List.of(BiomeTags.IS_FOREST, BiomeTags.IS_TAIGA)),
     BLACK_VULTURE("black_vulture", DnaGenome.GENE_REGENERATION, 85, 55, 45, 80, "feather", "carnivore_food", 10, 2, 0.20, 0.45, 0.65, 0.45, 0.0, true, 7, 3, 6,
-            List.of(BiomeTags.IS_SAVANNA, BiomeTags.IS_BADLANDS));
+            List.of(BiomeTags.IS_SAVANNA, BiomeTags.IS_BADLANDS)),
+    /** Only in villages (PigeonFlocks), so no biome of its own. */
+    PIGEON("pigeon", DnaGenome.GENE_SPEED_RACE, 82, 50, 40, 88, "feather", "grain_food", 5, 0, 0.20, 0.35, 0.4, 0.45, 0.05, true, 0, 3, 5,
+            List.of());
 
     public final String id;
     public final int gene;
@@ -172,11 +175,12 @@ public enum GeneAnimal {
      *       (the berkut of Central Asia).</li>
      *   <li>Crow: FOREST = woods, all black (carrion crow); DESERT = taiga and cold country, ash grey body, black head, wings and tail (hooded crow).</li>
      *   <li>Vulture: FOREST = savanna, black with a grey head (black vulture); DESERT = badlands, brownish with a bare red head, finds carrion by its smell (turkey vulture).</li>
+     *   <li>Pigeon: FOREST = most villages, blue grey with two black bars (the wild rock dove); DESERT = villages of deserts and savannas, ash red with a crest (a domestic breed gone wild).</li>
      * </ul>
      */
     public boolean hasRace(DinoVariant race) {
         return switch (this) {
-            case OSTRICH, CROCODILE, KOMODO_DRAGON, GIANT_TORTOISE, GECKO, ELEPHANT, GIRAFFE, RHINOCEROS, CHEETAH, MEERKAT, HONEY_BADGER, SPITTING_COBRA, RATTLESNAKE, CHAMELEON, KANGAROO, PANGOLIN, SKUNK, PORCUPINE, GOLDEN_EAGLE, CROW, BLACK_VULTURE -> race != DinoVariant.ARCTIC_130003;
+            case OSTRICH, CROCODILE, KOMODO_DRAGON, GIANT_TORTOISE, GECKO, ELEPHANT, GIRAFFE, RHINOCEROS, CHEETAH, MEERKAT, HONEY_BADGER, SPITTING_COBRA, RATTLESNAKE, CHAMELEON, KANGAROO, PANGOLIN, SKUNK, PORCUPINE, GOLDEN_EAGLE, CROW, BLACK_VULTURE, PIGEON -> race != DinoVariant.ARCTIC_130003;
             case OWL -> true;
             case BROWN_BEAR, BEAVER -> race != DinoVariant.DESERT_130002;
         };
@@ -203,6 +207,7 @@ public enum GeneAnimal {
             case GOLDEN_EAGLE -> biome.value().getBaseTemperature() < 0.15F || biome.is(Biomes.WINDSWEPT_GRAVELLY_HILLS) ? DinoVariant.DESERT_130002 : DinoVariant.FOREST_130001;
             case CROW -> biome.is(BiomeTags.IS_TAIGA) || biome.value().getBaseTemperature() < 0.3F ? DinoVariant.DESERT_130002 : DinoVariant.FOREST_130001;
             case BLACK_VULTURE -> biome.is(BiomeTags.IS_BADLANDS) || biome.is(tag("deserts")) ? DinoVariant.DESERT_130002 : DinoVariant.FOREST_130001;
+            case PIGEON -> biome.is(BiomeTags.IS_SAVANNA) || biome.is(tag("deserts")) ? DinoVariant.DESERT_130002 : DinoVariant.FOREST_130001;
             case BROWN_BEAR -> biome.is(BiomeTags.IS_MOUNTAIN) || biome.value().getBaseTemperature() < 0.15F ? DinoVariant.ARCTIC_130003 : DinoVariant.FOREST_130001;
             case BEAVER -> biome.is(BiomeTags.IS_TAIGA) || biome.value().getBaseTemperature() < 0.3F ? DinoVariant.ARCTIC_130003 : DinoVariant.FOREST_130001;
             case GIANT_TORTOISE -> biome.is(BiomeTags.IS_BEACH) ? DinoVariant.FOREST_130001
