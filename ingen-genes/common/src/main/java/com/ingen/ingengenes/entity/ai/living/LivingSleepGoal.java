@@ -34,6 +34,7 @@ public class LivingSleepGoal extends Goal {
             wait--;
             return false;
         }
+        if (com.ingen.ingengenes.entity.LivingHabits.of(animal.kind()).burrows && LivingBurrowGoal.soft(animal)) return false; // spends the night below
         return night() && animal.getRandom().nextInt(60) == 0 && undisturbed();
     }
 

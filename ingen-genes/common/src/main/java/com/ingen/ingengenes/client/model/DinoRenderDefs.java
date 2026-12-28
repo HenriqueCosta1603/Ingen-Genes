@@ -113,6 +113,9 @@ public final class DinoRenderDefs {
         SCALE.put("cheetah", 0.367F);
         SHADOW.put("cheetah", 0.5F);
         STRETCH.put("cheetah", 1.0F);
+        SCALE.put("meerkat", 0.1333F);
+        SHADOW.put("meerkat", 0.16F);
+        STRETCH.put("meerkat", 1.0F);
     }
 
     private DinoRenderDefs() {}

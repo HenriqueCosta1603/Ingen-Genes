@@ -10,7 +10,7 @@ import java.util.Map;
 /** 2.0.74: what a living animal does beyond walking, eating and breeding. An animal without an entry keeps the plain goals of 2.0.19. */
 public final class LivingHabits {
     /** Where a pastime can happen. */
-    public enum Place { ANY, GRASS, EARTH, WATER, LEAVES, WALLOW, HEIGHT }
+    public enum Place { ANY, GRASS, EARTH, WATER, LEAVES, WALLOW, HEIGHT, SUN }
 
     /** How two of a kind stand when they measure their strength: not at all, side by side head to tail, or face to face. */
     public enum Spar { NONE, SIDE, FACE }
@@ -59,6 +59,14 @@ public final class LivingHabits {
     public Spar spar = Spar.NONE;
     public double sparGap;
     public int[] sparHits = {};
+    /** Lives in a pack with a burrow: one stands guard on a high place, its bark sends all of them under the ground, where they also spend the night (LivingBurrowGoal). */
+    public boolean burrows;
+    /** Speed of its walk relative to the attribute; short legs cannot follow the usual pace. */
+    public double pace = 1.0D;
+    /** Small dangerous creatures it goes for on sight, together with its pack; null = none. */
+    public java.util.function.Predicate<net.minecraft.world.entity.LivingEntity> mobs;
+    /** Poison does nothing to it. */
+    public boolean venomProof;
     public double stepHeight = 0.6D;
     public double knockback;
     public double steadiness;
@@ -136,6 +144,23 @@ public final class LivingHabits {
         c.breath = 160;
         c.sleeps = true;
         c.stepHeight = 1.0D;
+    }
+
+    static {
+        LivingHabits m = put(GeneAnimal.MEERKAT);
+        m.pastimes = List.of(new Pastime(DinoAnimations.ACT_WATCH, 640, 10, Place.HEIGHT), new Pastime(DinoAnimations.ACT_WATCH, 160, 2, Place.ANY),
+                new Pastime(DinoAnimations.ACT_DIG, 320, 8, Place.EARTH), new Pastime(DinoAnimations.ACT_BASK, 480, 14, Place.SUN),
+                new Pastime(DinoAnimations.ACT_DRINK, 180, 2, Place.WATER), new Pastime(DinoAnimations.ACT_REST, 320, 1, Place.ANY));
+        m.hitTicks = 5;
+        m.pace = 0.55D;
+        m.charge = 1.3D;
+        m.flee = 1.5D;
+        m.burrows = true;
+        m.sleeps = true;
+        m.venomProof = true;
+        m.mobs = e -> e instanceof net.minecraft.world.entity.monster.Silverfish || e instanceof net.minecraft.world.entity.monster.Endermite
+                || e instanceof net.minecraft.world.entity.monster.CaveSpider;
+        m.stepHeight = 1.0D;
     }
 
     private static LivingHabits put(GeneAnimal animal) {

@@ -119,7 +119,7 @@ def maker(sp):
             """haunches on the ground, fore legs upright"""
             low = 0
             for _ in range(1):
-                hp = lambda r: {**self.legs["bl"].world(-78, 62, -70, -70, roll=-8), **self.legs["br"].world(-78, 62, -70, -70, roll=8)}
+                hp = lambda r: {**self.legs["bl"].world(-78, 62, -70, 0, roll=-8), **self.legs["br"].world(-78, 62, -70, 0, roll=8)}
                 p = hp(0); lo = lambda y: min(-q[1] for b in ("bl_foot", "bl_toe", "body") for c in self.m.parts[b].cubes for q in H.BA.corners(self.m, b, c, {**p, "body": [a, 0, 0]}, {"root": (0, y, 0)}).values())
                 r = -lo(0)
             sh = {l: self.shoulder(a, self.legs[l]) for l in ("fl", "fr")}
@@ -151,7 +151,7 @@ def maker(sp):
             def lie():
                 p = {}
                 for l, k in (("fl", 1), ("fr", -1)): p.update(fore_world(self.legs[l], 46, -84, -84, roll=-4 * k))
-                for l, k in (("bl", 1), ("br", -1)): p.update(self.legs[l].world(-76, 70, -80, -80, roll=-14 * k))
+                for l, k in (("bl", 1), ("br", -1)): p.update(self.legs[l].world(-76, 70, -80, 0, roll=-14 * k))
                 return p
             ln = lie(); lows = min(-q[1] for b in self.m.order if b[:3] in ("fl_", "fr_", "bl_", "br_") or b in ("body", "chest") for c in self.m.parts[b].cubes for q in H.BA.corners(self.m, b, c, ln, {"root": (0, 0, 0)}).values())
             sh = max(0, 0); ln = add(ln, {"body": [0, 0, 0]}, H.root(-lows)); tz = {"tail_1": [40, 14, 0], "tail_2": [-4, 20, 0], "tail_3": [-20, 26, 0], "tail_4": [-24, 30, 0]}

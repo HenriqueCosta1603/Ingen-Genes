@@ -73,12 +73,25 @@ public class LivingPastimeGoal extends Goal {
         return switch (p.place()) {
             case ANY -> true;
             case GRASS -> ground.is(net.minecraft.world.level.block.Blocks.GRASS_BLOCK) || ground.is(net.minecraft.world.level.block.Blocks.PODZOL);
-            case EARTH -> ground.is(BlockTags.DIRT) || ground.is(BlockTags.SAND);
+            case EARTH -> !(habits.burrows && sunny()) && ground.is(BlockTags.DIRT) || ground.is(BlockTags.SAND);
             case WATER -> animal.level().getFluidState(pos).is(FluidTags.WATER);
             case LEAVES -> (leaves = findLeaves()) != null;
-            case HEIGHT -> (leaves = findHeight()) != null;
+            case HEIGHT -> !(habits.burrows && guarded()) && (leaves = findHeight()) != null;
+            case SUN -> sunny();
             case WALLOW -> (leaves = findWallow()) != null;
         };
+    }
+
+    /** The first hours of a clear day. */
+    private boolean sunny() {
+        long t = animal.level().getDayTime() % 24000L;
+        return (t < 3000L || t > 23000L) && !animal.level().isRaining() && animal.level().canSeeSky(animal.blockPosition());
+    }
+
+    /** One of the pack already stands guard. */
+    private boolean guarded() {
+        return !animal.level().getEntitiesOfClass(GeneAnimalEntity.class, animal.getBoundingBox().inflate(16.0D, 8.0D, 16.0D),
+                o -> o != animal && o.kind() == animal.kind() && o.dinoAction() == DinoAnimations.ACT_WATCH).isEmpty();
     }
 
     private double size() {
@@ -197,6 +210,8 @@ public class LivingPastimeGoal extends Goal {
         }
         left--;
         int t = pastime.ticks() - left;
+        if (pastime.act() == DinoAnimations.ACT_BASK) animal.turnTo(-90.0F, 4.0F); // belly to the rising sun
+        if (pastime.act() == DinoAnimations.ACT_DIG) dig((t - DinoAnimations.BLEND) % 160);
         if (pastime.place() == LivingHabits.Place.WALLOW) wallow(t);
         else if (pastime.act() == DinoAnimations.ACT_DUSTBATH) dust((t - DinoAnimations.BLEND) % 100);
         if (pastime.place() == LivingHabits.Place.LEAVES) strip((t - DinoAnimations.BLEND) % 112);
@@ -215,6 +230,23 @@ public class LivingPastimeGoal extends Goal {
         Vec3 f = Vec3.directionFromRotation(0.0F, animal.yBodyRot).scale(2.3D * size());
         level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, leaf), animal.getX() + f.x, animal.getY() + 4.1D * size(), animal.getZ() + f.z, 14, 0.15D, 0.15D, 0.15D, 0.03D);
         animal.playSound(SoundEvents.AZALEA_LEAVES_HIT, 0.9F, 0.8F);
+    }
+
+    /** scratches until tick 90 of the clip, then eats what it found */
+    private void dig(int t) {
+        if (t < 0 || !(animal.level() instanceof ServerLevel level)) return;
+        if (t < 90 && t % 4 == 0) kickUp(animal, level, 3);
+        if (t > 100 && t < 146 && t % 12 == 0) animal.playSound(SoundEvents.FOX_EAT, 0.35F, 1.7F);
+        if (t == 146) animal.heal(1.0F);
+    }
+
+    /** Earth thrown back between the hind legs. */
+    static void kickUp(GeneAnimalEntity animal, ServerLevel level, int grains) {
+        BlockState ground = level.getBlockState(animal.getBlockPosBelowThatAffectsMyMovement());
+        if (ground.isAir()) return;
+        Vec3 f = Vec3.directionFromRotation(0.0F, animal.yBodyRot).scale(0.12D);
+        level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground), animal.getX() + f.x, animal.getY() + 0.05D, animal.getZ() + f.z, grains, 0.08D, 0.02D, 0.08D, 0.04D);
+        if (animal.tickCount % 2 == 0) animal.playSound(ground.getSoundType().getHitSound(), 0.35F, 1.4F);
     }
 
     /** scoops at tick 20, lets go at 52 to 62: the earth it stands on rains down on its back */

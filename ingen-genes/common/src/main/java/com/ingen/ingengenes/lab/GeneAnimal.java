@@ -49,6 +49,8 @@ public enum GeneAnimal {
     RHINOCEROS("rhinoceros", DnaGenome.GENE_SKIN, 60, 85, 80, 45, "skin", "herbivore_food", 60, 10, 0.20, 1.5, 1.75, 0.38, 0.07, false, 4, 1, 2,
             List.of(BiomeTags.IS_SAVANNA)),
     CHEETAH("cheetah", DnaGenome.GENE_SPEED_RACE, 92, 60, 50, 65, "blood", "carnivore_food", 22, 5, 0.20, 0.7, 0.9, 0.40, 0.10, false, 5, 1, 3,
+            List.of(BiomeTags.IS_SAVANNA, tag("deserts"))),
+    MEERKAT("meerkat", DnaGenome.GENE_REGENERATION, 70, 65, 45, 60, "blood", "insectivore_food", 6, 2, 0.22, 0.3, 0.35, 0.45, 0.0, false, 6, 4, 7,
             List.of(BiomeTags.IS_SAVANNA, tag("deserts")));
 
     public final String id;
@@ -124,11 +126,12 @@ public enum GeneAnimal {
      *       smaller, dark, hooked upper lip (black rhinoceros).</li>
      *   <li>Cheetah: FOREST = savanna, golden with black spots (southern and eastern Africa); DESERT = desert, smaller, nearly white, faded spots
      *       (Saharan cheetah).</li>
+     *   <li>Meerkat: FOREST = dry savanna, darker (Kalahari and South Africa); DESERT = desert, paler (Namib).</li>
      * </ul>
      */
     public boolean hasRace(DinoVariant race) {
         return switch (this) {
-            case OSTRICH, CROCODILE, KOMODO_DRAGON, GIANT_TORTOISE, GECKO, ELEPHANT, GIRAFFE, RHINOCEROS, CHEETAH -> race != DinoVariant.ARCTIC_130003;
+            case OSTRICH, CROCODILE, KOMODO_DRAGON, GIANT_TORTOISE, GECKO, ELEPHANT, GIRAFFE, RHINOCEROS, CHEETAH, MEERKAT -> race != DinoVariant.ARCTIC_130003;
             case OWL -> true;
         };
     }
@@ -145,7 +148,7 @@ public enum GeneAnimal {
             case OSTRICH, GIRAFFE, RHINOCEROS -> biome.is(Biomes.SAVANNA_PLATEAU) || biome.is(Biomes.WINDSWEPT_SAVANNA)
                     || DinoVariant.fromBiome(biome) == DinoVariant.FOREST_130001
                     ? DinoVariant.FOREST_130001 : DinoVariant.DESERT_130002;
-            case CHEETAH -> biome.is(tag("deserts")) ? DinoVariant.DESERT_130002 : DinoVariant.FOREST_130001;
+            case CHEETAH, MEERKAT -> biome.is(tag("deserts")) ? DinoVariant.DESERT_130002 : DinoVariant.FOREST_130001;
             case CROCODILE -> biome.is(tag("swamps")) || biome.is(BiomeTags.IS_JUNGLE) || biome.is(BiomeTags.IS_FOREST)
                     ? DinoVariant.FOREST_130001 : DinoVariant.DESERT_130002;
             case ELEPHANT -> biome.is(BiomeTags.IS_JUNGLE) || biome.is(BiomeTags.IS_FOREST) ? DinoVariant.FOREST_130001 : DinoVariant.DESERT_130002;

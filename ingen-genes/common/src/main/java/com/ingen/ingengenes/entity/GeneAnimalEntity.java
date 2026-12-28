@@ -1,6 +1,7 @@
 package com.ingen.ingengenes.entity;
 
 import com.ingen.ingengenes.InGenGenes;
+import com.ingen.ingengenes.entity.ai.living.LivingBurrowGoal;
 import com.ingen.ingengenes.entity.ai.living.LivingChargeGoal;
 import com.ingen.ingengenes.entity.ai.living.LivingHuntGoal;
 import com.ingen.ingengenes.entity.ai.living.LivingPastimeGoal;
@@ -134,10 +135,11 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         GeneAnimal a = kind();
         List<Goal> goals = new ArrayList<>();
         // 2.0.67: the two smallest animals move at a pace their short legs can follow (the feet slid before)
-        double pace = a == GeneAnimal.GECKO ? 0.37D : a == GeneAnimal.OWL ? 0.55D : 1.0D;
+        double pace = a == GeneAnimal.GECKO ? 0.37D : a == GeneAnimal.OWL ? 0.55D : LivingHabits.of(a).pace;
         LivingHabits habits = LivingHabits.of(a);
         double flee = a == GeneAnimal.GECKO ? 0.85D : a == GeneAnimal.OWL ? 1.1D : habits.flee;
         goals.add(new FloatGoal(this));
+        if (habits.burrows) goals.add(new LivingBurrowGoal(this, habits));
         if (a.skittish || a.damage <= 0) {
             goals.add(new PanicGoal(this, flee));
         } else {
@@ -164,7 +166,10 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         for (int i = 0; i < goals.size(); i++) {
             this.goalSelector.addGoal(i, goals.get(i));
         }
-        if (!a.skittish && a.damage > 0) {
+        if (habits.mobs != null) {
+            this.targetSelector.addGoal(1, new net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal<>(this, net.minecraft.world.entity.LivingEntity.class, 10, true, false, habits.mobs));
+        }
+        if (!a.skittish && a.damage > 0 && !habits.burrows) {
             HurtByTargetGoal revenge = !habits.timid ? new HurtByTargetGoal(this) : new HurtByTargetGoal(this) {
                 @Override
                 public boolean canUse() {
@@ -266,8 +271,42 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         triggerAnim(DinoAnimations.ACTION, DinoAnimations.CALL);
         if (kind() == GeneAnimal.GIRAFFE) this.playSound(net.minecraft.sounds.SoundEvents.HORSE_BREATHE, 1.0F, 0.7F);
         if (kind() == GeneAnimal.CHEETAH) this.playSound(net.minecraft.sounds.SoundEvents.CAT_STRAY_AMBIENT, 0.8F, isBaby() ? 2.0F : 1.7F); // chirps like a bird
+        if (kind() == GeneAnimal.MEERKAT) this.playSound(net.minecraft.sounds.SoundEvents.FOX_AMBIENT, 0.9F, isBaby() ? 2.0F : 1.8F);
         if (kind() == GeneAnimal.RHINOCEROS) this.playSound(net.minecraft.sounds.SoundEvents.HOGLIN_ANGRY, 1.0F, isBaby() ? 1.5F : 0.7F);
         if (kind() == GeneAnimal.ELEPHANT) this.playSound(net.minecraft.sounds.SoundEvents.RAVAGER_ROAR, 1.2F, isBaby() ? 1.9F : 1.55F);
+    }
+
+    /** Goes under the ground until this game time (LivingBurrowGoal). Server only. */
+    public long alarmUntil;
+
+    /** Under the ground: nobody sees, touches or hurts it. */
+    public boolean underGround() {
+        return dinoAction() == DinoAnimations.ACT_BURROW;
+    }
+
+    @Override
+    public boolean isInvulnerableTo(net.minecraft.world.damagesource.DamageSource source) {
+        return super.isInvulnerableTo(source) || underGround() && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY);
+    }
+
+    @Override
+    public boolean canBeSeenAsEnemy() {
+        return super.canBeSeenAsEnemy() && !underGround();
+    }
+
+    @Override
+    public boolean isPickable() {
+        return super.isPickable() && !underGround();
+    }
+
+    @Override
+    public boolean isPushable() {
+        return super.isPushable() && !underGround();
+    }
+
+    @Override
+    public boolean canBeAffected(net.minecraft.world.effect.MobEffectInstance effect) {
+        return !(LivingHabits.of(kind()).venomProof && effect.is(net.minecraft.world.effect.MobEffects.POISON)) && super.canBeAffected(effect);
     }
 
     /** Not hungry until this game time (LivingHuntGoal). */

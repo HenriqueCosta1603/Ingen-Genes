@@ -144,6 +144,7 @@ public final class DinoGait {
         put("giraffe", 1.38F, 6.78F, 0.99F, 0.42F);
         put("rhinoceros", 1.17F, 5.90F, 0.83F, 0.64F);
         put("cheetah", 0.71F, 7.38F, 0.56F, 0.26F);
+        put("meerkat", 0.29F, 1.45F, 0.21F, 0.22F);
     }
 
     private DinoGait() {}
