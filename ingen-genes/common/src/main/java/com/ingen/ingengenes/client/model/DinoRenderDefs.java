@@ -149,6 +149,9 @@ public final class DinoRenderDefs {
         SCALE.put("golden_eagle", 0.3333F);
         SHADOW.put("golden_eagle", 0.4F);
         STRETCH.put("golden_eagle", 1.0F);
+        SCALE.put("crow", 0.25F);
+        SHADOW.put("crow", 0.22F);
+        STRETCH.put("crow", 1.0F);
     }
 
     private DinoRenderDefs() {}

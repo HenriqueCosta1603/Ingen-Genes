@@ -129,6 +129,8 @@ public final class LivingHabits {
     public double tongue;
     /** Travels in leaps: speed relative to its walk at which it follows, and now and then moves on, instead of creeping along; 0 = no (kangaroo). */
     public double hops;
+    /** Picks up things from the ground and gives them to the player who feeds it (LivingCollectGoal). */
+    public boolean collects;
     /** Mothers carry their small young in a pouch (GeneAnimalEntity.takeIn). */
     public boolean pouch;
     /** When one is hurt the nearest other stamps on the ground, and all of them make off. */
@@ -482,6 +484,35 @@ public final class LivingHabits {
         a.flight.beat = 12;
         a.flight.loud = 0.5F;
         a.flight.pitch = 0.6F;
+    }
+
+    static {
+        LivingHabits c = put(GeneAnimal.CROW);
+        c.pastimes = List.of(new Pastime(DinoAnimations.ACT_EAT, 144, 6, Place.EARTH), new Pastime(DinoAnimations.ACT_ALERT, 68, 5, Place.ANY), new Pastime(DinoAnimations.ACT_DRINK, 102, 2, Place.WATER), new Pastime(DinoAnimations.ACT_REST, 272, 2, Place.ANY));
+        c.pace = 0.5D;
+        c.flee = 1.4D;
+        c.sleeps = true;
+        c.collects = true;
+        c.stepHeight = 1.0D;
+        c.flight = new Flight();
+        c.flight.top = 0.42D;
+        c.flight.climb = 0.18D;
+        c.flight.height = 9.0D;
+        c.flight.range = 22.0D;
+        c.flight.turn = 7.0F;
+        c.flight.air = 240;
+        c.flight.rest = 700;
+        c.flight.shy = 4.0D;
+        c.flight.flock = true;
+        c.flight.ground = 0.5F;
+        // several together drive a bird of prey away
+        c.flight.swoops = e -> e instanceof GeneAnimalEntity g && (g.kind() == GeneAnimal.GOLDEN_EAGLE || g.kind() == GeneAnimal.OWL) && !g.isBaby()
+                && e.level().getEntitiesOfClass(GeneAnimalEntity.class, e.getBoundingBox().inflate(24.0D, 16.0D, 24.0D), o -> o.kind() == GeneAnimal.CROW && !o.isBaby()).size() > 1;
+        c.flight.sight = 24.0D;
+        c.flight.crouch = 4;
+        c.flight.beat = 9;
+        c.flight.loud = 0.3F;
+        c.flight.pitch = 0.9F;
     }
 
     private static LivingHabits put(GeneAnimal animal) {

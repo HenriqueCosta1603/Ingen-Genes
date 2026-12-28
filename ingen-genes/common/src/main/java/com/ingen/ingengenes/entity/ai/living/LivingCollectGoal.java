@@ -1,0 +1,148 @@
+package com.ingen.ingengenes.entity.ai.living;
+
+import com.ingen.ingengenes.entity.BaseDinoEntity;
+import com.ingen.ingengenes.entity.GeneAnimalEntity;
+import com.ingen.ingengenes.entity.anim.DinoAnimations;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.EnumSet;
+
+/**
+ * 2.0.77: picks up what lies about (LivingHabits.collects), carries it in its bill and brings it to the player who fed it; without one it drops it somewhere else after a while.
+ * Food it eats on the spot. The gifts it finds by itself come from GeneAnimalEntity.findGift.
+ */
+public class LivingCollectGoal extends Goal {
+    private static final double FAR = 12.0D;
+    /** Ticks into the peck when the bill closes, and when the clip is over. */
+    private static final int SHUT = 5, END = 11;
+    private final GeneAnimalEntity bird;
+    private final double pace;
+    private ItemEntity thing;
+    private Player friend;
+    private int wait = 60, ticks, peck, held;
+
+    public LivingCollectGoal(GeneAnimalEntity bird, double pace) {
+        this.bird = bird;
+        this.pace = pace;
+        setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+    }
+
+    @Override
+    public boolean requiresUpdateEveryTick() { return true; }
+
+    private boolean calm() {
+        return !bird.isBaby() && bird.flight() == BaseDinoEntity.FLIGHT_NONE && bird.onGround() && bird.hurtTime == 0 && !bird.isDinoSleeping() && !bird.isLeashed() && !bird.isPassenger();
+    }
+
+    private boolean loaded() { return !bird.getMainHandItem().isEmpty(); }
+
+    @Override
+    public boolean canUse() {
+        if (loaded() && ++held > 2400 && calm()) { // nobody to give it to
+            drop(null);
+            return false;
+        }
+        if (--wait > 0) return false;
+        wait = 20;
+        if (!calm()) return false;
+        thing = null;
+        friend = bird.friend();
+        if (loaded()) return friend != null && bird.distanceToSqr(friend) < 576.0D;
+        double best = FAR * FAR;
+        for (ItemEntity e : bird.level().getEntitiesOfClass(ItemEntity.class, bird.getBoundingBox().inflate(FAR, 3.0D, FAR), e -> e.isAlive() && e.onGround() && !e.isInWater() && !e.hasPickUpDelay() && !e.getTags().contains("InGenGiven"))) {
+            double d = bird.distanceToSqr(e);
+            if (d < best) {
+                best = d;
+                thing = e;
+            }
+        }
+        return thing != null;
+    }
+
+    @Override
+    public boolean canContinueToUse() {
+        return calm() && ticks < 300 && (peck > 0 || thing != null && thing.isAlive() || friend != null && loaded());
+    }
+
+    @Override
+    public void start() {
+        ticks = peck = 0;
+        bird.setDinoAction(DinoAnimations.ACT_NONE);
+    }
+
+    @Override
+    public void stop() {
+        bird.getNavigation().stop();
+        thing = null;
+        wait = 100 + bird.getRandom().nextInt(200);
+    }
+
+    @Override
+    public void tick() {
+        ticks++;
+        if (peck > 0) {
+            bird.getNavigation().stop();
+            if (++peck == SHUT) take();
+            if (peck < END) return;
+            peck = 0;
+            thing = null;
+            friend = bird.friend();
+            ticks = 0;
+            return;
+        }
+        if (thing != null) {
+            bird.getLookControl().setLookAt(thing, 30.0F, 40.0F);
+            if (flat(thing.position()) > 0.55D) {
+                if (ticks > 5 && bird.getNavigation().isDone() && flat(thing.position()) < 2.5D) bird.getMoveControl().setWantedPosition(thing.getX(), thing.getY(), thing.getZ(), pace); // a path ends one block short
+                else if (ticks % 10 == 1) bird.getNavigation().moveTo(thing.getX(), thing.getY(), thing.getZ(), flat(thing.position()) > 2.0D ? pace * 1.8D : pace); // it hurries
+                return;
+            }
+            bird.triggerAnim(DinoAnimations.ACTION, DinoAnimations.ATTACK);
+            peck = 1;
+        } else if (friend != null) {
+            bird.getLookControl().setLookAt(friend, 30.0F, 30.0F);
+            if (bird.distanceToSqr(friend) > 4.5D) {
+                if (ticks % 10 == 1) bird.getNavigation().moveTo(friend, pace * 1.3D);
+                return;
+            }
+            drop(friend);
+            friend = null;
+        }
+    }
+
+    private double flat(Vec3 p) { return p.subtract(bird.position()).horizontalDistance(); }
+
+    private void take() {
+        if (thing == null || !thing.isAlive() || flat(thing.position()) > 1.2D) return;
+        ItemStack one = thing.getItem().split(1);
+        if (thing.getItem().isEmpty()) thing.discard();
+        if (bird.isFood(one)) {
+            bird.playSound(SoundEvents.PARROT_EAT, 0.5F, 1.0F);
+            bird.heal(2.0F);
+            return;
+        }
+        bird.setItemSlot(EquipmentSlot.MAINHAND, one);
+        bird.setGuaranteedDrop(EquipmentSlot.MAINHAND);
+        bird.playSound(SoundEvents.ITEM_PICKUP, 0.4F, 1.5F);
+        held = 0;
+    }
+
+    /** Lays it down, before the feet of a friend. */
+    private void drop(Player to) {
+        ItemStack stack = bird.getMainHandItem();
+        bird.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+        held = 0;
+        ItemEntity e = bird.spawnAtLocation(stack, bird.getBbHeight() * 0.6F);
+        if (e == null) return;
+        e.addTag("InGenGiven"); // not picked up again
+        if (to == null) return;
+        e.setDeltaMovement(to.position().subtract(bird.position()).normalize().scale(0.12D).add(0.0D, 0.12D, 0.0D));
+        bird.callOut();
+    }
+}

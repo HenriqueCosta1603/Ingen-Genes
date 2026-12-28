@@ -612,6 +612,12 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
             case IRON_TEETH -> {
                 if (com.ingen.ingengenes.entity.NewDinos.fells(speciesId()) <= 0.0D) this.goalSelector.addGoal(before(DinoEatGoal.class), new com.ingen.ingengenes.entity.ai.DinoGeneGoals.Gnaw(this));
             }
+            case CROW_WIT -> {
+                if (this.getNavigation() instanceof net.minecraft.world.entity.ai.navigation.GroundPathNavigation g) g.setCanOpenDoors(true);
+                int first = before(DinoCarcassGoal.class, TemptGoal.class);
+                this.goalSelector.addGoal(first, new com.ingen.ingengenes.entity.ai.DinoWitGoals.Gate(this));
+                if (!carriesByNature()) this.goalSelector.addGoal(first, new com.ingen.ingengenes.entity.ai.DinoWitGoals.Fetch(this));
+            }
             case WALL_CLIMBING -> this.navigation = new net.minecraft.world.entity.ai.navigation.WallClimberNavigation(this, this.level());
             default -> { }
         }
@@ -2762,7 +2768,13 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     public ItemStack gift() { return this.entityData.get(DATA_GIFT); }
     public void setGift(ItemStack stack) { this.entityData.set(DATA_GIFT, stack); }
 
-    private void dropGift() {
+    /** Its species already has a use for its mouth (GiftLayer). */
+    public boolean carriesByNature() {
+        String s = speciesId();
+        return NewDinos.composts(s) || NewDinos.mills(s) || NewDinos.eases(s) || NewDinos.woos(s) || NewDinos.stamps(s) || NewDinos.carves(s) || NewDinos.lights(s) > 0.0D || NewDinos.cracks(s) > 0.0D;
+    }
+
+    public void dropGift() {
         if (this.level().isClientSide || gift().isEmpty()) return;
         this.spawnAtLocation(gift());
         setGift(ItemStack.EMPTY);

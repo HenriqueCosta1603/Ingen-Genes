@@ -67,6 +67,7 @@ public class DinoEntityRenderer<T extends LivingEntity & DinoAnimations.Animated
         if (com.ingen.ingengenes.entity.NewDinos.carves(species)) addRenderLayer(new GiftLayer<>(this, 1.3F));
         if (com.ingen.ingengenes.entity.NewDinos.lights(species) > 0.0D) addRenderLayer(new GiftLayer<>(this, 0.9F));
         if (com.ingen.ingengenes.entity.NewDinos.cracks(species) > 0.0D) addRenderLayer(new GiftLayer<>(this, 0.62F));
+        if (animal == null || com.ingen.ingengenes.entity.LivingHabits.of(animal).collects) addRenderLayer(new BillLayer<>(this));
         if (animal == null) { // 2.0.75
             addRenderLayer(new com.ingen.ingengenes.client.gene.GeneCoatLayer<>(this));
             addRenderLayer(new com.ingen.ingengenes.client.gene.GeneArmourLayer<>(this));

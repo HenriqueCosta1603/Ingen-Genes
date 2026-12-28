@@ -83,6 +83,7 @@ public enum ExtraGene {
     BEE_DANCE(803, "minecraft:bee"),
     HALF_SLEEP(804, "minecraft:dolphin"),
     HERD_INSTINCT(805, "minecraft:sheep"),
+    CROW_WIT(806, "crow"),
     SENTINEL(808, "meerkat"),
     ELEPHANT_MEMORY(809, "elephant"),
     FEARLESS(811, "honey_badger"),

@@ -219,6 +219,7 @@ public final class ExtraTraits {
         if (!webs.isEmpty()) unravel(level);
         if (stench != null) stench.tick();
         moves();
+        if (has(ExtraGene.CROW_WIT)) tricks(level);
         if (has(ExtraGene.AXOLOTL_HEALING)) heal();
         if (has(ExtraGene.MIMICRY) && dino.getRandom().nextInt(500) == 0 && !dino.isDinoSleeping()) Parrot.imitateNearbyMobs(level, dino);
         if ((dino.tickCount + dino.getId()) % 20 == 0) second(level);
@@ -628,7 +629,8 @@ public final class ExtraTraits {
     /** Fed by hand: a tame one goes with that player for a while, and an old quarrel is forgotten. */
     void fedBy(Player player) {
         grudges.remove(player.getUUID());
-        if (!has(ExtraGene.DOG_TAMENESS)) return;
+        if (has(ExtraGene.CROW_WIT)) lessons = Math.min(9, lessons + 1);
+        if (!has(ExtraGene.DOG_TAMENESS) && !has(ExtraGene.CROW_WIT)) return;
         friend = player.getUUID();
         friendUntil = dino.level().getGameTime() + 6000L;
         dino.level().broadcastEntityEvent(dino, (byte) 18);
@@ -640,6 +642,40 @@ public final class ExtraTraits {
         if (friend == null || dino.level().getGameTime() > friendUntil) return null;
         Player p = dino.level().getPlayerByUUID(friend);
         return p != null && p.isAlive() && dino.distanceToSqr(p) < 1024.0D ? p : null;
+    }
+
+    /** Hand feedings it learned from: each third one adds a trick. */
+    private int lessons;
+    private int trickAgain, trickEnds, nextTrick;
+    private boolean asked;
+
+    /** A player with its food in the hand sneaks once: it does the next of the tricks it knows (call, lie down, dance). */
+    private void tricks(ServerLevel level) {
+        if (trickEnds > 0 && --trickEnds == 0 && dino.dinoAction() == DinoAnimations.ACT_REST) dino.setDinoAction(DinoAnimations.ACT_NONE);
+        if (trickEnds > 0) dino.getNavigation().stop();
+        if (trickAgain > 0) trickAgain--;
+        Player p = dino.tickCount % 2 != 0 ? null : level.getNearestPlayer(dino, 6.0D + dino.getBbWidth());
+        if (dino.tickCount % 2 != 0) return;
+        boolean asks = p != null && p.isShiftKeyDown() && (dino.isFood(p.getMainHandItem()) || dino.isFood(p.getOffhandItem()));
+        boolean now = asks && !asked;
+        asked = asks;
+        if (!now || trickAgain > 0 || lessons == 0 || dino.isDinoSleeping() || dino.getTarget() != null || dino.alarmTicks() > 0) return;
+        int known = 1 + Math.min(2, lessons / 3);
+        trickAgain = 40;
+        dino.getNavigation().stop();
+        dino.getLookControl().setLookAt(p, 60.0F, 40.0F);
+        switch (nextTrick++ % known) {
+            case 0 -> {
+                dino.triggerAnim(DinoAnimations.ACTION, DinoAnimations.CALL);
+                dino.playAmbientSound();
+            }
+            case 1 -> {
+                dino.setDinoAction(DinoAnimations.ACT_REST);
+                trickEnds = 80;
+            }
+            default -> dino.triggerAnim(DinoAnimations.ACTION, DinoAnimations.PLAY);
+        }
+        level.sendParticles(ParticleTypes.HAPPY_VILLAGER, dino.getX(), dino.getY() + dino.getBbHeight(), dino.getZ(), 8, dino.getBbWidth() * 0.4D, 0.3D, dino.getBbWidth() * 0.4D, 0.0D);
     }
 
     /** It never goes for that one, whatever happened. */
@@ -699,6 +735,7 @@ public final class ExtraTraits {
             t.putLong("WinterUntil", winterUntil);
             t.putLong("WinterAgain", winterAgain);
         }
+        if (lessons > 0) t.putInt("Lessons", lessons);
         if (friend != null) {
             t.putUUID("Friend", friend);
             t.putLong("FriendUntil", friendUntil);
@@ -716,6 +753,7 @@ public final class ExtraTraits {
         CompoundTag t = tag.getCompound("InGenTraits");
         tailless = t.getInt("Tailless");
         dino.showTail(1.0F - tailless / (float) TAIL_GROWS);
+        lessons = t.getInt("Lessons");
         winterUntil = t.getLong("WinterUntil");
         winterAgain = t.getLong("WinterAgain");
         if (t.hasUUID("Friend")) {

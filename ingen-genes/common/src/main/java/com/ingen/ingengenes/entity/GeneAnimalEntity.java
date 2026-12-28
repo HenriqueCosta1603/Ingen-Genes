@@ -199,6 +199,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         if (habits.tongue > 0.0D) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingTongueGoal(this, habits));
         double follow = habits.hops > 0.0D ? habits.hops : 1.1D * pace;
         goals.add(new TemptGoal(this, follow, Ingredient.of(food()), false));
+        if (habits.collects) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingCollectGoal(this, pace));
         if (habits.prey != null) goals.add(new LivingHuntGoal(this, habits));
         if (habits.swallows != null) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingSwallowGoal(this, habits));
         if (habits.raidsHives) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingRaidGoal(this));
@@ -340,6 +341,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
             this.playSound(net.minecraft.sounds.SoundEvents.GRASS_STEP, 1.0F, 0.6F);
         }
         if (kind() == GeneAnimal.GOLDEN_EAGLE) this.playSound(com.ingen.ingengenes.registry.ModSounds.EAGLE.get(), 1.0F, (isBaby() ? 1.35F : 1.0F) * (0.96F + this.random.nextFloat() * 0.08F));
+        if (kind() == GeneAnimal.CROW) this.playSound(com.ingen.ingengenes.registry.ModSounds.CROW.get(), 0.9F, (isBaby() ? 1.3F : 1.0F) * (0.94F + this.random.nextFloat() * 0.12F));
         if (kind() == GeneAnimal.PORCUPINE) rattle(); // the hollow quills of the tail, or the teeth
         if (kind() == GeneAnimal.MEERKAT) this.playSound(net.minecraft.sounds.SoundEvents.FOX_AMBIENT, 0.9F, isBaby() ? 2.0F : 1.8F);
         if (kind() == GeneAnimal.RHINOCEROS) this.playSound(net.minecraft.sounds.SoundEvents.HOGLIN_ANGRY, 1.0F, isBaby() ? 1.5F : 0.7F);
@@ -684,6 +686,30 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         return !(LivingHabits.of(kind()).venomProof && effect.is(net.minecraft.world.effect.MobEffects.POISON)) && super.canBeAffected(effect);
     }
 
+    // ---- friends (LivingHabits.collects)
+    @Nullable
+    private java.util.UUID friend;
+    private long friendUntil, giftAt;
+
+    /** The player who fed it in the last three days, if near by. */
+    @Nullable
+    public Player friend() {
+        if (friend == null || level().getGameTime() > friendUntil) return null;
+        Player p = level().getPlayerByUUID(friend);
+        return p != null && p.isAlive() && !p.isSpectator() && distanceToSqr(p) < 1024.0D ? p : null;
+    }
+
+    /** Comes back from a flight with something it found, for its friend (LivingFlyGoal). */
+    public void findGift() {
+        long now = level().getGameTime();
+        if (!LivingHabits.of(kind()).collects || isBaby() || !getMainHandItem().isEmpty() || now < giftAt || friend() == null) return;
+        giftAt = now + 9000L + random.nextInt(6000);
+        net.minecraft.world.item.Item[] found = {net.minecraft.world.item.Items.IRON_NUGGET, net.minecraft.world.item.Items.GOLD_NUGGET, net.minecraft.world.item.Items.FEATHER, net.minecraft.world.item.Items.STICK,
+                net.minecraft.world.item.Items.FLINT, net.minecraft.world.item.Items.STRING, net.minecraft.world.item.Items.SWEET_BERRIES, net.minecraft.world.item.Items.LAPIS_LAZULI, net.minecraft.world.item.Items.GLASS_BOTTLE};
+        setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new ItemStack(random.nextInt(24) == 0 ? net.minecraft.world.item.Items.EMERALD : found[random.nextInt(found.length)]));
+        setGuaranteedDrop(net.minecraft.world.entity.EquipmentSlot.MAINHAND);
+    }
+
     /** Not hungry until this game time (LivingHuntGoal). */
     public long fedUntil;
 
@@ -816,6 +842,11 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
             return net.minecraft.world.InteractionResult.sidedSuccess(level().isClientSide);
         }
         if (LivingHabits.of(kind()).flight != null && isFood(stack)) trustUntil = level().getGameTime() + 6000L;
+        if (LivingHabits.of(kind()).collects && isFood(stack) && !level().isClientSide) {
+            friend = player.getUUID();
+            friendUntil = level().getGameTime() + 72000L;
+            if (getAge() != 0 || isInLove()) return super.mobInteract(player, hand);
+        }
         return super.mobInteract(player, hand);
     }
 
@@ -870,6 +901,11 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
             tag.putLong("InGenYoungSince", youngSince);
         }
         if (fedUntil > 0L) tag.putLong("InGenFedUntil", fedUntil);
+        if (friend != null) {
+            tag.putUUID("InGenFriend", friend);
+            tag.putLong("InGenFriendUntil", friendUntil);
+            tag.putLong("InGenGiftAt", giftAt);
+        }
         if (!grudges.isEmpty()) {
             net.minecraft.nbt.ListTag list = new net.minecraft.nbt.ListTag();
             grudges.forEach((who, n) -> {
@@ -891,6 +927,11 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         youngSince = tag.getLong("InGenYoungSince");
         this.entityData.set(DATA_POUCH, young != null);
         fedUntil = tag.getLong("InGenFedUntil");
+        if (tag.hasUUID("InGenFriend")) {
+            friend = tag.getUUID("InGenFriend");
+            friendUntil = tag.getLong("InGenFriendUntil");
+            giftAt = tag.getLong("InGenGiftAt");
+        }
         grudges.clear();
         for (net.minecraft.nbt.Tag t : tag.getList("InGenGrudges", net.minecraft.nbt.Tag.TAG_COMPOUND)) {
             if (t instanceof CompoundTag c && c.hasUUID("Who")) grudges.put(c.getUUID("Who"), Math.max(1, c.getInt("N")));

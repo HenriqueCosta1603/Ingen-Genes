@@ -164,6 +164,7 @@ public class LivingFlyGoal extends Goal {
         bird.joins = null;
         wait = wings.rest / 2 + rnd().nextInt(wings.rest);
         if (dusk() && !bird.perched()) wait = 40;
+        if (airTicks > 60 && !fleeing) bird.findGift();
     }
 
     private void set(Phase p) {
