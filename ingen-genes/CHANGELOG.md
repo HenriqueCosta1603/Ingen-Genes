@@ -1,5 +1,23 @@
 # Changelog — InGen Genes
 
+## [2.0.74] — 11 animais da savana, do deserto e da selva (MC 1.21.1)
+
+- **11 animais reais novos**, com ovo de spawn, nascimento natural, macho e fêmea, filhote, animações próprias e duas raças da vida real quando elas existem. Cada um doa um dos genes que já existiam; os genes novos vêm depois.
+- **Elefante:** avisa antes de atacar, toma banho de poeira e guarda rancor até ganhar comida.
+- **Girafa:** come alto e os machos lutam com o pescoço.
+- **Rinoceronte** (branco e negro): enxerga mal e investe em linha reta; um passo para o lado resolve.
+- **Guepardo:** espreita, dispara e logo cansa.
+- **Suricato:** um fica de vigia, o grupo some na toca quando ele late e passa a noite lá.
+- **Ratel:** abre colmeia cheia, ataca cobras e solta uma nuvem fedida quando está muito ferido.
+- **Naja-cuspideira:** ergue o capuz e cospe veneno nos olhos. Engole a presa inteira.
+- **Cascavel:** chocalha antes de morder e sente o calor de quem está agachado. Tem som próprio.
+- **Camaleão:** muda de cor com o humor, sobe em troncos e pega insetos com a língua.
+- **Canguru** (vermelho e cinza): anda aos saltos, os machos lutam boxe e o filhote entra na bolsa.
+- **Pangolim:** vira uma bola de escamas que corta quem morde, cava atrás de formigas e leva o filhote na cauda.
+- **Correção no NeoForge:** os animais de genes não nasciam sozinhos no mundo, nem os seis antigos (avestruz, crocodilo, dragão-de-komodo, tartaruga-gigante, coruja e lagartixa). Agora nascem, principalmente em terreno novo.
+- **Livro-guia:** o capítulo "Animais de Genes" mostra os 17 animais, onde vivem e o que fazem.
+- Versão **2.0.74** em todos os arquivos e no `dev.bat`.
+
 ## [2.0.73] — Tablet e livro-guia em 3D (MC 1.21.1)
 
 - **Tablet redesenhado**, no estilo das máquinas e sem verde: corpo ocre, aro de ferro em volta da tela, punhos de borracha e tela âmbar. Agora é deitado, como um tablet de campo.

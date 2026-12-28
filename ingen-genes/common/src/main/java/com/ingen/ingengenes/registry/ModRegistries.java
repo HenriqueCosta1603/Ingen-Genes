@@ -314,8 +314,8 @@ public final class ModRegistries {
     }
 
     /**
-     * 2.0.19: natural spawns of the gene-donor animals (Architectury: NeoForge biome modifier / Fabric biome API
-     * under the hood) and their placement rule (on solid ground, in daylight).
+     * 2.0.19: natural spawns of the gene-donor animals (Fabric biome API through Architectury; on NeoForge see
+     * GeneAnimalSpawns there) and their placement rule (on solid ground, in daylight).
      */
     private static void registerGeneAnimalSpawns() {
         for (GeneAnimal animal : GeneAnimal.values()) {
@@ -324,6 +324,7 @@ public final class ModRegistries {
                     net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND,
                     net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                     GeneAnimalEntity::checkSpawnRules);
+            if (dev.architectury.platform.Platform.isNeoForge()) continue;
             dev.architectury.registry.level.biome.BiomeModifications.addProperties(
                     ctx -> animal.biomes.stream().anyMatch(ctx::hasTag),
                     (ctx, props) -> props.getSpawnProperties().addSpawn(MobCategory.CREATURE,

@@ -68,6 +68,8 @@ public final class GuideContent {
                 new Page(Kind.TEXT, "animals_table"));
         // 2.0.19: living gene-donor animals, completing and purifying genes
         chapter("guide.ingen_genes.chapter.gene_animals", new Page(Kind.TEXT, "gene_animals"), new Page(Kind.TEXT, "gene_animals_where"),
+                new Page(Kind.TEXT, "gene_animals_savanna"), new Page(Kind.TEXT, "gene_animals_grazers"), // 2.0.74
+                new Page(Kind.TEXT, "gene_animals_hunters"), new Page(Kind.TEXT, "gene_animals_snakes"), new Page(Kind.TEXT, "gene_animals_scales"),
                 new Page(Kind.TEXT, "gene_complete"), new Page(Kind.TEXT, "gene_purify"));
         // 2.0.20: genetic engineering machines
         chapter("guide.ingen_genes.chapter.genetic_machines", new Page(Kind.TEXT, "gm_chain"), new Page(Kind.TEXT, "gm_synthesizer"),
