@@ -70,10 +70,8 @@ class Coat(ave.Coat):
     def foldcolor(self, n, x, y, z, c, face, i, j, rw, rh, nx, ny, nz):
         R = self.BLACK; s = face in ("east", "west"); col = math.floor((1 - nz) * c.d); row = math.floor(ny * c.h)
         if n in ("pri", "tip"):
-            if n == "tip" and s and row == 0 and col > c.d - 2: return None
             return mul(R[1], 1.25 if row % 2 else .92)
         if n == "sec":
-            if s and row > c.h - 2 and (col % 3 == 2 or col > c.d - 3): return None
             return mul(mix(R[2], (44, 52, 96), .25), 1.2 if row % 2 else .88)
         if self.v == "desert" and (n == "sh" or n == "cov" and row < 2 + (col // 2) % 2 and col < 5): return self.GREY[max(1, min(6, round(3.2 + (1.1 if row % 2 else 0) + (rnd(col // 2, row // 2, 8) - .5) * 1.3)))]     # grey shoulder feathers lie over the wing
         return mix(R[max(0, min(6, round(2.4 + (1.3 if row % 2 else 0) + (rnd(col // 2, row // 2, len(c.key)) - .5) * 1.4)))], (50, 44, 96), .15)
