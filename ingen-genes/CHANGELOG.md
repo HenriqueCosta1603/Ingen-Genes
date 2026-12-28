@@ -1,5 +1,12 @@
 # Changelog — InGen Genes
 
+## [2.0.73] — Tablet e livro-guia em 3D (MC 1.21.1)
+
+- **Tablet redesenhado**, no estilo das máquinas e sem verde: corpo ocre, aro de ferro em volta da tela, punhos de borracha e tela âmbar. Agora é deitado, como um tablet de campo.
+- **Borda limpa:** saíram os rebites, as cantoneiras, a faixa de perigo, as luzes e a antena, no item e na tela.
+- **Livro-guia em 3D**, com a mesma capa de antes: capa, lombada, folhas e a pegada dourada em relevo. Na mão, no inventário, no chão e na moldura.
+- Versão **2.0.73** em todos os arquivos e no `dev.bat`.
+
 ## [2.0.72] — Tablet de status dos dinossauros (MC 1.21.1)
 
 - **Tablet de Campo InGen**, em latão e cobre envelhecido como as máquinas. Use no dinossauro ou aponte de até 32 blocos, por cima da cerca. Usado no vazio, lista os dinossauros em 48 blocos, com o que está pior primeiro.

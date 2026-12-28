@@ -43,7 +43,7 @@ public class TabletScreen extends Screen {
     /** Text column on the right, inside the glass. */
     private static final int COL = RIM + LEFT_W + 8, COL_W = W - RIM - COL - 8;
     private static final int BODY_Y = RIM + 19, BODY_H = H - RIM - BODY_Y - 3;
-    private static final int TEXT = 0xFFCFEBD9, SOFT = 0xFF7FA796, TITLE = 0xFFF0C860, GOOD = 0xFF5FD068, MID = 0xFFF0B840, BAD = 0xFFE8574A, WATER = 0xFF4F9DF0;
+    private static final int TEXT = 0xFFF0E6D2, SOFT = 0xFFB39C7D, TITLE = 0xFFE3B566, GOOD = 0xFFFFD75E, MID = 0xFFF08A30, BAD = 0xFFE04838, WATER = 0xFF4F9DF0;
     private static final String KEY = "gui.ingen_genes.dino_tablet.";
     /** An animal that has not answered for so long is gone or out of range. */
     private static final int LOST = 60;
@@ -201,7 +201,7 @@ public class TabletScreen extends Screen {
         super.render(g, mouseX, mouseY, partialTick);
         tip = null;
         renderLeft(g, partialTick);
-        g.fill(left + RIM + LEFT_W + 3, top + RIM + 3, left + RIM + LEFT_W + 4, top + H - RIM - 3, 0xFF2A5A4C);
+        g.fill(left + RIM + LEFT_W + 3, top + RIM + 3, left + RIM + LEFT_W + 4, top + H - RIM - 3, 0xFF5E4527);
         renderTabs(g, mouseX, mouseY);
 
         int x = left + COL, y0 = top + BODY_Y;
@@ -224,7 +224,7 @@ public class TabletScreen extends Screen {
         if (contentH > BODY_H) {
             int bar = Math.max(12, BODY_H * BODY_H / contentH);
             int by = y0 + (BODY_H - bar) * scroll / (contentH - BODY_H);
-            g.fill(x + COL_W + 3, y0, x + COL_W + 5, y0 + BODY_H, 0xFF16302A);
+            g.fill(x + COL_W + 3, y0, x + COL_W + 5, y0 + BODY_H, 0xFF2E2116);
             g.fill(x + COL_W + 3, by, x + COL_W + 5, by + bar, 0xFFB88A34);
         }
         if (tip != null) g.renderComponentTooltip(font, tip, mouseX, mouseY);
@@ -234,8 +234,8 @@ public class TabletScreen extends Screen {
         for (Tab t : Tab.values()) {
             int x = tabX(t), y = top + RIM + 1;
             boolean on = t == tab, usable = t == Tab.NEARBY || status != null;
-            g.fill(x, y, x + 18, y + 15, on ? 0xFFB88A34 : 0xFF2A5A4C);
-            g.fill(x + 1, y + 1, x + 17, y + (on ? 15 : 14), on ? 0xFF21483E : 0xFF132A25);
+            g.fill(x, y, x + 18, y + 15, on ? 0xFFB88A34 : 0xFF5E4527);
+            g.fill(x + 1, y + 1, x + 17, y + (on ? 15 : 14), on ? 0xFF4A3418 : 0xFF241A10);
             if (!usable) g.setColor(0.4F, 0.4F, 0.4F, 1.0F);
             icon(g, t.icon, x + 4, y + 3);
             g.setColor(1.0F, 1.0F, 1.0F, 1.0F);
@@ -248,10 +248,10 @@ public class TabletScreen extends Screen {
     /** The animal, turning slowly, its name, sex and age, what it is doing and its mood. */
     private void renderLeft(GuiGraphics g, float partialTick) {
         int x = left + RIM + 3, y = top + RIM + 3;
-        g.fill(x, y, x + LEFT_W - 3, y + 76, 0xFF2A5A4C);
-        g.fill(x + 1, y + 1, x + LEFT_W - 4, y + 75, 0xFF0A1513);
-        for (int i = 1; i < 5; i++) g.fill(x + 1, y + 15 * i, x + LEFT_W - 4, y + 15 * i + 1, 0xFF10231E);
-        for (int i = 1; i < 6; i++) g.fill(x + 15 * i, y + 1, x + 15 * i + 1, y + 75, 0xFF10231E);
+        g.fill(x, y, x + LEFT_W - 3, y + 76, 0xFF5E4527);
+        g.fill(x + 1, y + 1, x + LEFT_W - 4, y + 75, 0xFF120D09);
+        for (int i = 1; i < 5; i++) g.fill(x + 1, y + 15 * i, x + LEFT_W - 4, y + 15 * i + 1, 0xFF21180F);
+        for (int i = 1; i < 6; i++) g.fill(x + 15 * i, y + 1, x + 15 * i + 1, y + 75, 0xFF21180F);
         int mid = x + (LEFT_W - 3) / 2;
         if (status == null) {
             icon(g, LENS, mid - 4, y + 33);
@@ -264,7 +264,7 @@ public class TabletScreen extends Screen {
         int sweep = y + 1 + (int) ((ticks + partialTick) * 1.2F % 74);
         g.pose().pushPose();
         g.pose().translate(0, 0, 400);
-        g.fill(x + 1, sweep, x + LEFT_W - 4, sweep + 1, 0x4060FFB0);
+        g.fill(x + 1, sweep, x + LEFT_W - 4, sweep + 1, 0x40FFC060);
         g.pose().popPose();
         g.disableScissor();
         boolean lost = sinceAnswer > LOST;
@@ -387,8 +387,8 @@ public class TabletScreen extends Screen {
         int per = COL_W / 18;
         for (int i = 0; i < items.size(); i++) {
             int ix = x + i % per * 18, iy = y + i / per * 18;
-            g.fill(ix, iy, ix + 17, iy + 17, 0xFF2A5A4C);
-            g.fill(ix + 1, iy + 1, ix + 16, iy + 16, 0xFF0A1513);
+            g.fill(ix, iy, ix + 17, iy + 17, 0xFF5E4527);
+            g.fill(ix + 1, iy + 1, ix + 16, iy + 16, 0xFF120D09);
             ItemStack stack = new ItemStack(items.get(i));
             g.renderItem(stack, ix, iy);
             if (in(mx, my, ix, iy, 17, 17)) tip = List.of(stack.getHoverName());
@@ -455,7 +455,7 @@ public class TabletScreen extends Screen {
         buttonY = y;
         boolean over = in(mx, my, x, y, COL_W - 6, 14);
         g.fill(x, y, x + COL_W - 6, y + 14, over ? 0xFFF0C860 : 0xFFB88A34);
-        g.fill(x + 1, y + 1, x + COL_W - 7, y + 13, over ? 0xFF2C5F52 : 0xFF21483E);
+        g.fill(x + 1, y + 1, x + COL_W - 7, y + 13, over ? 0xFF6B4A20 : 0xFF4A3418);
         Component label = tr("record.genes");
         g.drawString(font, label, x + (COL_W - 6 - font.width(label)) / 2, y + 3, TEXT, false);
         return y + 16;
@@ -472,7 +472,7 @@ public class TabletScreen extends Screen {
         listY = y;
         if (lines.isEmpty()) return wrap(g, tr(listed ? "nearby.none" : "waiting"), x, y, COL_W, SOFT);
         for (DinoStatus.Line l : lines) {
-            if (in(mx, my, x, y, COL_W, LINE_H - 1)) g.fill(x - 1, y, x + COL_W + 1, y + LINE_H - 1, 0xFF21483E);
+            if (in(mx, my, x, y, COL_W, LINE_H - 1)) g.fill(x - 1, y, x + COL_W + 1, y + LINE_H - 1, 0xFF4A3418);
             int c = l.severity() == 2 ? BAD : l.severity() == 1 ? MID : GOOD;
             g.fill(x + 1, y + 1, x + 4, y + LINE_H - 2, c);
             String far = l.distance() + " m";
@@ -510,7 +510,7 @@ public class TabletScreen extends Screen {
     }
 
     private static int moodColor(int face) {
-        return face == 0 ? GOOD : face == 1 ? 0xFFAAD75A : face == 2 ? MID : BAD;
+        return face == 0 ? GOOD : face == 1 ? 0xFFECD696 : face == 2 ? MID : BAD;
     }
 
     private static void icon(GuiGraphics g, int i, int x, int y) {
@@ -518,8 +518,8 @@ public class TabletScreen extends Screen {
     }
 
     private static void bar(GuiGraphics g, int x, int y, int w, int h, int value, int color) {
-        g.fill(x, y, x + w, y + h, 0xFF2A5A4C);
-        g.fill(x + 1, y + 1, x + w - 1, y + h - 1, 0xFF0A1513);
+        g.fill(x, y, x + w, y + h, 0xFF5E4527);
+        g.fill(x + 1, y + 1, x + w - 1, y + h - 1, 0xFF120D09);
         int n = Math.round((w - 2) * Mth.clamp(value, 0, 100) / 100.0F);
         g.fill(x + 1, y + 1, x + 1 + n, y + h - 1, color);
         if (n > 0 && h > 5) g.fill(x + 1, y + 1, x + 1 + n, y + 2, 0x50FFFFFF);
