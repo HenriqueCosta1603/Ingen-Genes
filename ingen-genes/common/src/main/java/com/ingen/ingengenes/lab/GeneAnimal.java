@@ -40,7 +40,10 @@ public enum GeneAnimal {
     OWL("owl", DnaGenome.GENE_NIGHT_VISION, 88, 50, 45, 60, "feather", "carnivore_food", 8, 2, 0.20, 0.4, 0.5, 0.45, -0.10, true, 6, 1, 2,
             List.of(BiomeTags.IS_TAIGA, BiomeTags.IS_FOREST, tag("deserts"))),
     GECKO("gecko", DnaGenome.GENE_REGENERATION, 55, 55, 55, 50, "skin", "carnivore_food", 4, 0, 0.25, 0.3, 0.15, 0.50, 0.10, true, 8, 2, 4,
-            List.of(BiomeTags.IS_JUNGLE, tag("deserts")));
+            List.of(BiomeTags.IS_JUNGLE, tag("deserts"))),
+    // 2.0.74: savanna, desert and jungle
+    ELEPHANT("elephant", DnaGenome.GENE_SIZE, 55, 75, 95, 50, "blood", "herbivore_food", 80, 12, 0.17, 2.0, 2.7, 0.38, 0.23, false, 4, 2, 4,
+            List.of(BiomeTags.IS_SAVANNA, BiomeTags.IS_JUNGLE));
 
     public final String id;
     public final int gene;
@@ -107,11 +110,13 @@ public enum GeneAnimal {
      *       of the south-west USA and Mexico); ARCTIC = whitish (subarcticus, northern taiga).</li>
      *   <li>Gecko: FOREST = rainforest, blue-grey with orange spots (tokay gecko); DESERT = smaller, yellow with black
      *       spots and a fat tail (leopard gecko).</li>
+     *   <li>Elephant: DESERT = savanna, large, pointed ears, curved tusks (African bush elephant); FOREST = jungle, smaller,
+     *       round ears, straight tusks (African forest elephant).</li>
      * </ul>
      */
     public boolean hasRace(DinoVariant race) {
         return switch (this) {
-            case OSTRICH, CROCODILE, KOMODO_DRAGON, GIANT_TORTOISE, GECKO -> race != DinoVariant.ARCTIC_130003;
+            case OSTRICH, CROCODILE, KOMODO_DRAGON, GIANT_TORTOISE, GECKO, ELEPHANT -> race != DinoVariant.ARCTIC_130003;
             case OWL -> true;
         };
     }
@@ -130,6 +135,7 @@ public enum GeneAnimal {
                     ? DinoVariant.FOREST_130001 : DinoVariant.DESERT_130002;
             case CROCODILE -> biome.is(tag("swamps")) || biome.is(BiomeTags.IS_JUNGLE) || biome.is(BiomeTags.IS_FOREST)
                     ? DinoVariant.FOREST_130001 : DinoVariant.DESERT_130002;
+            case ELEPHANT -> biome.is(BiomeTags.IS_JUNGLE) || biome.is(BiomeTags.IS_FOREST) ? DinoVariant.FOREST_130001 : DinoVariant.DESERT_130002;
             case GIANT_TORTOISE -> biome.is(BiomeTags.IS_BEACH) ? DinoVariant.FOREST_130001
                     : realRace(DinoVariant.fromBiome(biome));
             default -> realRace(DinoVariant.fromBiome(biome));
@@ -140,6 +146,7 @@ public enum GeneAnimal {
     public double raceScale(DinoVariant race) {
         if (this == CROCODILE && race == DinoVariant.FOREST_130001) return 0.7D;
         if (this == GECKO && race == DinoVariant.DESERT_130002) return 0.8D;
+        if (this == ELEPHANT && race == DinoVariant.FOREST_130001) return 0.77D;
         return this == GIANT_TORTOISE && race == DinoVariant.DESERT_130002 ? 0.85D : 1.0D;
     }
 

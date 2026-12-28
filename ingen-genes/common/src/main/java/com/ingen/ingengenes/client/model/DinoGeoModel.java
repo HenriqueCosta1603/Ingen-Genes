@@ -93,6 +93,8 @@ public class DinoGeoModel<T extends LivingEntity & DinoAnimations.Animated> exte
                 for (int i = 0; i < 6; i++) getBone(side + "fan" + i).ifPresent(b -> b.setScaleZ(vane));
             }
         }
+        // 2.0.74: calves are born without tusks (one model for all ages, so it is set every time)
+        getBone("tusks").ifPresent(b -> b.setHidden(animatable.growth() < 0.3F));
         if (animatable.isDinoSleeping()) {
             return;
         }

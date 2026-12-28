@@ -1,6 +1,10 @@
 package com.ingen.ingengenes.entity;
 
 import com.ingen.ingengenes.InGenGenes;
+import com.ingen.ingengenes.entity.ai.living.LivingPastimeGoal;
+import com.ingen.ingengenes.entity.ai.living.LivingSleepGoal;
+import com.ingen.ingengenes.entity.ai.living.LivingStrikeGoal;
+import com.ingen.ingengenes.entity.ai.living.LivingWarnGoal;
 import com.ingen.ingengenes.entity.anim.DinoAnimations;
 import com.ingen.ingengenes.genetics.DinoVariant;
 import com.ingen.ingengenes.lab.GeneAnimal;
@@ -30,7 +34,6 @@ import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.FollowParentGoal;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
-import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.PanicGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.TemptGoal;
@@ -65,21 +68,32 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
             SynchedEntityData.defineId(GeneAnimalEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> DATA_VARIANT =
             SynchedEntityData.defineId(GeneAnimalEntity.class, EntityDataSerializers.INT);
+    /** 2.0.74: looping pose (DinoAnimations.ACT_*) and sleep. */
+    private static final EntityDataAccessor<Integer> DATA_ACTION =
+            SynchedEntityData.defineId(GeneAnimalEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> DATA_ASLEEP =
+            SynchedEntityData.defineId(GeneAnimalEntity.class, EntityDataSerializers.BOOLEAN);
     private static final ResourceLocation SEX_SCALE_ID = ResourceLocation.fromNamespaceAndPath(InGenGenes.MOD_ID, "sexual_dimorphism_scale");
 
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
     private GeneAnimal kind;
+    /** 2.0.74: who hurt it or its herd (LivingHabits.remembers), and how much is still to be made good. */
+    private final java.util.Map<java.util.UUID, Integer> grudges = new java.util.LinkedHashMap<>();
 
     public GeneAnimalEntity(EntityType<? extends Animal> type, Level level) {
         super(type, level);
     }
 
     public static AttributeSupplier.Builder attributesFor(GeneAnimal animal) {
+        LivingHabits habits = LivingHabits.of(animal);
         return Animal.createMobAttributes()
                 .add(Attributes.MAX_HEALTH, animal.health)
                 .add(Attributes.MOVEMENT_SPEED, animal.speed)
                 .add(Attributes.ATTACK_DAMAGE, Math.max(1.0D, animal.damage))
                 .add(Attributes.FOLLOW_RANGE, 16.0D)
+                .add(Attributes.STEP_HEIGHT, habits.stepHeight)
+                .add(Attributes.ATTACK_KNOCKBACK, habits.knockback)
+                .add(Attributes.KNOCKBACK_RESISTANCE, habits.steadiness)
                 .add(Attributes.SCALE, 1.0D);
     }
 
@@ -104,6 +118,8 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         super.defineSynchedData(builder);
         builder.define(DATA_MALE, true);
         builder.define(DATA_VARIANT, 0);
+        builder.define(DATA_ACTION, DinoAnimations.ACT_NONE);
+        builder.define(DATA_ASLEEP, false);
     }
 
     private TagKey<Item> food() {
@@ -116,16 +132,20 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         List<Goal> goals = new ArrayList<>();
         // 2.0.67: the two smallest animals move at a pace their short legs can follow (the feet slid before)
         double pace = a == GeneAnimal.GECKO ? 0.37D : a == GeneAnimal.OWL ? 0.55D : 1.0D;
-        double flee = a == GeneAnimal.GECKO ? 0.85D : a == GeneAnimal.OWL ? 1.1D : 1.6D;
+        LivingHabits habits = LivingHabits.of(a);
+        double flee = a == GeneAnimal.GECKO ? 0.85D : a == GeneAnimal.OWL ? 1.1D : habits.flee;
         goals.add(new FloatGoal(this));
         if (a.skittish || a.damage <= 0) {
             goals.add(new PanicGoal(this, flee));
         } else {
-            goals.add(new MeleeAttackGoal(this, 1.4D, false));
+            goals.add(new LivingStrikeGoal(this, habits.charge, habits.hitTicks));
         }
+        if (habits.warnRange > 0.0D) goals.add(new LivingWarnGoal(this, habits));
         goals.add(new BreedGoal(this, pace));
         goals.add(new TemptGoal(this, 1.1D * pace, Ingredient.of(food()), false));
         goals.add(new FollowParentGoal(this, 1.1D * pace));
+        if (habits.sleeps) goals.add(new LivingSleepGoal(this));
+        if (!habits.pastimes.isEmpty()) goals.add(new LivingPastimeGoal(this, habits));
         goals.add(new WaterAvoidingRandomStrollGoal(this, pace));
         goals.add(new LookAtPlayerGoal(this, Player.class, 6.0F));
         goals.add(new RandomLookAroundGoal(this));
@@ -133,7 +153,8 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
             this.goalSelector.addGoal(i, goals.get(i));
         }
         if (!a.skittish && a.damage > 0) {
-            this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
+            HurtByTargetGoal revenge = new HurtByTargetGoal(this);
+            this.targetSelector.addGoal(1, habits.herdDefends ? revenge.setAlertOthers() : revenge);
         }
     }
 
@@ -199,6 +220,75 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         return super.canMate(other) && other instanceof GeneAnimalEntity g && g.isMale() != this.isMale();
     }
 
+    // ------------------------------------------------------------------ 2.0.74: habits
+    @Override
+    public int dinoAction() {
+        return this.entityData.get(DATA_ACTION);
+    }
+
+    public void setDinoAction(int action) {
+        this.entityData.set(DATA_ACTION, action);
+    }
+
+    @Override
+    public boolean isDinoSleeping() {
+        return this.entityData.get(DATA_ASLEEP);
+    }
+
+    public void setDinoSleeping(boolean asleep) {
+        this.entityData.set(DATA_ASLEEP, asleep);
+    }
+
+    /** Its loud call, with the clip. */
+    public void callOut() {
+        triggerAnim(DinoAnimations.ACTION, DinoAnimations.CALL);
+        if (kind() == GeneAnimal.ELEPHANT) this.playSound(net.minecraft.sounds.SoundEvents.RAVAGER_ROAR, 1.2F, isBaby() ? 1.9F : 1.55F);
+    }
+
+    /** Turns body and head towards somebody while standing. */
+    public void faceSlowly(Entity other, float step) {
+        float want = (float) (net.minecraft.util.Mth.atan2(other.getZ() - getZ(), other.getX() - getX()) * net.minecraft.util.Mth.RAD_TO_DEG) - 90.0F;
+        setYRot(net.minecraft.util.Mth.approachDegrees(getYRot(), want, step));
+        this.yBodyRot = getYRot();
+    }
+
+    public boolean remembers(Entity other) {
+        return grudges.containsKey(other.getUUID());
+    }
+
+    private void resent(java.util.UUID who) {
+        grudges.merge(who, 3, (a, b) -> Math.min(9, a + b));
+        while (grudges.size() > 16) grudges.remove(grudges.keySet().iterator().next());
+    }
+
+    @Override
+    public boolean hurt(net.minecraft.world.damagesource.DamageSource source, float amount) {
+        boolean hit = super.hurt(source, amount);
+        if (hit && !level().isClientSide && LivingHabits.of(kind()).remembers && source.getEntity() instanceof Player p && !p.isCreative()) {
+            for (GeneAnimalEntity e : level().getEntitiesOfClass(GeneAnimalEntity.class, getBoundingBox().inflate(24.0D, 8.0D, 24.0D), o -> o.kind() == kind())) e.resent(p.getUUID());
+        }
+        return hit;
+    }
+
+    @Override
+    public net.minecraft.world.InteractionResult mobInteract(Player player, net.minecraft.world.InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
+        if (isFood(stack) && remembers(player)) {
+            if (level() instanceof ServerLevel server) {
+                int left = grudges.get(player.getUUID()) - 1;
+                if (left > 0) grudges.put(player.getUUID(), left);
+                else grudges.remove(player.getUUID());
+                usePlayerItem(player, hand, stack);
+                setTarget(null);
+                setLastHurtByMob(null);
+                server.sendParticles(left > 0 ? net.minecraft.core.particles.ParticleTypes.SMOKE : net.minecraft.core.particles.ParticleTypes.HEART,
+                        getX(), getY() + getBbHeight(), getZ(), 6, 0.5D, 0.3D, 0.5D, 0.02D);
+            }
+            return net.minecraft.world.InteractionResult.sidedSuccess(level().isClientSide);
+        }
+        return super.mobInteract(player, hand);
+    }
+
     // ------------------------------------------------------------------ Animated (GeckoLib)
     @Override
     public String speciesId() {
@@ -245,6 +335,16 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         super.addAdditionalSaveData(tag);
         tag.putBoolean("InGenMale", isMale());
         tag.putInt("InGenVariant", this.entityData.get(DATA_VARIANT));
+        if (!grudges.isEmpty()) {
+            net.minecraft.nbt.ListTag list = new net.minecraft.nbt.ListTag();
+            grudges.forEach((who, n) -> {
+                CompoundTag t = new CompoundTag();
+                t.putUUID("Who", who);
+                t.putInt("N", n);
+                list.add(t);
+            });
+            tag.put("InGenGrudges", list);
+        }
     }
 
     @Override
@@ -252,6 +352,10 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         super.readAdditionalSaveData(tag);
         if (tag.contains("InGenMale")) this.entityData.set(DATA_MALE, tag.getBoolean("InGenMale"));
         if (tag.contains("InGenVariant")) this.entityData.set(DATA_VARIANT, tag.getInt("InGenVariant"));
+        grudges.clear();
+        for (net.minecraft.nbt.Tag t : tag.getList("InGenGrudges", net.minecraft.nbt.Tag.TAG_COMPOUND)) {
+            if (t instanceof CompoundTag c && c.hasUUID("Who")) grudges.put(c.getUUID("Who"), Math.max(1, c.getInt("N")));
+        }
         applyDimorphism(); // sizes may have changed since the world was saved
     }
 }

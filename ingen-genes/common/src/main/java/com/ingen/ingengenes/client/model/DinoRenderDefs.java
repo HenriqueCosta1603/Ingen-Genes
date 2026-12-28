@@ -101,6 +101,9 @@ public final class DinoRenderDefs {
         SCALE.put("gecko", 0.163F);
         SHADOW.put("gecko", 0.15F);
         STRETCH.put("gecko", 1.0F);
+        SCALE.put("elephant", 0.8125F);
+        SHADOW.put("elephant", 1.6F);
+        STRETCH.put("elephant", 1.0F);
     }
 
     private DinoRenderDefs() {}
