@@ -78,6 +78,9 @@ public final class ModRegistries {
             () -> new com.ingen.ingengenes.item.DonorSyringeItem(new Item.Properties().stacksTo(16)));
     public static final RegistrySupplier<Item> FIELD_GUIDEBOOK = ITEMS.register("ingen_field_guide",
             () -> new FieldGuideItem(new Item.Properties().stacksTo(1)));
+    /** 2.0.72: shows how a dinosaur is doing and what it needs. */
+    public static final RegistrySupplier<Item> DINO_TABLET = ITEMS.register("dino_tablet",
+            () -> new com.ingen.ingengenes.tablet.DinoTabletItem(new Item.Properties().stacksTo(1)));
 
     // BlockEntities
     public static final RegistrySupplier<BlockEntityType<DnaExtractorBlockEntity>> DNA_EXTRACTOR_BE =
@@ -174,6 +177,7 @@ public final class ModRegistries {
         InGenCatalog.add(InGenCatalog.Category.GENETICS, DNA_VIAL);
         InGenCatalog.add(InGenCatalog.Category.GENETICS, DONOR_SYRINGE);
         InGenCatalog.add(InGenCatalog.Category.GENETICS, FIELD_GUIDEBOOK);
+        InGenCatalog.add(InGenCatalog.Category.GENETICS, DINO_TABLET);
         InGenCatalog.add(InGenCatalog.Category.DINOSAURS, VELOCIRAPTOR_EGG);
         InGenCatalog.add(InGenCatalog.Category.DINOSAURS, DEINONYCHUS_EGG);
         InGenCatalog.add(InGenCatalog.Category.DINOSAURS, DILOPHOSAURUS_EGG);

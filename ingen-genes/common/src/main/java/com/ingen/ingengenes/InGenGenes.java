@@ -17,6 +17,7 @@ public final class InGenGenes {
     public static void init() {
         LOGGER.info("Initializing InGen Genes v{} (Architectury Common)", MOD_VERSION);
         ModRegistries.registerAll();
+        com.ingen.ingengenes.tablet.TabletNetwork.register(); // 2.0.72
         // 2.0.13: data-driven body parts per species (data/<ns>/fossil_parts/*.json)
         ReloadListenerRegistry.register(PackType.SERVER_DATA, new FossilCatalog.Loader(), FossilCatalog.Loader.ID);
     }
