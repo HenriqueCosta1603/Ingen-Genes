@@ -1,4 +1,4 @@
-"""2.0.75: pictures for GeneArmourLayer: a bony plate (tip at the top) and the scutes of a shell (back at the top, rim at the bottom)."""
+"""2.0.75: pictures for GeneArmourLayer: a shield of a crocodile and the scutes of a shell (back at the top, rim at the bottom)."""
 import os
 import random
 from PIL import Image
@@ -11,14 +11,18 @@ def put(im, x, y, base, k):
 
 
 def plate():
+    """A shield of a crocodile: upper half the bone with its dark seam and pits, then the slope of the keel, then its worn edge."""
     rnd, im = random.Random(4), Image.new("RGBA", (32, 32))
+    pits = {(rnd.randrange(3, 29), rnd.randrange(3, 13)) for _ in range(16)}
     for y in range(32):
         for x in range(32):
-            vein = (x + (y // 5) % 3) % 7 == 0 and y > 4
-            k = 0.80 + 0.22 * (1 - y / 31) - (0.12 if vein else 0) + rnd.uniform(-0.045, 0.045)
-            if y < 3:
-                k += 0.10
-            put(im, x, y, (232, 214, 184), k)
+            if y < 16:
+                edge = min(x // 2, (31 - x) // 2, y, 15 - y)
+                k = (0.50, 0.66, 0.80)[min(2, edge)] - (0.18 if (x, y) in pits or (x - 1, y) in pits else 0)
+            else:
+                k = 0.86 if y < 24 else 1.04
+                k -= 0.10 if y in (23, 31) else 0
+            put(im, x, y, (206, 192, 160), k + rnd.uniform(-0.05, 0.05))
     im.save(os.path.join(OUT, "plate.png"))
 
 

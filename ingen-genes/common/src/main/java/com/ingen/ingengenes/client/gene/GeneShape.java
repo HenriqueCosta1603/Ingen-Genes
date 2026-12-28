@@ -19,9 +19,16 @@ import java.util.WeakHashMap;
 public final class GeneShape {
     private static final Map<BakedGeoModel, GeneShape> KNOWN = new WeakHashMap<>();
 
-    /** One slice of a part, a pixel thick. */
-    public record Slice(float z, float top, float bottom, float half) {
+    /** One slice of a part, a pixel thick. over = height of the back above every pixel from the middle outwards. */
+    public record Slice(float z, float top, float bottom, float half, float[] over) {
         public float height() { return top - bottom; }
+
+        /** Height of the back this far out from the middle. */
+        public float topAt(float x) {
+            float at = Math.min(over.length - 1.001F, Math.max(0.0F, Math.abs(x) * 16.0F - 0.5F));
+            int i = Math.max(0, (int) at);
+            return i + 1 >= over.length ? over[i] : over[i] + (over[i + 1] - over[i]) * (at - i);
+        }
     }
 
     /** Lowest and highest point of the trunk, standing. */
@@ -103,9 +110,11 @@ public final class GeneShape {
         double widest = 0.0D;
         for (GeoCube c : bone.getCubes()) widest = Math.max(widest, c.size().x);
         Map<Integer, float[]> bins = new java.util.TreeMap<>();
+        Map<Integer, Map<Integer, Float>> backs = new HashMap<>();
         Vector3f p = new Vector3f();
         for (GeoCube c : bone.getCubes()) {
-            if (c.size().x < widest * 0.45D) continue;
+            if (c.size().x < widest * 0.22D) continue;
+            boolean thick = c.size().x >= widest * 0.45D; // a narrow ridge along the spine only lifts what lies on it
             Matrix4f m = ofCube(c);
             for (GeoQuad q : c.quads()) {
                 if (q == null) continue;
@@ -113,6 +122,8 @@ public final class GeneShape {
                 int ns = Math.max(1, (int) Math.ceil(a.distance(b) * 32.0F)), nt = Math.max(1, (int) Math.ceil(a.distance(d) * 32.0F));
                 for (int i = 0; i <= ns; i++) for (int j = 0; j <= nt; j++) {
                     m.transformPosition(point(q, i / (float) ns, j / (float) nt, p));
+                    backs.computeIfAbsent((int) Math.floor(p.z * 16.0F), k -> new HashMap<>()).merge((int) (Math.abs(p.x) * 16.0F), p.y, Math::max);
+                    if (!thick) continue;
                     float[] bin = bins.computeIfAbsent((int) Math.floor(p.z * 16.0F), k -> new float[]{-Float.MAX_VALUE, Float.MAX_VALUE, 0.0F});
                     bin[0] = Math.max(bin[0], p.y);
                     bin[1] = Math.min(bin[1], p.y);
@@ -121,7 +132,12 @@ public final class GeneShape {
             }
         }
         List<Slice> out = new ArrayList<>();
-        bins.forEach((z, bin) -> out.add(new Slice((z + 0.5F) / 16.0F, bin[0], bin[1], bin[2])));
+        bins.forEach((z, bin) -> {
+            float[] over = new float[(int) (bin[2] * 16.0F) + 1];
+            float last = Math.max(bin[0], backs.get(z).getOrDefault(0, bin[0]));
+            for (int i = 0; i < over.length; i++) over[i] = last = Math.min(last, backs.get(z).getOrDefault(i, last)); // never higher again further out
+            out.add(new Slice((z + 0.5F) / 16.0F, bin[0], bin[1], bin[2], over));
+        });
         return out;
     }
 

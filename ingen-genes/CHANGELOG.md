@@ -1,5 +1,10 @@
 # Changelog — InGen Genes
 
+## [2.0.76] — Couraça de crocodilo (MC 1.21.1)
+
+- **Gene 201 (crocodilo) refeito:** no lugar das placas em pé, que pareciam de estegossauro, agora há uma couraça de crocodilo. São fileiras de escudos baixos com quilha, coladas nas costas, e uma crista dupla de dentes baixos na cauda, que vira uma só na ponta.
+- Versão **2.0.76** em todos os arquivos e no `dev.bat`.
+
 ## [2.0.75] — 67 genes extras de animais reais (MC 1.21.1)
 
 - **67 genes novos**, tirados de 45 animais que já existem no jogo: do Minecraft (vaca, gato, lobo, cabra, sapo, abelha...) e do mod (guepardo, naja, elefante, pangolim...). O gene é real; o efeito é de jogo.

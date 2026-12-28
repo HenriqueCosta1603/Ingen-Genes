@@ -27,13 +27,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 
-/** 2.0.75: what genes let grow on the back: two rows of bony plates (ExtraGene.BONE_PLATES) and the shell of a turtle (ExtraGene.SHELL). Built to the measure of each species. */
+/** 2.0.75: what genes let grow on the back: the armour of a crocodile (ExtraGene.BONE_PLATES) and the shell of a turtle (ExtraGene.SHELL). Built to the measure of each species. */
 public class GeneArmourLayer<T extends LivingEntity & DinoAnimations.Animated> extends GeoRenderLayer<T> {
     private static final ResourceLocation PLATE = ResourceLocation.fromNamespaceAndPath(InGenGenes.MOD_ID, "textures/entity/gene/plate.png");
     private static final ResourceLocation SHELL = ResourceLocation.fromNamespaceAndPath(InGenGenes.MOD_ID, "textures/entity/gene/shell.png");
 
-    /** Corners in blocks, a lean about the long axis at the foot of the box, and the strip of the picture (0..1 from its top) that the sides show. */
-    private record Box(float x0, float y0, float z0, float x1, float y1, float z1, float lean, float footX, float footY, float v0, float v1) {}
+    /** Corners in blocks, a lean about the long axis and a slope along the back at the foot of the box, and the strip of the picture (0..1 from its top) that it shows. */
+    private record Box(float x0, float y0, float z0, float x1, float y1, float z1, float lean, float slope, float footX, float footY, float v0, float v1) {}
 
     private record Armour(Map<String, List<Box>> plates, Map<String, List<Box>> shell) {}
 
@@ -56,8 +56,8 @@ public class GeneArmourLayer<T extends LivingEntity & DinoAnimations.Animated> e
         if (p == null && s == null) return;
         int tone = 0xFF000000 | GeneSkins.tone(dino.getActiveTexture(), geo, dino.extraGenes());
         float grown = Mth.clamp(0.35F + 0.65F * dino.growth(), 0.0F, 1.0F);
-        if (s != null) draw(s, SHELL, FastColor.ARGB32.lerp(0.72F, tone, 0xFFF2E4C8), 1.0F, pose, buffers, packedLight, packedOverlay);
-        if (p != null && s == null) draw(p, PLATE, FastColor.ARGB32.lerp(0.55F, tone, 0xFFFFF0D8), grown, pose, buffers, packedLight, packedOverlay);
+        if (s != null) draw(s, SHELL, true, FastColor.ARGB32.lerp(0.72F, tone, 0xFFF2E4C8), 1.0F, pose, buffers, packedLight, packedOverlay);
+        if (p != null && s == null) draw(p, PLATE, false, FastColor.ARGB32.lerp(0.38F, tone, 0xFFE4D6B4), grown, pose, buffers, packedLight, packedOverlay);
     }
 
     // ------------------------------------------------------------------ building
@@ -73,22 +73,8 @@ public class GeneArmourLayer<T extends LivingEntity & DinoAnimations.Animated> e
             List<GeneShape.Slice> slices = shape.slices(name);
             if (slices.isEmpty()) continue;
             float from = slices.get(0).z(), to = slices.get(slices.size() - 1).z();
-            // plates, largest over the hips
             List<Box> row = new ArrayList<>();
-            boolean left = name.hashCode() % 2 == 0;
-            for (float z = from; z < to; ) {
-                GeneShape.Slice s = shape.at(name, z);
-                float high = Mth.clamp(s.height() * 0.58F, size * 0.10F, size * 0.62F), step = high * 0.62F;
-                s = shape.at(name, Math.min(to, z + step * 0.5F));
-                float mid = z + step * 0.5F, x = s.half() * 0.24F * (left ? 1.0F : -1.0F), thick = Math.max(0.035F, high * 0.075F), foot = s.top() - high * 0.10F;
-                float[] wide = {0.50F, 0.86F, 1.0F, 0.72F, 0.34F};
-                for (int i = 0; i < wide.length; i++) {
-                    float half = high * 0.42F * wide[i], t = thick * (1.0F - 0.12F * i);
-                    row.add(new Box(x - t, foot + high * i / 5.0F, mid - half, x + t, foot + high * (i + 1) / 5.0F, mid + half, left ? -0.24F : 0.24F, x, foot, 0.8F - i * 0.2F, 1.0F - i * 0.2F));
-                }
-                left = !left;
-                z += step;
-            }
+            armour(shape, name, from, to, size, row);
             plates.put(name, row);
             if (!name.equals("body")) continue;
             // the shell: rings of scutes from the shoulders to the hips, widest in the middle
@@ -115,34 +101,83 @@ public class GeneArmourLayer<T extends LivingEntity & DinoAnimations.Animated> e
         return new Armour(plates, shell);
     }
 
+    /**
+     * Osteoderms as a crocodile wears them: low keeled shields in cross rows that lie on the back and follow its curve, four to six abreast.
+     * On the tail the two outer keels rise into a double crest of low teeth, which becomes a single one towards the tip.
+     */
+    private static void armour(GeneShape shape, String name, float from, float to, float size, List<Box> row) {
+        boolean tail = name.startsWith("tail"), neck = name.startsWith("neck");
+        int number = name.replaceAll("\\D", "").isEmpty() ? 1 : Integer.parseInt(name.replaceAll("\\D", ""));
+        float along = tail ? (number - 0.5F) / Math.max(1, shape.tail) : 0.0F;
+        int pairs = tail ? along < 0.3F ? 2 : along < 0.7F ? 1 : 0 : !neck && shape.at(name, (from + to) * 0.5F).half() > size * 0.42F ? 3 : 2;
+        for (float z = from; z < to; ) {
+            GeneShape.Slice s = shape.at(name, z);
+            float pitch = Mth.clamp(s.half() * 0.90F / Math.max(1, pairs), 0.09F, Math.max(0.10F, size * 0.26F));
+            GeneShape.Slice before = shape.at(name, Math.max(from, z - pitch * 0.5F)), after = shape.at(name, Math.min(to, z + pitch * 1.5F));
+            float slope = Mth.clamp((float) -Math.atan2(after.topAt(0.0F) - before.topAt(0.0F), Math.max(0.05F, after.z() - before.z())), -1.2F, 1.2F);
+            float step = pitch * Mth.cos(slope), end = Math.min(to, z + step), mid = (z + end) * 0.5F; // on a steep neck the rows follow the skin
+            if (end - z < step * 0.45F) break;
+            s = shape.at(name, mid);
+            if (s.height() < shape.at(name, (from + to) * 0.5F).height() * 0.4F) { // only the lower lip of a joint
+                z = end;
+                continue;
+            }
+            float deep = (end - z) * 0.47F / Mth.cos(slope);
+            if (pairs == 0) tooth(row, s, 0.0F, 0.0F, slope, mid, deep, pitch * 0.95F);
+            for (int k = 0; k < pairs; k++) for (int side = -1; side <= 1; side += 2) {
+                float x = side * pitch * (k + 0.5F), w = pitch * 0.46F;
+                if (Math.abs(x) > s.half()) continue;
+                float lean = Mth.clamp((float) Math.atan2(s.topAt(x + side * w) - s.topAt(x - side * w), 2.0F * w), neck ? -0.35F : -1.0F, 0.0F) * side;
+                if (tail && k == pairs - 1) {
+                    tooth(row, s, x, lean * 0.4F, slope, mid, deep, pitch * (0.42F + 0.45F * along));
+                    continue;
+                }
+                float foot = neck ? Math.max(s.topAt(x), s.topAt(0.0F) - pitch * (0.10F + 0.35F * k)) : s.topAt(x);
+                row.add(new Box(x - w, foot - pitch * 0.12F, mid - deep, x + w, foot + pitch * 0.12F, mid + deep, lean, slope, x, foot, 0.0F, 0.5F));
+                row.add(new Box(x - w * 0.42F, foot, mid - deep * 0.86F, x + w * 0.42F, foot + pitch * 0.28F, mid + deep * 0.92F, lean, slope, x, foot, 0.5F, 0.75F));
+                row.add(new Box(x - w * 0.18F, foot, mid - deep * 0.30F, x + w * 0.18F, foot + pitch * 0.42F, mid + deep * 0.92F, lean, slope, x, foot, 0.75F, 1.0F));
+            }
+            z = end;
+        }
+    }
+
+    /** One tooth of the crest of the tail: a low shield whose keel stands up and leans back. */
+    private static void tooth(List<Box> row, GeneShape.Slice s, float x, float lean, float slope, float mid, float deep, float high) {
+        float foot = s.topAt(x), thin = Math.max(0.02F, high * 0.16F);
+        row.add(new Box(x - thin * 2.2F, foot - high * 0.2F, mid - deep, x + thin * 2.2F, foot + high * 0.16F, mid + deep, lean, slope, x, foot, 0.0F, 0.5F));
+        row.add(new Box(x - thin, foot, mid - deep * 0.6F, x + thin, foot + high * 0.55F, mid + deep, lean, slope, x, foot, 0.5F, 0.75F));
+        row.add(new Box(x - thin * 0.7F, foot, mid + deep * 0.05F, x + thin * 0.7F, foot + high, mid + deep, lean, slope, x, foot, 0.75F, 1.0F));
+    }
+
     private static Box box(float half, float y0, float y1, float z0, float z1, float v0, float v1) {
-        return new Box(-half, y0, z0, half, y1, z1, 0.0F, 0.0F, 0.0F, v0, v1);
+        return new Box(-half, y0, z0, half, y1, z1, 0.0F, 0.0F, 0.0F, 0.0F, v0, v1);
     }
 
     // ------------------------------------------------------------------ drawing
 
-    private static void draw(List<Box> boxes, ResourceLocation picture, int colour, float grown, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+    private static void draw(List<Box> boxes, ResourceLocation picture, boolean rings, int colour, float grown, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         VertexConsumer out = buffers.getBuffer(RenderType.entityCutoutNoCull(picture));
         Matrix4f at = new Matrix4f();
         Matrix3f turn = new Matrix3f();
         for (Box b : boxes) {
             at.set(pose.last().pose());
             turn.set(pose.last().normal());
-            if (b.lean != 0.0F) {
-                at.translate(b.footX, b.footY, 0.0F).rotateZ(b.lean).scale(grown).translate(-b.footX, -b.footY, 0.0F);
-                turn.rotateZ(b.lean);
+            if (!rings) {
                 float mid = (b.z0 + b.z1) * 0.5F;
-                at.translate(0.0F, 0.0F, mid / grown - mid);
+                at.translate(b.footX, b.footY, mid).rotateZ(b.lean).rotateX(b.slope).scale(1.0F, grown, 1.0F).translate(-b.footX, -b.footY, -mid);
+                turn.rotateZ(b.lean).rotateX(b.slope);
+                face(out, at, turn, colour, light, overlay, 1, 0, 0, b.x1, b.y0, b.z1, b.x1, b.y0, b.z0, b.x1, b.y1, b.z0, b.x1, b.y1, b.z1, 1.0F, b.v0, b.v1);
+                face(out, at, turn, colour, light, overlay, -1, 0, 0, b.x0, b.y0, b.z0, b.x0, b.y0, b.z1, b.x0, b.y1, b.z1, b.x0, b.y1, b.z0, 1.0F, b.v0, b.v1);
+                face(out, at, turn, colour, light, overlay, 0, 1, 0, b.x0, b.y1, b.z1, b.x1, b.y1, b.z1, b.x1, b.y1, b.z0, b.x0, b.y1, b.z0, 1.0F, b.v0, b.v1);
+                face(out, at, turn, colour, light, overlay, 0, 0, 1, b.x1, b.y0, b.z1, b.x0, b.y0, b.z1, b.x0, b.y1, b.z1, b.x1, b.y1, b.z1, 1.0F, b.v0, b.v1);
+                face(out, at, turn, colour, light, overlay, 0, 0, -1, b.x0, b.y0, b.z0, b.x1, b.y0, b.z0, b.x1, b.y1, b.z0, b.x0, b.y1, b.z0, 1.0F, b.v0, b.v1);
+                continue;
             }
-            float along = Math.min(1.0F, (b.z1 - b.z0) * 1.6F), across = Math.min(1.0F, (b.x1 - b.x0) * 1.6F), deep = 0.25F;
-            if (b.lean == 0.0F) { // one scute of the shell to every ring
-                along = 0.5F;
-                across = Math.max(1, Math.round((b.x1 - b.x0) / (b.z1 - b.z0))) * 0.5F;
-                deep = 0.5F;
-            }
+            // one scute of the shell to every ring
+            float along = 0.5F, across = Math.max(1, Math.round((b.x1 - b.x0) / (b.z1 - b.z0))) * 0.5F;
             face(out, at, turn, colour, light, overlay, 1, 0, 0, b.x1, b.y0, b.z1, b.x1, b.y0, b.z0, b.x1, b.y1, b.z0, b.x1, b.y1, b.z1, along, b.v0, b.v1);
             face(out, at, turn, colour, light, overlay, -1, 0, 0, b.x0, b.y0, b.z0, b.x0, b.y0, b.z1, b.x0, b.y1, b.z1, b.x0, b.y1, b.z0, along, b.v0, b.v1);
-            face(out, at, turn, colour, light, overlay, 0, 1, 0, b.x0, b.y1, b.z1, b.x1, b.y1, b.z1, b.x1, b.y1, b.z0, b.x0, b.y1, b.z0, across, deep == 0.5F ? 0.0F : b.v0, deep == 0.5F ? 0.5F : Math.min(b.v1, b.v0 + deep));
+            face(out, at, turn, colour, light, overlay, 0, 1, 0, b.x0, b.y1, b.z1, b.x1, b.y1, b.z1, b.x1, b.y1, b.z0, b.x0, b.y1, b.z0, across, 0.0F, 0.5F);
             face(out, at, turn, colour, light, overlay, 0, -1, 0, b.x0, b.y0, b.z0, b.x1, b.y0, b.z0, b.x1, b.y0, b.z1, b.x0, b.y0, b.z1, across, 0.9F, 1.0F);
             face(out, at, turn, colour, light, overlay, 0, 0, 1, b.x1, b.y0, b.z1, b.x0, b.y0, b.z1, b.x0, b.y1, b.z1, b.x1, b.y1, b.z1, across, b.v0, b.v1);
             face(out, at, turn, colour, light, overlay, 0, 0, -1, b.x0, b.y0, b.z0, b.x1, b.y0, b.z0, b.x1, b.y1, b.z0, b.x0, b.y1, b.z0, across, b.v0, b.v1);
