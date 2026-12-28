@@ -89,7 +89,6 @@ public final class GuideContent {
                 new Page(Kind.TEXT, "behaviour_social"), new Page(Kind.TEXT, "behaviour_hunt"),
                 new Page(Kind.TEXT, "behaviour_rank"), new Page(Kind.TEXT, "behaviour_defend"),
                 new Page(Kind.TEXT, "behaviour_fly"), new Page(Kind.TEXT, "behaviour_toys"));
-        chapter("guide.ingen_genes.chapter.advanced", new Page(Kind.TEXT, "atavism"), new Page(Kind.TEXT, "hybrids"));
         // 2.0.13: fossil catalogue (one page per species, unlocked by the Cataloguing Table)
         CHAPTERS.add(new Chapter("guide.ingen_genes.chapter.catalog", PAGES.size()));
         PAGES.add(new Page(Kind.TEXT, "catalog_intro"));
