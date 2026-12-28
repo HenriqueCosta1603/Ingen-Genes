@@ -67,6 +67,12 @@ public final class LivingHabits {
     public java.util.function.Predicate<net.minecraft.world.entity.LivingEntity> mobs;
     /** Poison does nothing to it. */
     public boolean venomProof;
+    /** Tears open bees' nests for the honey (LivingRaidGoal); stings do nothing to it. */
+    public boolean raidsHives;
+    /** Armour points of a thick hide. */
+    public double hide;
+    /** Badly hurt it lets go a stinking cloud: whoever stands near feels sick, monsters run. */
+    public boolean stinks;
     public double stepHeight = 0.6D;
     public double knockback;
     public double steadiness;
@@ -161,6 +167,28 @@ public final class LivingHabits {
         m.mobs = e -> e instanceof net.minecraft.world.entity.monster.Silverfish || e instanceof net.minecraft.world.entity.monster.Endermite
                 || e instanceof net.minecraft.world.entity.monster.CaveSpider;
         m.stepHeight = 1.0D;
+    }
+
+    static {
+        LivingHabits h = put(GeneAnimal.HONEY_BADGER);
+        h.pastimes = List.of(new Pastime(DinoAnimations.ACT_DIG, 320, 8, Place.EARTH), new Pastime(DinoAnimations.ACT_DRINK, 180, 3, Place.WATER),
+                new Pastime(DinoAnimations.ACT_ALERT, 80, 2, Place.ANY), new Pastime(DinoAnimations.ACT_REST, 480, 2, Place.ANY));
+        h.hitTicks = 7;
+        h.pace = 0.8D;
+        h.charge = 1.6D;
+        h.warnRange = 3.0D;
+        h.warnRangeYoung = 7.0D;
+        h.warnTicks = 48;
+        h.sleeps = true;
+        h.venomProof = true;
+        h.raidsHives = true;
+        h.stinks = true;
+        h.hide = 8.0D;
+        h.mobs = e -> e instanceof net.minecraft.world.entity.monster.Silverfish || e instanceof net.minecraft.world.entity.monster.Endermite
+                || e instanceof net.minecraft.world.entity.monster.CaveSpider;
+        h.stepHeight = 1.0D;
+        h.knockback = 0.4D;
+        h.steadiness = 0.7D;
     }
 
     private static LivingHabits put(GeneAnimal animal) {

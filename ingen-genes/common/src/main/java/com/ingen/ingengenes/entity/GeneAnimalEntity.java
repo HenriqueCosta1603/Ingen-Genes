@@ -95,6 +95,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
                 .add(Attributes.MOVEMENT_SPEED, animal.speed)
                 .add(Attributes.ATTACK_DAMAGE, Math.max(1.0D, animal.damage))
                 .add(Attributes.FOLLOW_RANGE, habits.prey != null ? 32.0D : 16.0D)
+                .add(Attributes.ARMOR, habits.hide)
                 .add(Attributes.STEP_HEIGHT, habits.stepHeight)
                 .add(Attributes.ATTACK_KNOCKBACK, habits.knockback)
                 .add(Attributes.KNOCKBACK_RESISTANCE, habits.steadiness)
@@ -156,6 +157,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         goals.add(new BreedGoal(this, pace));
         goals.add(new TemptGoal(this, 1.1D * pace, Ingredient.of(food()), false));
         if (habits.prey != null) goals.add(new LivingHuntGoal(this, habits));
+        if (habits.raidsHives) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingRaidGoal(this));
         goals.add(new FollowParentGoal(this, 1.1D * pace));
         if (habits.sleeps) goals.add(new LivingSleepGoal(this));
         if (habits.spar != LivingHabits.Spar.NONE) goals.add(new LivingSparGoal(this, habits));
@@ -271,6 +273,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         triggerAnim(DinoAnimations.ACTION, DinoAnimations.CALL);
         if (kind() == GeneAnimal.GIRAFFE) this.playSound(net.minecraft.sounds.SoundEvents.HORSE_BREATHE, 1.0F, 0.7F);
         if (kind() == GeneAnimal.CHEETAH) this.playSound(net.minecraft.sounds.SoundEvents.CAT_STRAY_AMBIENT, 0.8F, isBaby() ? 2.0F : 1.7F); // chirps like a bird
+        if (kind() == GeneAnimal.HONEY_BADGER) this.playSound(net.minecraft.sounds.SoundEvents.POLAR_BEAR_WARNING, 0.8F, isBaby() ? 2.0F : 1.7F);
         if (kind() == GeneAnimal.MEERKAT) this.playSound(net.minecraft.sounds.SoundEvents.FOX_AMBIENT, 0.9F, isBaby() ? 2.0F : 1.8F);
         if (kind() == GeneAnimal.RHINOCEROS) this.playSound(net.minecraft.sounds.SoundEvents.HOGLIN_ANGRY, 1.0F, isBaby() ? 1.5F : 0.7F);
         if (kind() == GeneAnimal.ELEPHANT) this.playSound(net.minecraft.sounds.SoundEvents.RAVAGER_ROAR, 1.2F, isBaby() ? 1.9F : 1.55F);
@@ -286,7 +289,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
 
     @Override
     public boolean isInvulnerableTo(net.minecraft.world.damagesource.DamageSource source) {
-        return super.isInvulnerableTo(source) || underGround() && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY);
+        return super.isInvulnerableTo(source) || source.is(net.minecraft.world.damagesource.DamageTypes.STING) && LivingHabits.of(kind()).raidsHives || underGround() && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY);
     }
 
     @Override
@@ -348,9 +351,31 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         while (grudges.size() > 16) grudges.remove(grudges.keySet().iterator().next());
     }
 
+    private int stinkAgain;
+
+    /** The liquid of the anal pouch, once in half a minute. */
+    private void stink() {
+        if (!(level() instanceof ServerLevel server) || tickCount < stinkAgain || !isAlive()) return;
+        stinkAgain = tickCount + 600;
+        server.sendParticles(net.minecraft.core.particles.ParticleTypes.SNEEZE, getX(), getY() + 0.4D, getZ(), 60, 1.2D, 0.4D, 1.2D, 0.02D);
+        playSound(net.minecraft.sounds.SoundEvents.PANDA_SNEEZE, 1.0F, 0.6F);
+        for (net.minecraft.world.entity.LivingEntity e : level().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, getBoundingBox().inflate(4.0D, 2.0D, 4.0D),
+                o -> o != this && !(o instanceof GeneAnimalEntity g && g.kind() == kind()))) {
+            if (e instanceof Player p && (p.isCreative() || p.isSpectator())) continue;
+            e.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.CONFUSION, 200, 0), this);
+            e.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.WEAKNESS, 200, 0), this);
+            if (e instanceof net.minecraft.world.entity.PathfinderMob m) {
+                m.setTarget(null);
+                net.minecraft.world.phys.Vec3 away = net.minecraft.world.entity.ai.util.DefaultRandomPos.getPosAway(m, 12, 5, position());
+                if (away != null) m.getNavigation().moveTo(away.x, away.y, away.z, 1.3D);
+            }
+        }
+    }
+
     @Override
     public boolean hurt(net.minecraft.world.damagesource.DamageSource source, float amount) {
         boolean hit = super.hurt(source, amount);
+        if (hit && LivingHabits.of(kind()).stinks && getHealth() < getMaxHealth() * 0.4F) stink();
         if (hit && !level().isClientSide && LivingHabits.of(kind()).remembers && source.getEntity() instanceof Player p && !p.isCreative()) {
             for (GeneAnimalEntity e : level().getEntitiesOfClass(GeneAnimalEntity.class, getBoundingBox().inflate(24.0D, 8.0D, 24.0D), o -> o.kind() == kind())) e.resent(p.getUUID());
         }

@@ -173,7 +173,7 @@ class Coat(Skin):
         if bone in ("head", "jaw", "l_lid", "r_lid", "l_ear", "r_ear"): return KH.texel(self, bone, c, face, i, j, rw, rh)
         (nx, ny, nz), q, (x, y, z), nr = self.place(bone, c, face, i, j, rw, rh); side = 1 if x > 0 else -1; r = c.role; W = self.WHITE[self.v]
         T = lambda t, amp=.6: self.tone(t, c, face, i, j, x, y, z, amp); dk = self.v == "forest"
-        if r == "claw": return mix((58, 48, 42), (120, 104, 88), nz) if i % 2 == 0 else mul(self.ramp[1], .6) if nz < .5 else None
+        if r == "claw": return mix((58, 48, 42), (120, 104, 88), nz) if i % 2 == 0 or face in ("east", "west") else mul(self.ramp[1], .6) if nz < .5 else None
         if r == "tail":
             d = (int(bone[-1]) - 1) * 6.2 + abs(q[2])
             if d > 20.5 + rnd(i, j) * 1.2: return (38, 31, 29)

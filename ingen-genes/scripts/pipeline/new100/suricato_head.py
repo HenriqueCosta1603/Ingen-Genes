@@ -17,8 +17,8 @@ def add(m, parent, at, pitch):
         *tube("hs", UP, "hskin", diag=3, wt=.62, wb=.8), *tube("hm", MUZ, "hskin", diag=1, wt=.62, wb=.8),
         box("nose", (3, 3, 2), (0, -.4, 18.8), (10, 0, 0), "hnose"),
         *pair("cheek", (2, 7, 7), (5.6, -2.8, 4.6), (0, 6, 0), "hskin"),
-        *pair("eye", (4, 4, 2), (4.6, 1.9, 11.5), (-8, 38, 0), "heye")], K))
-    for s, k in (("l", 1), ("r", -1)): m.add(f"{s}_lid", "head", (2.09 * k, .87, 5.49), (0, 0, 0), fine([box(f"{s}_lid", (4, 4, 2), (0, 0, 0), (-8, 38 * k, 0), "hlid", .04)], K))
+        *pair("eye", (4, 4, 2), (4.6, 1.9, 11.5), (-8, -34, 0), "heye")], K))
+    for s, k in (("l", 1), ("r", -1)): m.add(f"{s}_lid", "head", (2.09 * k, .87, 5.49), (0, 0, 0), fine([box(f"{s}_lid", (4, 4, 2), (0, 0, 0), (-8, -34 * k, 0), "hlid", .04)], K))
     j = (JAW[2] * K, JAW[1] * K)
     m.add("jaw", "head", JAW, (0, 0, 0), fine([*tube("hj", LO, "hjaw", j, wt=.9, wb=.7, hs=.8, diag=0)], K))
     for s, k in (("l", 1), ("r", -1)): m.add(f"{s}_ear", "head", (EAR[0] * k, EAR[1], EAR[2]), (0, 24 * k, -8 * k), fine([box(f"{s}_e1", (1, 4, 4), (.4 * k, 0, 0), (0, 0, 0), "ear")], K))

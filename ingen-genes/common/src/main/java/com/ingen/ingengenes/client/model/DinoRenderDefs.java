@@ -116,6 +116,9 @@ public final class DinoRenderDefs {
         SCALE.put("meerkat", 0.1333F);
         SHADOW.put("meerkat", 0.16F);
         STRETCH.put("meerkat", 1.0F);
+        SCALE.put("honey_badger", 0.2667F);
+        SHADOW.put("honey_badger", 0.32F);
+        STRETCH.put("honey_badger", 1.0F);
     }
 
     private DinoRenderDefs() {}

@@ -18,8 +18,8 @@ def add(m, parent, at, pitch):
         *tube("hs", UP, "hskin", diag=3, wt=.62, wb=.8), *tube("hm", MUZ, "hskin", diag=1, wt=.62, wb=.8),
         box("nose", (3, 2, 2), (0, .9, 17.8), (14, 0, 0), "hnose"), *pair("pad", (4, 5, 4), (1.9, -3.2, 16.6), (4, 10, 0), "hpad"),
         *pair("cheek", (3, 8, 7), (5.8, -3.6, 6.8), (0, 8, 0), "hskin"),
-        *pair("eye", (4, 4, 2), (3.9, 2.4, 13.2), (-6, 32, 0), "heye"), *pair("brow", (5, 2, 3), (3.7, 5.6, 11.9), (12, 26, -10), "hskin")], K))
-    for s, k in (("l", 1), ("r", -1)): m.add(f"{s}_lid", "head", (1.95 * k, 1.2, 6.15), (0, 0, 0), fine([box(f"{s}_lid", (4, 4, 2), (0, 0, 0), (-6, 32 * k, 0), "hlid", .04)], K))
+        *pair("eye", (4, 4, 2), (3.9, 2.4, 13.2), (-6, -28, 0), "heye"), *pair("brow", (5, 2, 3), (3.7, 5.6, 11.9), (12, 26, -10), "hskin")], K))
+    for s, k in (("l", 1), ("r", -1)): m.add(f"{s}_lid", "head", (1.95 * k, 1.2, 6.15), (0, 0, 0), fine([box(f"{s}_lid", (4, 4, 2), (0, 0, 0), (-6, -28 * k, 0), "hlid", .04)], K))
     j = (JAW[2] * K, JAW[1] * K)
     m.add("jaw", "head", JAW, (0, 0, 0), fine([*tube("hj", LO, "hjaw", j, wt=.9, wb=.7, hs=.8, diag=0)], K))
     for s, k in (("l", 1), ("r", -1)): m.add(f"{s}_ear", "head", (EAR[0] * k, EAR[1], EAR[2]), (-8, 18 * k, -24 * k), fine([box(f"{s}_e1", (6, 5, 1), (0, 2.0, 0), (0, 0, 0), "ear"), box(f"{s}_e2", (4, 3, 1), (0, 1.2, -.9), (0, 0, 0), "eback")], K))
