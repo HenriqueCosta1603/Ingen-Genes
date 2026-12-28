@@ -87,9 +87,7 @@ class Coat(ave.Coat):
     def foldcolor(self, n, x, y, z, c, face, i, j, rw, rh, nx, ny, nz):
         R = self.ramp; s = face in ("east", "west"); col = math.floor((1 - nz) * c.d); row = math.floor(ny * c.h)
         if n in ("pri", "tip"):
-            if n == "tip" and s and row == 0 and col > c.d - 3: return None
             return mul(R[1], 1.22 if row % 2 else .88)
         if n == "sec":
-            if s and row > c.h - 2 - (col > 6) and (col % 3 == 2 or col > c.d - 4): return None
             return mul(R[2 if row < 3 else 1], 1.18 if row % 2 else .9)
         brown = self.v == "desert"; t = 1.9 + (1.7 if row % 3 == 2 and brown else 1.2 if row % 3 == 2 else 0) + (rnd(col // 3, row // 3, len(c.key)) - .5) * 1.6; return R[max(0, min(6, round(t)))]
