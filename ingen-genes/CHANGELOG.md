@@ -1,5 +1,118 @@
 # Changelog — InGen Genes
 
+## [2.0.69] — 100 dinossauros novos (MC 1.21.1)
+
+- **100 dinossauros reais novos**, com ovo de spawn, DNA, fóssil e página no livro-guia. Com os 22 de antes, o mod tem 122 dinossauros e pterossauros, mais os 6 animais vivos.
+- **Proporções de verdade:** cada um foi medido pelo esqueleto conhecido, em tamanho real (1 bloco = 1 metro), com a cabeça modelada à parte.
+- **Machos e fêmeas diferentes** e três pelagens por espécie: floresta, deserto e tundra.
+- **Cada espécie tem um comportamento próprio.** Muitos ajudam o jogador: guiar até a cama, abrir túnel, consertar armadura, planar com você. O resumo de cada um está abaixo e no livro-guia.
+- **Animações próprias**, com os pés acompanhando a velocidade real.
+- Alguns comportamentos são inventados para o jogo e não vêm dos fósseis.
+- Versão **2.0.69** em todos os arquivos e no `dev.bat`.
+
+### Os 100, na ordem em que entraram
+
+- **Therizinosaurus:** As maiores garras que já existiram: só o osso passava de 50 cm. Comia plantas. Abre os braços para assustar e só depois bate.
+- **Giganotosaurus:** Tão comprido quanto o T. rex, com a cabeça mais longa e estreita. Os dentes cortam como faca: ele fere, recua e espera.
+- **Styracosaurus:** Uma coroa de espinhos de meio metro e um chifre só, no nariz. Raspa o chão antes de investir: saia da frente.
+- **Amargasaurus:** Duas fileiras de espinhos no pescoço. Curva a cabeça e fura quem morde pela frente: dê a volta.
+- **Utahraptor:** O maior dos raptores: com até 6 m. Espera escondido, salta, derruba a presa e a prende com a garra em foice.
+- **Kentrosaurus:** Placas na frente, espinhos longos atrás. Dá as costas ao inimigo e varre tudo com a cauda: ataque pela cabeça.
+- **Corythosaurus:** Crista oca em forma de capacete. Ao ver um caçador, toca o alarme: o grave avisa os herbívoros em volta.
+- **Ceratosaurus:** Chifre fino no nariz e dentes longos. Vive perto de caçadores maiores: arrasta a caça e a esconde para comer em paz.
+- **Mamenchisaurus:** Quase metade dele é pescoço. Come das copas das árvores sem dar um passo, e o que cai alimenta outros.
+- **Protoceratops:** Do tamanho de uma ovelha, sem chifres. Quem ataca pode ficar preso no bico: bata nele até ele soltar.
+- **Concavenator:** Tem uma corcova pontuda nas costas. De manhã vira o lado para o sol e se aquece: quente, ele corre mais.
+- **Euoplocephalus:** Blindado até nas pálpebras. Abaixa o corpo e bate a clava na canela: o adulto quebra a perna de quem ataca.
+- **Ouranosaurus:** Vira de lado e ergue a vela para parecer enorme. O caçador hesita e pode desistir, mas os gigantes não caem nessa.
+- **Suchomimus:** Pesca parado, com o focinho dentro da água, e fisga o peixe num bote. Correr por perto espanta a pesca.
+- **Plateosaurus:** Puxa galhos com as mãos e derruba folhas para os filhotes. Cada um cresce até um tamanho: de 5 a 10 m.
+- **Deinocheirus:** Braços de 2,4 m e bico de pato. Entra na água rasa, revira o fundo e traz à tona argila, plantas e peixe.
+- **Pachyrhinosaurus:** Tem um calombo duro no lugar do chifre. Com perigo, a manada fecha uma roda e os filhotes ficam no meio.
+- **Coelophysis:** Leve e rápido, anda em bando. Espera o caçador grande se distrair, rouba um pedaço da carcaça e foge.
+- **Argentinosaurus:** Um dos maiores animais que já andaram na Terra. O chão treme a cada passo e os pequenos saem da frente.
+- **Cryolophosaurus:** Caçador da Antártida, com um topete de osso. Rivais brigam só no visual: quem tem o topete pior se curva e sai.
+- **Psittacosaurus:** Bico de papagaio e cerdas na cauda. Na sombra das árvores ou no mato alto fica parado e o caçador perde ele de vista.
+- **Yutyrannus:** O maior dino com penas provadas em fóssil. Em família, um dá a volta e espanta a presa para os outros.
+- **Nigersaurus:** Boca larga com mais de 500 dentes. A manada pasta lado a lado como cortador de grama e deixa flores.
+- **Lambeosaurus:** Crista oca em forma de machadinha. Quem se perde chama e a manada responde. Toque um chifre de cabra e ele vem.
+- **Borealopelta:** Achado com a pele. Come só samambaia e semeia outras. Atacado, cola no chão e quem morde se espeta.
+- **Archaeopteryx:** Meio dinossauro, meio ave. Voa curto até a árvore, vigia lá de cima e plana sobre insetos. Dorme no galho.
+- **Carcharodontosaurus:** Dentes de tubarão. Ergue na boca presas de até 420 kg, sacode e joga longe. Em dupla, ergue até 850 kg.
+- **Kosmoceratops:** Quinze chifres. Rivais travam as cabeças e se empurram. Caçador que vem de frente também fica preso.
+- **Stenonychosaurus:** Olhos enormes e cérebro grande. Caça à noite, abre portas de madeira e aprende a desviar de quem já bateu nele.
+- **Maiasaura:** A boa mãe. Faz ninhos de terra em colônia, cobre os ovos com plantas e leva comida aos filhotes. Não mexa no ninho!
+- **Acrocanthosaurus:** Crista de músculo do pescoço à cauda. Morde, crava as garras e não solta: quem se debate sangra mais.
+- **Gigantspinosaurus:** Fica de lado, entre o filhote e o caçador, e crava o espinho do ombro. Ataque pela frente, longe dos lados.
+- **Edmontosaurus:** Crista macia de pele e bico largo. A manada dispara junta e vence o caçador no cansaço. Saia da frente!
+- **Masiakasaurus:** Os dentes da frente apontam para fora: com eles fisga insetos, traças na pedra e frutinhas.
+- **Patagotitan:** A manada volta sempre ao mesmo lugar para beber, em fila, e abre uma trilha no chão.
+- **Sinosauropteryx:** Cores reais, lidas no fóssil. Na fuga, a cauda listrada engana: a mordida pega nela.
+- **Centrosaurus:** Manadas morriam em enchentes. Sente a chuva antes de cair e sobe junto ao lugar mais alto.
+- **Albertosaurus:** Leve e rápido. O bando se reveza na corrida: um cansa, outro assume, até a presa não aguentar.
+- **Miragaia:** Pescoço de 17 ossos. Anda com os gigantes, come as folhas que eles derrubam e guarda os filhotes.
+- **Struthiomimus:** Finge asa quebrada para levar o caçador para longe dos filhotes, depois dispara.
+- **Majungasaurus:** Morde e não solta. Com fome, faz os menores se renderem. Faminto, caça e come até eles.
+- **Camarasaurus:** A mordida quebra galhos inteiros e até cactos. As folhas macias que caem são dos filhotes.
+- **Gastonia:** A cauda fecha no flanco como tesoura, prende e corta a perna de quem ataca. Quem salta nela se espeta.
+- **Tsintaosaurus:** Canta em coro ao amanhecer e ao anoitecer, com duas vozes. Toque um bloco musical e ele repete a melodia.
+- **Heterodontosaurus:** Pequeno, com presas de javali. Cava raízes com as mãos e invade a horta sem cerca. Acuado, arrepia as cerdas.
+- **Austroraptor:** Raptor de 6 m, focinho fino e braços curtos. Entra na água rasa, mexe o fundo com o pé e pega o peixe que foge.
+- **Chasmosaurus:** Enche a gola de sangue e dois olhos falsos acendem. O caçador se assusta, mas aprende o truque.
+- **Daspletosaurus:** Bruto com os rivais, que se mordem na cara e ficam com cicatrizes. Leva o filhote na boca, com cuidado.
+- **Shunosaurus:** Tem uma clava com espinhos na cauda, e os rivais duelam com ela. Engole pedras para moer a comida.
+- **Caudipteryx:** Abre as asas e o leque da cauda para espantar insetos do capim e pegá-los na corrida.
+- **Torvosaurus:** Abre carcaças de gigantes com as garras do polegar e joga pedaços, que os pequenos comem.
+- **Einiosaurus:** Na seca, cava um poço com o chifre curvo e a manada toda bebe. O poço seca depois.
+- **Apatosaurus:** Os machos duelam a pescoçadas, e uma delas derruba um caçador. Estala a cauda como chicote.
+- **Irritator:** Do Ceará. Abre a mandíbula para os lados, pesca vários peixes de uma vez e leva aos filhotes.
+- **Olorotitan:** O "cisne titânico". Escolhe um par para a vida toda, dança com ele e o defende dos caçadores.
+- **Sauropelta:** Toma banho de poeira e some na paisagem. Se é mordido, a poeira cega o caçador.
+- **Mononykus:** Um só dedo em cada mão: a garra abre troncos e a língua comprida lambe os cupins.
+- **Megalosaurus:** O primeiro dinossauro com nome. Segue pegadas até a presa e só perde o rastro na água.
+- **Huayangosaurus:** Tem dentes na frente. Dois se catam pescoço com pescoço. Também gosta de um pincel.
+- **Tarbosaurus:** Dois puxam a mesma carcaça até rasgar. Com um osso, você entra no cabo de guerra.
+- **Dryosaurus:** Foge de cauda branca erguida. Quando a abaixa e vira, o caçador o perde. Filhotes seguem quem leva algo branco.
+- **Saltasaurus:** Ergue-se apoiado na cauda e tem placas de osso na pele. Faz ninhos em chão quente, até junto da fogueira.
+- **Monolophosaurus:** Uma crista oca no focinho. Vigia pegadas de gigantes na lama e puxa quem atolou nelas.
+- **Nasutoceratops:** Chifres de touro. Enfeita-os com plantas para impressionar rivais. Ofereça flores, ou use a tesoura.
+- **Herrerasaurus:** Um dos primeiros dinossauros. Estica os braços por cima da cerca e rouba os bichos do curral.
+- **Gigantoraptor:** Gigante de bico. Choca sentado no meio de um anel de ovos enormes, com as asas por cima. Chegue agachado.
+- **Saurolophus:** Machos disputam enchendo o balão do nariz. Vença um com o chifre de cabra e a manada segue você.
+- **Minmi:** Come frutas e planta as sementes no esterco. Perseguido, some na moita de espinhos.
+- **Guanlong:** Parente antigo do T. rex. O macho conquista a fêmea com um presente de carne, e pode dar um a você.
+- **Europasaurus:** Saurópode anão de ilha. O bando nada em fila até a outra margem, e pode levar você nas costas.
+- **Zuniceratops:** Pequeno, com dois chifres. O grupo rói uma árvore nova até ela cair. As folhas são deles, a madeira é sua.
+- **Ornithomimus:** Só o adulto tem asas. Corra perto dele e ele aposta corrida: se ganha, cruza na sua frente.
+- **Rugops:** Com fome e você armado, ele chama e leva até a caça. Deixe carne para ele, ou não ajuda mais.
+- **Tuojiangosaurus:** A ponta do espinho quebra e fica no caçador. Tire-a de mão vazia e ele poupa você.
+- **Homalocephale:** Mede força testa com testa. Sente num carrinho nos trilhos: ele empurra você e termina com uma cabeçada.
+- **Muttaburrasaurus:** Dê a ele uma planta: ele cheira e leva você até outra igual, a até 48 blocos de distância.
+- **Dromaeosaurus:** A mordida mais forte entre os raptores pequenos. Quebra ossos para comer o tutano e caça esqueletos.
+- **Dreadnoughtus:** Não teme nada: põe o corpo entre o caçador e quem ele persegue, até você.
+- **Eoraptor:** Um dos primeiros dinossauros. Mostre um pincel: ele fareja um fóssil enterrado, leva você até lá e diz a profundidade.
+- **Diabloceratops:** Cara de diabo, gola de escudo. Entra na frente de quem é alvejado e devolve flechas e bolas de fogo.
+- **Mapusaurus:** Vivia em grupo. Um distrai o gigante, outro corta um bife dele vivo e sai correndo. O gigante sobrevive.
+- **Anzu:** A galinha do inferno. Pisa em aranhas, traças e teias e engole a praga. Veneno não pega nele.
+- **Polacanthus:** À noite fecha a entrada do abrigo com o escudo do quadril. Quem força a passagem é esmagado. Clique de mão vazia e ele dá licença.
+- **Gryposaurus:** Clique nele de mão vazia: ele abaixa o nariz, você sobe e ele põe você em cima de um muro de até 4 blocos.
+- **Dicraeosaurus:** Sente a luz no alto da cabeça. Dê tochas a ele: ele planta cada uma num canto escuro, onde nasceriam monstros.
+- **Leaellynasaura:** Agache ao lado dela no frio ou à noite: ela enrola a cauda em você, aquece, cura e espanta a insônia.
+- **Rajasaurus:** Agache e dê carne: é o tributo. Ele expulsa monstros e caçadores dali, até voltar para cobrar de novo.
+- **Bajadasaurus:** Na tempestade, os espinhos puxam os raios e protegem tudo em volta. Carregado, dá choque em quem ataca e enche frascos de experiência.
+- **Sinornithosaurus:** Morde, solta e espera: o veneno faz a presa dormir. Dê um frasco de vidro ou flechas para ele morder.
+- **Qianzhousaurus:** O focinho é uma pinça: arranca monstros da montaria e pega os pequenos. Com flechas em você? Clique nele.
+- **Regaliceratops:** Desafia o líder de um bando de monstros. Os outros só assistem e fogem se ele cair. Use capacete de ouro perto dele.
+- **Wuerhosaurus:** Junta orvalho nas placas. Enche garrafas, rega a horta e apaga o fogo com uma sacudida.
+- **Beipiaosaurus:** Primo pequeno do Terizinossauro. Junta mudas, sementes e folhas do chão e enche a composteira.
+- **Shantungosaurus:** O maior bico-de-pato. Dê flor, cana ou tronco: ele mói com 1.500 dentes e cospe o dobro, ou papel.
+- **Massospondylus:** Sempre voltava ao mesmo ninho. Mostre uma bússola: ele guia você até a cama. Com a de recuperação, até onde morreu.
+- **Buitreraptor:** Focinho fino como pinça. Escuta o chão e puxa bichos do buraco: tira traças da pedra sem acordar as outras.
+- **Neovenator:** Focinho cheio de nervos. Mostre uma pena e aponte vidro, gelo ou coral: ele tira o bloco inteiro.
+- **Zuul:** Metade dele é cauda com clava. Mostre uma picareta e aponte a parede: ele abre um túnel de 3x3.
+- **Scelidosaurus:** Esfrega a couraça nas árvores. Mostre uma armadura gasta: as lascas que caem consertam ela.
+- **Yi qi:** Asas de pele, como morcego. Dê um olho de aranha: ele sobe em você e abre as asas quando você cai.
+
 ## [2.0.68] — Máquinas novas (MC 1.21.1)
 
 - **As 23 máquinas, depósitos e incubadoras foram refeitas em 3D**, cada uma com a forma do que faz: o Britador tem moega e rolos dentados, a Câmara de Mutação tem porta de cofre, o Tanque de Clonagem mostra o embrião crescendo.

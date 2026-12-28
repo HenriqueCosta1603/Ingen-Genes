@@ -935,6 +935,98 @@ public final class NewDinos {
                 .warns()
                 .jousts()
                 .render(0.8F, 0.95F);
+        dino("wuerhosaurus", Clade.ORNITHISCHIAN)
+                .size(7.0, 2.6, 2.2, 0.62, 0.5)
+                .body(4000, 5.0, 13)
+                .armor(5)
+                .egg(EggSize.LARGE, 13000, 0xC8A878, 0xA8482C)
+                .life(Diet.HERBIVORE, Social.HERD, Hunt.NONE, Activity.DIURNAL, 34, 26, Defense.STAND)
+                .strike(10, 26)
+                .famousFor(SourceType.BONE)
+                .sweeps()
+                .dews()
+                .render(0.8F, 1.1F);
+        dino("beipiaosaurus", Clade.THEROPOD)
+                .size(2.2, 1.15, 0.62, 0.90, 0.30)
+                .body(40, 7.0, 5)
+                .egg(EggSize.SMALL, 7000, 0x5A3E28, 0xD8C49A)
+                .life(Diet.HERBIVORE, Social.PAIR, Hunt.NONE, Activity.DIURNAL, 40, 34, Defense.STAND)
+                .strike(8, 22)
+                .famousFor(SourceType.SKIN_FEATHER)
+                .composts()
+                .warns()
+                .render(0.32F, 0.6F);
+        dino("shantungosaurus", Clade.ORNITHISCHIAN)
+                .size(15.0, 4.6, 2.5, 0.88, 0.55)
+                .body(13000, 7.2, 16)
+                .egg(EggSize.LARGE, 14000, 0x5A3828, 0xE4D8C0)
+                .life(Diet.HERBIVORE, Social.HERD, Hunt.NONE, Activity.DIURNAL, 34, 30, Defense.STAND)
+                .strike(8, 30)
+                .famousFor(SourceType.BONE)
+                .mills()
+                .answers()
+                .render(1.3F, 1.3F);
+        dino("massospondylus", Clade.SAUROPOD)
+                .size(5.0, 1.7, 0.9, 0.82, 0.45)
+                .body(170, 7.6, 6)
+                .egg(EggSize.MEDIUM, 9000, 0x5E7A3A, 0xE6DCC0)
+                .life(Diet.HERBIVORE, Social.HERD, Hunt.NONE, Activity.DIURNAL, 50, 35, Defense.FLEE)
+                .strike(7, 20)
+                .famousFor(SourceType.EGGSHELL)
+                .varies(0.85, 1.15)
+                .homes()
+                .render(0.59F, 0.9F);
+        dino("buitreraptor", Clade.THEROPOD)
+                .size(1.5, 0.55, 0.36, 0.88, 0.26)
+                .body(3, 11.2, 3)
+                .egg(EggSize.SMALL, 6000, 0x3A3E5C, 0xD8CDB0)
+                .life(Diet.CARNIVORE, Social.PAIR, Hunt.AMBUSH, Activity.DIURNAL, 65, 50, Defense.FLEE)
+                .strike(4, 14)
+                .famousFor(SourceType.TOOTH)
+                .probes()
+                .render(0.224F, 0.3F);
+        dino("neovenator", Clade.THEROPOD)
+                .size(7.5, 2.1, 1.35, 0.92, 0.7)
+                .body(1000, 8.9, 17)
+                .egg(EggSize.MEDIUM, 11500, 0x3A4438, 0xD98A3C)
+                .life(Diet.CARNIVORE, Social.PAIR, Hunt.AMBUSH, Activity.CATHEMERAL, 42, 36, Defense.FIGHT)
+                .strike(6, 18)
+                .famousFor(SourceType.BONE)
+                .eases()
+                .render(0.62F, 1.0F);
+        dino("zuul", Clade.ORNITHISCHIAN)
+                .size(6.0, 1.75, 1.75, 0.50, 0.45)
+                .body(2500, 5.6, 14)
+                .armor(16)
+                .egg(EggSize.MEDIUM, 10500, 0x3A2C22, 0xE0A070)
+                .life(Diet.HERBIVORE, Social.SOLITARY, Hunt.NONE, Activity.DIURNAL, 25, 18, Defense.STAND)
+                .strike(8, 26)
+                .famousFor(SourceType.SKIN_FEATHER)
+                .clubs()
+                .duels()
+                .batters()
+                .render(0.8F, 1.3F);
+        dino("scelidosaurus", Clade.ORNITHISCHIAN)
+                .size(4.0, 0.8, 0.95, 0.50, 0.45)
+                .body(270, 6.0, 15)
+                .armor(10)
+                .egg(EggSize.MEDIUM, 8000, 0x3E6A3A, 0xD87A3A)
+                .life(Diet.HERBIVORE, Social.HERD, Hunt.NONE, Activity.DIURNAL, 28, 20, Defense.STAND)
+                .strike(4, 20)
+                .famousFor(SourceType.SKIN_FEATHER)
+                .clubs()
+                .sheds()
+                .render(0.62F, 1.3F);
+        dino("yi", Clade.THEROPOD)
+                .size(0.6, 0.26, 0.28, 0.85, 0.3)
+                .body(0.38, 4.6, 1)
+                .egg(EggSize.SMALL, 4200, 0x1E1A1C, 0xD8823A)
+                .life(Diet.CARNIVORE, Social.SOLITARY, Hunt.NONE, Activity.DIURNAL, 80, 45, Defense.FLEE)
+                .strike(2, 12)
+                .famousFor(SourceType.SKIN_FEATHER)
+                .perches()
+                .lends()
+                .render(0.1235F, 0.1F);
         // </new dinos>
     }
 
@@ -1429,6 +1521,60 @@ public final class NewDinos {
         return d != null && d.jouster;
     }
 
+    /** Rakes up litter that lies about, carries it on its claws to a composter or digs it in at a crop (DinoCompostGoal). Needs the clips rake and heap and the bone gift on a hand. */
+    public static boolean composts(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.composter;
+    }
+
+    /** Grinds flowers, cane, pumpkins and logs that a player hands to it and spits the paste out again (DinoMillGoal). Needs the clips mill and spit and the bone gift on the head. */
+    public static boolean mills(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.miller;
+    }
+
+    /** Leads a player who shows it a compass home, to a lodestone or to where that player died (DinoHomeGoal). Needs the clips scout and recall. */
+    public static boolean homes(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.homer;
+    }
+
+    /** Hears silverfish in the stone, draws them out with its snout and leaves the stone clean; also probes soft ground (DinoProbeGoal). Needs the clips hearken and probe. */
+    public static boolean probes(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.prober;
+    }
+
+    /** Lifts brittle blocks out whole for a player who shows it a feather and looks at them (DinoEaseGoal). Needs the clips feel and ease and the bone gift on the head. */
+    public static boolean eases(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.easer;
+    }
+
+    /** Breaks a tunnel with the club of its tail for a player who shows it a pickaxe and looks at a wall (DinoBatterGoal). Needs the clips heft and batter. */
+    public static boolean batters(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.batterer;
+    }
+
+    /** Rubs the old horn off its armour on a log; the flakes mend the armour of a player who shows it a worn piece (DinoShedGoal). Needs the clips scuff and molt. */
+    public static boolean sheds(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.shedder;
+    }
+
+    /** Climbs on the back of a player for a spider eye and spreads its wings when they fall (DinoLendGoal). Needs the clips perched and lift. */
+    public static boolean lends(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.lender;
+    }
+
+    /** Lets dew and rain run together on its plates and shakes the water over fires, fields and whoever burns; fills bottles and buckets (DinoDewGoal). Needs the clips gather and drench. */
+    public static boolean dews(String id) {
+        NewDino d = ALL.get(id);
+        return d != null && d.dewer;
+    }
+
     /** Plucks monsters off their mounts, hunts small quick ones and draws arrows out of a player who asks with an empty hand (DinoTweezeGoal). Needs the clips unseat and tweeze. */
     public static boolean tweezes(String id) {
         NewDino d = ALL.get(id);
@@ -1599,7 +1745,7 @@ public final class NewDinos {
         public Activity activity = Activity.DIURNAL;
         public Defense defense = Defense.STAND;
         public float scale = 1.0F, shadow = 1.0F;
-        public boolean crosser, flagger, browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, shearer, boomer, answerer, singer, hunkerer, ferner, stasher, clamper, basker, loomer, angler, puller, dredger, ringer, thief, treader, flaunter, hider, gardener, wooer, driver, percher, hoister, hooker, flanker, stampeder, plucker, jinker, trailer, climber, relayer, escort, feigner, devourer, pruner, locker, outwitter, nester, rooter, stirrer, blusher, cradler, scarred, grinder, dueller, rattler, flusher, ripper, delver, smasher, scooper, pairer, duster, tracker, baker, rearer, mirer, snatcher, brooder, bulwark, parry, carver, king, attractor, venomous, tweezer, jouster, stamper, plug, boost;
+        public boolean lender, shedder, batterer, easer, prober, homer, miller, composter, crosser, flagger, browser, warner, slasher, charger, bristler, pouncer, sweeper, clubber, shearer, boomer, answerer, singer, hunkerer, ferner, stasher, clamper, basker, loomer, angler, puller, dredger, ringer, thief, treader, flaunter, hider, gardener, wooer, driver, percher, hoister, hooker, flanker, stampeder, plucker, jinker, trailer, climber, relayer, escort, feigner, devourer, pruner, locker, outwitter, nester, rooter, stirrer, blusher, cradler, scarred, grinder, dueller, rattler, flusher, ripper, delver, smasher, scooper, pairer, duster, tracker, baker, rearer, mirer, snatcher, brooder, bulwark, parry, carver, king, attractor, venomous, tweezer, jouster, dewer, stamper, plug, boost;
         public double smallest = 1.0D, largest = 1.0D, pullAhead, pullHigh;
         public double hookSpot, hookReach;
         public boolean racer, leader;
@@ -2071,6 +2217,51 @@ public final class NewDinos {
 
         NewDino jousts() {
             this.jouster = true;
+            return this;
+        }
+
+        NewDino composts() {
+            this.composter = true;
+            return this;
+        }
+
+        NewDino mills() {
+            this.miller = true;
+            return this;
+        }
+
+        NewDino homes() {
+            this.homer = true;
+            return this;
+        }
+
+        NewDino probes() {
+            this.prober = true;
+            return this;
+        }
+
+        NewDino eases() {
+            this.easer = true;
+            return this;
+        }
+
+        NewDino batters() {
+            this.batterer = true;
+            return this;
+        }
+
+        NewDino sheds() {
+            this.shedder = true;
+            return this;
+        }
+
+        NewDino lends() {
+            this.lender = true;
+            return this;
+        }
+
+        NewDino dews() {
+            this.dewer = true;
             return this;
         }
 

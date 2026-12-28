@@ -242,9 +242,45 @@ public final class DinoAnimations {
     public static final int ACT_JOUST = 100;
     /** Bows with one fore foot forward (DinoDethroneGoal). */
     public static final int ACT_HOMAGE = 101;
+    /** Stands with the rump up while the dew runs together on its plates (DinoDewGoal). */
+    public static final int ACT_GATHER = 102;
+    /** Shakes the water off like a wet dog (DinoDewGoal). */
+    public static final int ACT_DRENCH = 103;
+    /** Head low, draws leaves in with both hands in turn (DinoCompostGoal). */
+    public static final int ACT_RAKE = 104;
+    /** Holds a bunch out over a heap, opens the claws and pats it down (DinoCompostGoal). */
+    public static final int ACT_HEAP = 105;
+    /** Grinds what it holds with a jaw that swings from side to side (DinoMillGoal). */
+    public static final int ACT_MILL = 106;
+    /** Lowers the head, opens the bill and lets something drop (DinoMillGoal). */
+    public static final int ACT_SPIT = 107;
+    /** Rises on straight legs and looks far to both sides for the way (DinoHomeGoal). */
+    public static final int ACT_SCOUT = 108;
+    /** Turns the neck back over the shoulder and calls twice (DinoHomeGoal). */
+    public static final int ACT_RECALL = 109;
+    /** Holds one ear and then the other over the ground (DinoProbeGoal). */
+    public static final int ACT_HEARKEN = 110;
+    /** Pushes the snout into the ground, twists it, tears something out and swallows it (DinoProbeGoal). */
+    public static final int ACT_PROBE = 111;
+    /** Noses along a block, lips almost touching (DinoEaseGoal). */
+    public static final int ACT_FEEL = 112;
+    /** Takes a block between the lips, rocks it loose and lifts it out (DinoEaseGoal). */
+    public static final int ACT_EASE = 113;
+    /** Lifts the club and thumps the ground with it twice (DinoBatterGoal). */
+    public static final int ACT_HEFT = 114;
+    /** Rump to the wall: a blow of the club from the left, one from the right, one up the middle (DinoBatterGoal). */
+    public static final int ACT_BATTER = 115;
+    /** Leans its left flank on a log and saws along it (DinoShedGoal). */
+    public static final int ACT_SCUFF = 116;
+    /** Shakes the loose flakes off (DinoShedGoal). */
+    public static final int ACT_MOLT = 117;
+    /** Clings to the back of a player (DinoLendGoal). */
+    public static final int ACT_PERCHED = 118;
+    /** On the head of a player, wings open: both glide (DinoLendGoal). */
+    public static final int ACT_LIFT = 119;
     /** Ground speed of the feign clip in m/s. */
     private static final float FEIGN_PACE = 2.19F;
-    private static final String[] ACT_NAMES = {"idle", "rest", "sniff", "eat", "drink", "rub", "stalk", "display", "alert", "pin", "drag", "crane", "bask", "angle", "pull", "dredge", "bow", "hide", "lurk", "hoist", "haul", "lock", "lockb", "hook", "cling", "flank", "flankb", "scent", "muster", "brace", "pant", "reach", "feign", "cower", "crunch", "crop", "sing", "dig", "stir", "blush", "nuzzle", "carry", "lay", "caress", "gulp", "flush", "rip", "delve", "watch", "dance", "mourn", "dustbath", "track", "groom", "tug", "toss", "flag", "wrest", "thrash", "snatch", "brood", "balloon", "sow", "thicket", "offer", "swim", "shake", "gnaw", "race", "waltz", "beckon", "point", "hone", "shove", "savor", "crack", "bulwark", "swat", "hail", "shield", "parry", "bait", "carve", "stamp", "plug", "slam", "stoop", "boost", "sense", "plant", "coil", "demand", "edict", "attract", "discharge", "envenom", "bide", "unseat", "tweeze", "challenge", "joust", "homage"};
+    private static final String[] ACT_NAMES = {"idle", "rest", "sniff", "eat", "drink", "rub", "stalk", "display", "alert", "pin", "drag", "crane", "bask", "angle", "pull", "dredge", "bow", "hide", "lurk", "hoist", "haul", "lock", "lockb", "hook", "cling", "flank", "flankb", "scent", "muster", "brace", "pant", "reach", "feign", "cower", "crunch", "crop", "sing", "dig", "stir", "blush", "nuzzle", "carry", "lay", "caress", "gulp", "flush", "rip", "delve", "watch", "dance", "mourn", "dustbath", "track", "groom", "tug", "toss", "flag", "wrest", "thrash", "snatch", "brood", "balloon", "sow", "thicket", "offer", "swim", "shake", "gnaw", "race", "waltz", "beckon", "point", "hone", "shove", "savor", "crack", "bulwark", "swat", "hail", "shield", "parry", "bait", "carve", "stamp", "plug", "slam", "stoop", "boost", "sense", "plant", "coil", "demand", "edict", "attract", "discharge", "envenom", "bide", "unseat", "tweeze", "challenge", "joust", "homage", "gather", "drench", "rake", "heap", "mill", "spit", "scout", "recall", "hearken", "probe", "feel", "ease", "heft", "batter", "scuff", "molt", "perched", "lift"};
 
     /** What the main controller needs from the entity, without caring which class it is. */
     public interface Animated extends GeoEntity {
@@ -395,7 +431,7 @@ public final class DinoAnimations {
         }
         float amount = state.getLimbSwingAmount();
         int action = entity.dinoAction();
-        if (action == ACT_SWIM || action == ACT_CHALLENGE || action == ACT_JOUST || action == ACT_HOMAGE || action == ACT_HOIST || action == ACT_HAUL || action == ACT_LOCK || action == ACT_LOCKB || action == ACT_HOOK || action == ACT_CLING || action == ACT_FLANK || action == ACT_FLANKB || action == ACT_NUZZLE || action == ACT_LAY || action == ACT_WREST || action == ACT_SNATCH || action == ACT_STAMP || action == ACT_PLUG || action == ACT_SLAM || action == ACT_STOOP || action == ACT_BOOST || action == ACT_PLANT || action == ACT_EDICT || action == ACT_DISCHARGE || action == ACT_ENVENOM || action == ACT_UNSEAT) {
+        if (action == ACT_SWIM || action == ACT_CHALLENGE || action == ACT_JOUST || action == ACT_HOMAGE || action == ACT_DRENCH || action == ACT_HOIST || action == ACT_HAUL || action == ACT_LOCK || action == ACT_LOCKB || action == ACT_HOOK || action == ACT_CLING || action == ACT_FLANK || action == ACT_FLANKB || action == ACT_NUZZLE || action == ACT_LAY || action == ACT_WREST || action == ACT_SNATCH || action == ACT_STAMP || action == ACT_PLUG || action == ACT_SLAM || action == ACT_STOOP || action == ACT_BOOST || action == ACT_PLANT || action == ACT_EDICT || action == ACT_DISCHARGE || action == ACT_ENVENOM || action == ACT_UNSEAT) {
             return state.setAndContinue(anims.actions()[action]); // at once, even out of a run: two animals move by the same clock
         }
         float speed = entity.groundSpeed();

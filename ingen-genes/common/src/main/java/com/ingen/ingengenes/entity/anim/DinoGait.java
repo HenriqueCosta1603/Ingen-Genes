@@ -125,6 +125,15 @@ public final class DinoGait {
         put("sinornithosaurus", 0.98F, 5.63F, 0.48F, 0.29F);
         put("qianzhousaurus", 2.00F, 9.84F, 1.14F, 0.49F);
         put("regaliceratops", 0.99F, 5.47F, 0.55F, 0.63F);
+        put("wuerhosaurus", 0.99F, 3.66F, 0.55F, 0.80F);
+        put("beipiaosaurus", 0.89F, 4.21F, 0.48F, 0.44F);
+        put("shantungosaurus", 2.06F, 13.12F, 1.13F, 0.49F);
+        put("massospondylus", 1.24F, 5.33F, 0.77F, 0.38F);
+        put("buitreraptor", 0.92F, 6.07F, 0.52F, 0.29F);
+        put("neovenator", 1.75F, 7.33F, 1.13F, 0.53F);
+        put("zuul", 0.70F, 2.62F, 0.39F, 1.19F);
+        put("scelidosaurus", 0.61F, 2.21F, 0.33F, 0.50F);
+        put("yi", 0.49F, 2.71F, 0.29F, 0.25F);
         put("ostrich", 2.20F, 8.38F, 1.57F, 0.45F);
         put("crocodile", 0.54F, 1.62F, 0.39F, 0.54F);
         put("komodo_dragon", 0.61F, 1.81F, 0.44F, 0.45F);

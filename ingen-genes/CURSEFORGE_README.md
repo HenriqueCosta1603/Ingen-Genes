@@ -1,11 +1,11 @@
-# InGen Genes v2.0.68 — CurseForge Publishing Guide
+# InGen Genes v2.0.69 — CurseForge Publishing Guide
 
 ## Overview (English-First CurseForge Listing)
 **InGen Genes** is a prehistoric paleontology and genetics mod for **Minecraft 1.21.1** (NeoForge & Fabric via Architectury).
 
 ### Core Features
 - **True 72-Nucleotide DNA Engine**: Sequence and edit `A, C, G, T` codons or type numeric gene codes (`100233`, `120121101`, `130001`–`130003`).
-- **Paleo-Accurate Voxel Dinosaurs**: 16 Mesozoic species including feathered theropods (*Velociraptor*, *Deinonychus*, *Gallimimus*, *Microraptor*, *Compsognathus*), *Carnotaurus*, *Parasaurolophus*, *Pachycephalosaurus* and flying *Pteranodon*, animated with GeckoLib (idle, walk, run, attack, sleep) and growing from hatchlings, without losing the blocky Minecraft identity.
+- **122 Prehistoric Species**: 100 new real dinosaurs join the first 22, from *Yi qi* (0.6 m) to *Argentinosaurus*, at real size (1 block = 1 m), animated with GeckoLib, growing from hatchlings, each new one with a behaviour of its own.
 - **Regional Variants & Sexual Dimorphism**: Desert, Forest, and Arctic fossil markers alter textures (`textures/entity/<species>/<sex>_<variant>.png`) and spawn attributes.
 - **Real-World Donors, Vanilla Atavisms, Hybrids & Aberrations**: Collect live DNA from real animals, refine vanilla mobs, fuse hybrids, or push instability past 75% to create Aberrations.
 
