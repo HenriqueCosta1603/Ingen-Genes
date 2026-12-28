@@ -98,8 +98,9 @@ public class LivingWarnGoal extends Goal {
     public void tick() {
         time++;
         frozen = still(intruder) ? frozen + 1 : 0;
-        animal.getLookControl().setLookAt(intruder, 30.0F, 30.0F);
-        animal.faceSlowly(intruder, 6.0F);
+        if (habits.quills <= 0.0D) animal.getLookControl().setLookAt(intruder, 30.0F, 30.0F);
+        if (habits.quills > 0.0D) animal.turnTo(animal.away(intruder), 9.0F); // the rear is the armed end
+        else animal.faceSlowly(intruder, 6.0F);
         if (time == 2) animal.setDinoAction(DinoAnimations.ACT_DISPLAY);
         if (habits.rattles) {
             if (time % 19 == 0) animal.rattle();

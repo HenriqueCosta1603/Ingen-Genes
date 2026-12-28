@@ -643,9 +643,9 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     public float tailLeft() { return this.entityData.get(DATA_TAIL); }
 
     /** Client: how far it is tucked in, how white the winter coat is, how strong each mood shows and how much of the ground is on its skin; 0..1, one step a tick. */
-    private final float[] looks = new float[6], looksBefore = new float[6];
+    private final float[] looks = new float[7], looksBefore = new float[7];
     private int groundColour = 0xFFFFFF;
-    public static final int LOOK_TUCK = 0, LOOK_WINTER = 1, LOOK_MOOD = 2, LOOK_GROUND = 5;
+    public static final int LOOK_TUCK = 0, LOOK_WINTER = 1, LOOK_MOOD = 2, LOOK_GROUND = 5, LOOK_BRISTLE = 6;
 
     public float look(int which, float partialTick) { return Mth.lerp(partialTick, looksBefore[which], looks[which]); }
     public int groundColour() { return groundColour; }
@@ -654,6 +654,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         System.arraycopy(looks, 0, looksBefore, 0, looks.length);
         if (tucked() != 0) lastTuck = tucked();
         looks[LOOK_TUCK] = Mth.approach(looks[LOOK_TUCK], tucked() != 0 ? 1.0F : 0.0F, 0.12F);
+        looks[LOOK_BRISTLE] = Mth.approach(looks[LOOK_BRISTLE], traitMood() == ExtraTraits.MOOD_ANGRY || traitMood() == ExtraTraits.MOOD_AFRAID ? 1.0F : 0.0F, 0.14F);
         for (int i = 0; i < 3; i++) looks[LOOK_MOOD + i] = Mth.approach(looks[LOOK_MOOD + i], traitMood() == i + 1 ? 1.0F : 0.0F, 0.04F);
         if (this.tickCount % 20 == 1) {
             boolean white = hasGene(com.ingen.ingengenes.genetics.ExtraGene.WINTER_COAT) && ExtraTraits.snowy(this);

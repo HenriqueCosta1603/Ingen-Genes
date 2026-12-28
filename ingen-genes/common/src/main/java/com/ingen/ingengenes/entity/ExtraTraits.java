@@ -278,7 +278,7 @@ public final class ExtraTraits {
     // ------------------------------------------------------------------ once a second
 
     private void second(ServerLevel level) {
-        mood = !has(ExtraGene.MOOD_COLOURS) ? MOOD_CALM : dino.isInLove() ? MOOD_COURTING : dino.getTarget() != null ? MOOD_ANGRY : dino.alarmTicks() > 0 || dino.expelledTicks() > 0 || dino.hurtTime > 0 ? MOOD_AFRAID : MOOD_CALM;
+        mood = !has(ExtraGene.MOOD_COLOURS) && !has(ExtraGene.LOOSE_QUILLS) ? MOOD_CALM : dino.isInLove() ? MOOD_COURTING : dino.getTarget() != null ? MOOD_ANGRY : dino.alarmTicks() > 0 || dino.expelledTicks() > 0 || dino.hurtTime > 0 ? MOOD_AFRAID : MOOD_CALM;
         boolean day = level.isDay();
         if (has(ExtraGene.ALBINISM)) set(Attributes.FOLLOW_RANGE, "glare", day && level.canSeeSky(dino.blockPosition()) ? -0.5D : 0.0D, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         if (has(ExtraGene.HEAT_SIGHT)) set(Attributes.FOLLOW_RANGE, "heat", day ? 0.0D : 0.5D, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
@@ -459,6 +459,7 @@ public final class ExtraTraits {
         }
         boolean bitten = source.getDirectEntity() == by && !(by instanceof Player);
         if (bitten && has(ExtraGene.TOXIC_FLESH)) poison(by);
+        if (has(ExtraGene.LOOSE_QUILLS) && dino.growth() >= 0.3F && source.getDirectEntity() == by && !source.is(net.minecraft.world.damagesource.DamageTypes.THORNS) && Quills.touches(by)) Quills.prick(dino, by, Mth.clamp(amount * 0.4F, 2.0F, 10.0F));
         if (tuckAgain == 0 && dino.onGround() && !dino.isHeld()) {
             if (has(ExtraGene.BALL) && left < 0.5F) tuck(TUCK_BALL, 140);
             else if (has(ExtraGene.SHELL) && left < 0.8F) tuck(TUCK_SHELL, 80);

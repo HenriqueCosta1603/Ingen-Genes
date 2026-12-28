@@ -116,6 +116,8 @@ public final class LivingHabits {
     public boolean stinks;
     /** Turns its rear to the enemy and sprays musk this far (LivingSprayGoal, blocks); 0 = never. */
     public double sprays;
+    /** Covered with quills: turns its rear to the enemy and runs backwards into whoever stands this near (LivingQuillGoal, blocks from skin to skin); whoever bites it is pricked too. 0 = none. */
+    public double quills;
     public double stepHeight = 0.6D;
     public double knockback;
     public double steadiness;
@@ -394,6 +396,27 @@ public final class LivingHabits {
         k.sleeps = true;
         k.nocturnal = true;
         k.stepHeight = 1.0D;
+    }
+
+    static {
+        LivingHabits p = put(GeneAnimal.PORCUPINE);
+        p.pastimes = List.of(new Pastime(DinoAnimations.ACT_EAT, 240, 8, Place.GRASS), new Pastime(DinoAnimations.ACT_DIG, 240, 4, Place.EARTH),
+                new Pastime(DinoAnimations.ACT_DRINK, 120, 2, Place.WATER), new Pastime(DinoAnimations.ACT_ALERT, 80, 2, Place.ANY), new Pastime(DinoAnimations.ACT_REST, 480, 2, Place.ANY));
+        p.hitTicks = 6;
+        p.pace = 0.5D;
+        p.charge = 0.9D;
+        p.flee = 0.9D;
+        p.warnRange = 3.0D;
+        p.warnRangeYoung = 5.0D;
+        p.warnTicks = 60;
+        p.quills = 1.8D;
+        p.climbs = true;
+        p.climber = com.ingen.ingengenes.genetics.DinoVariant.FOREST_130001;
+        p.climbLength = 0.7D;
+        p.sleeps = true;
+        p.nocturnal = true;
+        p.stepHeight = 1.0D;
+        p.steadiness = 0.4D;
     }
 
     private static LivingHabits put(GeneAnimal animal) {

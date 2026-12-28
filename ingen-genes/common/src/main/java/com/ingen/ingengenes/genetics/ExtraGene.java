@@ -18,6 +18,7 @@ import java.util.Random;
  */
 public enum ExtraGene {
     // 200: body
+    LOOSE_QUILLS(208, "porcupine"),
     BONE_PLATES(201, "crocodile"),
     DOUBLE_MUSCLE(202, "minecraft:cow"),
     MINI(203, "minecraft:wolf"),

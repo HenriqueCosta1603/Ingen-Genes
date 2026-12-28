@@ -170,6 +170,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
             if (habits.rams) goals.add(new LivingChargeGoal(this, habits.charge));
             if (habits.spits > 0.0D) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingSpitGoal(this, habits));
             if (habits.sprays > 0.0D) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingSprayGoal(this, habits));
+            if (habits.quills > 0.0D) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingQuillGoal(this, habits));
             goals.add(new LivingStrikeGoal(this, habits.charge, habits.hitTicks));
             if (habits.timid) goals.add(new PanicGoal(this, flee) {
                 @Override
@@ -328,6 +329,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
             this.playSound(net.minecraft.sounds.SoundEvents.CAT_HISS, 0.5F, isBaby() ? 2.0F : 1.5F);
             this.playSound(net.minecraft.sounds.SoundEvents.GRASS_STEP, 1.0F, 0.6F);
         }
+        if (kind() == GeneAnimal.PORCUPINE) rattle(); // the hollow quills of the tail, or the teeth
         if (kind() == GeneAnimal.MEERKAT) this.playSound(net.minecraft.sounds.SoundEvents.FOX_AMBIENT, 0.9F, isBaby() ? 2.0F : 1.8F);
         if (kind() == GeneAnimal.RHINOCEROS) this.playSound(net.minecraft.sounds.SoundEvents.HOGLIN_ANGRY, 1.0F, isBaby() ? 1.5F : 0.7F);
         if (kind() == GeneAnimal.ELEPHANT) this.playSound(net.minecraft.sounds.SoundEvents.RAVAGER_ROAR, 1.2F, isBaby() ? 1.9F : 1.55F);
@@ -646,6 +648,11 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         turnTo((float) (net.minecraft.util.Mth.atan2(other.getZ() - getZ(), other.getX() - getX()) * net.minecraft.util.Mth.RAD_TO_DEG) - 90.0F, step);
     }
 
+    /** Heading that shows this one the rear. */
+    public float away(Entity other) {
+        return (float) (net.minecraft.util.Mth.atan2(other.getZ() - getZ(), other.getX() - getX()) * net.minecraft.util.Mth.RAD_TO_DEG) + 90.0F;
+    }
+
     public void turnTo(float want, float step) {
         setYRot(net.minecraft.util.Mth.approachDegrees(getYRot(), want, step));
         this.yBodyRot = getYRot();
@@ -717,6 +724,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
             }
         }
         boolean hit = super.hurt(source, amount);
+        if (hit && !level().isClientSide && LivingHabits.of(kind()).quills > 0.0D && !isBaby() && source.getDirectEntity() instanceof net.minecraft.world.entity.LivingEntity e && e == source.getEntity() && !source.is(net.minecraft.world.damagesource.DamageTypes.THORNS) && Quills.touches(e)) Quills.prick(this, e, 3.0F);
         if (hit && LivingHabits.of(kind()).stinks && getHealth() < getMaxHealth() * 0.4F) stink();
         if (hit && !level().isClientSide && LivingHabits.of(kind()).stamps && source.getEntity() != null) alarm(source.getEntity());
         if (hit && !level().isClientSide && LivingHabits.of(kind()).remembers && source.getEntity() instanceof Player p && !p.isCreative()) {

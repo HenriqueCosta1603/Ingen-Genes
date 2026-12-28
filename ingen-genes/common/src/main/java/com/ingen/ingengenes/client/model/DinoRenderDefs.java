@@ -143,6 +143,9 @@ public final class DinoRenderDefs {
         SCALE.put("skunk", 0.2F);
         SHADOW.put("skunk", 0.26F);
         STRETCH.put("skunk", 1.0F);
+        SCALE.put("porcupine", 0.31F);
+        SHADOW.put("porcupine", 0.36F);
+        STRETCH.put("porcupine", 1.0F);
     }
 
     private DinoRenderDefs() {}

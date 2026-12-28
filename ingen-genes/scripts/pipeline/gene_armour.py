@@ -43,7 +43,20 @@ def shell():
     im.save(os.path.join(OUT, "shell.png"))
 
 
+def quill():
+    """Four sheets of 16 x 64 pixels: single quills with air between them, each with three broad dark and pale bands and a pale tip, roots at the bottom (GeneQuillLayer)."""
+    rnd, im = random.Random(12), Image.new("RGBA", (64, 64))
+    for q in range(12):
+        x, top, shift = q // 3 * 16 + q % 3 * 5 + rnd.randrange(2), rnd.randrange(0, 22), rnd.randrange(-3, 4)
+        for y in range(top, 64):
+            pale = y - top < 9 or 24 <= y + shift < 38 or y + shift >= 52
+            for w in range(1 if y - top < 7 else 2 if y - top < 22 else 3):
+                put(im, x + w, y, (240, 232, 210) if pale else (38, 28, 25), rnd.uniform(0.94, 1.02) - 0.12 * w)
+    im.save(os.path.join(OUT, "quill.png"))
+
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     plate()
     shell()
+    quill()

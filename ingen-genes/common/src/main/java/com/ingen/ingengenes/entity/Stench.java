@@ -32,6 +32,7 @@ public final class Stench {
     private static final int KEEPS_OFF = 240;
     private final LivingEntity owner;
     private final int refill;
+    /** Until when each of them stays away; negative = nothing to smell on it. */
     private final Map<LivingEntity, Integer> hit = new HashMap<>();
     private int again;
     private int unwanted;
@@ -80,6 +81,16 @@ public final class Stench {
         }
     }
 
+    /** Without any smell: this one has had enough and keeps away (quills). */
+    public void repel(Mob m) {
+        hit.put(m, -(owner.tickCount + KEEPS_OFF));
+        if (m instanceof BaseDinoEntity d) {
+            d.setHuntCooldown(1200);
+            d.expel(owner.position(), KEEPS_OFF);
+        }
+        drive(m, true);
+    }
+
     private void hit(LivingEntity e) {
         hit.put(e, owner.tickCount + KEEPS_OFF);
         e.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 220, 0), owner);
@@ -110,12 +121,12 @@ public final class Stench {
         for (Iterator<Map.Entry<LivingEntity, Integer>> it = hit.entrySet().iterator(); it.hasNext(); ) {
             Map.Entry<LivingEntity, Integer> h = it.next();
             LivingEntity e = h.getKey();
-            if (owner.tickCount > h.getValue() || !e.isAlive() || e.level() != level) {
+            if (owner.tickCount > Math.abs(h.getValue()) || !e.isAlive() || e.level() != level) {
                 it.remove();
                 continue;
             }
             if ((owner.tickCount + e.getId()) % 8 != 0) continue;
-            level.sendParticles(MUSK, e.getX(), e.getY(0.6D), e.getZ(), 1 + (int) e.getBbWidth(), e.getBbWidth() * 0.4D, e.getBbHeight() * 0.25D, e.getBbWidth() * 0.4D, 0.0D);
+            if (h.getValue() > 0) level.sendParticles(MUSK, e.getX(), e.getY(0.6D), e.getZ(), 1 + (int) e.getBbWidth(), e.getBbWidth() * 0.4D, e.getBbHeight() * 0.25D, e.getBbWidth() * 0.4D, 0.0D);
             drive(e, false);
         }
     }

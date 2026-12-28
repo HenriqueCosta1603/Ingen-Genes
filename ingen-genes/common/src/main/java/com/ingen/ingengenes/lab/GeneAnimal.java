@@ -70,7 +70,9 @@ public enum GeneAnimal {
     BEAVER("beaver", DnaGenome.GENE_SKIN, 55, 75, 55, 45, "blood", "herbivore_food", 14, 4, 0.20, 0.6, 0.55, 0.40, 0.0, false, 10, 2, 4,
             List.of(BiomeTags.IS_RIVER, BiomeTags.IS_FOREST, BiomeTags.IS_TAIGA)),
     SKUNK("skunk", DnaGenome.GENE_SKIN, 72, 65, 50, 60, "blood", "omnivore_food", 10, 2, 0.20, 0.45, 0.4, 0.40, 0.10, false, 7, 1, 2,
-            List.of(BiomeTags.IS_FOREST, BiomeTags.IS_SAVANNA));
+            List.of(BiomeTags.IS_FOREST, BiomeTags.IS_SAVANNA)),
+    PORCUPINE("porcupine", DnaGenome.GENE_SKIN, 65, 85, 60, 45, "skin", "herbivore_food", 14, 4, 0.20, 0.7, 0.6, 0.42, 0.10, false, 6, 1, 2,
+            List.of(BiomeTags.IS_TAIGA, BiomeTags.IS_FOREST, BiomeTags.IS_SAVANNA));
 
     public final String id;
     public final int gene;
@@ -158,11 +160,13 @@ public enum GeneAnimal {
      *   <li>Beaver: FOREST = rivers and woods, dark red-brown, broad tail (American beaver); ARCTIC = taiga and cold rivers, paler, narrower tail (Eurasian beaver).</li>
      *   <li>Skunk: FOREST = woods, white cap and two broad stripes (striped skunk); DESERT = savanna and dry scrub, smaller, two narrow stripes, long bare nose,
      *       white tail (striped hog-nosed skunk, the jaritataca of the Brazilian caatinga).</li>
+     *   <li>Porcupine: FOREST = taiga and woods, short pale quills in long dark hair, thick tail, climbs trees (North American porcupine); DESERT = savanna,
+     *       long banded quills and a crest (crested porcupine).</li>
      * </ul>
      */
     public boolean hasRace(DinoVariant race) {
         return switch (this) {
-            case OSTRICH, CROCODILE, KOMODO_DRAGON, GIANT_TORTOISE, GECKO, ELEPHANT, GIRAFFE, RHINOCEROS, CHEETAH, MEERKAT, HONEY_BADGER, SPITTING_COBRA, RATTLESNAKE, CHAMELEON, KANGAROO, PANGOLIN, SKUNK -> race != DinoVariant.ARCTIC_130003;
+            case OSTRICH, CROCODILE, KOMODO_DRAGON, GIANT_TORTOISE, GECKO, ELEPHANT, GIRAFFE, RHINOCEROS, CHEETAH, MEERKAT, HONEY_BADGER, SPITTING_COBRA, RATTLESNAKE, CHAMELEON, KANGAROO, PANGOLIN, SKUNK, PORCUPINE -> race != DinoVariant.ARCTIC_130003;
             case OWL -> true;
             case BROWN_BEAR, BEAVER -> race != DinoVariant.DESERT_130002;
         };
@@ -185,6 +189,7 @@ public enum GeneAnimal {
             case CROCODILE -> biome.is(tag("swamps")) || biome.is(BiomeTags.IS_JUNGLE) || biome.is(BiomeTags.IS_FOREST)
                     ? DinoVariant.FOREST_130001 : DinoVariant.DESERT_130002;
             case ELEPHANT, HONEY_BADGER, RATTLESNAKE, PANGOLIN, SKUNK -> biome.is(BiomeTags.IS_JUNGLE) || biome.is(BiomeTags.IS_FOREST) ? DinoVariant.FOREST_130001 : DinoVariant.DESERT_130002;
+            case PORCUPINE -> biome.is(BiomeTags.IS_SAVANNA) || biome.is(tag("deserts")) ? DinoVariant.DESERT_130002 : DinoVariant.FOREST_130001;
             case BROWN_BEAR -> biome.is(BiomeTags.IS_MOUNTAIN) || biome.value().getBaseTemperature() < 0.15F ? DinoVariant.ARCTIC_130003 : DinoVariant.FOREST_130001;
             case BEAVER -> biome.is(BiomeTags.IS_TAIGA) || biome.value().getBaseTemperature() < 0.3F ? DinoVariant.ARCTIC_130003 : DinoVariant.FOREST_130001;
             case GIANT_TORTOISE -> biome.is(BiomeTags.IS_BEACH) ? DinoVariant.FOREST_130001
