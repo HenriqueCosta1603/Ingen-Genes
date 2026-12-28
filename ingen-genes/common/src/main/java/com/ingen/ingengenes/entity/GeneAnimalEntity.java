@@ -1,6 +1,7 @@
 package com.ingen.ingengenes.entity;
 
 import com.ingen.ingengenes.InGenGenes;
+import com.ingen.ingengenes.entity.ai.living.LivingChargeGoal;
 import com.ingen.ingengenes.entity.ai.living.LivingPastimeGoal;
 import com.ingen.ingengenes.entity.ai.living.LivingSleepGoal;
 import com.ingen.ingengenes.entity.ai.living.LivingSparGoal;
@@ -139,6 +140,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         if (a.skittish || a.damage <= 0) {
             goals.add(new PanicGoal(this, flee));
         } else {
+            if (habits.rams) goals.add(new LivingChargeGoal(this, habits.charge));
             goals.add(new LivingStrikeGoal(this, habits.charge, habits.hitTicks));
             if (habits.timid) goals.add(new PanicGoal(this, flee) {
                 @Override
@@ -261,6 +263,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
     public void callOut() {
         triggerAnim(DinoAnimations.ACTION, DinoAnimations.CALL);
         if (kind() == GeneAnimal.GIRAFFE) this.playSound(net.minecraft.sounds.SoundEvents.HORSE_BREATHE, 1.0F, 0.7F);
+        if (kind() == GeneAnimal.RHINOCEROS) this.playSound(net.minecraft.sounds.SoundEvents.HOGLIN_ANGRY, 1.0F, isBaby() ? 1.5F : 0.7F);
         if (kind() == GeneAnimal.ELEPHANT) this.playSound(net.minecraft.sounds.SoundEvents.RAVAGER_ROAR, 1.2F, isBaby() ? 1.9F : 1.55F);
     }
 

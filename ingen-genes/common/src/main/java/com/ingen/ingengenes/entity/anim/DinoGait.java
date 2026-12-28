@@ -142,6 +142,7 @@ public final class DinoGait {
         put("gecko", 0.22F, 0.73F, 0.16F, 0.31F);
         put("elephant", 1.08F, 3.04F, 0.77F, 0.72F);
         put("giraffe", 1.38F, 6.78F, 0.99F, 0.42F);
+        put("rhinoceros", 1.17F, 5.90F, 0.83F, 0.64F);
     }
 
     private DinoGait() {}

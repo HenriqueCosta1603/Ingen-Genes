@@ -103,7 +103,7 @@ public class LivingSparGoal extends Goal {
         }
         walk--;
         if (!leader) { // stands and turns, begin() starts it
-            if (animal.distanceTo(r) < 5.0F) animal.turnTo(stance(animal, r), 5.0F);
+            if (animal.distanceTo(r) < Math.max(5.0D, habits.sparGap + 2.0D)) animal.turnTo(stance(animal, r), 5.0F);
             return;
         }
         Vec3 to = place(r);

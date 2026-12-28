@@ -10,7 +10,7 @@ import java.util.Map;
 /** 2.0.74: what a living animal does beyond walking, eating and breeding. An animal without an entry keeps the plain goals of 2.0.19. */
 public final class LivingHabits {
     /** Where a pastime can happen. */
-    public enum Place { ANY, GRASS, EARTH, WATER, LEAVES }
+    public enum Place { ANY, GRASS, EARTH, WATER, LEAVES, WALLOW }
 
     /** How two of a kind stand when they measure their strength: not at all, side by side head to tail, or face to face. */
     public enum Spar { NONE, SIDE, FACE }
@@ -42,6 +42,14 @@ public final class LivingHabits {
     public boolean sleeps;
     /** Runs from whoever hurts it, but first strikes one who stands close; never gives chase. */
     public boolean timid;
+    /** Sees badly: a player who stands still or sneaks is not noticed beyond arm's reach, and whoever freezes during the threat is left alone. */
+    public boolean dimSighted;
+    /** How far its blow reaches from the middle of the body (blocks, female); it stops there instead of walking into the target. 0 = the vanilla reach. */
+    public double reach;
+    /** Charges in a straight line from a distance (LivingChargeGoal): it cannot turn, so a step aside is enough. */
+    public boolean rams;
+    /** Race that loses its temper in half the time; null = none. */
+    public com.ingen.ingengenes.genetics.DinoVariant hotRace;
     /** Friendly fights between adult males, at this distance from middle to middle (blocks, adult male), blows of the clip at these ticks. */
     public Spar spar = Spar.NONE;
     public double sparGap;
@@ -82,6 +90,29 @@ public final class LivingHabits {
         g.sleeps = true;
         g.stepHeight = 1.1D;
         g.knockback = 1.2D;
+    }
+
+    static {
+        LivingHabits r = put(GeneAnimal.RHINOCEROS);
+        r.pastimes = List.of(new Pastime(DinoAnimations.ACT_EAT, 224, 8, Place.GRASS), new Pastime(DinoAnimations.ACT_DUSTBATH, 160, 6, Place.WALLOW),
+                new Pastime(DinoAnimations.ACT_DRINK, 200, 5, Place.WATER), new Pastime(DinoAnimations.ACT_ALERT, 100, 2, Place.ANY),
+                new Pastime(DinoAnimations.ACT_REST, 320, 1, Place.GRASS));
+        r.hitTicks = 8;
+        r.charge = 2.1D;
+        r.reach = 3.0D;
+        r.warnRange = 7.0D;
+        r.warnRangeYoung = 10.0D;
+        r.warnTicks = 80;
+        r.hotRace = com.ingen.ingengenes.genetics.DinoVariant.FOREST_130001;
+        r.dimSighted = true;
+        r.rams = true;
+        r.spar = Spar.FACE;
+        r.sparGap = 5.6D;
+        r.sparHits = new int[] {19, 73};
+        r.sleeps = true;
+        r.stepHeight = 1.1D;
+        r.knockback = 1.5D;
+        r.steadiness = 0.8D;
     }
 
     private static LivingHabits put(GeneAnimal animal) {

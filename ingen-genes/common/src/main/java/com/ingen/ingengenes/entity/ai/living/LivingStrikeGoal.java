@@ -40,12 +40,27 @@ public class LivingStrikeGoal extends MeleeAttackGoal {
         chase = 0;
     }
 
+    /** In reach of horn or trunk (LivingHabits.reach). */
+    private boolean near(LivingEntity target) {
+        double reach = LivingHabits.of(animal.kind()).reach;
+        return reach > 0.0D && Math.abs(target.getY() - animal.getY()) < 2.0D && animal.distanceTo(target) < reach * animal.getScale() * animal.getAgeScale() + target.getBbWidth() * 0.5D;
+    }
+
+    @Override
+    protected boolean canPerformAttack(LivingEntity target) {
+        return super.canPerformAttack(target) || isTimeToAttack() && near(target) && animal.getSensing().hasLineOfSight(target);
+    }
+
     @Override
     public void tick() {
         super.tick();
+        if (animal.getTarget() != null && near(animal.getTarget())) {
+            animal.getNavigation().stop();
+            animal.faceSlowly(animal.getTarget(), 12.0F);
+        }
         LivingEntity target = animal.getTarget();
         if (target == null) return;
-        if (windup >= 0 && windup-- == 0 && animal.distanceTo(target) < animal.getBbWidth() * 0.5F + target.getBbWidth() * 0.5F + 2.2F * animal.getScale()) {
+        if (windup >= 0 && windup-- == 0 && animal.distanceTo(target) < animal.getBbWidth() * 0.5F + target.getBbWidth() * 0.5F + (float) Math.max(2.2D, LivingHabits.of(animal.kind()).reach - animal.getBbWidth() * 0.5D) * animal.getScale()) {
             animal.doHurtTarget(target);
             if (LivingHabits.of(animal.kind()).timid) {
                 animal.setTarget(null); // one kick, then off it goes
@@ -54,7 +69,7 @@ public class LivingStrikeGoal extends MeleeAttackGoal {
             }
         }
         // the path of a very wide body can end a step short of the target: it walks the last step straight on
-        if (windup < 0 && animal.getNavigation().isDone() && !animal.isWithinMeleeAttackRange(target)) {
+        if (windup < 0 && animal.getNavigation().isDone() && !near(target) && !animal.isWithinMeleeAttackRange(target)) {
             animal.getMoveControl().setWantedPosition(target.getX(), target.getY(), target.getZ(), 1.0D);
         }
         if (++chase > 300 && animal.distanceTo(target) > 8.0F) animal.setTarget(null); // gives up a chase that leads nowhere

@@ -64,6 +64,8 @@ def vault(mk, name):
     pit = lambda t: nod * .4 * S(2 * t + .1) if duty > .5 else nod * S(t + .05)
     feet = lambda t: {n: mk.step(None, (t + ph[n]) % 1, stride, duty, lift, heel) for n in LEGS}
     raw = [max([mk.legs[n].need(*mk.step(None, (i / N + ph[n]) % 1, stride, duty, lift, heel), mk.shoulder(pit(i / N), mk.legs[n])) for n in LEGS if (i / N + ph[n]) % 1 < duty] or [-99]) for i in range(N)]
+    fl = getattr(mk, "FLOOR", None)                                                                    # bent legs at rest: never higher than this many hip heights below the standing pose
+    if fl is not None: raw = [v if v == -99 else max(v, fl * H + bob * S(4 * i / N)) for i, v in enumerate(raw)]
     lo = max(v for v in raw if v > -99) * .5; raw = [v if v > -99 else lo - bob for v in raw]; w = 5                    # nothing on the ground: in the air
     wide = [max(raw[(i + j) % N] for j in range(-w, w + 1)) for i in range(N)]; drop = [sum(wide[(i + j) % N] for j in range(-w, w + 1)) / (2 * w + 1) for i in range(N)]
 

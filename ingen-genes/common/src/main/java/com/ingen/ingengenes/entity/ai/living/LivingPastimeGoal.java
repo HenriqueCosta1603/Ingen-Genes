@@ -24,7 +24,7 @@ public class LivingPastimeGoal extends Goal {
     private LivingHabits.Pastime pastime;
     private int left;
     private int wait = 100;
-    /** Leaves it wants to eat (Place.LEAVES), and how long it may still walk there. */
+    /** Leaves it wants to eat (Place.LEAVES) or the wet spot it wants to lie on (Place.WALLOW), and how long it may still walk there. */
     private BlockPos leaves;
     private int walk;
 
@@ -76,6 +76,7 @@ public class LivingPastimeGoal extends Goal {
             case EARTH -> ground.is(BlockTags.DIRT) || ground.is(BlockTags.SAND);
             case WATER -> animal.level().getFluidState(pos).is(FluidTags.WATER);
             case LEAVES -> (leaves = findLeaves()) != null;
+            case WALLOW -> (leaves = findWallow()) != null;
         };
     }
 
@@ -92,6 +93,43 @@ public class LivingPastimeGoal extends Goal {
             if (animal.level().getBlockState(p).is(BlockTags.LEAVES) && (best == null || flat(p) < flat(best))) best = p;
         }
         return best;
+    }
+
+    /** Mud, or earth right beside water, with room to lie down: the nearest of some tries. */
+    private BlockPos findWallow() {
+        BlockPos best = null;
+        for (int i = 0; i < 60; i++) {
+            BlockPos p = animal.blockPosition().offset(animal.getRandom().nextInt(21) - 10, animal.getRandom().nextInt(3) - 2, animal.getRandom().nextInt(21) - 10);
+            BlockState s = animal.level().getBlockState(p);
+            if (!s.is(BlockTags.DIRT) || !animal.level().getBlockState(p.above()).getCollisionShape(animal.level(), p.above()).isEmpty()) continue;
+            boolean wet = s.is(net.minecraft.world.level.block.Blocks.MUD) || animal.level().isRainingAt(p.above());
+            for (net.minecraft.core.Direction d : net.minecraft.core.Direction.Plane.HORIZONTAL) wet |= animal.level().getFluidState(p.relative(d)).is(FluidTags.WATER) || animal.level().getFluidState(p.relative(d, 2)).is(FluidTags.WATER);
+            if (wet && !animal.level().getFluidState(p.above()).is(FluidTags.WATER) && (best == null || flat(p) < flat(best))) best = p;
+        }
+        return best;
+    }
+
+    /** true once it stands on the wet spot */
+    private boolean atWallow() {
+        if (flat(leaves) < 1.0D) {
+            animal.getNavigation().stop();
+            return true;
+        }
+        if (walk % 20 == 0 && !animal.getNavigation().moveTo(leaves.getX() + 0.5D, leaves.getY() + 1.0D, leaves.getZ() + 0.5D, 1.0D)) walk = 0;
+        return false;
+    }
+
+    /** rolls over at ticks 22 to 48 and 90 to 115 of the clip: mud splashes to that side; it cools, puts out flames and keeps insects off */
+    private void wallow(int t) {
+        if (!(animal.level() instanceof ServerLevel level)) return;
+        if (t == 150) animal.heal(4.0F);
+        if (t == 40) animal.clearFire();
+        boolean left = t >= 22 && t <= 48, right = t >= 90 && t <= 115;
+        if (!left && !right || t % 3 != 0) return;
+        Vec3 side = Vec3.directionFromRotation(0.0F, animal.yBodyRot + (left ? 90.0F : -90.0F)).scale(0.9D * size());
+        level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, net.minecraft.world.level.block.Blocks.MUD.defaultBlockState()), animal.getX() + side.x, animal.getY() + 0.2D, animal.getZ() + side.z,
+                12, 0.8D * size(), 0.1D, 0.8D * size(), 0.1D);
+        if (t % 12 == 0) animal.playSound(SoundEvents.MUD_STEP, 1.2F, 0.6F);
     }
 
     private double flat(BlockPos p) {
@@ -117,7 +155,7 @@ public class LivingPastimeGoal extends Goal {
     public void start() {
         left = pastime.ticks();
         animal.getNavigation().stop();
-        walk = pastime.place() == LivingHabits.Place.LEAVES ? 300 : -1;
+        walk = pastime.place() == LivingHabits.Place.LEAVES || pastime.place() == LivingHabits.Place.WALLOW ? 300 : -1;
         if (walk < 0) animal.setDinoAction(pastime.act());
     }
 
@@ -129,7 +167,7 @@ public class LivingPastimeGoal extends Goal {
     @Override
     public void tick() {
         if (walk >= 0) {
-            if (atLeaves()) {
+            if (pastime.place() == LivingHabits.Place.WALLOW ? atWallow() : atLeaves()) {
                 walk = -1;
                 animal.setDinoAction(pastime.act());
             } else if (--walk <= 0) {
@@ -139,7 +177,8 @@ public class LivingPastimeGoal extends Goal {
         }
         left--;
         int t = pastime.ticks() - left;
-        if (pastime.act() == DinoAnimations.ACT_DUSTBATH) dust((t - DinoAnimations.BLEND) % 100);
+        if (pastime.place() == LivingHabits.Place.WALLOW) wallow(t);
+        else if (pastime.act() == DinoAnimations.ACT_DUSTBATH) dust((t - DinoAnimations.BLEND) % 100);
         if (pastime.place() == LivingHabits.Place.LEAVES) strip((t - DinoAnimations.BLEND) % 112);
         else if (pastime.act() == DinoAnimations.ACT_EAT && (t - DinoAnimations.BLEND) % 112 == 20) animal.playSound(SoundEvents.GRASS_BREAK, 0.8F, 0.7F);
         if (pastime.act() == DinoAnimations.ACT_DRINK && t % 100 == 60) animal.playSound(SoundEvents.GENERIC_DRINK, 0.7F, 0.6F);
