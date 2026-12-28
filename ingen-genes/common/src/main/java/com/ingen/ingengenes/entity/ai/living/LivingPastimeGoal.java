@@ -76,6 +76,7 @@ public class LivingPastimeGoal extends Goal {
             case EARTH -> ground.is(BlockTags.DIRT) || ground.is(BlockTags.SAND);
             case WATER -> animal.level().getFluidState(pos).is(FluidTags.WATER);
             case LEAVES -> (leaves = findLeaves()) != null;
+            case HEIGHT -> (leaves = findHeight()) != null;
             case WALLOW -> (leaves = findWallow()) != null;
         };
     }
@@ -95,6 +96,25 @@ public class LivingPastimeGoal extends Goal {
         return best;
     }
 
+    /** A block to sit on that rises above its surroundings (termite hill, rock, edge of a slope): the highest of some tries. */
+    private BlockPos findHeight() {
+        BlockPos best = null;
+        for (int i = 0; i < 80; i++) {
+            BlockPos p = animal.blockPosition().offset(animal.getRandom().nextInt(25) - 12, 0, animal.getRandom().nextInt(25) - 12);
+            p = animal.level().getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, p).below();
+            int up = p.getY() + 1 - animal.blockPosition().getY();
+            if (up < 1 || up > 6 || best != null && p.getY() <= best.getY() || !animal.level().getBlockState(p).isFaceSturdy(animal.level(), p, net.minecraft.core.Direction.UP)) continue;
+            int lower = 0;
+            for (net.minecraft.core.Direction d : net.minecraft.core.Direction.Plane.HORIZONTAL) if (animal.level().getBlockState(p.relative(d, 2)).getCollisionShape(animal.level(), p.relative(d, 2)).isEmpty()) lower++;
+            if (lower >= 2) best = p;
+        }
+        return best;
+    }
+
+    private boolean walksThere() {
+        return pastime.place() == LivingHabits.Place.WALLOW || pastime.place() == LivingHabits.Place.HEIGHT;
+    }
+
     /** Mud, or earth right beside water, with room to lie down: the nearest of some tries. */
     private BlockPos findWallow() {
         BlockPos best = null;
@@ -109,13 +129,13 @@ public class LivingPastimeGoal extends Goal {
         return best;
     }
 
-    /** true once it stands on the wet spot */
+    /** true once it stands on the wet spot, or on the height */
     private boolean atWallow() {
-        if (flat(leaves) < 1.0D) {
+        if (flat(leaves) < (pastime.place() == LivingHabits.Place.HEIGHT ? 0.6D : 1.0D) && animal.getY() > leaves.getY() + 0.5D) {
             animal.getNavigation().stop();
             return true;
         }
-        if (walk % 20 == 0 && !animal.getNavigation().moveTo(leaves.getX() + 0.5D, leaves.getY() + 1.0D, leaves.getZ() + 0.5D, 1.0D)) walk = 0;
+        if (walk % 20 == 0 && animal.onGround() && !animal.getNavigation().moveTo(leaves.getX() + 0.5D, leaves.getY() + 1.0D, leaves.getZ() + 0.5D, 1.0D)) walk = 0;
         return false;
     }
 
@@ -140,7 +160,7 @@ public class LivingPastimeGoal extends Goal {
     /** true once it stands before the leaves and looks at them */
     private boolean atLeaves() {
         double reach = 2.8D * size(), d = flat(leaves);
-        if (d > reach + 0.6D && walk % 20 == 0) {
+        if (d > reach + 0.6D && walk % 20 == 0 && animal.onGround()) {
             Vec3 to = Vec3.atBottomCenterOf(leaves), from = new Vec3(animal.getX() - to.x, 0.0D, animal.getZ() - to.z).normalize().scale(reach);
             if (!animal.getNavigation().moveTo(to.x + from.x, animal.getY(), to.z + from.z, 1.0D)) walk = 0;
         }
@@ -155,7 +175,7 @@ public class LivingPastimeGoal extends Goal {
     public void start() {
         left = pastime.ticks();
         animal.getNavigation().stop();
-        walk = pastime.place() == LivingHabits.Place.LEAVES || pastime.place() == LivingHabits.Place.WALLOW ? 300 : -1;
+        walk = pastime.place() == LivingHabits.Place.LEAVES || walksThere() ? 300 : -1;
         if (walk < 0) animal.setDinoAction(pastime.act());
     }
 
@@ -167,7 +187,7 @@ public class LivingPastimeGoal extends Goal {
     @Override
     public void tick() {
         if (walk >= 0) {
-            if (pastime.place() == LivingHabits.Place.WALLOW ? atWallow() : atLeaves()) {
+            if (walksThere() ? atWallow() : atLeaves()) {
                 walk = -1;
                 animal.setDinoAction(pastime.act());
             } else if (--walk <= 0) {

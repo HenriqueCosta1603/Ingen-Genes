@@ -47,7 +47,9 @@ public enum GeneAnimal {
     GIRAFFE("giraffe", DnaGenome.GENE_SIZE, 60, 70, 95, 60, "blood", "herbivore_food", 44, 9, 0.21, 1.4, 4.3, 0.42, 0.18, false, 5, 2, 5,
             List.of(BiomeTags.IS_SAVANNA)),
     RHINOCEROS("rhinoceros", DnaGenome.GENE_SKIN, 60, 85, 80, 45, "skin", "herbivore_food", 60, 10, 0.20, 1.5, 1.75, 0.38, 0.07, false, 4, 1, 2,
-            List.of(BiomeTags.IS_SAVANNA));
+            List.of(BiomeTags.IS_SAVANNA)),
+    CHEETAH("cheetah", DnaGenome.GENE_SPEED_RACE, 92, 60, 50, 65, "blood", "carnivore_food", 22, 5, 0.20, 0.7, 0.9, 0.40, 0.10, false, 5, 1, 3,
+            List.of(BiomeTags.IS_SAVANNA, tag("deserts")));
 
     public final String id;
     public final int gene;
@@ -120,11 +122,13 @@ public enum GeneAnimal {
      *       jagged vine-leaf blotches (Masai giraffe).</li>
      *   <li>Rhinoceros: DESERT = open savanna, large, pale, square lips, hump on the nape (white rhinoceros); FOREST = the hilly, wooded savanna,
      *       smaller, dark, hooked upper lip (black rhinoceros).</li>
+     *   <li>Cheetah: FOREST = savanna, golden with black spots (southern and eastern Africa); DESERT = desert, smaller, nearly white, faded spots
+     *       (Saharan cheetah).</li>
      * </ul>
      */
     public boolean hasRace(DinoVariant race) {
         return switch (this) {
-            case OSTRICH, CROCODILE, KOMODO_DRAGON, GIANT_TORTOISE, GECKO, ELEPHANT, GIRAFFE, RHINOCEROS -> race != DinoVariant.ARCTIC_130003;
+            case OSTRICH, CROCODILE, KOMODO_DRAGON, GIANT_TORTOISE, GECKO, ELEPHANT, GIRAFFE, RHINOCEROS, CHEETAH -> race != DinoVariant.ARCTIC_130003;
             case OWL -> true;
         };
     }
@@ -141,6 +145,7 @@ public enum GeneAnimal {
             case OSTRICH, GIRAFFE, RHINOCEROS -> biome.is(Biomes.SAVANNA_PLATEAU) || biome.is(Biomes.WINDSWEPT_SAVANNA)
                     || DinoVariant.fromBiome(biome) == DinoVariant.FOREST_130001
                     ? DinoVariant.FOREST_130001 : DinoVariant.DESERT_130002;
+            case CHEETAH -> biome.is(tag("deserts")) ? DinoVariant.DESERT_130002 : DinoVariant.FOREST_130001;
             case CROCODILE -> biome.is(tag("swamps")) || biome.is(BiomeTags.IS_JUNGLE) || biome.is(BiomeTags.IS_FOREST)
                     ? DinoVariant.FOREST_130001 : DinoVariant.DESERT_130002;
             case ELEPHANT -> biome.is(BiomeTags.IS_JUNGLE) || biome.is(BiomeTags.IS_FOREST) ? DinoVariant.FOREST_130001 : DinoVariant.DESERT_130002;
@@ -156,6 +161,7 @@ public enum GeneAnimal {
         if (this == GECKO && race == DinoVariant.DESERT_130002) return 0.8D;
         if (this == ELEPHANT && race == DinoVariant.FOREST_130001) return 0.77D;
         if (this == RHINOCEROS && race == DinoVariant.FOREST_130001) return 0.88D;
+        if (this == CHEETAH && race == DinoVariant.DESERT_130002) return 0.92D;
         return this == GIANT_TORTOISE && race == DinoVariant.DESERT_130002 ? 0.85D : 1.0D;
     }
 

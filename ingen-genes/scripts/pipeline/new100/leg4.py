@@ -63,14 +63,19 @@ def vault(mk, name):
     T, stride, duty, lift, bob, nod, sway, heel, order = mk.c[name]; H = mk.H; stride, lift, bob = stride * H, lift * H, bob * H; ph = dict(zip(LEGS, order)); N = 96
     pit = lambda t: nod * .4 * S(2 * t + .1) if duty > .5 else nod * S(t + .05)
     feet = lambda t: {n: mk.step(None, (t + ph[n]) % 1, stride, duty, lift, heel) for n in LEGS}
-    raw = [max([mk.legs[n].need(*mk.step(None, (i / N + ph[n]) % 1, stride, duty, lift, heel), mk.shoulder(pit(i / N), mk.legs[n])) for n in LEGS if (i / N + ph[n]) % 1 < duty] or [-99]) for i in range(N)]
+    arch = getattr(mk, "arch", None)                                                                  # a spine that bends: the animal's shoulder() and bow() read mk.bend_
+
+    def at(t):
+        if arch: mk.bend_ = arch(name, t % 1)
+        return pit(t)
+    raw = [max([mk.legs[n].need(*mk.step(None, (i / N + ph[n]) % 1, stride, duty, lift, heel), mk.shoulder(at(i / N), mk.legs[n])) for n in LEGS if (i / N + ph[n]) % 1 < duty] or [-99]) for i in range(N)]
     fl = getattr(mk, "FLOOR", None)                                                                    # bent legs at rest: never higher than this many hip heights below the standing pose
     if fl is not None: raw = [v if v == -99 else max(v, fl * H + bob * S(4 * i / N)) for i, v in enumerate(raw)]
     lo = max(v for v in raw if v > -99) * .5; raw = [v if v > -99 else lo - bob for v in raw]; w = 5                    # nothing on the ground: in the air
     wide = [max(raw[(i + j) % N] for j in range(-w, w + 1)) for i in range(N)]; drop = [sum(wide[(i + j) % N] for j in range(-w, w + 1)) / (2 * w + 1) for i in range(N)]
 
     def pose(t):
-        i = t % 1 * N; a = int(i) % N; r = -(drop[a] + (drop[(a + 1) % N] - drop[a]) * (i - int(i))) - .25; p = pit(t); F = feet(t)
-        return add(root(r), body(p, sway * .6 * S(t), sway * .7 * S(t + .25)), *[l.solve(*F[n], r, mk.shoulder(p, l)) for n, l in mk.legs.items()], mk.neck(-p * .8, 0, -sway * .6 * S(t), 0, -sway * .7 * S(t + .25)), mk.tail(.8 * S(2 * t), mk.c["w"], t))
+        i = t % 1 * N; a = int(i) % N; r = -(drop[a] + (drop[(a + 1) % N] - drop[a]) * (i - int(i))) - .25 - getattr(mk, "CROUCH", {}).get(name, 0) * H; p = at(t); F = feet(t)
+        return add(mk.bow() if arch else {}, root(r), body(p, sway * .6 * S(t), sway * .7 * S(t + .25)), *[l.solve(*F[n], r, mk.shoulder(p, l)) for n, l in mk.legs.items()], mk.neck(-p * .8, 0, -sway * .6 * S(t), 0, -sway * .7 * S(t + .25)), mk.tail(.8 * S(2 * t), mk.c["w"], t))
     mk.put(name, T, pose, 32); mk.speed[name] = stride / duty * mk.px / T
     return pose

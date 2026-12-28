@@ -2,6 +2,7 @@ package com.ingen.ingengenes.entity;
 
 import com.ingen.ingengenes.InGenGenes;
 import com.ingen.ingengenes.entity.ai.living.LivingChargeGoal;
+import com.ingen.ingengenes.entity.ai.living.LivingHuntGoal;
 import com.ingen.ingengenes.entity.ai.living.LivingPastimeGoal;
 import com.ingen.ingengenes.entity.ai.living.LivingSleepGoal;
 import com.ingen.ingengenes.entity.ai.living.LivingSparGoal;
@@ -92,7 +93,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
                 .add(Attributes.MAX_HEALTH, animal.health)
                 .add(Attributes.MOVEMENT_SPEED, animal.speed)
                 .add(Attributes.ATTACK_DAMAGE, Math.max(1.0D, animal.damage))
-                .add(Attributes.FOLLOW_RANGE, 16.0D)
+                .add(Attributes.FOLLOW_RANGE, habits.prey != null ? 32.0D : 16.0D)
                 .add(Attributes.STEP_HEIGHT, habits.stepHeight)
                 .add(Attributes.ATTACK_KNOCKBACK, habits.knockback)
                 .add(Attributes.KNOCKBACK_RESISTANCE, habits.steadiness)
@@ -152,6 +153,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         if (Math.max(habits.warnRange, habits.warnRangeYoung) > 0.0D) goals.add(new LivingWarnGoal(this, habits));
         goals.add(new BreedGoal(this, pace));
         goals.add(new TemptGoal(this, 1.1D * pace, Ingredient.of(food()), false));
+        if (habits.prey != null) goals.add(new LivingHuntGoal(this, habits));
         goals.add(new FollowParentGoal(this, 1.1D * pace));
         if (habits.sleeps) goals.add(new LivingSleepGoal(this));
         if (habits.spar != LivingHabits.Spar.NONE) goals.add(new LivingSparGoal(this, habits));
@@ -263,9 +265,13 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
     public void callOut() {
         triggerAnim(DinoAnimations.ACTION, DinoAnimations.CALL);
         if (kind() == GeneAnimal.GIRAFFE) this.playSound(net.minecraft.sounds.SoundEvents.HORSE_BREATHE, 1.0F, 0.7F);
+        if (kind() == GeneAnimal.CHEETAH) this.playSound(net.minecraft.sounds.SoundEvents.CAT_STRAY_AMBIENT, 0.8F, isBaby() ? 2.0F : 1.7F); // chirps like a bird
         if (kind() == GeneAnimal.RHINOCEROS) this.playSound(net.minecraft.sounds.SoundEvents.HOGLIN_ANGRY, 1.0F, isBaby() ? 1.5F : 0.7F);
         if (kind() == GeneAnimal.ELEPHANT) this.playSound(net.minecraft.sounds.SoundEvents.RAVAGER_ROAR, 1.2F, isBaby() ? 1.9F : 1.55F);
     }
+
+    /** Not hungry until this game time (LivingHuntGoal). */
+    public long fedUntil;
 
     /** The other one of a friendly fight (LivingSparGoal), null when there is none. Server only. */
     @Nullable
@@ -377,6 +383,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         super.addAdditionalSaveData(tag);
         tag.putBoolean("InGenMale", isMale());
         tag.putInt("InGenVariant", this.entityData.get(DATA_VARIANT));
+        if (fedUntil > 0L) tag.putLong("InGenFedUntil", fedUntil);
         if (!grudges.isEmpty()) {
             net.minecraft.nbt.ListTag list = new net.minecraft.nbt.ListTag();
             grudges.forEach((who, n) -> {
@@ -394,6 +401,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         super.readAdditionalSaveData(tag);
         if (tag.contains("InGenMale")) this.entityData.set(DATA_MALE, tag.getBoolean("InGenMale"));
         if (tag.contains("InGenVariant")) this.entityData.set(DATA_VARIANT, tag.getInt("InGenVariant"));
+        fedUntil = tag.getLong("InGenFedUntil");
         grudges.clear();
         for (net.minecraft.nbt.Tag t : tag.getList("InGenGrudges", net.minecraft.nbt.Tag.TAG_COMPOUND)) {
             if (t instanceof CompoundTag c && c.hasUUID("Who")) grudges.put(c.getUUID("Who"), Math.max(1, c.getInt("N")));

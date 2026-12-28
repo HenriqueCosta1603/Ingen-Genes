@@ -10,7 +10,7 @@ import java.util.Map;
 /** 2.0.74: what a living animal does beyond walking, eating and breeding. An animal without an entry keeps the plain goals of 2.0.19. */
 public final class LivingHabits {
     /** Where a pastime can happen. */
-    public enum Place { ANY, GRASS, EARTH, WATER, LEAVES, WALLOW }
+    public enum Place { ANY, GRASS, EARTH, WATER, LEAVES, WALLOW, HEIGHT }
 
     /** How two of a kind stand when they measure their strength: not at all, side by side head to tail, or face to face. */
     public enum Spar { NONE, SIDE, FACE }
@@ -42,6 +42,11 @@ public final class LivingHabits {
     public boolean sleeps;
     /** Runs from whoever hurts it, but first strikes one who stands close; never gives chase. */
     public boolean timid;
+    /** What it hunts (LivingHuntGoal); null = nothing. */
+    public java.util.function.Predicate<net.minecraft.world.entity.LivingEntity> prey;
+    /** Top speed of a hunt relative to its walk, and how many ticks it can keep that up. */
+    public double sprint = 2.0D;
+    public int breath = 160;
     /** Sees badly: a player who stands still or sneaks is not noticed beyond arm's reach, and whoever freezes during the threat is left alone. */
     public boolean dimSighted;
     /** How far its blow reaches from the middle of the body (blocks, female); it stops there instead of walking into the target. 0 = the vanilla reach. */
@@ -113,6 +118,24 @@ public final class LivingHabits {
         r.stepHeight = 1.1D;
         r.knockback = 1.5D;
         r.steadiness = 0.8D;
+    }
+
+    static {
+        LivingHabits c = put(GeneAnimal.CHEETAH);
+        c.pastimes = List.of(new Pastime(DinoAnimations.ACT_WATCH, 480, 8, Place.HEIGHT), new Pastime(DinoAnimations.ACT_WATCH, 160, 2, Place.GRASS),
+                new Pastime(DinoAnimations.ACT_REST, 480, 4, Place.ANY), new Pastime(DinoAnimations.ACT_DRINK, 216, 5, Place.WATER), new Pastime(DinoAnimations.ACT_ALERT, 80, 2, Place.ANY));
+        c.hitTicks = 6;
+        c.charge = 1.9D;
+        c.flee = 2.4D;
+        c.warnRangeYoung = 6.0D;
+        c.warnTicks = 48;
+        c.timid = true;
+        c.prey = e -> (e instanceof net.minecraft.world.entity.animal.Rabbit || e instanceof net.minecraft.world.entity.animal.Chicken
+                || e instanceof net.minecraft.world.entity.animal.Sheep || e instanceof net.minecraft.world.entity.animal.goat.Goat) && !e.hasCustomName();
+        c.sprint = 2.9D;
+        c.breath = 160;
+        c.sleeps = true;
+        c.stepHeight = 1.0D;
     }
 
     private static LivingHabits put(GeneAnimal animal) {
