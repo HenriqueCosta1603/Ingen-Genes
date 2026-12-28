@@ -1,5 +1,14 @@
 # Changelog — InGen Genes
 
+## [2.0.71] — Livro-guia: catálogo e imagens (MC 1.21.1)
+
+- **Espécies só depois de catalogadas:** cada dinossauro ganha as páginas dele no livro quando um fóssil dele é catalogado com aquele livro. Vale para os 122, antigos e novos. Antes o capítulo "Espécies" já vinha completo. O que um livro já catalogou continua nele.
+- **Contador:** o capítulo "Espécies" abre com quantas o livro já conhece e como catalogar mais.
+- **Imagens dos 22 primeiros dinossauros refeitas:** o livro ainda mostrava os modelos antigos, de antes da 2.0.67.
+- **Texto dentro da página:** as linhas do catálogo e os títulos compridos do índice não passam mais por cima do que está ao lado. Os genes de cada parte ficam só na página "Partes e Genes".
+- **`dev.bat`:** copia o mod também para a instância "i" do app CurseForge.
+- Versão **2.0.71** em todos os arquivos e no `dev.bat`.
+
 ## [2.0.70] — Correções antes do lançamento (MC 1.21.1)
 
 - **Menos memória:** as animações perderam os quadros repetidos ou que uma linha reta já resolve: de 2,1 milhões para 783 mil. O maior desvio é de 6 cm, na ponta da cauda do Apatosaurus; nos pés fica abaixo de 1 cm.

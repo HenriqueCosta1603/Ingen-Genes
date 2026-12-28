@@ -53,6 +53,8 @@ public class FieldGuideScreen extends Screen {
     private int top;
     /** 2.0.13: fossil catalogue of the guide being read (data component of the held book). */
     private final CatalogData catalog;
+    /** 2.0.71: pages of this book, only the catalogued species. */
+    private final GuideContent content;
 
     public FieldGuideScreen() {
         this(CatalogData.EMPTY);
@@ -60,8 +62,9 @@ public class FieldGuideScreen extends Screen {
 
     public FieldGuideScreen(CatalogData catalog) {
         super(Component.translatable("item.ingen_genes.ingen_field_guide"));
-        this.spread = Math.max(0, Math.min(GuideContent.spreadCount() - 1, lastSpread));
         this.catalog = catalog != null ? catalog : CatalogData.EMPTY;
+        this.content = new GuideContent(this.catalog);
+        this.spread = Math.max(0, Math.min(content.spreadCount() - 1, lastSpread));
     }
 
     private static void blitTex(GuiGraphics g, ResourceLocation tex, int x, int y, int u, int v, int w, int h, int texW, int texH) {
@@ -90,8 +93,8 @@ public class FieldGuideScreen extends Screen {
         this.renderBackground(g, mouseX, mouseY, partialTick);
         blitTex(g, BOOK, left, top, 0, 0, BOOK_W, BOOK_H, TEX_W, TEX_H);
 
-        drawPage(g, GuideContent.PAGES.get(spread * 2), left + LEFT_X, top + CONTENT_Y, mouseX, mouseY);
-        drawPage(g, GuideContent.PAGES.get(spread * 2 + 1), left + RIGHT_X, top + CONTENT_Y, mouseX, mouseY);
+        drawPage(g, content.pages.get(spread * 2), left + LEFT_X, top + CONTENT_Y, mouseX, mouseY);
+        drawPage(g, content.pages.get(spread * 2 + 1), left + RIGHT_X, top + CONTENT_Y, mouseX, mouseY);
 
         // page numbers
         drawCentered(g, Component.literal(String.valueOf(spread * 2 + 1)), left + LEFT_X + PAGE_W / 2, top + ARROW_Y + 3, INK_SOFT);
@@ -102,7 +105,7 @@ public class FieldGuideScreen extends Screen {
             boolean hover = inside(mouseX, mouseY, prevX(), top + ARROW_Y, ARROW_W, ARROW_H);
             blitTex(g, BOOK, prevX(), top + ARROW_Y, 312, hover ? 13 : 0, ARROW_W, ARROW_H, TEX_W, TEX_H);
         }
-        if (spread < GuideContent.spreadCount() - 1) {
+        if (spread < content.spreadCount() - 1) {
             boolean hover = inside(mouseX, mouseY, nextX(), top + ARROW_Y, ARROW_W, ARROW_H);
             blitTex(g, BOOK, nextX(), top + ARROW_Y, 288, hover ? 13 : 0, ARROW_W, ARROW_H, TEX_W, TEX_H);
         }
@@ -123,6 +126,7 @@ public class FieldGuideScreen extends Screen {
             case SPECIES -> drawSpecies(g, page, x, y);
             case CATALOG -> drawCatalog(g, page, x, y);
             case PARTS -> drawParts(g, page, x, y);
+            case PROGRESS -> drawProgress(g, page, x, y);
             default -> {
                 drawTitle(g, page, x, y);
                 drawWrapped(g, Component.translatable(page.bodyKey()), x, y + TEXT_Y - CONTENT_Y, PAGE_W, TEXT_H, INK);
@@ -141,14 +145,14 @@ public class FieldGuideScreen extends Screen {
         drawCenteredScaled(g, Component.translatable("gui.ingen_genes.guide.contents"), x + PAGE_W / 2, y + 2, 1.1F, INK);
         g.fill(x + 6, y + 15, x + PAGE_W - 6, y + 16, 0x66705532);
         int rowY = y + 24;
-        for (GuideContent.Chapter chapter : GuideContent.CHAPTERS) {
+        for (GuideContent.Chapter chapter : content.chapters) {
             int targetSpread = chapter.page() / 2;
             boolean hover = inside(mouseX, mouseY, x, rowY - 2, PAGE_W, rowStep() - 2);
             Component title = Component.translatable(chapter.titleKey());
             int color = hover ? GOLD : INK;
-            drawRow(g, title, x + 4, rowY, color);
             Component number = Component.literal(String.valueOf(chapter.page() + 1));
-            drawRow(g, number, x + PAGE_W - 4 - rowWidth(number), rowY, INK_SOFT);
+            drawFitted(g, title, x + 4, rowY, PAGE_W - 12 - rowWidth(number), rowScale(), color);
+            drawFitted(g, number, x + PAGE_W - 4 - rowWidth(number), rowY, PAGE_W, rowScale(), INK_SOFT);
             if (hover) {
                 int under = rowStep() >= 11 ? 9 : rowStep() - 1;
                 g.fill(x + 4, rowY + under, x + PAGE_W - 4, rowY + under + 1, 0x88705532);
@@ -166,25 +170,26 @@ public class FieldGuideScreen extends Screen {
      * titles are drawn smaller when they are packed below 11 px.
      * 2.0.23: 16 chapters: rows go down to 7 px.
      */
-    private static int rowStep() {
-        return Math.max(7, Math.min(16, 122 / Math.max(1, GuideContent.CHAPTERS.size())));
+    private int rowStep() {
+        return Math.max(7, Math.min(16, 122 / Math.max(1, content.chapters.size())));
     }
 
-    private void drawRow(GuiGraphics g, Component text, int x, int y, int color) {
-        if (rowStep() >= 11) {
-            g.drawString(this.font, text, x, y, color, false);
-            return;
-        }
-        float s = rowStep() >= 8 ? 0.8F : 0.75F;
+    private float rowScale() {
+        return rowStep() >= 11 ? 1.0F : rowStep() >= 8 ? 0.8F : 0.75F;
+    }
+
+    private int rowWidth(Component text) {
+        return Math.round(this.font.width(text) * rowScale());
+    }
+
+    /** 2.0.71: one line at {@code scale}, drawn smaller if it would be wider than {@code w}. */
+    private void drawFitted(GuiGraphics g, Component text, int x, int y, int w, float scale, int color) {
+        float s = Math.min(scale, w / (float) Math.max(1, this.font.width(text)));
         g.pose().pushPose();
         g.pose().translate(x, y, 0);
         g.pose().scale(s, s, 1.0F);
         g.drawString(this.font, text, 0, 0, color, false);
         g.pose().popPose();
-    }
-
-    private int rowWidth(Component text) {
-        return rowStep() >= 11 ? this.font.width(text) : Math.round(this.font.width(text) * (rowStep() >= 8 ? 0.8F : 0.75F));
     }
 
     private void drawSpecies(GuiGraphics g, GuideContent.Page page, int x, int y) {
@@ -202,40 +207,37 @@ public class FieldGuideScreen extends Screen {
     }
 
     /**
-     * 2.0.13: catalogue page of one species. Locked ("???") until a fossil of it was catalogued with this guide; then
-     * every part the species has, found ones marked, with how rare it is and which genes it reads best.
+     * 2.0.13: catalogue page of one species: every part it has, found ones marked, with how rare it is. 2.0.71: the
+     * genes of each part are only on the parts page (the lines ran over the next page) and species that were not
+     * catalogued have no page at all.
      */
     private void drawCatalog(GuiGraphics g, GuideContent.Page page, int x, int y) {
         CatalogData.Entry entry = catalog.get(page.id());
-        if (entry == null) {
-            Component title = Component.translatable("guide.ingen_genes.catalog.locked_title");
-            drawCenteredScaled(g, title, x + PAGE_W / 2, y + 2, 1.15F, INK_SOFT);
-            g.fill(x + 6, y + 15, x + PAGE_W - 6, y + 16, 0x66705532);
-            g.fill(x + PAGE_W / 2 - 20, y + 30, x + PAGE_W / 2 + 20, y + 70, 0x22705532);
-            drawCenteredScaled(g, Component.literal("?"), x + PAGE_W / 2, y + 40, 2.5F, INK_SOFT);
-            drawWrapped(g, Component.translatable("guide.ingen_genes.catalog.locked"), x + 4, y + 80, PAGE_W - 8, 60, INK_SOFT);
-            return;
-        }
         drawTitle(g, page.titleKeyFor(GuideContent.Kind.SPECIES), x, y);
         Component summary = Component.translatable("guide.ingen_genes.catalog.summary", entry.found().size(), entry.partCount(), entry.count());
         drawWrapped(g, summary, x + 2, y + 19, PAGE_W - 4, 10, GOLD);
         int rowY = y + 31;
         float s = 0.62F;
-        PoseStack pose = g.pose();
         for (BodyPart part : BodyPart.FOSSIL_PARTS) {
             if (!entry.has(part)) continue;
             boolean found = entry.hasFound(part);
             MutableComponent line = Component.literal(found ? "\u2714 " : "\u00b7 ")
                     .append(Component.translatable(part.translationKey()))
-                    .append(" (").append(Component.translatable("rarity.ingen_genes." + entry.rarity(part))).append(") ")
-                    .append(genesOf(part));
-            pose.pushPose();
-            pose.translate(x + 2, rowY, 0);
-            pose.scale(s, s, 1.0F);
-            g.drawString(this.font, line, 0, 0, found ? INK : INK_SOFT, false);
-            pose.popPose();
+                    .append(" (").append(Component.translatable("rarity.ingen_genes." + entry.rarity(part))).append(")");
+            drawFitted(g, line, x + 2, rowY, PAGE_W - 4, s, found ? INK : INK_SOFT);
             rowY += 9;
         }
+    }
+
+    /** 2.0.71: first page of the species chapter: how many species this guide knows and how to add more. */
+    private void drawProgress(GuiGraphics g, GuideContent.Page page, int x, int y) {
+        drawTitle(g, page, x, y);
+        int known = content.knownSpecies();
+        int total = GuideContent.SPECIES.length;
+        drawCenteredScaled(g, Component.literal(known + " / " + total), x + PAGE_W / 2, y + 28, 1.8F, GOLD);
+        g.fill(x + 10, y + 50, x + PAGE_W - 10, y + 56, 0x55705532);
+        g.fill(x + 10, y + 50, x + 10 + (PAGE_W - 20) * known / total, y + 56, GOLD);
+        drawWrapped(g, Component.translatable(page.bodyKey()), x + 4, y + 66, PAGE_W - 8, 76, INK);
     }
 
     /** 2.0.13: which genes every part reads best (static, from {@link BodyPart}). */
@@ -243,15 +245,10 @@ public class FieldGuideScreen extends Screen {
         drawTitle(g, page, x, y);
         int rowY = y + 21;
         float s = 0.62F;
-        PoseStack pose = g.pose();
         for (BodyPart part : BodyPart.FOSSIL_PARTS) {
             MutableComponent line = Component.translatable(part.translationKey()).withStyle(ChatFormatting.BOLD)
                     .append(Component.literal(": ").withStyle(ChatFormatting.RESET)).append(genesOf(part).withStyle(ChatFormatting.RESET));
-            pose.pushPose();
-            pose.translate(x + 2, rowY, 0);
-            pose.scale(s, s, 1.0F);
-            g.drawString(this.font, line, 0, 0, INK, false);
-            pose.popPose();
+            drawFitted(g, line, x + 2, rowY, PAGE_W - 4, s, INK);
             rowY += 9;
         }
         drawWrapped(g, Component.translatable("guide.ingen_genes.catalog_parts.note"), x + 2, rowY + 2, PAGE_W - 4, 16, INK_SOFT);
@@ -329,7 +326,7 @@ public class FieldGuideScreen extends Screen {
     }
 
     private void goTo(int newSpread) {
-        int clamped = Math.max(0, Math.min(GuideContent.spreadCount() - 1, newSpread));
+        int clamped = Math.max(0, Math.min(content.spreadCount() - 1, newSpread));
         if (clamped != spread) {
             spread = clamped;
             lastSpread = clamped;
@@ -344,7 +341,7 @@ public class FieldGuideScreen extends Screen {
                 goTo(spread - 1);
                 return true;
             }
-            if (spread < GuideContent.spreadCount() - 1 && inside(mx, my, nextX(), top + ARROW_Y, ARROW_W, ARROW_H)) {
+            if (spread < content.spreadCount() - 1 && inside(mx, my, nextX(), top + ARROW_Y, ARROW_W, ARROW_H)) {
                 goTo(spread + 1);
                 return true;
             }
@@ -357,7 +354,7 @@ public class FieldGuideScreen extends Screen {
             // contents page (right page of spread 0)
             if (spread == 0) {
                 int rowY = top + CONTENT_Y + 24;
-                for (GuideContent.Chapter chapter : GuideContent.CHAPTERS) {
+                for (GuideContent.Chapter chapter : content.chapters) {
                     if (inside(mx, my, left + RIGHT_X, rowY - 2, PAGE_W, rowStep() - 2)) {
                         goTo(chapter.page() / 2);
                         return true;
@@ -393,7 +390,7 @@ public class FieldGuideScreen extends Screen {
             return true;
         }
         if (keyCode == 269) {                             // END
-            goTo(GuideContent.spreadCount() - 1);
+            goTo(content.spreadCount() - 1);
             return true;
         }
         return super.keyPressed(keyCode, scanCode, modifiers);
