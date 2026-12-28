@@ -283,7 +283,10 @@ public final class ExtraTraits {
         if (dino.isDinoSleeping() || dino.getTarget() != null || dino.growth() < 0.5F) return;
         for (Player p : level.getEntitiesOfClass(Player.class, dino.getBoundingBox().inflate(20.0D, 8.0D, 20.0D), p -> matters(p) && grudges.containsKey(p.getUUID()) && dino.hasLineOfSight(p))) {
             if (dino.temperament().defense() == DinoTemperament.Defense.FLEE && !has(ExtraGene.FEARLESS)) dino.alarm(p.position(), 60);
-            else dino.setTarget(p);
+            else {
+                dino.setLastHurtByMob(p); // it goes for them as if they had just struck: resting from the last fight holds nobody back
+                dino.setTarget(p);
+            }
             return;
         }
     }

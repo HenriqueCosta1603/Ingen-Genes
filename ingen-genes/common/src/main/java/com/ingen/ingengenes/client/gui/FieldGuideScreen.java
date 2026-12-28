@@ -244,11 +244,19 @@ public class FieldGuideScreen extends Screen {
     /** 2.0.75: number, name, donor and effect of a few extra genes. */
     private void drawGenes(GuiGraphics g, GuideContent.Page page, int x, int y) {
         drawTitle(g, page, x, y);
-        int rowY = y + 20;
+        int rowY = y + 19;
         for (com.ingen.ingengenes.genetics.ExtraGene gene : GuideContent.genesOn(page)) {
             drawFitted(g, Component.literal(gene.code + " ").append(gene.title()), x + 2, rowY, PAGE_W - 4, 0.75F, GOLD);
-            drawWrapped(g, Component.translatable(gene.donorKey()).append(". ").append(gene.description()), x + 2, rowY + 7, PAGE_W - 4, 18, INK);
-            rowY += 26;
+            float s = 0.62F;
+            int line = 0;
+            for (FormattedCharSequence l : this.font.split(Component.translatable(gene.donorKey()).append(". ").append(gene.description()), Math.round((PAGE_W - 4) / s))) {
+                g.pose().pushPose();
+                g.pose().translate(x + 2, rowY + 8 + line++ * 6.4F, 0);
+                g.pose().scale(s, s, 1.0F);
+                g.drawString(this.font, l, 0, 0, INK, false);
+                g.pose().popPose();
+            }
+            rowY += 29;
         }
     }
 

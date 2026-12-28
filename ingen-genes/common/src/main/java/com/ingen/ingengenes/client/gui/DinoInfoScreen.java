@@ -49,9 +49,13 @@ public class DinoInfoScreen extends Screen {
         }
     }
 
+    /** Drawn once, before the card: the call in {@code super.render} would blur the card itself. */
+    @Override
+    public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {}
+
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        renderBackground(g, mouseX, mouseY, partialTick);
+        super.renderBackground(g, mouseX, mouseY, partialTick);
         int H = PLAIN_H + extraHeight();
         int x = (width - W) / 2;
         int y = (height - H) / 2;
@@ -123,7 +127,7 @@ public class DinoInfoScreen extends Screen {
             int i = 0;
             for (var gene : dino.extraGenes()) {
                 if (i % 2 == 0) ly += 11;
-                g.drawString(font, font.plainSubstrByWidth(gene.code + " " + gene.title().getString(), 108), x + 8 + i % 2 * 112, ly, INK, false);
+                g.drawString(font, font.plainSubstrByWidth(gene.code + " " + gene.title().getString().replaceAll(" \\(.*\\)$", ""), 108), x + 8 + i % 2 * 112, ly, INK, false);
                 i++;
             }
         }

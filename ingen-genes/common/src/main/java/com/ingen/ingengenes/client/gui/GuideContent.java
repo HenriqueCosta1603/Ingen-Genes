@@ -128,7 +128,7 @@ public final class GuideContent {
         }
     }
 
-    private static final int GENES_A_PAGE = 5;
+    private static final int GENES_A_PAGE = 4;
 
     private static List<com.ingen.ingengenes.genetics.ExtraGene> genes(com.ingen.ingengenes.genetics.ExtraGene.Group group, int part) {
         return Arrays.stream(com.ingen.ingengenes.genetics.ExtraGene.values()).filter(g -> g.group() == group).skip((long) part * GENES_A_PAGE).limit(GENES_A_PAGE).toList();

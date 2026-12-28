@@ -1,5 +1,19 @@
 # Changelog — InGen Genes
 
+## [2.0.75] — 67 genes extras de animais reais (MC 1.21.1)
+
+- **67 genes novos**, tirados de 45 animais que já existem no jogo: do Minecraft (vaca, gato, lobo, cabra, sapo, abelha...) e do mod (guepardo, naja, elefante, pangolim...). O gene é real; o efeito é de jogo.
+- **Como usar:** tire uma amostra do animal com a Seringa Doadora, passe pelo Extrator e pela Centrífuga, use o frasco na mão para escolher qual gene ele leva e junte com o DNA do dinossauro no Unidor de Genes. As 72 letras do DNA não mudam: os genes extras ficam à parte.
+- **Limite:** 3 genes são seguros e cabem até 6. Cada um acima de 3 soma 14 de estresse ao ovo. Alguns não combinam, e o Unidor diz qual.
+- **Corpo e cor:** placas nas costas, casco de tartaruga, músculo dobrado, tamanho mini, enrolar em bola, melanismo, albinismo, leucismo, listras, rosetas, brilho no escuro, camuflagem, cor por humor e outros. Aparecem no dinossauro.
+- **Armas e sentidos:** teia, cuspe de veneno, mordida que sangra, ecolocalização, visão de calor, faro de dragão e outros.
+- **Movimento e mente:** escalar parede, salto de rã e de canguru, explosão de guepardo, manso como cachorro, sentinela, memória de elefante e outros.
+- **Crescimento e ovos:** crescimento turbo, gêmeos, ovo sem pai, soltar a cauda, mudar de sexo e outros.
+- **Herança:** o filhote recebe quase sempre o gene que os dois pais têm, e metade das vezes o que só um tem.
+- **Livro-guia:** capítulo novo "Genes Extras", com todos. O tablet, a ficha do dinossauro e o Analisador também mostram os genes.
+- **Correção:** a ficha do dinossauro aparecia embaçada. Agora está nítida.
+- Versão **2.0.75** em todos os arquivos e no `dev.bat`.
+
 ## [2.0.74] — 11 animais da savana, do deserto e da selva (MC 1.21.1)
 
 - **11 animais reais novos**, com ovo de spawn, nascimento natural, macho e fêmea, filhote, animações próprias e duas raças da vida real quando elas existem. Cada um doa um dos genes que já existiam; os genes novos vêm depois.
