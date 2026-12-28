@@ -146,6 +146,9 @@ public final class DinoRenderDefs {
         SCALE.put("porcupine", 0.31F);
         SHADOW.put("porcupine", 0.36F);
         STRETCH.put("porcupine", 1.0F);
+        SCALE.put("golden_eagle", 0.3333F);
+        SHADOW.put("golden_eagle", 0.4F);
+        STRETCH.put("golden_eagle", 1.0F);
     }
 
     private DinoRenderDefs() {}

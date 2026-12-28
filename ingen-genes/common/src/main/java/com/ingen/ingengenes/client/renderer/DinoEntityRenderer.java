@@ -71,6 +71,7 @@ public class DinoEntityRenderer<T extends LivingEntity & DinoAnimations.Animated
             addRenderLayer(new com.ingen.ingengenes.client.gene.GeneCoatLayer<>(this));
             addRenderLayer(new com.ingen.ingengenes.client.gene.GeneArmourLayer<>(this));
             addRenderLayer(new com.ingen.ingengenes.client.gene.GeneQuillLayer<>(this));
+            addRenderLayer(new com.ingen.ingengenes.client.gene.GeneEyeLayer<>(this));
         }
         addRenderLayer(new SplinterLayer<>(this, species));
         this.shadowRadius = baseShadow;
@@ -125,9 +126,12 @@ public class DinoEntityRenderer<T extends LivingEntity & DinoAnimations.Animated
             rotationYaw = Mth.rotLerp(partialTick, parent.yBodyRotO, parent.yBodyRot) + 90.0F;
         }
         super.applyRotations(animatable, poseStack, ageInTicks, rotationYaw, partialTick, nativeScale);
-        if (animatable instanceof BaseDinoEntity dino && dino.winged()) {
+        boolean ptero = animatable instanceof BaseDinoEntity d && d.winged();
+        if (ptero || animatable instanceof com.ingen.ingengenes.entity.GeneAnimalEntity) {
             // 2.0.60: the nose follows the path and the body leans into the curve, around its middle
-            float pitch = dino.flightPitch(partialTick), roll = dino.flightRoll(partialTick);
+            LivingEntity dino = animatable;
+            float pitch = ptero ? ((BaseDinoEntity) dino).flightPitch(partialTick) : ((com.ingen.ingengenes.entity.GeneAnimalEntity) dino).attitude().pitch(partialTick);
+            float roll = ptero ? ((BaseDinoEntity) dino).flightRoll(partialTick) : ((com.ingen.ingengenes.entity.GeneAnimalEntity) dino).attitude().roll(partialTick);
             if (Math.abs(pitch) + Math.abs(roll) > 0.1F) {
                 float mid = dino.getBbHeight() * 0.5F / Math.max(0.01F, nativeScale);
                 poseStack.translate(0.0F, mid, 0.0F);

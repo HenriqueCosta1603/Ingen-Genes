@@ -81,6 +81,9 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
             SynchedEntityData.defineId(GeneAnimalEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DATA_POUCH =
             SynchedEntityData.defineId(GeneAnimalEntity.class, EntityDataSerializers.BOOLEAN);
+    /** 2.0.77: BaseDinoEntity.FLIGHT_* of a bird. */
+    private static final EntityDataAccessor<Integer> DATA_FLIGHT =
+            SynchedEntityData.defineId(GeneAnimalEntity.class, EntityDataSerializers.INT);
     private static final ResourceLocation SEX_SCALE_ID = ResourceLocation.fromNamespaceAndPath(InGenGenes.MOD_ID, "sexual_dimorphism_scale");
 
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
@@ -141,6 +144,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         builder.define(DATA_ASLEEP, false);
         builder.define(DATA_MOOD, 0);
         builder.define(DATA_POUCH, false);
+        builder.define(DATA_FLIGHT, BaseDinoEntity.FLIGHT_NONE);
     }
 
     private TagKey<Item> food() {
@@ -160,6 +164,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
             setPathfindingMalus(net.minecraft.world.level.pathfinder.PathType.WATER, 0.0F);
             setPathfindingMalus(net.minecraft.world.level.pathfinder.PathType.WATER_BORDER, 0.0F);
         } else goals.add(new FloatGoal(this));
+        if (habits.flight != null) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingFlyGoal(this, habits.flight));
         if (habits.climbs) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingTrunkGoal(this, pace));
         if (habits.burrows) goals.add(new LivingBurrowGoal(this, habits));
         if (habits.rollsUp) {
@@ -206,7 +211,12 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         if (!habits.pastimes.isEmpty()) goals.add(new LivingPastimeGoal(this, habits));
         if (habits.swims > 0.0D) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingSwimGoal(this, pace));
         if (habits.hops > 0.0D) goals.add(new net.minecraft.world.entity.ai.goal.RandomStrollGoal(this, habits.hops, 500));
-        goals.add(new WaterAvoidingRandomStrollGoal(this, pace));
+        goals.add(habits.flight == null ? new WaterAvoidingRandomStrollGoal(this, pace) : new WaterAvoidingRandomStrollGoal(this, pace) {
+            @Override
+            public boolean canUse() {
+                return !perched() && super.canUse(); // does not walk off its branch
+            }
+        });
         goals.add(new LookAtPlayerGoal(this, Player.class, 6.0F));
         goals.add(new RandomLookAroundGoal(this));
         for (int i = 0; i < goals.size(); i++) {
@@ -329,6 +339,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
             this.playSound(net.minecraft.sounds.SoundEvents.CAT_HISS, 0.5F, isBaby() ? 2.0F : 1.5F);
             this.playSound(net.minecraft.sounds.SoundEvents.GRASS_STEP, 1.0F, 0.6F);
         }
+        if (kind() == GeneAnimal.GOLDEN_EAGLE) this.playSound(com.ingen.ingengenes.registry.ModSounds.EAGLE.get(), 1.0F, (isBaby() ? 1.35F : 1.0F) * (0.96F + this.random.nextFloat() * 0.08F));
         if (kind() == GeneAnimal.PORCUPINE) rattle(); // the hollow quills of the tail, or the teeth
         if (kind() == GeneAnimal.MEERKAT) this.playSound(net.minecraft.sounds.SoundEvents.FOX_AMBIENT, 0.9F, isBaby() ? 2.0F : 1.8F);
         if (kind() == GeneAnimal.RHINOCEROS) this.playSound(net.minecraft.sounds.SoundEvents.HOGLIN_ANGRY, 1.0F, isBaby() ? 1.5F : 0.7F);
@@ -401,6 +412,61 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
             int c = level().getBlockState(on).getMapColor(level(), on).col;
             if (c != 0) shade = net.minecraft.util.FastColor.ARGB32.lerp(0.18F, 0xFF000000 | c, 0xFFFFFFFF) & 0xFFFFFF;
         }
+    }
+
+    // ---- in the air (LivingHabits.flight)
+    /** Where something frightening is (LivingFlyGoal takes it up at once), and the one of its flock that it follows. */
+    @Nullable
+    public net.minecraft.world.phys.Vec3 scare;
+    @Nullable
+    public GeneAnimalEntity joins;
+    /** Fed by a player not long ago: lets people come near until then (game time). */
+    public long trustUntil;
+    private final FlightAttitude attitude = new FlightAttitude();
+
+    @Override
+    public int flight() {
+        return this.entityData.get(DATA_FLIGHT);
+    }
+
+    public void setFlight(int state) {
+        if (flight() != state) this.entityData.set(DATA_FLIGHT, state);
+    }
+
+    @Override
+    public boolean isDinoFlying() {
+        return flight() != BaseDinoEntity.FLIGHT_NONE;
+    }
+
+    public FlightAttitude attitude() {
+        return attitude;
+    }
+
+    /** On a tree, or on something else that stands out from its surroundings. */
+    public boolean perched() {
+        BlockPos on = getOnPos();
+        net.minecraft.world.level.block.state.BlockState s = level().getBlockState(on);
+        if (s.is(net.minecraft.tags.BlockTags.LEAVES) || s.is(net.minecraft.tags.BlockTags.LOGS) || s.is(net.minecraft.tags.BlockTags.FENCES) || s.is(net.minecraft.tags.BlockTags.WALLS)) return true;
+        int open = 0;
+        for (net.minecraft.core.Direction d : net.minecraft.core.Direction.Plane.HORIZONTAL) if (level().getBlockState(on.relative(d)).getCollisionShape(level(), on.relative(d)).isEmpty() && level().getBlockState(on.relative(d).below()).getCollisionShape(level(), on.relative(d).below()).isEmpty()) open++;
+        return open >= 2;
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (level().isClientSide && LivingHabits.of(kind()).flight != null) attitude.tick(this, flight());
+    }
+
+    /** In flight only its own speed moves it, not the fall. */
+    @Override
+    public void travel(net.minecraft.world.phys.Vec3 input) {
+        if (isDinoFlying() && this.isAlive() && this.isControlledByLocalInstance()) {
+            this.move(net.minecraft.world.entity.MoverType.SELF, this.getDeltaMovement());
+            this.calculateEntityAnimation(false);
+            return;
+        }
+        super.travel(input);
     }
 
     // ---- in the water (LivingHabits.swims)
@@ -582,7 +648,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
 
     @Override
     public boolean causeFallDamage(float distance, float multiplier, net.minecraft.world.damagesource.DamageSource source) {
-        return !LivingHabits.of(kind()).climbs && super.causeFallDamage(LivingHabits.of(kind()).hops > 0.0D ? distance - 4.0F : distance, multiplier, source);
+        return !LivingHabits.of(kind()).climbs && LivingHabits.of(kind()).flight == null && super.causeFallDamage(LivingHabits.of(kind()).hops > 0.0D ? distance - 4.0F : distance, multiplier, source);
     }
 
     /** Goes under the ground until this game time (LivingBurrowGoal). Server only. */
@@ -749,6 +815,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
             }
             return net.minecraft.world.InteractionResult.sidedSuccess(level().isClientSide);
         }
+        if (LivingHabits.of(kind()).flight != null && isFood(stack)) trustUntil = level().getGameTime() + 6000L;
         return super.mobInteract(player, hand);
     }
 

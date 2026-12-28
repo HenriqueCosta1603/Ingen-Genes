@@ -55,8 +55,21 @@ def quill():
     im.save(os.path.join(OUT, "quill.png"))
 
 
+def eye():
+    """16 x 16: the eye of an eagle, a round black pupil in an amber iris with a dark rim (GeneEyeLayer)."""
+    rnd, im = random.Random(4), Image.new("RGBA", (16, 16))
+    for y in range(16):
+        for x in range(16):
+            d = ((x - 7.5) ** 2 + (y - 7.5) ** 2) ** 0.5
+            c = (12, 9, 8) if d < 3.3 else (232, 128, 18) if d < 4.4 else (250, 182, 34) if d < 6.4 else (176, 84, 10) if d < 7.4 else (26, 17, 12)
+            put(im, x, y, c, 1.0 if d < 3.3 else rnd.uniform(0.94, 1.06) * (1.1 if y > 8 else 0.92))
+    for x, y in ((5, 4), (6, 4), (5, 5)): im.putpixel((x, y), (255, 250, 236, 255))
+    im.save(os.path.join(OUT, "eagle_eye.png"))
+
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     plate()
     shell()
     quill()
+    eye()

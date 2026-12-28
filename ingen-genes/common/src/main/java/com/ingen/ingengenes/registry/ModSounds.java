@@ -11,6 +11,16 @@ import net.minecraft.sounds.SoundEvent;
 public final class ModSounds {
     public static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(InGenGenes.MOD_ID, Registries.SOUND_EVENT);
     public static final RegistrySupplier<SoundEvent> RATTLE = sound("entity.rattlesnake.rattle");
+    // 2.0.77: the voices of the birds
+    public static final RegistrySupplier<SoundEvent> EAGLE = sound("entity.golden_eagle.call");
+    public static final RegistrySupplier<SoundEvent> CROW = sound("entity.crow.call");
+    public static final RegistrySupplier<SoundEvent> VULTURE = sound("entity.black_vulture.hiss");
+    public static final RegistrySupplier<SoundEvent> PIGEON = sound("entity.pigeon.coo");
+    public static final RegistrySupplier<SoundEvent> CARDINAL = sound("entity.cardinal.song");
+    public static final RegistrySupplier<SoundEvent> ROBIN = sound("entity.robin.song");
+    public static final RegistrySupplier<SoundEvent> HUMMINGBIRD = sound("entity.hummingbird.chirp");
+    public static final RegistrySupplier<SoundEvent> DUCK = sound("entity.duck.quack");
+    public static final RegistrySupplier<SoundEvent> HUM = sound("entity.hummingbird.hum");
 
     private ModSounds() {}
 

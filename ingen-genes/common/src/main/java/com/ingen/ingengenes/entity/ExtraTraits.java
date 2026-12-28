@@ -282,6 +282,7 @@ public final class ExtraTraits {
         boolean day = level.isDay();
         if (has(ExtraGene.ALBINISM)) set(Attributes.FOLLOW_RANGE, "glare", day && level.canSeeSky(dino.blockPosition()) ? -0.5D : 0.0D, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         if (has(ExtraGene.HEAT_SIGHT)) set(Attributes.FOLLOW_RANGE, "heat", day ? 0.0D : 0.5D, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        if (has(ExtraGene.EAGLE_EYE)) set(Attributes.FOLLOW_RANGE, "eagle", day ? 1.0D : -0.2D, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         if (has(ExtraGene.MOUNTAIN_BLOOD)) set(Attributes.MOVEMENT_SPEED, "height", dino.getY() >= 110.0D ? pace(1.25D) : 0.0D, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         if (has(ExtraGene.HALF_SLEEP) && dino.isDinoSleeping()) openEye(level);
         if (has(ExtraGene.ELEPHANT_MEMORY) && !grudges.isEmpty()) remember(level);
@@ -289,6 +290,7 @@ public final class ExtraTraits {
         if (has(ExtraGene.WIDE_SIGHT)) behind(level);
         if (has(ExtraGene.WATER_SENSE)) ripples(level);
         if (has(ExtraGene.ECHOLOCATION) || has(ExtraGene.OWL_HEARING) || has(ExtraGene.HEAT_SIGHT)) sense(level);
+        if (day && has(ExtraGene.EAGLE_EYE) && dino.tickCount % 40 < 20) farSight(level);
         if (has(ExtraGene.INFRASOUND) && dino.tickCount % 2400 < 20 && dino.temperament().groupLiving() && dino.growth() >= 0.8F && !dino.isDinoSleeping() && DinoSenses.mates(dino, 24.0D).isEmpty()) rumble();
         if (has(ExtraGene.HIBERNATION)) winter();
         if (has(ExtraGene.UNBEARABLE_SMELL) && dino.level().getEntitiesOfClass(Mob.class, dino.getBoundingBox().inflate(4.0D, 2.0D, 4.0D), m -> m.getTarget() == dino && m != dino.getTarget()).stream().anyMatch(Stench::smells)) reek();
@@ -378,6 +380,19 @@ public final class ExtraTraits {
             if (best == null || dino.distanceToSqr(e) < dino.distanceToSqr(best)) if (interests(e)) best = e;
         }
         if (best != null) found(best);
+    }
+
+    /** The eyes of an eagle: by day it makes out prey, or a hunter on the prowl, 80 blocks away. Nothing may stand in between, and it sees worse than others at night. */
+    private void farSight(ServerLevel level) {
+        if (dino.isDinoSleeping() || dino.getTarget() != null) return;
+        List<BaseDinoEntity> hunters = DinoSenses.predators(dino, 80.0D);
+        LivingEntity best = null;
+        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, dino.getBoundingBox().inflate(80.0D, 32.0D, 80.0D), e -> e != dino && e.isAlive() && e.getType() != dino.getType() && !e.isSpectator()))
+            if ((best == null || dino.distanceToSqr(e) < dino.distanceToSqr(best)) && (prey(e) || e instanceof BaseDinoEntity o && o.getTarget() != null && hunters.contains(o)) && dino.hasLineOfSight(e)) best = e;
+        if (best == null) return;
+        if (prey(best)) dino.setTarget(best);
+        else if (dino.distanceToSqr(best) < 1600.0D) notice((BaseDinoEntity) best);
+        else dino.getLookControl().setLookAt(best, 40.0F, 40.0F);
     }
 
     private boolean prey(LivingEntity e) {

@@ -18,6 +18,41 @@ public final class LivingHabits {
     /** A pastime: pose (DinoAnimations.ACT_*), length in ticks (a whole number of turns of its clip), how often it is picked, where. */
     public record Pastime(int act, int ticks, int weight, Place place) {}
 
+    /** 2.0.77: what a bird does in the air. Speeds in blocks per tick. */
+    public static final class Flight {
+        /** Circles on still wings; otherwise it beats them most of the time. */
+        public boolean soars;
+        public double top = 0.45D;
+        public double climb = 0.2D;
+        /** Height above the ground, and how far it goes in one stretch (blocks). */
+        public double height = 8.0D;
+        public double range = 18.0D;
+        public double circle = 6.0D;
+        /** Degrees per tick. */
+        public float turn = 7.0F;
+        /** Usual time in the air and between two flights (ticks). */
+        public int air = 200;
+        public int rest = 700;
+        /** A player who comes this near without sneaking or food puts it to flight; 0 = none does. */
+        public double shy = 6.0D;
+        /** The whole group goes up together. */
+        public boolean flock;
+        /** Share of its landings by day that are on the ground instead of on a tree. */
+        public float ground = 0.4F;
+        /** Swims, so water does not make it take off. */
+        public boolean floats;
+        /** Can stand still in the air. */
+        public boolean hovers;
+        /** What it strikes from above, and from how far it sees it; null = nothing. */
+        public java.util.function.Predicate<net.minecraft.world.entity.LivingEntity> swoops;
+        public double sight = 24.0D;
+        /** Ticks of its takeoff clip before the feet leave the ground, and from one wing beat to the next; the sound of them. */
+        public int crouch = 4;
+        public int beat = 6;
+        public float loud = 0.3F;
+        public float pitch = 1.0F;
+    }
+
     private static final Map<GeneAnimal, LivingHabits> ALL = new EnumMap<>(GeneAnimal.class);
     private static final LivingHabits PLAIN = new LivingHabits();
 
@@ -118,6 +153,8 @@ public final class LivingHabits {
     public double sprays;
     /** Covered with quills: turns its rear to the enemy and runs backwards into whoever stands this near (LivingQuillGoal, blocks from skin to skin); whoever bites it is pricked too. 0 = none. */
     public double quills;
+    /** How it flies (LivingFlyGoal); null = it does not. */
+    public Flight flight;
     public double stepHeight = 0.6D;
     public double knockback;
     public double steadiness;
@@ -417,6 +454,34 @@ public final class LivingHabits {
         p.nocturnal = true;
         p.stepHeight = 1.0D;
         p.steadiness = 0.4D;
+    }
+
+    static {
+        LivingHabits a = put(GeneAnimal.GOLDEN_EAGLE);
+        a.pastimes = List.of(new Pastime(DinoAnimations.ACT_ALERT, 176, 5, Place.ANY), new Pastime(DinoAnimations.ACT_DRINK, 132, 2, Place.WATER), new Pastime(DinoAnimations.ACT_REST, 552, 4, Place.ANY));
+        a.pace = 0.5D;
+        a.flee = 1.4D;
+        a.sleeps = true;
+        a.stepHeight = 1.0D;
+        a.flight = new Flight();
+        a.flight.soars = true;
+        a.flight.top = 0.62D;
+        a.flight.climb = 0.24D;
+        a.flight.height = 18.0D;
+        a.flight.range = 36.0D;
+        a.flight.circle = 9.0D;
+        a.flight.turn = 5.0F;
+        a.flight.air = 900;
+        a.flight.rest = 900;
+        a.flight.shy = 9.0D;
+        a.flight.ground = 0.08F;
+        a.flight.swoops = e -> e instanceof net.minecraft.world.entity.animal.Rabbit || e instanceof net.minecraft.world.entity.animal.Chicken || e instanceof GeneAnimalEntity g && g.kind() == GeneAnimal.MEERKAT
+                || e.isBaby() && (e instanceof net.minecraft.world.entity.animal.Fox || e instanceof net.minecraft.world.entity.animal.goat.Goat || e instanceof net.minecraft.world.entity.animal.Sheep);
+        a.flight.sight = 56.0D;
+        a.flight.crouch = 6;
+        a.flight.beat = 12;
+        a.flight.loud = 0.5F;
+        a.flight.pitch = 0.6F;
     }
 
     private static LivingHabits put(GeneAnimal animal) {
