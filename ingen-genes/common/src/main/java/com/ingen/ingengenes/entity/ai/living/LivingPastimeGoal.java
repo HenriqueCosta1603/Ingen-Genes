@@ -40,7 +40,7 @@ public class LivingPastimeGoal extends Goal {
     }
 
     private boolean calm() {
-        return animal.getTarget() == null && !animal.isInLove() && animal.onGround() && !animal.isInWater() && animal.hurtTime == 0
+        return animal.getTarget() == null && !animal.isInLove() && animal.onGround() && !animal.isInWater() && animal.hurtTime == 0 && !animal.frightened()
                 && animal.dinoAction() != DinoAnimations.ACT_DISPLAY;
     }
 
@@ -78,6 +78,7 @@ public class LivingPastimeGoal extends Goal {
             case LEAVES -> (leaves = findLeaves()) != null;
             case HEIGHT -> !(habits.burrows && guarded()) && (leaves = findHeight()) != null;
             case SUN -> sunny();
+            case HOT -> hot();
             case WALLOW -> (leaves = findWallow()) != null;
         };
     }
@@ -86,6 +87,12 @@ public class LivingPastimeGoal extends Goal {
     private boolean sunny() {
         long t = animal.level().getDayTime() % 24000L;
         return (t < 3000L || t > 23000L) && !animal.level().isRaining() && animal.level().canSeeSky(animal.blockPosition());
+    }
+
+    /** Out in the sun of a hot land. */
+    private boolean hot() {
+        long t = animal.level().getDayTime() % 24000L;
+        return t > 2000L && t < 11000L && !animal.level().isRaining() && animal.level().canSeeSky(animal.blockPosition()) && animal.level().getBiome(animal.blockPosition()).value().getBaseTemperature() >= 1.0F;
     }
 
     /** One of the pack already stands guard. */

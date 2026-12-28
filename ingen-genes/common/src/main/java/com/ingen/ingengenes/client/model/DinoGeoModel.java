@@ -95,6 +95,7 @@ public class DinoGeoModel<T extends LivingEntity & DinoAnimations.Animated> exte
         }
         // 2.0.74: calves are born without tusks (one model for all ages, so it is set every time)
         getBone("tusks").ifPresent(b -> b.setHidden(animatable.growth() < 0.3F));
+        getBone("joey").ifPresent(b -> b.setHidden(!(animatable instanceof com.ingen.ingengenes.entity.GeneAnimalEntity g && g.carriesYoung())));
         if (animatable.isDinoSleeping()) {
             return;
         }

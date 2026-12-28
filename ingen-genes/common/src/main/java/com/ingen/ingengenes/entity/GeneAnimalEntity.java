@@ -79,6 +79,8 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
             SynchedEntityData.defineId(GeneAnimalEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> DATA_MOOD =
             SynchedEntityData.defineId(GeneAnimalEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> DATA_POUCH =
+            SynchedEntityData.defineId(GeneAnimalEntity.class, EntityDataSerializers.BOOLEAN);
     private static final ResourceLocation SEX_SCALE_ID = ResourceLocation.fromNamespaceAndPath(InGenGenes.MOD_ID, "sexual_dimorphism_scale");
 
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
@@ -128,6 +130,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         builder.define(DATA_ACTION, DinoAnimations.ACT_NONE);
         builder.define(DATA_ASLEEP, false);
         builder.define(DATA_MOOD, 0);
+        builder.define(DATA_POUCH, false);
     }
 
     private TagKey<Item> food() {
@@ -161,14 +164,16 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         if (Math.max(habits.warnRange, habits.warnRangeYoung) > 0.0D) goals.add(new LivingWarnGoal(this, habits));
         goals.add(new BreedGoal(this, pace));
         if (habits.tongue > 0.0D) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingTongueGoal(this, habits));
-        goals.add(new TemptGoal(this, 1.1D * pace, Ingredient.of(food()), false));
+        double follow = habits.hops > 0.0D ? habits.hops : 1.1D * pace;
+        goals.add(new TemptGoal(this, follow, Ingredient.of(food()), false));
         if (habits.prey != null) goals.add(new LivingHuntGoal(this, habits));
         if (habits.swallows != null) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingSwallowGoal(this, habits));
         if (habits.raidsHives) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingRaidGoal(this));
-        goals.add(new FollowParentGoal(this, 1.1D * pace));
+        goals.add(new FollowParentGoal(this, follow));
         if (habits.sleeps) goals.add(new LivingSleepGoal(this));
         if (habits.spar != LivingHabits.Spar.NONE) goals.add(new LivingSparGoal(this, habits));
         if (!habits.pastimes.isEmpty()) goals.add(new LivingPastimeGoal(this, habits));
+        if (habits.hops > 0.0D) goals.add(new net.minecraft.world.entity.ai.goal.RandomStrollGoal(this, habits.hops, 500));
         goals.add(new WaterAvoidingRandomStrollGoal(this, pace));
         goals.add(new LookAtPlayerGoal(this, Player.class, 6.0F));
         goals.add(new RandomLookAroundGoal(this));
@@ -282,6 +287,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         if (kind() == GeneAnimal.CHEETAH) this.playSound(net.minecraft.sounds.SoundEvents.CAT_STRAY_AMBIENT, 0.8F, isBaby() ? 2.0F : 1.7F); // chirps like a bird
         if (kind() == GeneAnimal.SPITTING_COBRA) this.playSound(net.minecraft.sounds.SoundEvents.CAT_HISS, 0.8F, isBaby() ? 1.3F : 0.7F);
         if (kind() == GeneAnimal.RATTLESNAKE) rattle();
+        if (kind() == GeneAnimal.KANGAROO) this.playSound(net.minecraft.sounds.SoundEvents.GENERIC_BIG_FALL, 0.9F, isBaby() ? 1.0F : 0.6F); // no voice: the feet strike the ground
         if (kind() == GeneAnimal.CHAMELEON) this.playSound(net.minecraft.sounds.SoundEvents.CAT_HISS, 0.25F, isBaby() ? 2.0F : 1.7F);
         if (kind() == GeneAnimal.HONEY_BADGER) this.playSound(net.minecraft.sounds.SoundEvents.POLAR_BEAR_WARNING, 0.8F, isBaby() ? 2.0F : 1.7F);
         if (kind() == GeneAnimal.MEERKAT) this.playSound(net.minecraft.sounds.SoundEvents.FOX_AMBIENT, 0.9F, isBaby() ? 2.0F : 1.8F);
@@ -323,6 +329,13 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
     public void aiStep() {
         super.aiStep();
         LivingHabits habits = LivingHabits.of(kind());
+        if (!level().isClientSide) {
+            if (habits.pouch && tickCount % 20 == 0) mindPouch();
+            if (boltFrom != null && tickCount >= boltAt) {
+                if (boltFrom.isAlive()) runFrom(boltFrom);
+                if (!boltFrom.isAlive() || getNavigation().isInProgress() || tickCount > boltAt + 60) boltFrom = null; // there is not always a way out at the first try
+            }
+        }
         if (habits.climbs && !level().isClientSide && isNoGravity() && dinoAction() != DinoAnimations.ACT_CLING && dinoAction() != DinoAnimations.ACT_CLAMBER) setNoGravity(false);
         if (!habits.moods) return;
         if (!level().isClientSide) {
@@ -342,6 +355,100 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         }
     }
 
+    // ---- the pouch (LivingHabits.pouch)
+    /** The young one inside, as it is saved; it is no entity as long as it is there. */
+    @Nullable
+    private CompoundTag young;
+    private long youngSince;
+    private int outUntil;
+
+    /** Ages (ticks before it is grown): younger than the first it lives in the pouch, up to the second it still flees into it. */
+    private static final int NEWBORN = -14000;
+    private static final int TOO_BIG = -5000;
+
+    public boolean carriesYoung() {
+        return this.entityData.get(DATA_POUCH);
+    }
+
+    private int scaredUntil;
+
+    /** Hurt, or warned by another, not long ago. */
+    public boolean frightened() {
+        return tickCount < scaredUntil;
+    }
+
+    /** Once a second: takes its young in when it is tiny, at night and in danger, and lets it out to play when all is quiet. */
+    private void mindPouch() {
+        if (isMale() || isBaby()) return;
+        boolean fear = frightened(), night = !level().isDay();
+        if (young != null) {
+            int age = young.getInt("Age") + (int) Math.min(24000L, level().getGameTime() - youngSince);
+            if (age > TOO_BIG || !fear && !night && !isDinoSleeping() && onGround() && dinoAction() != DinoAnimations.ACT_REST && level().getGameTime() - youngSince > 600L && random.nextInt(age < NEWBORN ? 90 : 25) == 0) letOut();
+            return;
+        }
+        for (GeneAnimalEntity b : level().getEntitiesOfClass(GeneAnimalEntity.class, getBoundingBox().inflate(10.0D, 3.0D, 10.0D), o -> o.kind() == kind() && o.isBaby() && o.getAge() < TOO_BIG)) {
+            if (!(fear || night || b.frightened() || b.getAge() < NEWBORN && tickCount > outUntil)) continue;
+            if (distanceTo(b) < 1.6F) {
+                takeIn(b);
+                return;
+            }
+            b.getNavigation().moveTo(this, LivingHabits.of(kind()).hops);
+        }
+    }
+
+    private void takeIn(GeneAnimalEntity baby) {
+        CompoundTag tag = new CompoundTag();
+        if (baby.isLeashed() || baby.isPassenger() || !baby.saveAsPassenger(tag)) return;
+        young = tag;
+        youngSince = level().getGameTime();
+        baby.discard();
+        this.entityData.set(DATA_POUCH, true);
+        playSound(net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_LEATHER.value(), 0.6F, 1.3F);
+    }
+
+    /** Puts the young one down before its feet, older by the time it spent inside. */
+    private void letOut() {
+        if (young == null || !(level() instanceof ServerLevel server)) return;
+        CompoundTag tag = young;
+        young = null;
+        this.entityData.set(DATA_POUCH, false);
+        outUntil = tickCount + 1200;
+        EntityType.create(tag, server).ifPresent(e -> {
+            net.minecraft.world.phys.Vec3 f = net.minecraft.world.phys.Vec3.directionFromRotation(0.0F, this.yBodyRot).scale(0.7D);
+            if (!server.noCollision(e.getType().getSpawnAABB(getX() + f.x, getY(), getZ() + f.z))) f = net.minecraft.world.phys.Vec3.ZERO;
+            e.moveTo(getX() + f.x, getY(), getZ() + f.z, this.yBodyRot, 0.0F);
+            if (e instanceof AgeableMob a) a.setAge(Math.min(0, a.getAge() + (int) Math.min(24000L, level().getGameTime() - youngSince)));
+            server.addFreshEntity(e);
+        });
+        playSound(net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_LEATHER.value(), 0.6F, 1.6F);
+    }
+
+    @Override
+    public void die(net.minecraft.world.damagesource.DamageSource source) {
+        letOut();
+        super.die(source);
+    }
+
+    // ---- the alarm (LivingHabits.stamps)
+    @Nullable
+    private Entity boltFrom;
+    private int boltAt;
+
+    /** The nearest one stamps with both feet; the others are off at once, it follows a second later. */
+    private void alarm(Entity from) {
+        scaredUntil = tickCount + 300;
+        List<GeneAnimalEntity> mob = level().getEntitiesOfClass(GeneAnimalEntity.class, getBoundingBox().inflate(16.0D, 6.0D, 16.0D), o -> o != this && o.kind() == kind() && o.isAlive() && o.boltFrom == null);
+        mob.sort(java.util.Comparator.comparingDouble(o -> (o.isBaby() ? 1000.0D : 0.0D) + distanceToSqr(o)));
+        for (int i = 0; i < mob.size(); i++) {
+            GeneAnimalEntity o = mob.get(i);
+            o.setDinoSleeping(false);
+            o.scaredUntil = o.tickCount + 300;
+            o.boltFrom = from;
+            o.boltAt = o.tickCount + (i == 0 ? 24 : 4 + o.random.nextInt(8));
+            if (i == 0) o.callOut();
+        }
+    }
+
     /** How strongly this coat covers the calm one (client). */
     public float mood(int i, float partialTick) {
         return net.minecraft.util.Mth.lerp(partialTick, moodBefore[i], mood[i]);
@@ -354,7 +461,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
 
     @Override
     public boolean causeFallDamage(float distance, float multiplier, net.minecraft.world.damagesource.DamageSource source) {
-        return !LivingHabits.of(kind()).climbs && super.causeFallDamage(distance, multiplier, source);
+        return !LivingHabits.of(kind()).climbs && super.causeFallDamage(LivingHabits.of(kind()).hops > 0.0D ? distance - 4.0F : distance, multiplier, source);
     }
 
     /** Goes under the ground until this game time (LivingBurrowGoal). Server only. */
@@ -471,6 +578,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
     public boolean hurt(net.minecraft.world.damagesource.DamageSource source, float amount) {
         boolean hit = super.hurt(source, amount);
         if (hit && LivingHabits.of(kind()).stinks && getHealth() < getMaxHealth() * 0.4F) stink();
+        if (hit && !level().isClientSide && LivingHabits.of(kind()).stamps && source.getEntity() != null) alarm(source.getEntity());
         if (hit && !level().isClientSide && LivingHabits.of(kind()).remembers && source.getEntity() instanceof Player p && !p.isCreative()) {
             for (GeneAnimalEntity e : level().getEntitiesOfClass(GeneAnimalEntity.class, getBoundingBox().inflate(24.0D, 8.0D, 24.0D), o -> o.kind() == kind())) e.resent(p.getUUID());
         }
@@ -542,6 +650,10 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         super.addAdditionalSaveData(tag);
         tag.putBoolean("InGenMale", isMale());
         tag.putInt("InGenVariant", this.entityData.get(DATA_VARIANT));
+        if (young != null) {
+            tag.put("InGenYoung", young);
+            tag.putLong("InGenYoungSince", youngSince);
+        }
         if (fedUntil > 0L) tag.putLong("InGenFedUntil", fedUntil);
         if (!grudges.isEmpty()) {
             net.minecraft.nbt.ListTag list = new net.minecraft.nbt.ListTag();
@@ -560,6 +672,9 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         super.readAdditionalSaveData(tag);
         if (tag.contains("InGenMale")) this.entityData.set(DATA_MALE, tag.getBoolean("InGenMale"));
         if (tag.contains("InGenVariant")) this.entityData.set(DATA_VARIANT, tag.getInt("InGenVariant"));
+        young = tag.contains("InGenYoung") ? tag.getCompound("InGenYoung") : null;
+        youngSince = tag.getLong("InGenYoungSince");
+        this.entityData.set(DATA_POUCH, young != null);
         fedUntil = tag.getLong("InGenFedUntil");
         grudges.clear();
         for (net.minecraft.nbt.Tag t : tag.getList("InGenGrudges", net.minecraft.nbt.Tag.TAG_COMPOUND)) {

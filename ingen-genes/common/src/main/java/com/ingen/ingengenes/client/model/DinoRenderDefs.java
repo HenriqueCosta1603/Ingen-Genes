@@ -128,6 +128,9 @@ public final class DinoRenderDefs {
         SCALE.put("chameleon", 0.0741F);
         SHADOW.put("chameleon", 0.12F);
         STRETCH.put("chameleon", 1.0F);
+        SCALE.put("kangaroo", 0.2857F);
+        SHADOW.put("kangaroo", 0.4F);
+        STRETCH.put("kangaroo", 1.0F);
     }
 
     private DinoRenderDefs() {}

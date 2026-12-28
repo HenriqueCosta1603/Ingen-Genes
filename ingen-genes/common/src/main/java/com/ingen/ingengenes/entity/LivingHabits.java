@@ -10,7 +10,7 @@ import java.util.Map;
 /** 2.0.74: what a living animal does beyond walking, eating and breeding. An animal without an entry keeps the plain goals of 2.0.19. */
 public final class LivingHabits {
     /** Where a pastime can happen. */
-    public enum Place { ANY, GRASS, EARTH, WATER, LEAVES, WALLOW, HEIGHT, SUN }
+    public enum Place { ANY, GRASS, EARTH, WATER, LEAVES, WALLOW, HEIGHT, SUN, HOT }
 
     /** How two of a kind stand when they measure their strength: not at all, side by side head to tail, or face to face. */
     public enum Spar { NONE, SIDE, FACE }
@@ -83,6 +83,12 @@ public final class LivingHabits {
     public boolean climbs;
     /** Shoots its tongue at insects, and at food in the hand of a player, from this far (blocks from the middle of the body, female); 0 = never (LivingTongueGoal). */
     public double tongue;
+    /** Travels in leaps: speed relative to its walk at which it follows, and now and then moves on, instead of creeping along; 0 = no (kangaroo). */
+    public double hops;
+    /** Mothers carry their small young in a pouch (GeneAnimalEntity.takeIn). */
+    public boolean pouch;
+    /** When one is hurt the nearest other stamps on the ground, and all of them make off. */
+    public boolean stamps;
     /** Tears open bees' nests for the honey (LivingRaidGoal); stings do nothing to it. */
     public boolean raidsHives;
     /** Armour points of a thick hide. */
@@ -265,6 +271,27 @@ public final class LivingHabits {
         c.tongue = 0.5D;
         c.spar = Spar.SIDE;
         c.sparGap = 0.45D;
+    }
+
+    static {
+        LivingHabits k = put(GeneAnimal.KANGAROO);
+        k.pastimes = List.of(new Pastime(DinoAnimations.ACT_EAT, 280, 10, Place.GRASS), new Pastime(DinoAnimations.ACT_LICK, 240, 8, Place.HOT),
+                new Pastime(DinoAnimations.ACT_REST, 640, 4, Place.ANY), new Pastime(DinoAnimations.ACT_DRINK, 180, 4, Place.WATER), new Pastime(DinoAnimations.ACT_ALERT, 160, 3, Place.ANY));
+        k.hitTicks = 9;
+        k.pace = 0.7D;
+        k.hops = 1.5D;
+        k.charge = 1.6D;
+        k.flee = 2.2D;
+        k.timid = true;
+        k.reach = 1.3D;
+        k.pouch = true;
+        k.stamps = true;
+        k.sleeps = true;
+        k.spar = Spar.FACE;
+        k.sparGap = 0.85D;
+        k.sparHits = new int[]{9, 19, 29, 69};
+        k.stepHeight = 1.1D;
+        k.knockback = 1.6D;
     }
 
     private static LivingHabits put(GeneAnimal animal) {
