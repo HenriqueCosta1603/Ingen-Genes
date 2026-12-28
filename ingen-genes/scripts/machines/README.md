@@ -11,3 +11,7 @@ Geradores: `grinder.py`, `campo.py`, `lab.py`, `eng.py`, `vida.py`. Animações:
 os blockstates/modelos de item e o `MachineBodyData.java` (tamanho, colisão e área da saída de cada máquina).
 No jogo quem desenha é `client/machine/MachineRenderer`; os blocos são `block/machine/MachineBlock` (base) e
 `MachinePartBlock` (resto do corpo). A área de saída e os ossos que só aparecem com conteúdo ficam em `OUT` e `COND`, no `export.py`.
+
+## Tablet e livro-guia
+
+`python3 tablet.py` grava o modelo e as texturas do tablet, a arte da tela dele e o modelo 3D do livro-guia, direto em `assets/ingen_genes`.

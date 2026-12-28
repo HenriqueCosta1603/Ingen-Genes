@@ -435,10 +435,10 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
                 }
             });
         }
-        if ((CARNIVORES.contains(speciesId()) || NewDinos.eats(speciesId(), DinoTemperament.Diet.CARNIVORE))) {
+        if (carnivore()) {
             // 2.0.12: only very aggressive genomes (bred or mutated) hunt players; wild ones only fight back
             this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false,
-                    p -> gene(DnaGenome.GENE_AGGRESSION) >= HUNTS_PLAYERS_FROM && growth() >= 1.0F && !isDinoSleeping()));
+                    p -> huntsPlayers() && !isDinoSleeping()));
         }
         if (temp.hunts() && !flyer) {
             if (NewDinos.cracks(speciesId()) > 0.0D) this.targetSelector.addGoal(3, new com.ingen.ingengenes.entity.ai.DinoCrackGoal.Hunt(this));
@@ -2770,6 +2770,15 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (instance != null) instance.setBaseValue(value);
     }
 
+    private boolean carnivore() {
+        return CARNIVORES.contains(speciesId()) || NewDinos.eats(speciesId(), DinoTemperament.Diet.CARNIVORE);
+    }
+
+    /** A grown meat eater with a very high aggression gene goes for players by itself. */
+    public boolean huntsPlayers() {
+        return carnivore() && gene(DnaGenome.GENE_AGGRESSION) >= HUNTS_PLAYERS_FROM && growth() >= 1.0F;
+    }
+
     // ------------------------------------------------------------------ food and breeding (2.0.12)
     private TagKey<net.minecraft.world.item.Item> foodTag() {
         String id = speciesId();
@@ -2793,6 +2802,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
+        if (stack.getItem() instanceof com.ingen.ingengenes.tablet.DinoTabletItem) return InteractionResult.PASS; // 2.0.72: the tablet only reads it
         if ((splinters() & com.ingen.ingengenes.entity.ai.DinoSplinter.STUCK) != 0 && stack.isEmpty() && hand == InteractionHand.MAIN_HAND) {
             if (!this.level().isClientSide) splinter().pull(player);
             return InteractionResult.sidedSuccess(this.level().isClientSide);
