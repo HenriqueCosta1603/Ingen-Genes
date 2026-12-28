@@ -33,6 +33,8 @@ public final class GeneShape {
 
     /** Lowest and highest point of the trunk, standing. */
     public final float bodyBottom, bodyTop;
+    /** Highest point of all of it, standing. */
+    public final float top;
     /** Parts of the back, in the space of their own bone. */
     private final Map<String, List<Slice>> slices = new HashMap<>();
     public final int neck, tail;
@@ -42,12 +44,14 @@ public final class GeneShape {
     }
 
     private GeneShape(BakedGeoModel model) {
-        float[] y = {Float.MAX_VALUE, -Float.MAX_VALUE};
+        float[] y = {Float.MAX_VALUE, -Float.MAX_VALUE, 1.0F};
         int necks = 0, tails = 0;
         List<GeoBone> all = new ArrayList<>();
         for (GeoBone b : model.topLevelBones()) collect(b, all);
         for (GeoBone b : all) {
             String name = b.getName();
+            Matrix4f here = atRest(b);
+            for (GeoCube c : b.getCubes()) for (Vector3f p : corners(c)) y[2] = Math.max(y[2], here.transformPosition(p).y);
             boolean neckBone = name.matches("neck(_\\d+)?"), tailBone = name.matches("tail(_\\d+)?");
             if (neckBone) necks++;
             if (tailBone) tails++;
@@ -64,6 +68,7 @@ public final class GeneShape {
         }
         bodyBottom = y[0] > y[1] ? 0.5F : y[0];
         bodyTop = y[0] > y[1] ? 1.0F : y[1];
+        top = y[2];
         neck = necks;
         tail = tails;
     }

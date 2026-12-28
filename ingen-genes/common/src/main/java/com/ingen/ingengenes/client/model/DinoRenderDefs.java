@@ -173,6 +173,9 @@ public final class DinoRenderDefs {
         SCALE.put("glider", 0.125F);
         SHADOW.put("glider", 0.15F);
         STRETCH.put("glider", 1.0F);
+        SCALE.put("star_nosed_mole", 0.125F);
+        SHADOW.put("star_nosed_mole", 0.15F);
+        STRETCH.put("star_nosed_mole", 1.0F);
     }
 
     private DinoRenderDefs() {}

@@ -61,7 +61,7 @@ import java.util.UUID;
  */
 public final class ExtraTraits {
     // ---- what the client has to know, packed into one synched number (BaseDinoEntity.DATA_TRAIT)
-    public static final int TUCK_NONE = 0, TUCK_SHELL = 1, TUCK_BALL = 2;
+    public static final int TUCK_NONE = 0, TUCK_SHELL = 1, TUCK_BALL = 2, TUCK_EARTH = 3;
     public static final int MOOD_CALM = 0, MOOD_ANGRY = 1, MOOD_AFRAID = 2, MOOD_COURTING = 3;
 
     /** Ticks until a dropped tail has grown back: three days. */
@@ -73,6 +73,8 @@ public final class ExtraTraits {
 
     private int tuck;
     private int tuckTicks;
+    /** Since it went into the ground (ExtraGene.TUNNELLER). */
+    private int underTicks;
     private int tuckAgain;
     private float tuckYaw;
     private int mood;
@@ -241,7 +243,9 @@ public final class ExtraTraits {
             dino.setDinoAction(DinoAnimations.ACT_NONE);
             dino.setYRot(tuckYaw);
             dino.yBodyRot = dino.yHeadRot = tuckYaw;
-            if (--tuckTicks == 0) tuck(TUCK_NONE, 0);
+            --tuckTicks;
+            if (tuck == TUCK_EARTH) under(level);
+            if (tuckTicks == 0) tuck(TUCK_NONE, 0);
         }
         if (tailless > 0 && --tailless % 200 == 0) dino.showTail(1.0F - tailless / (float) TAIL_GROWS);
         if (has(ExtraGene.HORSE_SPRINT) || has(ExtraGene.CHEETAH_BURST)) sprint();
@@ -256,6 +260,51 @@ public final class ExtraTraits {
         if (has(ExtraGene.MIMICRY) && dino.getRandom().nextInt(500) == 0 && !dino.isDinoSleeping()) Parrot.imitateNearbyMobs(level, dino);
         if ((dino.tickCount + dino.getId()) % 20 == 0) second(level);
         dino.showTrait(tuck | mood << 2 | (stillTicks > 60 ? 1 << 5 : 0));
+    }
+
+    // ------------------------------------------------------------------ into the ground (ExtraGene.TUNNELLER)
+
+    private static final int DIGS = 20;
+
+    /** Earth, sand or gravel under all of it. */
+    private boolean diggable() {
+        if (!dino.onGround() || dino.isInWater() || dino.isPassenger() || dino.isVehicle() || dino.isHeld()) return false;
+        double r = dino.getBbWidth() * 0.35D;
+        for (int i = 0; i < 4; i++) if (!soft(dino.level().getBlockState(BlockPos.containing(dino.getX() + (i < 2 ? r : -r), dino.getY() - 0.2D, dino.getZ() + (i % 2 == 0 ? r : -r))))) return false;
+        return true;
+    }
+
+    public static boolean soft(BlockState s) {
+        return s.is(net.minecraft.tags.BlockTags.DIRT) || s.is(net.minecraft.tags.BlockTags.SAND) || s.is(Blocks.GRAVEL) || s.is(Blocks.CLAY);
+    }
+
+    private boolean night() {
+        return !dino.level().isDay();
+    }
+
+    /** Down there its wounds close; it comes up when nobody is waiting for it, or in the morning. */
+    private void under(ServerLevel level) {
+        int t = ++underTicks;
+        if (t < DIGS && t % 2 == 0) earth(level, 8);
+        if (t % 40 == 0) dino.heal(Math.max(1.0F, dino.getMaxHealth() * 0.02F));
+        if (t % 20 == 0 && !soft(level.getBlockState(BlockPos.containing(dino.getX(), dino.getY() - 0.2D, dino.getZ())))) tuckTicks = 0; // somebody took the ground away
+        else if (tuckTicks == 0 && t < 2400 && (dino.isDinoSleeping() && night() || !level.getEntitiesOfClass(LivingEntity.class, dino.getBoundingBox().inflate(10.0D, 5.0D, 10.0D), this::waits).isEmpty())) tuckTicks = 60;
+        else if (tuckTicks == 0 && dino.isDinoSleeping() && night()) tuckTicks = 200;
+        if (tuckTicks == 0) earth(level, 24);
+    }
+
+    private boolean waits(LivingEntity e) {
+        if (e == dino || !e.isAlive()) return false;
+        if (e == dino.getLastHurtByMob()) return !(e instanceof Player p) || matters(p);
+        return e instanceof net.minecraft.world.entity.monster.Monster || e instanceof BaseDinoEntity o && o.temperament().hunts() && o.getType() != dino.getType() && o.bodyMass() > dino.bodyMass() * 0.5D && !o.isDinoSleeping();
+    }
+
+    private void earth(ServerLevel level, int grains) {
+        double w = dino.getBbWidth() * 0.4D;
+        BlockState ground = level.getBlockState(BlockPos.containing(dino.getX(), dino.getY() - 0.2D, dino.getZ()));
+        if (ground.isAir()) return;
+        level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground), dino.getX(), dino.getY() + 0.1D, dino.getZ(), (int) (grains * (1.0D + w)), w, 0.05D, w, 0.1D);
+        dino.playSound(ground.getSoundType().getBreakSound(), 0.7F, 0.8F);
     }
 
     /** Is it running for something, or from something? */
@@ -319,6 +368,7 @@ public final class ExtraTraits {
         if (has(ExtraGene.MOUNTAIN_BLOOD)) set(Attributes.MOVEMENT_SPEED, "height", dino.getY() >= 110.0D ? pace(1.25D) : 0.0D, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         if (has(ExtraGene.HALF_SLEEP) && dino.isDinoSleeping()) openEye(level);
         if (has(ExtraGene.ELEPHANT_MEMORY) && !grudges.isEmpty()) remember(level);
+        if (has(ExtraGene.TUNNELLER) && tuck == TUCK_NONE && tuckAgain == 0 && dino.isDinoSleeping() && night() && diggable()) tuck(TUCK_EARTH, 400); // the night in its burrow
         if (has(ExtraGene.SENTINEL)) watch();
         if (has(ExtraGene.WIDE_SIGHT)) behind(level);
         if (has(ExtraGene.WATER_SENSE)) ripples(level);
@@ -551,7 +601,10 @@ public final class ExtraTraits {
         boolean bitten = source.getDirectEntity() == by && !(by instanceof Player);
         if (bitten && has(ExtraGene.TOXIC_FLESH)) poison(by);
         if (has(ExtraGene.LOOSE_QUILLS) && dino.growth() >= 0.3F && source.getDirectEntity() == by && !source.is(net.minecraft.world.damagesource.DamageTypes.THORNS) && Quills.touches(by)) Quills.prick(dino, by, Mth.clamp(amount * 0.4F, 2.0F, 10.0F));
+        boolean chasing = dino.temperament().hunts() && dino.getTarget() == by && left > 0.4F;
         if (tuckAgain == 0 && dino.onGround() && !dino.isHeld()) {
+            if (has(ExtraGene.TUNNELLER) && left < 0.7F && !chasing && dino.isAlive() && diggable()) tuck(TUCK_EARTH, 200);
+            else
             if (has(ExtraGene.BALL) && left < 0.5F) tuck(TUCK_BALL, 140);
             else if (has(ExtraGene.SHELL) && left < 0.8F) tuck(TUCK_SHELL, 80);
         }
@@ -585,6 +638,7 @@ public final class ExtraTraits {
 
     private void tuck(int how, int ticks) {
         tuck = how;
+        underTicks = 0;
         tuckTicks = ticks;
         if (how == TUCK_NONE) {
             tuckAgain = 300;
@@ -593,9 +647,9 @@ public final class ExtraTraits {
         tuckYaw = dino.yBodyRot;
         dino.getNavigation().stop();
         dino.setTarget(null);
-        dino.playSound(how == TUCK_BALL ? SoundEvents.ARMADILLO_ROLL : SoundEvents.TURTLE_EGG_CRACK, 1.0F, 0.7F);
+        dino.playSound(how == TUCK_BALL ? SoundEvents.ARMADILLO_ROLL : how == TUCK_EARTH ? SoundEvents.ROOTED_DIRT_BREAK : SoundEvents.TURTLE_EGG_CRACK, 1.0F, 0.7F);
         for (Mob m : dino.level().getEntitiesOfClass(Mob.class, dino.getBoundingBox().inflate(12.0D), m -> m.getTarget() == dino)) { // nothing to bite on
-            if (how == TUCK_BALL || m.getRandom().nextInt(3) == 0) {
+            if (how != TUCK_SHELL || m.getRandom().nextInt(3) == 0) {
                 m.setTarget(null);
                 m.setLastHurtByMob(null);
                 if (m instanceof BaseDinoEntity d) d.setHuntCooldown(300);

@@ -168,6 +168,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         if (habits.glides > 0.0D) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingGlideGoal(this, habits));
         if (habits.climbs) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingTrunkGoal(this, pace));
         if (habits.burrows) goals.add(new LivingBurrowGoal(this, habits));
+        if (habits.tunnels) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingTunnelGoal(this, pace));
         if (habits.rollsUp) {
             goals.add(new com.ingen.ingengenes.entity.ai.living.LivingCurlGoal(this));
         } else if (a.skittish || a.damage <= 0) {
@@ -377,6 +378,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         }
         if (kind() == GeneAnimal.CARDINAL) this.playSound(com.ingen.ingengenes.registry.ModSounds.CARDINAL.get(), 1.0F, (isBaby() ? 1.3F : getVariant() == DinoVariant.DESERT_130002 ? 0.9F : 1.0F) * (0.96F + this.random.nextFloat() * 0.08F));
         if (kind() == GeneAnimal.GLIDER) this.playSound(net.minecraft.sounds.SoundEvents.WOLF_AMBIENT, 0.6F, (isBaby() ? 2.0F : getVariant() == DinoVariant.DESERT_130002 ? 1.6F : 1.9F)); // barks like a tiny dog
+        if (kind() == GeneAnimal.STAR_NOSED_MOLE) this.playSound(net.minecraft.sounds.SoundEvents.RABBIT_AMBIENT, 0.35F, isBaby() ? 2.0F : 1.7F); // a thin squeak
         if (kind() == GeneAnimal.PORCUPINE) rattle(); // the hollow quills of the tail, or the teeth
         if (kind() == GeneAnimal.MEERKAT) this.playSound(net.minecraft.sounds.SoundEvents.FOX_AMBIENT, 0.9F, isBaby() ? 2.0F : 1.8F);
         if (kind() == GeneAnimal.RHINOCEROS) this.playSound(net.minecraft.sounds.SoundEvents.HOGLIN_ANGRY, 1.0F, isBaby() ? 1.5F : 0.7F);
@@ -532,6 +534,11 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
             setDeltaMovement(v.x, net.minecraft.util.Mth.lerp(0.4D, v.y, net.minecraft.util.Mth.clamp((depth - want) * 0.3D, -0.08D, 0.12D)), v.z);
         }
         if (level().isClientSide) return;
+        if (afloat && LivingHabits.of(kind()).bubbles && tickCount % 5 == 0 && level() instanceof ServerLevel server) { // smells under water: blows bubbles over things and draws them in again
+            net.minecraft.world.phys.Vec3 nose = position().add(net.minecraft.world.phys.Vec3.directionFromRotation(0.0F, this.yBodyRot).scale(0.2D * getScale() * getAgeScale()));
+            server.sendParticles(net.minecraft.core.particles.ParticleTypes.BUBBLE_POP, nose.x, getY() + depth + 0.02D, nose.z, 1, 0.03D, 0.0D, 0.03D, 0.01D);
+            server.sendParticles(net.minecraft.core.particles.ParticleTypes.BUBBLE, nose.x, getY() + depth - 0.15D, nose.z, 2, 0.05D, 0.03D, 0.05D, 0.02D);
+        }
         if (afloat && dinoAction() != DinoAnimations.ACT_SWIM && dinoAction() != DinoAnimations.ACT_DABBLE) setDinoAction(DinoAnimations.ACT_SWIM);
         else if (!isInWater() && (dinoAction() == DinoAnimations.ACT_SWIM || dinoAction() == DinoAnimations.ACT_DABBLE)) setDinoAction(DinoAnimations.ACT_NONE);
     }

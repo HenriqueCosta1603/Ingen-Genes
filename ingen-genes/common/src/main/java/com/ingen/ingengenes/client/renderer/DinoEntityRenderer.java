@@ -77,6 +77,7 @@ public class DinoEntityRenderer<T extends LivingEntity & DinoAnimations.Animated
             addRenderLayer(new com.ingen.ingengenes.client.gene.GeneCrestLayer<>(this));
             addRenderLayer(new com.ingen.ingengenes.client.gene.GeneWebLayer<>(this));
             addRenderLayer(new com.ingen.ingengenes.client.gene.GeneGlideLayer<>(this));
+            addRenderLayer(new com.ingen.ingengenes.client.gene.GeneStarLayer<>(this));
         }
         addRenderLayer(new SplinterLayer<>(this, species));
         this.shadowRadius = baseShadow;
@@ -110,7 +111,7 @@ public class DinoEntityRenderer<T extends LivingEntity & DinoAnimations.Animated
     public void scaleModelForRender(float widthScale, float heightScale, PoseStack poseStack, T animatable,
                                     BakedGeoModel model, boolean isReRender, float partialTick, int packedLight, int packedOverlay) {
         float g = growthScale(animatable);
-        this.shadowRadius = baseShadow * g;
+        this.shadowRadius = buried(animatable) ? 0.0F : baseShadow * g;
         super.scaleModelForRender(widthScale * g, heightScale * g, poseStack, animatable, model, isReRender, partialTick, packedLight, packedOverlay);
     }
 
@@ -170,6 +171,7 @@ public class DinoEntityRenderer<T extends LivingEntity & DinoAnimations.Animated
 
     @Override
     public void render(T entity, float entityYaw, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {
+        com.ingen.ingengenes.client.gene.Molehill.render(entity, partialTick, poseStack, bufferSource, packedLight);
         MeshModel mesh = (meshRenderType == null || meshBroken) ? null : MeshModel.get(species);
         if (mesh == null) {
             super.render(entity, entityYaw, partialTick, poseStack, bufferSource, packedLight);
@@ -199,7 +201,7 @@ public class DinoEntityRenderer<T extends LivingEntity & DinoAnimations.Animated
     private void renderMesh(MeshModel mesh, T entity, float partialTick, PoseStack poseStack,
                             MultiBufferSource bufferSource, int packedLight) {
         float g = growthScale(entity);
-        this.shadowRadius = baseShadow * g;
+        this.shadowRadius = buried(entity) ? 0.0F : baseShadow * g;
         float s = meshScale * g * entity.getScale();
 
         float bodyYaw = Mth.rotLerp(partialTick, entity.yBodyRotO, entity.yBodyRot);
@@ -242,5 +244,10 @@ public class DinoEntityRenderer<T extends LivingEntity & DinoAnimations.Animated
             }
         }
         return 0xFF000000 | (Math.round(r * 255.0F) << 16) | (Math.round(gr * 255.0F) << 8) | Math.round(b * 255.0F);
+    }
+
+    /** In the ground: no shadow. */
+    private static boolean buried(LivingEntity e) {
+        return e instanceof com.ingen.ingengenes.entity.GeneAnimalEntity a && a.underGround() || e instanceof BaseDinoEntity d && d.underGround();
     }
 }

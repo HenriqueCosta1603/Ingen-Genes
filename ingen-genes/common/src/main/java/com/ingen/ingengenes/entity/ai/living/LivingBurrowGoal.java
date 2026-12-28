@@ -85,7 +85,10 @@ public class LivingBurrowGoal extends Goal {
     /** It stands on ground it can dig itself into. */
     static boolean soft(GeneAnimalEntity animal) {
         BlockPos below = BlockPos.containing(animal.getX(), animal.getY() - 0.2D, animal.getZ());
-        BlockState s = animal.level().getBlockState(below);
+        return soft(animal.level().getBlockState(below));
+    }
+
+    static boolean soft(BlockState s) {
         return s.is(BlockTags.DIRT) || s.is(BlockTags.SAND) || s.is(net.minecraft.world.level.block.Blocks.GRAVEL);
     }
 

@@ -91,7 +91,9 @@ public enum GeneAnimal {
     DUCK("duck", DnaGenome.GENE_SKIN, 76, 55, 48, 80, "feather", "grain_food", 6, 1, 0.20, 0.45, 0.55, 0.42, 0.06, true, 10, 2, 5,
             List.of(BiomeTags.IS_RIVER, tag("swamps"), BiomeTags.IS_JUNGLE)),
     GLIDER("glider", DnaGenome.GENE_SKIN, 72, 58, 40, 70, "skin", "glider_food", 4, 0, 0.22, 0.25, 0.25, 0.45, 0.06, true, 9, 3, 6,
-            List.of(BiomeTags.IS_FOREST, BiomeTags.IS_JUNGLE));
+            List.of(BiomeTags.IS_FOREST, BiomeTags.IS_JUNGLE)),
+    STAR_NOSED_MOLE("star_nosed_mole", DnaGenome.GENE_SKIN, 72, 56, 42, 68, "skin", "mole_food", 4, 0, 0.20, 0.3, 0.22, 0.45, 0.0, true, 9, 1, 3,
+            List.of(tag("swamps"), BiomeTags.IS_RIVER, BiomeTags.IS_TAIGA));
 
     public final String id;
     public final int gene;
@@ -195,11 +197,12 @@ public enum GeneAnimal {
      *       (the wild muscovy duck, the pato-do-mato of Brazil).</li>
      *   <li>Glider: FOREST = woods, blue grey with a cream belly (sugar glider); DESERT = jungle, half as large again, dusky brown with a yellow belly and black feet (yellow-bellied glider).
      *       Drawn one and a half times as large as they are.</li>
+     *   <li>Star-nosed mole: FOREST = river banks and taiga, blackish (northern); DESERT = swamps, smaller and browner (southern). Drawn twice as large as they are, or nobody would see the star.</li>
      * </ul>
      */
     public boolean hasRace(DinoVariant race) {
         return switch (this) {
-            case OSTRICH, CROCODILE, KOMODO_DRAGON, GIANT_TORTOISE, GECKO, ELEPHANT, GIRAFFE, RHINOCEROS, CHEETAH, MEERKAT, HONEY_BADGER, SPITTING_COBRA, RATTLESNAKE, CHAMELEON, KANGAROO, PANGOLIN, SKUNK, PORCUPINE, GOLDEN_EAGLE, CROW, BLACK_VULTURE, PIGEON, CARDINAL, ROBIN, HUMMINGBIRD, DUCK, GLIDER -> race != DinoVariant.ARCTIC_130003;
+            case OSTRICH, CROCODILE, KOMODO_DRAGON, GIANT_TORTOISE, GECKO, ELEPHANT, GIRAFFE, RHINOCEROS, CHEETAH, MEERKAT, HONEY_BADGER, SPITTING_COBRA, RATTLESNAKE, CHAMELEON, KANGAROO, PANGOLIN, SKUNK, PORCUPINE, GOLDEN_EAGLE, CROW, BLACK_VULTURE, PIGEON, CARDINAL, ROBIN, HUMMINGBIRD, DUCK, GLIDER, STAR_NOSED_MOLE -> race != DinoVariant.ARCTIC_130003;
             case OWL -> true;
             case BROWN_BEAR, BEAVER -> race != DinoVariant.DESERT_130002;
         };
@@ -228,6 +231,7 @@ public enum GeneAnimal {
             case BLACK_VULTURE -> biome.is(BiomeTags.IS_BADLANDS) || biome.is(tag("deserts")) ? DinoVariant.DESERT_130002 : DinoVariant.FOREST_130001;
             case CARDINAL -> biome.is(BiomeTags.IS_BADLANDS) || biome.is(tag("deserts")) ? DinoVariant.DESERT_130002 : DinoVariant.FOREST_130001;
             case ROBIN -> biome.is(BiomeTags.IS_JUNGLE) ? DinoVariant.DESERT_130002 : DinoVariant.FOREST_130001;
+            case STAR_NOSED_MOLE -> biome.is(tag("swamps")) ? DinoVariant.DESERT_130002 : DinoVariant.FOREST_130001;
             case GLIDER -> biome.is(BiomeTags.IS_JUNGLE) ? DinoVariant.DESERT_130002 : DinoVariant.FOREST_130001;
             case DUCK -> biome.is(BiomeTags.IS_JUNGLE) || biome.is(Biomes.MANGROVE_SWAMP) ? DinoVariant.DESERT_130002 : DinoVariant.FOREST_130001;
             case HUMMINGBIRD -> biome.is(BiomeTags.IS_JUNGLE) || biome.is(BiomeTags.IS_SAVANNA) ? DinoVariant.DESERT_130002 : DinoVariant.FOREST_130001;
@@ -243,6 +247,7 @@ public enum GeneAnimal {
     /** Size of a race relative to the model (West African crocodiles, saddleback tortoises and leopard geckos are smaller). */
     public double raceScale(DinoVariant race) {
         if (this == CROCODILE && race == DinoVariant.FOREST_130001) return 0.7D;
+        if (this == STAR_NOSED_MOLE && race == DinoVariant.DESERT_130002) return 0.85D;
         if (this == GLIDER && race == DinoVariant.DESERT_130002) return 1.45D;
         if (this == DUCK && race == DinoVariant.DESERT_130002) return 1.25D;
         if (this == HUMMINGBIRD) return race == DinoVariant.DESERT_130002 ? 2.3D : 2.0D;

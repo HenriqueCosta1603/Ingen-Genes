@@ -618,6 +618,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
                 this.goalSelector.addGoal(first, new com.ingen.ingengenes.entity.ai.DinoWitGoals.Gate(this));
                 if (!carriesByNature()) this.goalSelector.addGoal(first, new com.ingen.ingengenes.entity.ai.DinoWitGoals.Fetch(this));
             }
+            case STAR_NOSE -> this.goalSelector.addGoal(before(DinoEatGoal.class), new com.ingen.ingengenes.entity.ai.DinoGeneGoals.StarNose(this));
             case INNER_COMPASS -> this.goalSelector.addGoal(before(DinoHerdGoal.class, com.ingen.ingengenes.entity.ai.DinoTerritoryGoal.class, com.ingen.ingengenes.entity.ai.DinoPairGoal.class), new com.ingen.ingengenes.entity.ai.DinoGeneGoals.WayHome(this));
             case WALL_CLIMBING -> this.navigation = new net.minecraft.world.entity.ai.navigation.WallClimberNavigation(this, this.level());
             default -> { }
@@ -660,7 +661,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     private void tickLooks() {
         System.arraycopy(looks, 0, looksBefore, 0, looks.length);
         if (tucked() != 0) lastTuck = tucked();
-        looks[LOOK_TUCK] = Mth.approach(looks[LOOK_TUCK], tucked() != 0 ? 1.0F : 0.0F, 0.12F);
+        looks[LOOK_TUCK] = Mth.approach(looks[LOOK_TUCK], tucked() != 0 ? 1.0F : 0.0F, tuckKind() == ExtraTraits.TUCK_EARTH ? 0.05F : 0.12F);
         looks[LOOK_SAIL] = Mth.approach(looks[LOOK_SAIL], ExtraTraits.sails(this) && !this.onGround() && !this.isInWater() && !this.isPassenger() && this.yo - this.getY() > 0.03D ? 1.0F : 0.0F, 0.2F);
         looks[LOOK_BRISTLE] = Mth.approach(looks[LOOK_BRISTLE], traitMood() == ExtraTraits.MOOD_ANGRY || traitMood() == ExtraTraits.MOOD_AFRAID ? 1.0F : 0.0F, 0.14F);
         for (int i = 0; i < 3; i++) looks[LOOK_MOOD + i] = Mth.approach(looks[LOOK_MOOD + i], traitMood() == i + 1 ? 1.0F : 0.0F, 0.04F);
@@ -681,7 +682,10 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     private boolean winterNow;
     private int lastTuck;
 
-    /** Client: which of the two it is, also while it opens again. */
+    /** Under the ground (ExtraGene.TUNNELLER): nobody sees, touches or hurts it. */
+    public boolean underGround() { return tucked() == ExtraTraits.TUCK_EARTH; }
+
+    /** Client: which of them it is, also while it opens again. */
     public int tuckKind() { return lastTuck; }
 
     /** Turns on this one, although its kind would run (ExtraGene.FEARLESS). */
@@ -1098,7 +1102,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
 
     @Override
     public boolean isPickable() {
-        return this.isAlive() && super.isPickable();
+        return this.isAlive() && !underGround() && super.isPickable();
     }
 
     @Nullable
@@ -1897,7 +1901,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     /** One that picks berries (DinoPluckGoal, DinoOrchardGoal) knows its way round the thorns; one that chews cactus (DinoPruneGoal) does not feel them; one that nests in hot ground (DinoNestGoal) has the soles for it. */
     @Override
     public boolean isInvulnerableTo(DamageSource source) {
-        return (NewDinos.plucks(speciesId()) || NewDinos.orchards(speciesId())) && source.is(net.minecraft.world.damagesource.DamageTypes.SWEET_BERRY_BUSH)
+        return underGround() && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY) || (NewDinos.plucks(speciesId()) || NewDinos.orchards(speciesId())) && source.is(net.minecraft.world.damagesource.DamageTypes.SWEET_BERRY_BUSH)
                 || NewDinos.prunes(speciesId()) && source.is(net.minecraft.world.damagesource.DamageTypes.CACTUS)
                 || NewDinos.bakes(speciesId()) && (source.is(net.minecraft.world.damagesource.DamageTypes.HOT_FLOOR) || source.is(net.minecraft.world.damagesource.DamageTypes.CAMPFIRE)) || super.isInvulnerableTo(source);
     }
@@ -1925,7 +1929,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
 
     @Override
     public boolean isPushable() {
-        return !hunkered() && !sheltered && !com.ingen.ingengenes.entity.ai.DinoPlugGoal.shut(this) && dinoAction() != DinoAnimations.ACT_BROOD && dinoAction() != DinoAnimations.ACT_COIL && dinoAction() != DinoAnimations.ACT_PULL && dinoAction() != DinoAnimations.ACT_ANGLE && dinoAction() != DinoAnimations.ACT_DREDGE && !pruning() && super.isPushable();
+        return !underGround() && !hunkered() && !sheltered && !com.ingen.ingengenes.entity.ai.DinoPlugGoal.shut(this) && dinoAction() != DinoAnimations.ACT_BROOD && dinoAction() != DinoAnimations.ACT_COIL && dinoAction() != DinoAnimations.ACT_PULL && dinoAction() != DinoAnimations.ACT_ANGLE && dinoAction() != DinoAnimations.ACT_DREDGE && !pruning() && super.isPushable();
     }
 
     /** A living door lets nobody through (DinoPlugGoal). */
@@ -2486,7 +2490,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
 
     @Override
     public boolean canBeSeenAsEnemy() {
-        return this.tickCount >= yielded && (traits == null || !traits.reeks()) && super.canBeSeenAsEnemy();
+        return this.tickCount >= yielded && !underGround() && (traits == null || !traits.reeks()) && super.canBeSeenAsEnemy();
     }
 
     /** Its snout as a pair of tweezers (NewDinos.tweezes); only on the server. */

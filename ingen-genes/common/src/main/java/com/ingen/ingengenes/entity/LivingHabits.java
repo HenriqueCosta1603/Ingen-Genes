@@ -129,6 +129,10 @@ public final class LivingHabits {
     public boolean ridesTail;
     /** Skin between its paws: blocks it gets ahead for every block it loses, from tree to tree (LivingGlideGoal); 0 = none. */
     public double glides;
+    /** Travels under the turf and throws up molehills (LivingTunnelGoal). */
+    public boolean tunnels;
+    /** Smells and feels its food under water as well: blows bubbles and draws them in again. */
+    public boolean bubbles;
     /** Sleeps by day. */
     public boolean nocturnal;
     /** Shoots its tongue at insects, and at food in the hand of a player, from this far (blocks from the middle of the body, female); 0 = never (LivingTongueGoal). */
@@ -660,6 +664,19 @@ public final class LivingHabits {
         g.sleeps = true;
         g.nocturnal = true;
         g.stepHeight = 1.0D;
+    }
+
+    static {
+        // star-nosed mole: awake by day and night; under the turf, out of a molehill, into the water; never fights, always down a hole
+        LivingHabits m = put(GeneAnimal.STAR_NOSED_MOLE);
+        m.pastimes = List.of(new Pastime(DinoAnimations.ACT_DIG, 160, 8, Place.EARTH), new Pastime(DinoAnimations.ACT_EAT, 80, 3, Place.GRASS), new Pastime(DinoAnimations.ACT_ALERT, 80, 3, Place.ANY),
+                new Pastime(DinoAnimations.ACT_DRINK, 120, 2, Place.WATER), new Pastime(DinoAnimations.ACT_REST, 320, 1, Place.ANY));
+        m.pace = 0.5D;
+        m.flee = 0.95D;
+        m.tunnels = true;
+        m.bubbles = true;
+        m.swims = 0.06D;
+        m.stepHeight = 1.0D;
     }
 
     static {

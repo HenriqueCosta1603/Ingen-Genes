@@ -189,6 +189,7 @@ public final class ModRegistries {
     public static final RegistrySupplier<Item> ROBIN_EGG = egg("robin", GENE_ANIMALS.get(GeneAnimal.ROBIN), 0x6E6448, 0xE8742A);
     public static final RegistrySupplier<Item> HUMMINGBIRD_EGG = egg("hummingbird", GENE_ANIMALS.get(GeneAnimal.HUMMINGBIRD), 0x1F8A4C, 0xC81E3C);
     public static final RegistrySupplier<Item> GLIDER_EGG = egg("glider", GENE_ANIMALS.get(GeneAnimal.GLIDER), 0x8E949C, 0x2A2624);
+    public static final RegistrySupplier<Item> STAR_NOSED_MOLE_EGG = egg("star_nosed_mole", GENE_ANIMALS.get(GeneAnimal.STAR_NOSED_MOLE), 0x2A2422, 0xE58A94);
     public static final RegistrySupplier<Item> DUCK_EGG = egg("duck", GENE_ANIMALS.get(GeneAnimal.DUCK), 0x1E6B45, 0xC9B23C);
     public static final RegistrySupplier<Item> CARDINAL_EGG = egg("cardinal", GENE_ANIMALS.get(GeneAnimal.CARDINAL), 0xC21F1F, 0x1A1212);
 
@@ -257,6 +258,7 @@ public final class ModRegistries {
         InGenCatalog.add(InGenCatalog.Category.GENETICS, HUMMINGBIRD_EGG);
         InGenCatalog.add(InGenCatalog.Category.GENETICS, DUCK_EGG);
         InGenCatalog.add(InGenCatalog.Category.GENETICS, GLIDER_EGG);
+        InGenCatalog.add(InGenCatalog.Category.GENETICS, STAR_NOSED_MOLE_EGG);
         // 2.0.12: one fertile lab egg per species (wild genome of the forest race), for creative testing
         for (DinoSpecies spec : DinoSpecies.all()) {
             InGenCatalog.addStack(InGenCatalog.Category.DINOSAURS, () -> DinoEggItem.create(new DinoEggData(spec.id(),

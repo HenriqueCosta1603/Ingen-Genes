@@ -50,6 +50,14 @@ public final class GenePose {
         List<GeoBone> bones = new ArrayList<>();
         for (GeoBone b : model.topLevelBones()) GeneShape.collect(b, bones);
         GeneShape shape = GeneShape.of(model);
+        if (dino.tuckKind() == ExtraTraits.TUCK_EARTH) { // sinks into the ground head first (ExtraGene.TUNNELLER)
+            GeoBone root = model.getBone("root").orElse(null);
+            if (root == null) return;
+            root.setPosY(root.getPosY() - in * (shape.top + 0.25F) * 16.0F);
+            root.setRotX(root.getRotX() - 0.55F * Mth.sin(in * Mth.PI));
+            root.resetStateChanges();
+            return;
+        }
         boolean ball = dino.tuckKind() == ExtraTraits.TUCK_BALL;
         float neck = Math.min(1.1F, 2.0F / Math.max(1, shape.neck)), tail = Math.min(0.9F, 3.2F / Math.max(1, shape.tail));
         for (GeoBone b : bones) {

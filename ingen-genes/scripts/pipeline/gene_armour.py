@@ -105,6 +105,15 @@ def glide():
     im.save(os.path.join(OUT, "glide.png"))
 
 
+def star():
+    """8 x 8: one ray of the star of a mole, the tip at the top (GeneStarLayer): pink, ringed, paler at the end."""
+    im = Image.new("RGBA", (8, 8)); px = im.load()
+    for y in range(8):
+        for x in range(8):
+            k = (1.12 if y == 0 else .92 if y % 2 else 1.0) * (1 - .05 * (x % 2)); px[x, y] = tuple(min(255, int(v * k)) for v in (232, 128, 140)) + (255,)
+    im.save(os.path.join(OUT, "star.png"))
+
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     plate()
@@ -114,3 +123,4 @@ if __name__ == "__main__":
     crest()
     web()
     glide()
+    star()

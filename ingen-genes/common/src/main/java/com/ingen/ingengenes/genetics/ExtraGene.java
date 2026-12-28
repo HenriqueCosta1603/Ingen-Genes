@@ -52,6 +52,7 @@ public enum ExtraGene {
     HEAT_SIGHT(407, "rattlesnake"),
     INNER_COMPASS(408, "robin"),
     EAGLE_EYE(410, "golden_eagle"),
+    STAR_NOSE(411, "star_nosed_mole"),
     INFRASOUND(412, "elephant"),
     // 500: weapons
     WEB(501, "minecraft:spider"),
@@ -84,6 +85,7 @@ public enum ExtraGene {
     KANGAROO_HOP(707, "kangaroo", 4000),
     GLIDING_SKIN(708, "glider"),
     WEBBED_FEET(709, "duck"),
+    TUNNELLER(711, "star_nosed_mole", 1500),
     // 800: mind
     DOG_TAMENESS(801, "minecraft:wolf"),
     MIMICRY(802, "minecraft:parrot"),
