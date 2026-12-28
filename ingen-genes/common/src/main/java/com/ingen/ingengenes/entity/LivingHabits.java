@@ -183,6 +183,8 @@ public final class LivingHabits {
     public double gnaws;
     /** At home in the water (LivingSwimGoal): how deep it lies in it (blocks, female), and flees into it; 0 = no. */
     public double swims;
+    /** Runs upright over the water this far before it sinks (LivingSkimGoal, blocks; the young go much farther), and lies on the bottom while danger is near; 0 = no. */
+    public double skims;
     /** Armour points of a thick hide. */
     public double hide;
     /** Badly hurt it lets go a stinking cloud: whoever stands near feels sick, monsters run. */
@@ -710,6 +712,23 @@ public final class LivingHabits {
         n.airless = true;
         n.pecks = true;
         n.stepHeight = 1.0D;
+    }
+
+    static {
+        // basilisk: on the bank in the sun, off over the water at the first fright; females and young sit on trunks over the river
+        LivingHabits b = put(GeneAnimal.BASILISK);
+        b.pastimes = List.of(new Pastime(DinoAnimations.ACT_BASK, 480, 8, Place.SUN), new Pastime(DinoAnimations.ACT_EAT, 120, 5, Place.GRASS), new Pastime(DinoAnimations.ACT_DRINK, 180, 2, Place.WATER),
+                new Pastime(DinoAnimations.ACT_ALERT, 160, 4, Place.ANY), new Pastime(DinoAnimations.ACT_DISPLAY, 144, 3, Place.ANY), new Pastime(DinoAnimations.ACT_REST, 480, 3, Place.ANY));
+        b.hitTicks = 6;
+        b.pace = 0.5D;
+        b.charge = 1.0D;
+        b.flee = 1.3D;
+        b.timid = true;
+        b.sleeps = true;
+        b.climbs = true;
+        b.swims = 0.075D;
+        b.skims = 7.0D;
+        b.stepHeight = 1.0D;
     }
 
     static {

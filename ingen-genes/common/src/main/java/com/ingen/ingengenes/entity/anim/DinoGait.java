@@ -167,6 +167,7 @@ public final class DinoGait {
         put("star_nosed_mole", 0.16F, 0.46F, 0.11F, 0.30F);
         put("prairie_vole", 0.21F, 0.79F, 0.15F, 0.37F);
         put("naked_mole_rat", 0.21F, 0.68F, 0.15F, 0.28F);
+        put("basilisk", 0.17F, 1.30F, 0.12F, 0.21F);
     }
 
     private DinoGait() {}

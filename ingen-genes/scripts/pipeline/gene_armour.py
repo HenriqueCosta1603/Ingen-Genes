@@ -114,6 +114,19 @@ def star():
     im.save(os.path.join(OUT, "star.png"))
 
 
+def fin():
+    """32 x 32, repeats sideways: the sail of a basilisk, foot at the bottom: skin between four rays, scalloped at the top, pale spots (GeneFinLayer). Light grey: the layer gives it its colour."""
+    im = Image.new("RGBA", (32, 32)); px = im.load()
+    for y in range(32):
+        for x in range(32):
+            k = x % 8; ray = k < 2
+            if y < (0 if ray else (1, 2, 3, 3, 2, 1)[k - 2]): continue
+            n = ((x * 7 + y * 13 + (x // 3) * 5) % 7 - 3) * .018; f = (.50 if ray else .84 + .16 * (1 - y / 31)) + n + (.12 if y < 5 else 0)
+            c = (196, 238, 240) if not ray and k in (4, 5) and (y // 2 + (x // 8) * 5) % 9 == 3 else (255 * f, 255 * f, 255 * f)
+            px[x, y] = tuple(max(0, min(255, int(v))) for v in c) + (255,)
+    im.save(os.path.join(OUT, "fin.png"))
+
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     plate()
@@ -123,4 +136,5 @@ if __name__ == "__main__":
     crest()
     web()
     glide()
+    fin()
     star()

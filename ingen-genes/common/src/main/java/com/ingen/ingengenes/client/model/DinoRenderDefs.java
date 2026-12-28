@@ -182,6 +182,9 @@ public final class DinoRenderDefs {
         SCALE.put("naked_mole_rat", 0.125F);
         SHADOW.put("naked_mole_rat", 0.15F);
         STRETCH.put("naked_mole_rat", 1.0F);
+        SCALE.put("basilisk", 0.08F);
+        SHADOW.put("basilisk", 0.11F);
+        STRETCH.put("basilisk", 1.0F);
     }
 
     private DinoRenderDefs() {}

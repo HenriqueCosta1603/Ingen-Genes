@@ -107,7 +107,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
                 .add(Attributes.WATER_MOVEMENT_EFFICIENCY, habits.swims > 0.0D ? 1.0D : 0.0D)
                 .add(Attributes.ATTACK_KNOCKBACK, habits.knockback)
                 .add(Attributes.KNOCKBACK_RESISTANCE, habits.steadiness)
-                .add(Attributes.OXYGEN_BONUS, habits.airless ? 71.0D : 0.0D) // 15 seconds become 18 minutes
+                .add(Attributes.OXYGEN_BONUS, habits.airless ? 71.0D : habits.skims > 0.0D ? 119.0D : 0.0D) // 15 seconds become 18 minutes, or half an hour
                 .add(Attributes.SCALE, 1.0D);
     }
 
@@ -117,6 +117,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         BlockPos below = pos.below();
         GeneAnimal animal = GeneAnimal.byId(BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath());
         if (animal != null && LivingHabits.of(animal).swims > 0.0D && !waterNear(level, pos)) return false;
+        if (animal == GeneAnimal.BASILISK && level.getBiome(pos).value().getBaseTemperature() < 0.4F) return false; // not on a frozen river
         return level.getBlockState(below).isValidSpawn(level, below, type) && level.getRawBrightness(pos, 0) > 8;
     }
 
@@ -169,6 +170,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         if (habits.glides > 0.0D) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingGlideGoal(this, habits));
         if (habits.hides) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingHideGoal(this, flee));
         if (habits.climbs) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingTrunkGoal(this, pace));
+        if (habits.skims > 0.0D) goals.add(goals.size() - (habits.climbs ? 1 : 0), new com.ingen.ingengenes.entity.ai.living.LivingSkimGoal(this, habits));
         if (habits.burrows) goals.add(new LivingBurrowGoal(this, habits));
         if (habits.tunnels) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingTunnelGoal(this, pace));
         if (habits.rollsUp) {
@@ -494,6 +496,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         if (kind() == GeneAnimal.STAR_NOSED_MOLE) this.playSound(net.minecraft.sounds.SoundEvents.RABBIT_AMBIENT, 0.35F, isBaby() ? 2.0F : 1.7F); // a thin squeak
         if (kind() == GeneAnimal.PRAIRIE_VOLE) this.playSound(net.minecraft.sounds.SoundEvents.RABBIT_HURT, 0.25F, isBaby() ? 2.0F : 1.8F); // a short squeak
         if (kind() == GeneAnimal.NAKED_MOLE_RAT) this.playSound(net.minecraft.sounds.SoundEvents.CHICKEN_AMBIENT, 0.18F, isBaby() ? 2.0F : queen ? 1.7F : 1.9F); // chirps like a chick
+        if (kind() == GeneAnimal.BASILISK) this.playSound(net.minecraft.sounds.SoundEvents.CAT_HISS, 0.18F, isBaby() ? 2.0F : 1.9F); // hardly a voice: a thin hiss
         if (kind() == GeneAnimal.PORCUPINE) rattle(); // the hollow quills of the tail, or the teeth
         if (kind() == GeneAnimal.MEERKAT) this.playSound(net.minecraft.sounds.SoundEvents.FOX_AMBIENT, 0.9F, isBaby() ? 2.0F : 1.8F);
         if (kind() == GeneAnimal.RHINOCEROS) this.playSound(net.minecraft.sounds.SoundEvents.HOGLIN_ANGRY, 1.0F, isBaby() ? 1.5F : 0.7F);
@@ -629,7 +632,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
     /** In flight only its own speed moves it, not the fall. */
     @Override
     public void travel(net.minecraft.world.phys.Vec3 input) {
-        if (isDinoFlying() && this.isAlive() && this.isControlledByLocalInstance()) {
+        if ((isDinoFlying() || skimming) && this.isAlive() && this.isControlledByLocalInstance()) {
             this.move(net.minecraft.world.entity.MoverType.SELF, this.getDeltaMovement());
             this.calculateEntityAnimation(false);
             return;
@@ -640,9 +643,12 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
     // ---- in the water (LivingHabits.swims)
     private int slapAt = -100, barkAt = -1000;
 
+    /** Upon the water, or lying on the bottom (LivingSkimGoal). */
+    public boolean skimming, under;
+
     /** Lies in the water at its own depth, without bobbing up and down as others do. */
     private void floatAbout(double deep) {
-        if (isDinoFlying()) return;
+        if (isDinoFlying() || skimming || under) return;
         double depth = getFluidHeight(net.minecraft.tags.FluidTags.WATER), want = deep * getScale() * getAgeScale();
         boolean afloat = isInWater() && depth > want * 0.8D;
         if (afloat && !horizontalCollision) {

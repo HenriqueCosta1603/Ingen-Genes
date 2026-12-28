@@ -157,6 +157,43 @@ public final class ExtraTraits {
         dino.resetFallDistance();
     }
 
+    /** Light enough for the water to bear its steps (ExtraGene.WATER_RUN): a small species, or a hatchling. */
+    public static boolean skims(BaseDinoEntity dino) {
+        return dino.hasGene(ExtraGene.WATER_RUN) && dino.getBbHeight() <= 1.25F && dino.getBbWidth() <= 1.15F;
+    }
+
+    /** Ticks it has been running on water without a rest on land. */
+    private int waded;
+
+    /** Over the water as long as it runs somewhere: about 25 blocks, then its legs are tired and it swims. */
+    private void overWater() {
+        boolean light = skims(dino);
+        if (dino.tickCount % 20 == 0) {
+            float cost = light ? 0.0F : 8.0F; // rivers are no obstacle any more; grown too heavy, they are again
+            if (dino.getPathfindingMalus(net.minecraft.world.level.pathfinder.PathType.WATER) != cost && !has(ExtraGene.WEBBED_FEET)) {
+                dino.setPathfindingMalus(net.minecraft.world.level.pathfinder.PathType.WATER, cost);
+                dino.setPathfindingMalus(net.minecraft.world.level.pathfinder.PathType.WATER_BORDER, cost);
+            }
+        }
+        if (!dino.isInWater()) {
+            if (dino.onGround()) waded = 0;
+            return;
+        }
+        if (!light || waded > 130 || dino.isPassenger() || dino.isVehicle() || dino.flight() != BaseDinoEntity.FLIGHT_NONE || !dino.getNavigation().isInProgress()) return;
+        double top = com.ingen.ingengenes.entity.ai.WaterRun.surface(dino.level(), dino.getX(), dino.getY(), dino.getZ());
+        net.minecraft.world.level.pathfinder.Path path = dino.getNavigation().getPath();
+        if (Double.isNaN(top) || path == null || path.isDone()) return;
+        Vec3 way = path.getNextEntityPos(dino).subtract(dino.position()).multiply(1.0D, 0.0D, 1.0D);
+        if (way.lengthSqr() < 0.0025D) return;
+        waded++;
+        double v = Mth.clamp(Math.pow(dino.getAttributeValue(Attributes.MOVEMENT_SPEED), 2) * 2.4D, 0.16D, 0.32D);
+        way = way.normalize().scale(v);
+        Vec3 old = dino.getDeltaMovement();
+        dino.setYRot(Mth.rotLerp(0.4F, dino.getYRot(), (float) Math.toDegrees(Math.atan2(-way.x, way.z))));
+        dino.yBodyRot = dino.getYRot();
+        com.ingen.ingengenes.entity.ai.WaterRun.stride(dino, top, Mth.lerp(0.35D, old.x, way.x), Mth.lerp(0.35D, old.z, way.z));
+    }
+
     /** Webs push against the water, and flap on the ground. */
     private void paddle() {
         boolean wet = dino.isInWater();
@@ -270,6 +307,7 @@ public final class ExtraTraits {
         if (!webs.isEmpty()) unravel(level);
         if (has(ExtraGene.WEBBED_FEET) && dino.tickCount % 5 == 0) paddle();
         if (has(ExtraGene.GLIDING_SKIN)) glide();
+        if (has(ExtraGene.WATER_RUN)) overWater();
         if (stench != null) stench.tick();
         moves();
         if (has(ExtraGene.CROW_WIT)) tricks(level);
