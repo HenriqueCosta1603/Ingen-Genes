@@ -107,6 +107,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
                 .add(Attributes.WATER_MOVEMENT_EFFICIENCY, habits.swims > 0.0D ? 1.0D : 0.0D)
                 .add(Attributes.ATTACK_KNOCKBACK, habits.knockback)
                 .add(Attributes.KNOCKBACK_RESISTANCE, habits.steadiness)
+                .add(Attributes.OXYGEN_BONUS, habits.airless ? 71.0D : 0.0D) // 15 seconds become 18 minutes
                 .add(Attributes.SCALE, 1.0D);
     }
 
@@ -213,6 +214,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         if (habits.gnaws > 0.0D) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingGnawGoal(this, pace));
         goals.add(habits.trails ? new com.ingen.ingengenes.entity.ai.living.LivingTrailGoal(this, follow) : new FollowParentGoal(this, follow));
         if (habits.pairs) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingPairGoal(this, pace));
+        if (habits.colony) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingColonyGoal(this, pace));
         if (habits.sleeps) goals.add(new LivingSleepGoal(this));
         if (habits.fightsMirror) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingMirrorGoal(this, pace));
         if (habits.courts) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingCourtGoal(this, pace));
@@ -268,7 +270,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         AttributeInstance scale = this.getAttribute(Attributes.SCALE);
         if (scale == null) return;
         double bonus = kind().maleBigger;
-        double value = (1.0D + (isMale() ? Math.max(0.0D, bonus) : Math.max(0.0D, -bonus))) * kind().raceScale(getVariant()) - 1.0D;
+        double value = (1.0D + (isMale() ? Math.max(0.0D, bonus) : Math.max(0.0D, -bonus))) * kind().raceScale(getVariant()) * (queen ? 1.35D : 1.0D) - 1.0D;
         scale.removeModifier(SEX_SCALE_ID);
         if (value != 0.0D) {
             scale.addPermanentModifier(new AttributeModifier(SEX_SCALE_ID, value, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
@@ -358,8 +360,68 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
     /** Lying against its mate it is not pushed away. */
     @Override
     public void push(Entity other) {
-        if (nest != null && other instanceof GeneAnimalEntity g && g.nest == nest) return;
+        if (other instanceof GeneAnimalEntity g && (nest != null && g.nest == nest || gang != null && g.gang == gang)) return;
         super.push(other);
+    }
+
+    // ------------------------------------------------------------------ 2.0.77: a colony with one queen (LivingHabits.colony, LivingColonyGoal)
+    @Nullable
+    public com.ingen.ingengenes.entity.ai.living.LivingColonyGoal.Gang gang;
+    /** The only female of the colony that has young; she is larger than the others. */
+    public boolean queen;
+
+    public void crown(boolean on) {
+        queen = on;
+        applyDimorphism();
+        if (on && level() instanceof ServerLevel s && tickCount > 100) s.sendParticles(net.minecraft.core.particles.ParticleTypes.HAPPY_VILLAGER, getX(), getY() + 0.3D, getZ(), 6, 0.15D, 0.1D, 0.15D, 0.0D);
+    }
+
+    /** A colony without a queen gets one; of two queens the younger one steps down. */
+    private void succession() {
+        if (isMale() || isBaby()) return;
+        GeneAnimalEntity other = queenNearby();
+        if (!queen && other == null) crown(true);
+        else if (queen && other != null && other.getId() < getId()) {
+            crown(false);
+            drivenOff(other);
+        }
+    }
+
+    /** Another one of its colony that is the queen. */
+    @Nullable
+    public GeneAnimalEntity queenNearby() {
+        for (GeneAnimalEntity o : level().getEntitiesOfClass(GeneAnimalEntity.class, getBoundingBox().inflate(24.0D, 8.0D, 24.0D), o -> o != this && o.kind() == kind() && o.getVariant() == getVariant() && o.queen && o.isAlive())) return o;
+        return null;
+    }
+
+    /** The workers have no young as long as the queen lives. */
+    @Override
+    public boolean canFallInLove() {
+        return super.canFallInLove() && !(LivingHabits.of(kind()).colony && !isMale() && !queen && !level().isClientSide && queenNearby() != null);
+    }
+
+    /** A queen has many at once. */
+    @Override
+    public void spawnChildFromBreeding(ServerLevel level, Animal partner) {
+        super.spawnChildFromBreeding(level, partner);
+        if (!LivingHabits.of(kind()).colony) return;
+        for (int i = 2 + random.nextInt(3); i > 0; i--) if (getBreedOffspring(level, partner) instanceof GeneAnimalEntity baby) {
+            baby.setBaby(true);
+            baby.moveTo(getX() + (random.nextDouble() - 0.5D) * 0.3D, getY(), getZ() + (random.nextDouble() - 0.5D) * 0.3D, random.nextFloat() * 360.0F, 0.0F);
+            level.addFreshEntityWithPassengers(baby);
+        }
+    }
+
+    /** The second kind has a name of its own: it is anything but naked. */
+    @Override
+    protected net.minecraft.network.chat.Component getTypeName() {
+        return kind() == GeneAnimal.NAKED_MOLE_RAT && getVariant() == DinoVariant.DESERT_130002 ? net.minecraft.network.chat.Component.translatable("entity.ingen_genes.naked_mole_rat.damaraland") : super.getTypeName();
+    }
+
+    /** What an animal without air and without pain does not mind (LivingHabits.airless, ExtraGene.NO_AIR). */
+    public static boolean unfelt(net.minecraft.world.damagesource.DamageSource s) {
+        return s.is(net.minecraft.world.damagesource.DamageTypes.IN_WALL) || s.is(net.minecraft.world.damagesource.DamageTypes.CACTUS) || s.is(net.minecraft.world.damagesource.DamageTypes.SWEET_BERRY_BUSH) || s.is(net.minecraft.world.damagesource.DamageTypes.THORNS)
+                || s.is(net.minecraft.world.damagesource.DamageTypes.STING) || s.is(net.minecraft.world.damagesource.DamageTypes.CAMPFIRE);
     }
 
     // ------------------------------------------------------------------ 2.0.74: habits
@@ -431,6 +493,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         if (kind() == GeneAnimal.GLIDER) this.playSound(net.minecraft.sounds.SoundEvents.WOLF_AMBIENT, 0.6F, (isBaby() ? 2.0F : getVariant() == DinoVariant.DESERT_130002 ? 1.6F : 1.9F)); // barks like a tiny dog
         if (kind() == GeneAnimal.STAR_NOSED_MOLE) this.playSound(net.minecraft.sounds.SoundEvents.RABBIT_AMBIENT, 0.35F, isBaby() ? 2.0F : 1.7F); // a thin squeak
         if (kind() == GeneAnimal.PRAIRIE_VOLE) this.playSound(net.minecraft.sounds.SoundEvents.RABBIT_HURT, 0.25F, isBaby() ? 2.0F : 1.8F); // a short squeak
+        if (kind() == GeneAnimal.NAKED_MOLE_RAT) this.playSound(net.minecraft.sounds.SoundEvents.CHICKEN_AMBIENT, 0.18F, isBaby() ? 2.0F : queen ? 1.7F : 1.9F); // chirps like a chick
         if (kind() == GeneAnimal.PORCUPINE) rattle(); // the hollow quills of the tail, or the teeth
         if (kind() == GeneAnimal.MEERKAT) this.playSound(net.minecraft.sounds.SoundEvents.FOX_AMBIENT, 0.9F, isBaby() ? 2.0F : 1.8F);
         if (kind() == GeneAnimal.RHINOCEROS) this.playSound(net.minecraft.sounds.SoundEvents.HOGLIN_ANGRY, 1.0F, isBaby() ? 1.5F : 0.7F);
@@ -475,6 +538,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
             if (stench != null) stench.tick();
             if (habits.sings) sing();
             if (habits.pouch && tickCount % 20 == 0) mindPouch();
+            if (habits.colony && (tickCount + getId()) % 40 == 0) succession();
             if (tickCount == slapAt || tickCount == slapAt + 7) slap();
             if (tickCount == barkAt) setDinoAction(DinoAnimations.ACT_EAT);
             if (tickCount == barkAt + 200) {
@@ -779,7 +843,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
 
     @Override
     public boolean isInvulnerableTo(net.minecraft.world.damagesource.DamageSource source) {
-        return super.isInvulnerableTo(source) || source.is(net.minecraft.world.damagesource.DamageTypes.STING) && LivingHabits.of(kind()).raidsHives || underGround() && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY);
+        return super.isInvulnerableTo(source) || source.is(net.minecraft.world.damagesource.DamageTypes.STING) && LivingHabits.of(kind()).raidsHives || LivingHabits.of(kind()).airless && unfelt(source) || underGround() && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY);
     }
 
     @Override
@@ -1036,6 +1100,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         }
         if (mate != null) tag.putUUID("InGenMate", mate);
         if (widowed) tag.putBoolean("InGenWidowed", true);
+        if (queen) tag.putBoolean("InGenQueen", true);
         if (home != null) tag.putLong("InGenHome", home.asLong());
         if (fedUntil > 0L) tag.putLong("InGenFedUntil", fedUntil);
         if (friend != null) {
@@ -1065,6 +1130,10 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         this.entityData.set(DATA_POUCH, young != null);
         mate = tag.hasUUID("InGenMate") ? tag.getUUID("InGenMate") : null;
         widowed = tag.getBoolean("InGenWidowed");
+        if (queen != tag.getBoolean("InGenQueen")) {
+            queen = !queen;
+            applyDimorphism();
+        }
         home = tag.contains("InGenHome") ? BlockPos.of(tag.getLong("InGenHome")) : null;
         fedUntil = tag.getLong("InGenFedUntil");
         if (tag.hasUUID("InGenFriend")) {

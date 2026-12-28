@@ -75,6 +75,7 @@ public enum ExtraGene {
     HIBERNATION(608, "brown_bear"),
     VULTURE_STOMACH(609, "black_vulture"),
     HUMMINGBIRD_ENGINE(612, "hummingbird"),
+    NO_AIR(613, "naked_mole_rat"),
     // 700: movement
     WALL_CLIMBING(701, "gecko", 60),
     HORSE_SPRINT(702, "minecraft:horse"),
@@ -106,6 +107,7 @@ public enum ExtraGene {
     DROP_TAIL(906, "gecko"),
     SEX_CHANGE(907, "minecraft:tropical_fish"),
     LONG_LIFE(908, "giant_tortoise"),
+    LONG_HEALTH(909, "naked_mole_rat"),
     ANTI_TUMOUR(910, "elephant"),
     NAKED_NECK(913, "minecraft:chicken"),
     FEATHER_CREST(914, "pigeon");

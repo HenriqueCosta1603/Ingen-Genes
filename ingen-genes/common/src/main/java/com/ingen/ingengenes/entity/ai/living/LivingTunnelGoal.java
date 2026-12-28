@@ -44,13 +44,19 @@ public class LivingTunnelGoal extends Goal {
     private final double pace;
     private Step step = Step.DONE;
     private int time, under, legs;
-    private int wait = 60;
+    private int wait;
     private boolean fear;
 
     public LivingTunnelGoal(GeneAnimalEntity animal, double pace) {
         this.animal = animal;
         this.pace = pace;
+        this.wait = colony() ? 400 : 60;
         setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK, Flag.JUMP));
+    }
+
+    /** Those have work to do above as well (LivingColonyGoal). */
+    private boolean colony() {
+        return LivingHabits.of(animal.kind()).colony;
     }
 
     @Override
@@ -82,6 +88,7 @@ public class LivingTunnelGoal extends Goal {
         if (animal.isInWater() || animal.isLeashed() || animal.isPassenger() || animal.isInLove() || !animal.onGround() || !LivingBurrowGoal.soft(animal)) return false;
         fear = animal.frightened() || (animal.tickCount + animal.getId()) % 6 < 2 && danger();
         if (fear) return true;
+        if (animal.gang != null) return false; // busy with the others
         if (--wait > 0) return false;
         wait = 60;
         return !animal.isBaby();
@@ -213,6 +220,6 @@ public class LivingTunnelGoal extends Goal {
         fear = false;
         animal.getNavigation().stop();
         animal.setDinoAction(DinoAnimations.ACT_NONE);
-        wait = 150 + animal.getRandom().nextInt(350); // counts every other tick
+        wait = (150 + animal.getRandom().nextInt(350)) * (colony() ? 3 : 1); // counts every other tick
     }
 }

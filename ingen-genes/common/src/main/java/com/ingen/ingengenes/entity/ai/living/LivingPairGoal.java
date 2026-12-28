@@ -166,7 +166,7 @@ public class LivingPairGoal extends Goal {
             double gap = 0.100D * (animal.getScale() + o.getScale()) * 0.5D;
             at = at.add(Vec3.directionFromRotation(0.0F, yaw - 90.0F).scale(gap)).subtract(Vec3.directionFromRotation(0.0F, yaw).scale(gap)); // its muzzle in the fur of the flank
         }
-        boolean there = settle(at, yaw);
+        boolean there = settle(animal, at, yaw, pace, time);
         if (combs) n.comberReady |= there;
         else n.otherReady |= there;
         if (n.time < 0) {
@@ -194,7 +194,7 @@ public class LivingPairGoal extends Goal {
     }
 
     /** Walks to its place, slides the last bit and turns; true once it lies there. */
-    private boolean settle(Vec3 at, float yaw) {
+    static boolean settle(GeneAnimalEntity animal, Vec3 at, float yaw, double pace, int time) {
         Vec3 off = at.subtract(animal.position()).multiply(1.0D, 0.0D, 1.0D);
         double far = off.length();
         if (far > 0.45D) {

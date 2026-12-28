@@ -167,8 +167,9 @@ public final class GeneticStress {
     public static Hatch roll(DinoEggData egg, RandomSource random) {
         int stress = egg.stress();
         if (random.nextInt(100) < deathChance(stress)) return new Hatch(true, egg, false);
-        boolean guarded = ExtraGenes.parse(egg.extras()).contains(ExtraGene.ANTI_TUMOUR); // 2.0.75: broken cells are weeded out
-        if (random.nextInt(100) < escalateChance(stress) && !(guarded && random.nextInt(4) != 0)) {
+        java.util.Set<ExtraGene> genes = ExtraGenes.parse(egg.extras());
+        boolean guarded = genes.contains(ExtraGene.ANTI_TUMOUR), whole = genes.contains(ExtraGene.LONG_HEALTH); // 2.0.75: broken cells are weeded out; 2.0.77: or hardly ever break
+        if (random.nextInt(100) < escalateChance(stress) && !(guarded && random.nextInt(4) != 0) && !(whole && random.nextBoolean())) {
             DinoMutation now = DinoMutation.byId(egg.mutation());
             DinoMutation worse = now.escalate(random);
             if (worse != now) return new Hatch(false, egg.withMutation(worse), true);

@@ -34,7 +34,7 @@ public final class GeneSkins {
     /** WINTER, GREY and GLOW are drawn over the coat and come and go; COAT is the coat itself. */
     public enum Kind { COAT, WINTER, GREY, GLOW }
 
-    private static final Set<ExtraGene> PAINTED = EnumSet.of(ExtraGene.MELANISM, ExtraGene.ALBINISM, ExtraGene.LEUCISM, ExtraGene.PARROT_COLOURS, ExtraGene.CARDINAL_RED, ExtraGene.STRIPES, ExtraGene.ROSETTES, ExtraGene.NAKED_NECK);
+    private static final Set<ExtraGene> PAINTED = EnumSet.of(ExtraGene.MELANISM, ExtraGene.ALBINISM, ExtraGene.LEUCISM, ExtraGene.PARROT_COLOURS, ExtraGene.CARDINAL_RED, ExtraGene.STRIPES, ExtraGene.ROSETTES, ExtraGene.NAKED_NECK, ExtraGene.LONG_HEALTH);
     private static final int KEPT = 96;
 
     private record Skin(BakedGeoModel model, ResourceLocation texture, int tone, boolean made) {}
@@ -263,6 +263,16 @@ public final class GeneSkins {
                 if (near[0] < 0.30F) darken(rgb, 0.78F);
             } else if (near[0] < 0.24F) mix(rgb, 150, 92, 40, 0.35F);
             else if (near[0] < 0.43F && noise(p.x / cell * 2.3F, p.y / cell * 2.3F, p.z / cell * 2.3F + 5.0F) > 0.36F) darken(rgb, 0.80F);
+        }
+        if (genes.contains(ExtraGene.LONG_HEALTH) && part != Part.LID) { // loose skin that hangs in rings, rosy in the folds
+            float period = Math.max(0.19F, size * 0.17F) * (part == Part.NECK || part == Part.HEAD ? 0.75F : part == Part.LIMB ? 0.8F : 1.0F);
+            float wave = (part == Part.LIMB ? p.y : p.z + (p.y - shape.bodyTop) * 0.10F) / period + (noise(p.x / period * 0.35F + 3.0F, p.y / period * 0.35F, p.z / period * 0.35F) - 0.5F) * 1.2F;
+            float in = wave - (float) Math.floor(wave);
+            mix(rgb, (int) (226 * Math.min(1.15F, 0.45F + 0.5F * shade)), (int) (158 * Math.min(1.15F, 0.45F + 0.5F * shade)), (int) (142 * Math.min(1.15F, 0.45F + 0.5F * shade)), 0.68F);
+            if (in < 0.30F) {
+                darken(rgb, 0.34F);
+                mix(rgb, 150, 72, 66, 0.22F);
+            } else if (in < 0.58F) mix(rgb, 255, 226, 210, 0.16F);
         }
         if (genes.contains(ExtraGene.NAKED_NECK) && part == Part.NECK) {
             float fold = noise(p.x * 5.0F, p.y * 9.0F, p.z * 9.0F);

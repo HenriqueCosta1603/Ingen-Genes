@@ -1911,7 +1911,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     /** One that picks berries (DinoPluckGoal, DinoOrchardGoal) knows its way round the thorns; one that chews cactus (DinoPruneGoal) does not feel them; one that nests in hot ground (DinoNestGoal) has the soles for it. */
     @Override
     public boolean isInvulnerableTo(DamageSource source) {
-        return underGround() && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY) || (NewDinos.plucks(speciesId()) || NewDinos.orchards(speciesId())) && source.is(net.minecraft.world.damagesource.DamageTypes.SWEET_BERRY_BUSH)
+        return hasGene(com.ingen.ingengenes.genetics.ExtraGene.NO_AIR) && GeneAnimalEntity.unfelt(source) || underGround() && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY) || (NewDinos.plucks(speciesId()) || NewDinos.orchards(speciesId())) && source.is(net.minecraft.world.damagesource.DamageTypes.SWEET_BERRY_BUSH)
                 || NewDinos.prunes(speciesId()) && source.is(net.minecraft.world.damagesource.DamageTypes.CACTUS)
                 || NewDinos.bakes(speciesId()) && (source.is(net.minecraft.world.damagesource.DamageTypes.HOT_FLOOR) || source.is(net.minecraft.world.damagesource.DamageTypes.CAMPFIRE)) || super.isInvulnerableTo(source);
     }
@@ -3244,6 +3244,11 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
                 mother.lineage(), father.lineage(), mother.getMutation(), father.getMutation());
         if (mother.hasGene(com.ingen.ingengenes.genetics.ExtraGene.PAIR_BOND) && mother.bond().mate() == father) stress -= 10; // a calm pair, a calm egg
         String extras = ExtraTraits.inherited(mother, father); // 2.0.75
+        if (mother.traits != null) stress -= mother.traits.wisdom();
+        if (father.traits != null) stress -= father.traits.wisdom();
+        if (child.visible() != DinoMutation.NONE && child.visible() != mother.getMutation() && child.visible() != father.getMutation() // a new fault of the parents' germ cells
+                && (mother.hasGene(com.ingen.ingengenes.genetics.ExtraGene.LONG_HEALTH) || father.hasGene(com.ingen.ingengenes.genetics.ExtraGene.LONG_HEALTH)) && level.getRandom().nextInt(4) != 0)
+            child = new GeneticInheritance.Result(child.genome(), child.mutations() - 1, DinoMutation.NONE);
         return new DinoEggData(mother.speciesId(), child.genome(), mother.lineageName(), father.lineageName(),
                 mother.genome().getSequence(), father.genome().getSequence(), child.mutations(), child.visible().id,
                 Math.max(mother.generation(), father.generation()) + 1,

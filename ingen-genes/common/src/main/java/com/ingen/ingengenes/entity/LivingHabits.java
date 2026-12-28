@@ -131,6 +131,10 @@ public final class LivingHabits {
     public double glides;
     /** One mate for life (LivingPairGoal). */
     public boolean pairs;
+    /** Lives in a colony with one queen: digs in a chain, sleeps in a heap (LivingColonyGoal). */
+    public boolean colony;
+    /** Lives in stale air and feels no sting and no burning: 18 minutes without a breath, and no harm from a wall, thorns or stings (naked mole-rat). */
+    public boolean airless;
     /** Runs into the grass before a hunter and lies flat there (LivingHideGoal). */
     public boolean hides;
     /** Travels under the turf and throws up molehills (LivingTunnelGoal). */
@@ -693,6 +697,19 @@ public final class LivingHabits {
         v.hides = true;
         v.pecks = true;
         v.stepHeight = 1.0D;
+    }
+
+    static {
+        // naked mole-rat: hardly ever alone, always at work, and gone into the ground when somebody comes; it never drinks
+        LivingHabits n = put(GeneAnimal.NAKED_MOLE_RAT);
+        n.pastimes = List.of(new Pastime(DinoAnimations.ACT_REST, 320, 5, Place.ANY), new Pastime(DinoAnimations.ACT_DIG, 160, 3, Place.EARTH), new Pastime(DinoAnimations.ACT_EAT, 120, 3, Place.EARTH), new Pastime(DinoAnimations.ACT_ALERT, 80, 2, Place.ANY));
+        n.pace = 0.5D;
+        n.flee = 1.0D;
+        n.tunnels = true;
+        n.colony = true;
+        n.airless = true;
+        n.pecks = true;
+        n.stepHeight = 1.0D;
     }
 
     static {

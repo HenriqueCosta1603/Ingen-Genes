@@ -124,7 +124,7 @@ public final class ExtraTraits {
 
     /** Everything that is a plain number. The modifiers are saved with the animal, so they are written again every time. */
     void apply() {
-        double health = sum(ExtraGene.DOUBLE_MUSCLE, 0.40D) + sum(ExtraGene.MINI, -0.50D) + sum(ExtraGene.BEAR_FAT, 0.10D) + sum(ExtraGene.LONG_LIFE, 0.20D);
+        double health = sum(ExtraGene.DOUBLE_MUSCLE, 0.40D) + sum(ExtraGene.MINI, -0.50D) + sum(ExtraGene.BEAR_FAT, 0.10D) + sum(ExtraGene.LONG_LIFE, 0.20D) + sum(ExtraGene.LONG_HEALTH, 0.02D * Math.min(10, days()));
         double damage = sum(ExtraGene.DOUBLE_MUSCLE, 0.35D) + sum(ExtraGene.MINI, -0.50D) + sum(ExtraGene.CROCODILE_BITE, 0.30D);
         double speed = sum(ExtraGene.BONE_PLATES, -0.06D) + sum(ExtraGene.KERATIN_SCALES, -0.06D) + sum(ExtraGene.DOUBLE_MUSCLE, -0.05D) + sum(ExtraGene.SHELL, -0.08D) + sum(ExtraGene.HUMMINGBIRD_ENGINE, 0.35D);
         set(Attributes.MAX_HEALTH, "health", health, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
@@ -137,7 +137,7 @@ public final class ExtraTraits {
         set(Attributes.ATTACK_KNOCKBACK, "ram", sum(ExtraGene.RAM, 1.5D), AttributeModifier.Operation.ADD_VALUE);
         set(Attributes.STEP_HEIGHT, "hop", sum(ExtraGene.FROG_LEAP, 1.0D) + sum(ExtraGene.KANGAROO_HOP, 1.0D), AttributeModifier.Operation.ADD_VALUE);
         set(Attributes.SAFE_FALL_DISTANCE, "landing", sum(ExtraGene.FROG_LEAP, 7.0D) + sum(ExtraGene.KANGAROO_HOP, 7.0D), AttributeModifier.Operation.ADD_VALUE);
-        set(Attributes.OXYGEN_BONUS, "breath", sum(ExtraGene.DIVING_BREATH, 40.0D), AttributeModifier.Operation.ADD_VALUE); // 15 seconds become ten minutes
+        set(Attributes.OXYGEN_BONUS, "breath", Math.max(sum(ExtraGene.DIVING_BREATH, 40.0D), sum(ExtraGene.NO_AIR, 71.0D)), AttributeModifier.Operation.ADD_VALUE); // 15 seconds become ten minutes, or 18
         set(Attributes.WATER_MOVEMENT_EFFICIENCY, "swim", sum(ExtraGene.DIVING_BREATH, 0.6D) + sum(ExtraGene.WEBBED_FEET, 1.0D), AttributeModifier.Operation.ADD_VALUE);
         set(Attributes.FOLLOW_RANGE, "ears", sum(ExtraGene.OWL_HEARING, 0.4D), AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
     }
@@ -167,6 +167,23 @@ public final class ExtraTraits {
         }
     }
 
+    /** Seconds it has lived with ExtraGene.LONG_HEALTH: it does not wear out, it gets better. */
+    private int lived;
+
+    private int days() {
+        return lived / 1200;
+    }
+
+    /** Genetic stress its eggs are spared: one point for each day it has lived, up to ten. */
+    int wisdom() {
+        return has(ExtraGene.LONG_HEALTH) ? Math.min(10, days()) : 0;
+    }
+
+    /** Head under water or in a wall for a while (ExtraGene.NO_AIR): the heart beats four times slower, and so goes everything else. */
+    private boolean breathless() {
+        return has(ExtraGene.NO_AIR) && dino.getAirSupply() < dino.getMaxAirSupply();
+    }
+
     private double sum(ExtraGene gene, double value) {
         return has(gene) ? value : 0.0D;
     }
@@ -190,7 +207,7 @@ public final class ExtraTraits {
         if (winterSleep() && dino.isDinoSleeping()) return 0.0D;
         // burns sugar three times as fast, and lets the fire nearly go out at night, as the bird does (torpor)
         double engine = !has(ExtraGene.HUMMINGBIRD_ENGINE) ? 1.0D : dino.isDinoSleeping() ? 0.1D : 3.0D;
-        return engine * (has(ExtraGene.DOUBLE_MUSCLE) ? 1.5D : 1.0D) * (has(ExtraGene.MINI) ? 0.5D : 1.0D) * (has(ExtraGene.BEAR_FAT) ? 0.65D : 1.0D) * (has(ExtraGene.FAST_GROWTH) ? 1.3D : 1.0D);
+        return engine * (breathless() ? 0.25D : 1.0D) * (has(ExtraGene.DOUBLE_MUSCLE) ? 1.5D : 1.0D) * (has(ExtraGene.MINI) ? 0.5D : 1.0D) * (has(ExtraGene.BEAR_FAT) ? 0.65D : 1.0D) * (has(ExtraGene.FAST_GROWTH) ? 1.3D : 1.0D);
     }
 
     double thirstRate() {
@@ -362,6 +379,12 @@ public final class ExtraTraits {
     private void second(ServerLevel level) {
         mood = !has(ExtraGene.MOOD_COLOURS) && !has(ExtraGene.LOOSE_QUILLS) && !has(ExtraGene.FEATHER_CREST) ? MOOD_CALM : dino.isInLove() ? MOOD_COURTING : dino.getTarget() != null ? MOOD_ANGRY : dino.alarmTicks() > 0 || dino.expelledTicks() > 0 || dino.hurtTime > 0 ? MOOD_AFRAID : MOOD_CALM;
         boolean day = level.isDay();
+        if (has(ExtraGene.LONG_HEALTH) && ++lived % 1200 == 0 && days() <= 10) {
+            float share = dino.getHealth() / dino.getMaxHealth();
+            apply();
+            dino.setHealth(share * dino.getMaxHealth());
+        }
+        if (has(ExtraGene.NO_AIR)) set(Attributes.MOVEMENT_SPEED, "torpor", breathless() ? pace(0.6D) : 0.0D, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         if (has(ExtraGene.ALBINISM)) set(Attributes.FOLLOW_RANGE, "glare", day && level.canSeeSky(dino.blockPosition()) ? -0.5D : 0.0D, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         if (has(ExtraGene.HEAT_SIGHT)) set(Attributes.FOLLOW_RANGE, "heat", day ? 0.0D : 0.5D, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         if (has(ExtraGene.EAGLE_EYE)) set(Attributes.FOLLOW_RANGE, "eagle", day ? 1.0D : -0.2D, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
@@ -866,6 +889,7 @@ public final class ExtraTraits {
             t.putLong("WinterAgain", winterAgain);
         }
         if (lessons > 0) t.putInt("Lessons", lessons);
+        if (lived > 0) t.putInt("Lived", lived);
         if (nest != null) t.putLong("Nest", nest.asLong());
         if (friend != null) {
             t.putUUID("Friend", friend);
@@ -885,6 +909,8 @@ public final class ExtraTraits {
         tailless = t.getInt("Tailless");
         dino.showTail(1.0F - tailless / (float) TAIL_GROWS);
         lessons = t.getInt("Lessons");
+        lived = t.getInt("Lived");
+        if (lived >= 1200) apply();
         if (t.contains("Nest")) nest = BlockPos.of(t.getLong("Nest"));
         winterUntil = t.getLong("WinterUntil");
         winterAgain = t.getLong("WinterAgain");

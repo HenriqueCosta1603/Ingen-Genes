@@ -24,6 +24,8 @@ public final class Molehill {
 
     public static void render(LivingEntity e, float partialTick, PoseStack pose, MultiBufferSource buffers, int light) {
         float wide, high;
+        double back = 0.0D;
+        net.minecraft.world.phys.Vec3 behind = net.minecraft.world.phys.Vec3.ZERO;
         if (e instanceof BaseDinoEntity dino) {
             float in = dino.tuckKind() == ExtraTraits.TUCK_EARTH ? dino.look(BaseDinoEntity.LOOK_TUCK, partialTick) : 0.0F;
             if (in <= 0.05F) return;
@@ -36,13 +38,22 @@ public final class Molehill {
                 wide *= 0.7F;
                 high = wide * (0.42F + 0.06F * net.minecraft.util.Mth.sin((a.tickCount + partialTick) * 0.7F));
             }
+        } else if (e instanceof GeneAnimalEntity a && a.dinoAction() == DinoAnimations.ACT_TOSS && com.ingen.ingengenes.entity.LivingHabits.of(a.kind()).colony) { // the mouth of the burrow behind the last of the chain
+            wide = 0.15F * a.getScale() * a.getAgeScale();
+            high = wide * 0.7F;
+            back = 0.21D * a.getScale();
         } else return;
         if (e.isInvisible()) return;
+        if (back > 0.0D) {
+            net.minecraft.world.phys.Vec3 way = net.minecraft.world.phys.Vec3.directionFromRotation(0.0F, net.minecraft.util.Mth.rotLerp(partialTick, e.yBodyRotO, e.yBodyRot)).scale(-back);
+            behind = way;
+        }
         BlockState below = e.level().getBlockState(BlockPos.containing(e.getX(), e.getY() - 0.2D, e.getZ()));
         BlockState earth = below.is(BlockTags.SAND) || below.is(Blocks.GRAVEL) || below.is(Blocks.CLAY) || below.is(Blocks.MUD) ? below : Blocks.DIRT.defaultBlockState();
         for (float[] lump : LUMPS) {
             float w = wide * lump[0] * 2.0F;
             pose.pushPose();
+            pose.translate(behind.x, 0.0D, behind.z);
             pose.mulPose(Axis.YP.rotationDegrees(lump[2] + e.getId() * 37 % 90));
             pose.scale(w, high * lump[1] * 2.0F, w);
             pose.translate(-0.5F, -0.05F, -0.5F);

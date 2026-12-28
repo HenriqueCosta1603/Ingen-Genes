@@ -166,6 +166,7 @@ public final class DinoGait {
         put("glider", 0.23F, 1.07F, 0.16F, 0.26F);
         put("star_nosed_mole", 0.16F, 0.46F, 0.11F, 0.30F);
         put("prairie_vole", 0.21F, 0.79F, 0.15F, 0.37F);
+        put("naked_mole_rat", 0.21F, 0.68F, 0.15F, 0.28F);
     }
 
     private DinoGait() {}
