@@ -23,7 +23,7 @@ import java.util.EnumSet;
 public final class DinoWitGoals {
     private DinoWitGoals() {}
 
-    private static boolean calm(BaseDinoEntity d) {
+    static boolean calm(BaseDinoEntity d) {
         return d.getTarget() == null && d.alarmTicks() <= 0 && !d.isDinoSleeping() && !d.isHeld() && !d.isLeashed() && !d.isPassenger() && !d.isVehicle() && !d.isInLove() && d.hurtTime == 0 && d.growth() >= 0.3F;
     }
 

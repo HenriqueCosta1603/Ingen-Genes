@@ -97,6 +97,9 @@ public final class ExtraTraits {
     private long winterUntil;
     private long winterAgain;
     private int courting;
+    /** Where it hatched, or was given the gene (ExtraGene.INNER_COMPASS). */
+    @Nullable
+    private BlockPos nest;
     /** Cobwebs it has spun; they fall apart again. */
     private final Map<BlockPos, Long> webs = new HashMap<>();
     @Nullable
@@ -297,6 +300,7 @@ public final class ExtraTraits {
         if (has(ExtraGene.UNBEARABLE_SMELL) && dino.level().getEntitiesOfClass(Mob.class, dino.getBoundingBox().inflate(4.0D, 2.0D, 4.0D), m -> m.getTarget() == dino && m != dino.getTarget()).stream().anyMatch(Stench::smells)) reek();
         if (has(ExtraGene.VIRGIN_BIRTH)) alone(level);
         if (has(ExtraGene.FEATHER_CREST)) charm(level);
+        if (has(ExtraGene.INNER_COMPASS) && nest == null && dino.onGround()) nest = dino.blockPosition();
         if (has(ExtraGene.SEX_CHANGE) && dino.tickCount % 1200 < 20) change(level);
     }
 
@@ -417,6 +421,26 @@ public final class ExtraTraits {
         dino.playSound(SoundEvents.WARDEN_HEARTBEAT, 2.0F, 0.5F);
         dino.triggerAnim(DinoAnimations.ACTION, DinoAnimations.CALL);
         for (BaseDinoEntity mate : DinoSenses.mates(dino, 160.0D)) if (mate.getTarget() == null && mate.growth() >= 0.5F && mate.alarmTicks() <= 0) mate.callTo(dino.blockPosition(), 1200);
+    }
+
+    @Nullable
+    public BlockPos nest() { return has(ExtraGene.INNER_COMPASS) ? nest : null; }
+
+    /** Shown a compass: the needle now points to its nest. Sneaking: its nest is here from now on. */
+    void compass(net.minecraft.world.entity.player.Player player, net.minecraft.world.item.ItemStack stack) {
+        if (nest == null || player.isSecondaryUseActive()) {
+            nest = dino.blockPosition();
+            dino.level().playSound(null, nest, SoundEvents.LODESTONE_COMPASS_LOCK, dino.getSoundSource(), 1.0F, 0.8F);
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.ingen_genes.compass.nest", dino.getDisplayName()), true);
+            return;
+        }
+        net.minecraft.world.item.ItemStack one = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.COMPASS);
+        one.set(net.minecraft.core.component.DataComponents.LODESTONE_TRACKER, new net.minecraft.world.item.component.LodestoneTracker(java.util.Optional.of(net.minecraft.core.GlobalPos.of(dino.level().dimension(), nest)), false));
+        one.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, net.minecraft.network.chat.Component.translatable("message.ingen_genes.compass.name", dino.getDisplayName()).withStyle(s -> s.withItalic(false)));
+        stack.shrink(1);
+        if (!player.getInventory().add(one)) player.drop(one, false);
+        dino.level().playSound(null, player.blockPosition(), SoundEvents.LODESTONE_COMPASS_LOCK, dino.getSoundSource(), 1.0F, 1.2F);
+        player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.ingen_genes.compass.points", dino.getDisplayName(), (int) Math.sqrt(nest.distSqr(dino.blockPosition()))), true);
     }
 
     private long charmAgain;
@@ -758,6 +782,7 @@ public final class ExtraTraits {
             t.putLong("WinterAgain", winterAgain);
         }
         if (lessons > 0) t.putInt("Lessons", lessons);
+        if (nest != null) t.putLong("Nest", nest.asLong());
         if (friend != null) {
             t.putUUID("Friend", friend);
             t.putLong("FriendUntil", friendUntil);
@@ -776,6 +801,7 @@ public final class ExtraTraits {
         tailless = t.getInt("Tailless");
         dino.showTail(1.0F - tailless / (float) TAIL_GROWS);
         lessons = t.getInt("Lessons");
+        if (t.contains("Nest")) nest = BlockPos.of(t.getLong("Nest"));
         winterUntil = t.getLong("WinterUntil");
         winterAgain = t.getLong("WinterAgain");
         if (t.hasUUID("Friend")) {

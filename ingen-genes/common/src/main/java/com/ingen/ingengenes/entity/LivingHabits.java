@@ -145,6 +145,10 @@ public final class LivingHabits {
     public boolean sings;
     /** The male fights his own reflection in glass (LivingMirrorGoal). */
     public boolean fightsMirror;
+    /** Comes to where a player digs in the ground, or a pig, and picks up the worms (robin). */
+    public boolean gleans;
+    /** Sings at night as well, where a lamp shines (robin). */
+    public boolean singsByLamp;
     /** Mothers carry their small young in a pouch (GeneAnimalEntity.takeIn). */
     public boolean pouch;
     /** When one is hurt the nearest other stamps on the ground, and all of them make off. */
@@ -582,6 +586,36 @@ public final class LivingHabits {
         c.flight.beat = 4;
         c.flight.loud = 0.2F;
         c.flight.pitch = 1.7F;
+    }
+
+    static {
+        // robin: looks for worms where somebody digs, sings all year and by lamplight also at night, drives his own picture away
+        LivingHabits r = put(GeneAnimal.ROBIN);
+        r.pastimes = List.of(new Pastime(DinoAnimations.ACT_EAT, 144, 6, Place.EARTH), new Pastime(DinoAnimations.ACT_ALERT, 60, 5, Place.ANY), new Pastime(DinoAnimations.ACT_DRINK, 102, 2, Place.WATER), new Pastime(DinoAnimations.ACT_REST, 272, 2, Place.ANY));
+        r.pace = 0.6D;
+        r.flee = 1.4D;
+        r.sleeps = true;
+        r.pecks = true;
+        r.feedsMate = true;
+        r.gleans = true;
+        r.sings = true;
+        r.singsByLamp = true;
+        r.fightsMirror = true;
+        r.stepHeight = 1.0D;
+        r.flight = new Flight();
+        r.flight.top = 0.38D;
+        r.flight.climb = 0.2D;
+        r.flight.height = 4.0D;
+        r.flight.range = 11.0D;
+        r.flight.turn = 10.0F;
+        r.flight.air = 80;
+        r.flight.rest = 600;
+        r.flight.shy = 2.0D; // the tamest of the small birds
+        r.flight.ground = 0.3F;
+        r.flight.crouch = 3;
+        r.flight.beat = 4;
+        r.flight.loud = 0.15F;
+        r.flight.pitch = 1.9F;
     }
 
     static {

@@ -84,8 +84,15 @@ public record DinoTemperament(Diet diet, Social social, Hunt hunt, Activity acti
     }
 
     /** Should this species be asleep right now? Cathemeral animals only sleep the second half of the night. */
-    public boolean sleepTime(Level level) {
+    public boolean sleepTime(Level level) { return sleepTime(level.getDayTime() % 24000L); }
+
+    /** The last hour and a half or so before it lies down. */
+    public boolean bedtime(Level level) {
         long t = level.getDayTime() % 24000L;
+        return !sleepTime(t) && sleepTime((t + 1800L) % 24000L);
+    }
+
+    private boolean sleepTime(long t) {
         return switch (activity) {
             case DIURNAL -> t >= 13000L && t < 23000L;
             case NOCTURNAL -> t >= 2000L && t < 11000L;

@@ -618,6 +618,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
                 this.goalSelector.addGoal(first, new com.ingen.ingengenes.entity.ai.DinoWitGoals.Gate(this));
                 if (!carriesByNature()) this.goalSelector.addGoal(first, new com.ingen.ingengenes.entity.ai.DinoWitGoals.Fetch(this));
             }
+            case INNER_COMPASS -> this.goalSelector.addGoal(before(DinoHerdGoal.class, com.ingen.ingengenes.entity.ai.DinoTerritoryGoal.class, com.ingen.ingengenes.entity.ai.DinoPairGoal.class), new com.ingen.ingengenes.entity.ai.DinoGeneGoals.WayHome(this));
             case WALL_CLIMBING -> this.navigation = new net.minecraft.world.entity.ai.navigation.WallClimberNavigation(this, this.level());
             default -> { }
         }
@@ -1136,6 +1137,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
 
     /** Middle of the territory; it moves when the animal was taken somewhere else. */
     public net.minecraft.core.BlockPos home() {
+        if (traits != null && traits.nest() != null) return traits.nest(); // it never forgets where it hatched
         if (home != null && flight() != FLIGHT_NONE) return home; // 2.0.60: a flyer moves house only by landing
         double far = territoryRadius() * 2.0D;
         if (home == null || this.isLeashed() || this.isPassenger() || home.distSqr(this.blockPosition()) > far * far) settle();
@@ -3061,6 +3063,10 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (NewDinos.orchards(speciesId()) && givenSeeds(player, hand, stack)) return InteractionResult.sidedSuccess(this.level().isClientSide);
         if (NewDinos.woos(speciesId()) && givenGift(player, hand, stack)) return InteractionResult.sidedSuccess(this.level().isClientSide);
         if (NewDinos.homes(speciesId()) && shownCompass(player, stack)) return InteractionResult.sidedSuccess(this.level().isClientSide);
+        if (!NewDinos.homes(speciesId()) && hasGene(com.ingen.ingengenes.genetics.ExtraGene.INNER_COMPASS) && stack.is(net.minecraft.world.item.Items.COMPASS) && !isDinoSleeping()) {
+            if (!this.level().isClientSide) traits.compass(player, stack);
+            return InteractionResult.sidedSuccess(this.level().isClientSide);
+        }
         if (NewDinos.eases(speciesId()) && shownFeather(player, stack)) return InteractionResult.sidedSuccess(this.level().isClientSide);
         if (NewDinos.batters(speciesId()) && shownPickaxe(player, stack)) return InteractionResult.sidedSuccess(this.level().isClientSide);
         if (NewDinos.sheds(speciesId()) && shownArmour(player, stack)) return InteractionResult.sidedSuccess(this.level().isClientSide);

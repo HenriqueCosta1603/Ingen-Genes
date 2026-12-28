@@ -199,6 +199,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         if (habits.tongue > 0.0D) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingTongueGoal(this, habits));
         double follow = habits.hops > 0.0D ? habits.hops : 1.1D * pace;
         if (habits.pecks) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingCollectGoal(this, pace)); // rather what lies there than what a hand holds
+        if (habits.gleans) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingGleanGoal(this, pace));
         goals.add(new TemptGoal(this, follow, Ingredient.of(food()), false));
         if (habits.collects) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingCollectGoal(this, pace));
         if (habits.prey != null) goals.add(new LivingHuntGoal(this, habits));
@@ -333,7 +334,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         if (songAt < 0) songAt = tickCount + (isMale() ? 200 : 900) + random.nextInt(isMale() ? 700 : 2400);
         if (tickCount < songAt) return;
         songAt = -1;
-        if (isBaby() || isDinoSleeping() || isDinoFlying() || hurtTime > 0 || !level().isDay() || level().isRaining()) return;
+        if (isBaby() || isDinoSleeping() || isDinoFlying() || hurtTime > 0 || !level().isDay() && !(LivingHabits.of(kind()).singsByLamp && level().getBrightness(net.minecraft.world.level.LightLayer.BLOCK, blockPosition()) >= 9) || level().isRaining()) return;
         sungAt = tickCount;
         callOut();
         for (GeneAnimalEntity o : level().getEntitiesOfClass(GeneAnimalEntity.class, getBoundingBox().inflate(32.0D, 16.0D, 32.0D), o -> o != this && o.kind() == kind() && o.tickCount - o.sungAt > 300))
@@ -366,6 +367,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         if (kind() == GeneAnimal.CROW) this.playSound(com.ingen.ingengenes.registry.ModSounds.CROW.get(), 0.9F, (isBaby() ? 1.3F : 1.0F) * (0.94F + this.random.nextFloat() * 0.12F));
         if (kind() == GeneAnimal.BLACK_VULTURE) this.playSound(com.ingen.ingengenes.registry.ModSounds.VULTURE.get(), 0.8F, (isBaby() ? 1.3F : 1.0F) * (0.94F + this.random.nextFloat() * 0.12F)); // no voice: it hisses
         if (kind() == GeneAnimal.PIGEON) coo();
+        if (kind() == GeneAnimal.ROBIN) this.playSound(com.ingen.ingengenes.registry.ModSounds.ROBIN.get(), 0.8F, (isBaby() ? 1.3F : 1.0F) * (0.96F + this.random.nextFloat() * 0.08F));
         if (kind() == GeneAnimal.CARDINAL) this.playSound(com.ingen.ingengenes.registry.ModSounds.CARDINAL.get(), 1.0F, (isBaby() ? 1.3F : getVariant() == DinoVariant.DESERT_130002 ? 0.9F : 1.0F) * (0.96F + this.random.nextFloat() * 0.08F));
         if (kind() == GeneAnimal.PORCUPINE) rattle(); // the hollow quills of the tail, or the teeth
         if (kind() == GeneAnimal.MEERKAT) this.playSound(net.minecraft.sounds.SoundEvents.FOX_AMBIENT, 0.9F, isBaby() ? 2.0F : 1.8F);
@@ -451,6 +453,12 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
     /** Where it lives, and flies back to (PigeonFlocks); null = anywhere. */
     @Nullable
     public BlockPos home;
+    /** Fresh earth that somebody has just turned over, until when it is worth a look, and who did it (LivingGleanGoal). */
+    @Nullable
+    public BlockPos dug;
+    public int dugUntil;
+    @Nullable
+    public Player digger;
     /** Fed by a player not long ago: lets people come near until then (game time). */
     public long trustUntil;
     private final FlightAttitude attitude = new FlightAttitude();

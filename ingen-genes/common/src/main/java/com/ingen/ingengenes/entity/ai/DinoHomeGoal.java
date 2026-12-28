@@ -10,7 +10,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -18,9 +17,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.LodestoneTracker;
-import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.level.pathfinder.Path;
-import net.minecraft.world.level.pathfinder.PathType;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.EnumSet;
@@ -33,13 +29,10 @@ import java.util.EnumSet;
 public class DinoHomeGoal extends Goal {
     /** Blocks between the two at which it stops and waits, and at which it goes on. */
     private static final double BEHIND = 14.0D, CLOSE = 8.0D;
-    /** Blocks: one leg of the way; so near to the goal it has arrived. */
-    private static final int LEG = 20;
+    /** So near to the goal it has arrived. */
     private static final double THERE = 5.0D;
     /** Ticks: length of the clips scout and recall with the blend. */
     private static final int SCOUT = DinoAnimations.BLEND + 68, BECKON = DinoAnimations.BLEND + 40;
-    /** Directions that it tries for the next leg, in degrees off the straight one; the first side is the one it took last. */
-    private static final int[] ASIDE = {0, 30, -30, 60, -60, 90, -90, 125, -125, 160};
 
     public enum Kind { BED, SPAWN, LODESTONE, DEATH }
 
@@ -49,15 +42,16 @@ public class DinoHomeGoal extends Goal {
     @Nullable
     private Player player;
     @Nullable
-    private BlockPos goal, leg;
+    private BlockPos goal;
     private Kind kind = Kind.BED;
     private Part part = Part.SCOUT;
-    private int ticks, idle, waited, tries, side = 1, hails, pledge;
-    private double best, closest;
+    private int ticks, idle, waited, hails, pledge;
     private boolean begun;
+    private final DinoWayfinder way;
 
     public DinoHomeGoal(BaseDinoEntity dino) {
         this.dino = dino;
+        this.way = new DinoWayfinder(dino);
         this.setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK, Flag.JUMP));
     }
 
@@ -128,13 +122,12 @@ public class DinoHomeGoal extends Goal {
     @Override
     public void start() {
         dino.leading(true);
-        leg = null;
+        way.halt();
         waited = 0;
         next(begun ? Part.GO : Part.SCOUT);
         if (!begun) {
-            tries = 0;
             hails = 0;
-            closest = Double.MAX_VALUE;
+            way.forget();
         }
     }
 
@@ -175,7 +168,7 @@ public class DinoHomeGoal extends Goal {
                     next(Part.WAIT);
                     return;
                 }
-                walk(level, back, left);
+                walk(level, back);
             }
             case WAIT -> {
                 face(player.getX(), player.getZ(), 6.0F);
@@ -205,69 +198,13 @@ public class DinoHomeGoal extends Goal {
         next(Part.HAIL);
     }
 
-    // ------------------------------------------------------------------ the way: one leg after the other, each of them a path that it knows it can walk
-    private void walk(ServerLevel level, double back, double left) {
-        if (left < closest - 3.0D) {
-            closest = left;
-            tries = 0;
+    private void walk(ServerLevel level, double back) {
+        int where = way.step(level, goal, mult(back < CLOSE ? 3.8D : 2.6D));
+        if (where == DinoWayfinder.NEAR) arrive();
+        else if (where == DinoWayfinder.LOST) {
+            tell("lost");
+            player = null;
         }
-        double speed = mult(back < CLOSE ? 3.8D : 2.6D);
-        if (leg != null) {
-            double d = flat(leg);
-            if (d < best - 0.5D) {
-                best = d;
-                idle = 0;
-            } else idle++;
-            if (d < 3.0D || idle > 60 || dino.getNavigation().isDone()) leg = null;
-            else if (ticks % 10 == 0) dino.getNavigation().setSpeedModifier(speed);
-            return;
-        }
-        if (ticks % 5 != 0) return;
-        Path way = choose(level, left);
-        if (way == null || ++tries > 24) {
-            if (left < 16.0D) arrive(); // within a wall, under the ground or on a tower: this is as near as it gets
-            else {
-                tell("lost");
-                player = null;
-            }
-            return;
-        }
-        leg = way.getTarget();
-        best = Double.MAX_VALUE;
-        idle = 0;
-        dino.getNavigation().moveTo(way, speed);
-    }
-
-    @Nullable
-    private Path choose(ServerLevel level, double left) {
-        double course = Math.atan2(goal.getZ() + 0.5D - dino.getZ(), goal.getX() + 0.5D - dino.getX());
-        Path second = null;
-        // each leg that brought it no nearer lets it turn off further, always to the same side, so that it walks round a lake instead of to and fro
-        for (int i = Math.min(tries / 2, 5); i < ASIDE.length; i++) {
-            double a = course + side * ASIDE[i] * Mth.DEG_TO_RAD, far = ASIDE[i] == 0 ? Math.min(LEG, left) : LEG;
-            BlockPos p = far == left ? goal : BlockPos.containing(dino.getX() + far * Math.cos(a), dino.getY(), dino.getZ() + far * Math.sin(a));
-            if (!level.hasChunkAt(p)) continue;
-            BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, p);
-            if (level.getFluidState(top.below()).is(FluidTags.WATER) || level.getFluidState(top.below()).is(FluidTags.LAVA)) continue;
-            Path way = dino.getNavigation().createPath(far == left && Math.abs(goal.getY() - dino.getY()) < 8.0D ? goal : top, 2);
-            if (way == null || way.getEndNode() == null) continue;
-            double done = Math.sqrt(way.getEndNode().distanceToSqr(dino.blockPosition()));
-            if (tries < 12 && !dino.isInWater() && wet(way)) { // swims only when there is no way round
-                if (second == null) second = way;
-                continue;
-            }
-            if (way.canReach() || done > 0.6D * far) {
-                if (ASIDE[i] != 0) side = ASIDE[i] * side > 0 ? 1 : -1;
-                return way;
-            }
-            if (second == null && done > 4.0D) second = way;
-        }
-        return second;
-    }
-
-    private static boolean wet(Path way) {
-        for (int i = 0; i < way.getNodeCount(); i++) if (way.getNode(i).type == PathType.WATER) return true;
-        return false;
     }
 
     private double flat(BlockPos p) {

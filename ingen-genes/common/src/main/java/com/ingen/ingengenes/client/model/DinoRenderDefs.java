@@ -161,6 +161,9 @@ public final class DinoRenderDefs {
         SCALE.put("cardinal", 0.125F);
         SHADOW.put("cardinal", 0.11F);
         STRETCH.put("cardinal", 1.0F);
+        SCALE.put("robin", 0.1F);
+        SHADOW.put("robin", 0.08F);
+        STRETCH.put("robin", 1.0F);
     }
 
     private DinoRenderDefs() {}

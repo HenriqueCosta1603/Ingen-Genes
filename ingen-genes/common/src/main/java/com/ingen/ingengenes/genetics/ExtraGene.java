@@ -49,6 +49,7 @@ public enum ExtraGene {
     ULTRAVIOLET(405, "minecraft:bee"),
     WIDE_SIGHT(406, "minecraft:sheep"),
     HEAT_SIGHT(407, "rattlesnake"),
+    INNER_COMPASS(408, "robin"),
     EAGLE_EYE(410, "golden_eagle"),
     INFRASOUND(412, "elephant"),
     // 500: weapons

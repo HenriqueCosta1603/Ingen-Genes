@@ -117,6 +117,79 @@ public final class DinoGeneGoals {
         }
     }
 
+    /** 2.0.77: walks back to the nest it hatched in, from however far (ExtraGene.INNER_COMPASS): first it feels for the direction, then it goes round lakes and cliffs. Before it lies down to sleep it goes home from wherever it is. */
+    public static class WayHome extends Goal {
+        private static final int FEEL = 50;
+        private static final DustParticleOptions BLUE = new DustParticleOptions(new Vector3f(0.35F, 0.65F, 1.0F), 0.7F);
+        private final BaseDinoEntity dino;
+        private final DinoWayfinder way;
+        private BlockPos nest;
+        private int time, wait = 100;
+        private boolean under;
+
+        public WayHome(BaseDinoEntity dino) {
+            this.dino = dino;
+            this.way = new DinoWayfinder(dino);
+            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+
+        private boolean fit() {
+            return DinoWitGoals.calm(dino) && !dino.isLeashed() && !dino.isInLove() && dino.flight() == BaseDinoEntity.FLIGHT_NONE && (dino.traits() == null || dino.traits().friend() == null);
+        }
+
+        private double left() { return Math.hypot(nest.getX() + 0.5D - dino.getX(), nest.getZ() + 0.5D - dino.getZ()); }
+
+        @Override
+        public boolean requiresUpdateEveryTick() { return true; }
+
+        @Override
+        public boolean canUse() {
+            if (--wait > 0) return false;
+            wait = 40;
+            nest = dino.traits() == null ? null : dino.traits().nest();
+            if (nest == null || !fit()) return false;
+            return left() > (under ? 6.0D : dino.temperament().bedtime(dino.level()) ? 12.0D : Math.max(24.0D, dino.territoryRadius())); // comes home to sleep
+        }
+
+        @Override
+        public boolean canContinueToUse() { return fit() && left() > 5.0D && wait <= 40; }
+
+        @Override
+        public void start() {
+            time = under ? FEEL : 0; // disturbed on its way: it still knows
+            way.forget();
+            dino.getNavigation().stop();
+            dino.setDinoAction(DinoAnimations.ACT_NONE);
+        }
+
+        @Override
+        public void stop() {
+            dino.getNavigation().stop();
+            if (left() > 5.0D) return;
+            under = false;
+            dino.callSound();
+        }
+
+        @Override
+        public void tick() {
+            if (!(dino.level() instanceof ServerLevel level)) return;
+            if (++time < FEEL) {
+                double a = Math.atan2(nest.getZ() + 0.5D - dino.getZ(), nest.getX() + 0.5D - dino.getX()), swing = Math.toRadians(70.0D * Math.cos(time * 0.2D) * (1.0D - time / (double) FEEL)); // swings to and fro like a needle, until it points home
+                dino.setYRot(net.minecraft.util.Mth.approachDegrees(dino.getYRot(), (float) Math.toDegrees(a + swing) - 90.0F, 8.0F));
+                dino.yBodyRot = dino.yHeadRot = dino.getYRot();
+                if (time % 4 == 0) {
+                    Vec3 e = dino.position().add(0.0D, dino.getBbHeight() * 1.1D, 0.0D).add(Vec3.directionFromRotation(0.0F, dino.getYRot()).scale(dino.getBbWidth() * 0.9D));
+                    level.sendParticles(BLUE, e.x, e.y, e.z, 2, 0.12D * dino.getBbWidth(), 0.08D, 0.12D * dino.getBbWidth(), 0.0D);
+                }
+                return;
+            }
+            under = true;
+            int now = way.step(level, nest, DinoSpecies.STROLL_MULT * 1.8D);
+            if (now == DinoWayfinder.NEAR) under = false;
+            if (now != DinoWayfinder.GOING) wait = 1200; // tries again in a minute
+        }
+    }
+
     /** Walks to where one of its kind called it (BaseDinoEntity.callTo). */
     public static class Answer extends Goal {
         private final BaseDinoEntity dino;
