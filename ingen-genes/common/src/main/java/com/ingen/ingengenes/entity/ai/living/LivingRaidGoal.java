@@ -109,7 +109,7 @@ public class LivingRaidGoal extends Goal {
                 hive = null;
                 return;
             }
-            if (flat() < 1.45D && animal.onGround()) {
+            if (flat() < animal.getBbWidth() * 0.5D + 1.17D && animal.onGround()) {
                 animal.getNavigation().stop();
                 float want = (float) (Mth.atan2(hive.getZ() + 0.5D - animal.getZ(), hive.getX() + 0.5D - animal.getX()) * Mth.RAD_TO_DEG) - 90.0F;
                 animal.turnTo(want, 8.0F);

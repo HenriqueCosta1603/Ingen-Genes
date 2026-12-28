@@ -91,6 +91,9 @@ public final class ExtraTraits {
     private UUID friend;
     private long friendUntil;
     private int lonelyChecks;
+    /** Winter sleep (ExtraGene.HIBERNATION): lasts until this game time, and the next one not before the other. */
+    private long winterUntil;
+    private long winterAgain;
     private int courting;
     /** Cobwebs it has spun; they fall apart again. */
     private final Map<BlockPos, Long> webs = new HashMap<>();
@@ -152,16 +155,41 @@ public final class ExtraTraits {
     }
 
     double hungerRate() {
+        if (winterSleep() && dino.isDinoSleeping()) return 0.0D;
         return (has(ExtraGene.DOUBLE_MUSCLE) ? 1.5D : 1.0D) * (has(ExtraGene.MINI) ? 0.5D : 1.0D) * (has(ExtraGene.BEAR_FAT) ? 0.65D : 1.0D) * (has(ExtraGene.FAST_GROWTH) ? 1.3D : 1.0D);
     }
 
     double thirstRate() {
+        if (winterSleep() && dino.isDinoSleeping()) return 0.0D;
         boolean hot = biome().getBaseTemperature() >= 1.0F;
         return (has(ExtraGene.WATER_SAVING) ? 0.2D : 1.0D) * (has(ExtraGene.NAKED_NECK) && hot ? 0.5D : 1.0D) * (has(ExtraGene.BEAR_FAT) && hot ? 1.5D : 1.0D);
     }
 
     private Biome biome() {
         return dino.level().getBiome(dino.blockPosition()).value();
+    }
+
+    /** In the middle of its winter sleep: day or night, hungry or not. */
+    public boolean winterSleep() {
+        return winterUntil > 0L && has(ExtraGene.HIBERNATION) && dino.level().getGameTime() < winterUntil;
+    }
+
+    /** Where it snows it lies down for half a day when it is badly hurt, and now and then anyway; it neither eats nor drinks, and its wounds close. */
+    private void winter() {
+        long now = dino.level().getGameTime();
+        boolean cold = biome().coldEnoughToSnow(dino.blockPosition());
+        if (now < winterUntil) {
+            if (!cold) winterUntil = now;
+            else if (dino.isDinoSleeping()) {
+                dino.heal(Math.max(0.5F, dino.getMaxHealth() * 0.005F));
+                List.copyOf(dino.getActiveEffects()).forEach(e -> {
+                    if (!e.getEffect().value().isBeneficial()) dino.removeEffect(e.getEffect());
+                });
+            }
+        } else if (cold && now >= winterAgain && dino.getTarget() == null && dino.alarmTicks() <= 0 && (dino.getHealth() < dino.getMaxHealth() * 0.6F || dino.getRandom().nextInt(1200) == 0)) {
+            winterUntil = now + 12000L;
+            winterAgain = now + 36000L;
+        }
     }
 
     /** Rest between two broods, as a share of the usual one. */
@@ -259,6 +287,7 @@ public final class ExtraTraits {
         if (has(ExtraGene.WATER_SENSE)) ripples(level);
         if (has(ExtraGene.ECHOLOCATION) || has(ExtraGene.OWL_HEARING) || has(ExtraGene.HEAT_SIGHT)) sense(level);
         if (has(ExtraGene.INFRASOUND) && dino.tickCount % 2400 < 20 && dino.temperament().groupLiving() && dino.growth() >= 0.8F && !dino.isDinoSleeping() && DinoSenses.mates(dino, 24.0D).isEmpty()) rumble();
+        if (has(ExtraGene.HIBERNATION)) winter();
         if (has(ExtraGene.VIRGIN_BIRTH)) alone(level);
         if (has(ExtraGene.SEX_CHANGE) && dino.tickCount % 1200 < 20) change(level);
     }
@@ -629,6 +658,10 @@ public final class ExtraTraits {
     void save(CompoundTag tag) {
         CompoundTag t = new CompoundTag();
         if (tailless > 0) t.putInt("Tailless", tailless);
+        if (winterAgain > 0L) {
+            t.putLong("WinterUntil", winterUntil);
+            t.putLong("WinterAgain", winterAgain);
+        }
         if (friend != null) {
             t.putUUID("Friend", friend);
             t.putLong("FriendUntil", friendUntil);
@@ -646,6 +679,8 @@ public final class ExtraTraits {
         CompoundTag t = tag.getCompound("InGenTraits");
         tailless = t.getInt("Tailless");
         dino.showTail(1.0F - tailless / (float) TAIL_GROWS);
+        winterUntil = t.getLong("WinterUntil");
+        winterAgain = t.getLong("WinterAgain");
         if (t.hasUUID("Friend")) {
             friend = t.getUUID("Friend");
             friendUntil = t.getLong("FriendUntil");

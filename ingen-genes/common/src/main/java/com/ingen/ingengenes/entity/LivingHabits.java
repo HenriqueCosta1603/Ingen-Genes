@@ -100,6 +100,12 @@ public final class LivingHabits {
     public boolean stamps;
     /** Tears open bees' nests for the honey (LivingRaidGoal); stings do nothing to it. */
     public boolean raidsHives;
+    /** Fishes from the bank (LivingFishGoal): how far its nose is then in front of the middle of the body (blocks, female); 0 = never. */
+    public double fishes;
+    /** Rubs its back on the trunks of trees (LivingRubGoal). */
+    public boolean rubs;
+    /** Where it snows it sleeps for days on end, and its wounds heal (LivingSleepGoal). */
+    public boolean hibernates;
     /** Armour points of a thick hide. */
     public double hide;
     /** Badly hurt it lets go a stinking cloud: whoever stands near feels sick, monsters run. */
@@ -322,6 +328,28 @@ public final class LivingHabits {
         p.venomProof = true;
         p.stepHeight = 1.0D;
         p.steadiness = 0.6D;
+    }
+
+    static {
+        LivingHabits b = put(GeneAnimal.BROWN_BEAR);
+        b.pastimes = List.of(new Pastime(DinoAnimations.ACT_EAT, 240, 8, Place.GRASS), new Pastime(DinoAnimations.ACT_DIG, 320, 5, Place.EARTH),
+                new Pastime(DinoAnimations.ACT_WATCH, 160, 3, Place.ANY), new Pastime(DinoAnimations.ACT_DRINK, 180, 3, Place.WATER), new Pastime(DinoAnimations.ACT_REST, 480, 3, Place.ANY));
+        b.hitTicks = 10;
+        b.pace = 0.8D;
+        b.charge = 2.0D;
+        b.reach = 1.9D;
+        b.warnRange = 5.0D;
+        b.warnRangeYoung = 11.0D;
+        b.warnTicks = 80;
+        b.raidsHives = true;
+        b.fishes = 1.55D;
+        b.rubs = true;
+        b.hibernates = true;
+        b.sleeps = true;
+        b.hide = 4.0D;
+        b.stepHeight = 1.1D;
+        b.knockback = 1.2D;
+        b.steadiness = 0.7D;
     }
 
     private static LivingHabits put(GeneAnimal animal) {

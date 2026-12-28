@@ -63,7 +63,10 @@ public enum GeneAnimal {
     KANGAROO("kangaroo", DnaGenome.GENE_SPEED_RACE, 88, 72, 45, 60, "blood", "herbivore_food", 20, 6, 0.20, 0.6, 1.2, 0.40, 0.33, false, 6, 3, 5,
             List.of(BiomeTags.IS_SAVANNA, tag("deserts"), BiomeTags.IS_BADLANDS)),
     PANGOLIN("pangolin", DnaGenome.GENE_SKIN, 65, 90, 65, 45, "skin", "insectivore_food", 14, 0, 0.18, 0.45, 0.4, 0.45, 0.10, false, 5, 1, 1,
-            List.of(BiomeTags.IS_SAVANNA, BiomeTags.IS_JUNGLE));
+            List.of(BiomeTags.IS_SAVANNA, BiomeTags.IS_JUNGLE)),
+    // 2.0.77: forest and mountain
+    BROWN_BEAR("brown_bear", DnaGenome.GENE_REGENERATION, 78, 70, 70, 50, "blood", "omnivore_food", 40, 9, 0.20, 1.1, 1.15, 0.36, 0.22, false, 4, 1, 1,
+            List.of(BiomeTags.IS_TAIGA, BiomeTags.IS_MOUNTAIN));
 
     public final String id;
     public final int gene;
@@ -147,18 +150,20 @@ public enum GeneAnimal {
      *   <li>Kangaroo: FOREST = savanna, grey brown, both sexes alike (eastern grey kangaroo); DESERT = deserts and badlands, male rust red, female blue-grey (red kangaroo).</li>
      *   <li>Pangolin: DESERT = savanna, olive brown, broad scales, walks on its hind legs (Temminck's ground pangolin); FOREST = jungle, smaller, darker,
      *       three-pointed scales, white belly, climbs trees (white-bellied pangolin).</li>
+     *   <li>Brown bear: FOREST = taiga, even brown (European brown bear); ARCTIC = snow and mountains, high hump, silver-tipped (grizzly).</li>
      * </ul>
      */
     public boolean hasRace(DinoVariant race) {
         return switch (this) {
             case OSTRICH, CROCODILE, KOMODO_DRAGON, GIANT_TORTOISE, GECKO, ELEPHANT, GIRAFFE, RHINOCEROS, CHEETAH, MEERKAT, HONEY_BADGER, SPITTING_COBRA, RATTLESNAKE, CHAMELEON, KANGAROO, PANGOLIN -> race != DinoVariant.ARCTIC_130003;
             case OWL -> true;
+            case BROWN_BEAR -> race != DinoVariant.DESERT_130002;
         };
     }
 
     /** The race itself when it is real, otherwise the most common real one (also repairs animals of old worlds). */
     public DinoVariant realRace(DinoVariant race) {
-        return hasRace(race) ? race : DinoVariant.DESERT_130002;
+        return hasRace(race) ? race : hasRace(DinoVariant.DESERT_130002) ? DinoVariant.DESERT_130002 : DinoVariant.FOREST_130001;
     }
 
     /** Race of an animal that spawns in this biome. */
@@ -173,6 +178,7 @@ public enum GeneAnimal {
             case CROCODILE -> biome.is(tag("swamps")) || biome.is(BiomeTags.IS_JUNGLE) || biome.is(BiomeTags.IS_FOREST)
                     ? DinoVariant.FOREST_130001 : DinoVariant.DESERT_130002;
             case ELEPHANT, HONEY_BADGER, RATTLESNAKE, PANGOLIN -> biome.is(BiomeTags.IS_JUNGLE) || biome.is(BiomeTags.IS_FOREST) ? DinoVariant.FOREST_130001 : DinoVariant.DESERT_130002;
+            case BROWN_BEAR -> biome.is(BiomeTags.IS_MOUNTAIN) || biome.value().getBaseTemperature() < 0.15F ? DinoVariant.ARCTIC_130003 : DinoVariant.FOREST_130001;
             case GIANT_TORTOISE -> biome.is(BiomeTags.IS_BEACH) ? DinoVariant.FOREST_130001
                     : realRace(DinoVariant.fromBiome(biome));
             default -> realRace(DinoVariant.fromBiome(biome));

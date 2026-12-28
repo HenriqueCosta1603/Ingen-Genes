@@ -171,6 +171,8 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         if (habits.prey != null) goals.add(new LivingHuntGoal(this, habits));
         if (habits.swallows != null) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingSwallowGoal(this, habits));
         if (habits.raidsHives) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingRaidGoal(this));
+        if (habits.fishes > 0.0D) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingFishGoal(this, habits, pace));
+        if (habits.rubs) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingRubGoal(this, pace));
         goals.add(new FollowParentGoal(this, follow));
         if (habits.sleeps) goals.add(new LivingSleepGoal(this));
         if (habits.spar != LivingHabits.Spar.NONE) goals.add(new LivingSparGoal(this, habits));
@@ -293,6 +295,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         if (kind() == GeneAnimal.PANGOLIN) hiss();
         if (kind() == GeneAnimal.CHAMELEON) this.playSound(net.minecraft.sounds.SoundEvents.CAT_HISS, 0.25F, isBaby() ? 2.0F : 1.7F);
         if (kind() == GeneAnimal.HONEY_BADGER) this.playSound(net.minecraft.sounds.SoundEvents.POLAR_BEAR_WARNING, 0.8F, isBaby() ? 2.0F : 1.7F);
+        if (kind() == GeneAnimal.BROWN_BEAR) this.playSound(net.minecraft.sounds.SoundEvents.POLAR_BEAR_WARNING, 1.2F, isBaby() ? 1.4F : 0.75F);
         if (kind() == GeneAnimal.MEERKAT) this.playSound(net.minecraft.sounds.SoundEvents.FOX_AMBIENT, 0.9F, isBaby() ? 2.0F : 1.8F);
         if (kind() == GeneAnimal.RHINOCEROS) this.playSound(net.minecraft.sounds.SoundEvents.HOGLIN_ANGRY, 1.0F, isBaby() ? 1.5F : 0.7F);
         if (kind() == GeneAnimal.ELEPHANT) this.playSound(net.minecraft.sounds.SoundEvents.RAVAGER_ROAR, 1.2F, isBaby() ? 1.9F : 1.55F);

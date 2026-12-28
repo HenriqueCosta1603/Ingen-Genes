@@ -134,6 +134,9 @@ public final class DinoRenderDefs {
         SCALE.put("pangolin", 0.2F);
         SHADOW.put("pangolin", 0.3F);
         STRETCH.put("pangolin", 1.0F);
+        SCALE.put("brown_bear", 0.5333F);
+        SHADOW.put("brown_bear", 0.75F);
+        STRETCH.put("brown_bear", 1.0F);
     }
 
     private DinoRenderDefs() {}
