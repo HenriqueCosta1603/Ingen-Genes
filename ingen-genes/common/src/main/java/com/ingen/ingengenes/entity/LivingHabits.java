@@ -73,6 +73,10 @@ public final class LivingHabits {
     public double spits;
     /** Small animals it bites and swallows whole (LivingSwallowGoal); null = none. */
     public java.util.function.Predicate<net.minecraft.world.entity.LivingEntity> swallows;
+    /** Rattles at whoever comes near, large grazers too, and holds its ground: it bites only who comes within reach, and never runs or follows. */
+    public boolean rattles;
+    /** Feels the warmth of a body: neither sneaking nor an invisibility potion hides anyone from it, but the cold undead go unnoticed. */
+    public boolean feelsHeat;
     /** Tears open bees' nests for the honey (LivingRaidGoal); stings do nothing to it. */
     public boolean raidsHives;
     /** Armour points of a thick hide. */
@@ -219,6 +223,25 @@ public final class LivingHabits {
         n.pace = 0.6D;
         n.swallows = e -> e instanceof net.minecraft.world.entity.animal.Rabbit || e instanceof net.minecraft.world.entity.animal.frog.Frog
                 || e instanceof net.minecraft.world.entity.animal.Chicken c && c.isBaby() || e instanceof GeneAnimalEntity g && g.kind() == GeneAnimal.GECKO;
+    }
+
+    static {
+        LivingHabits r = put(GeneAnimal.RATTLESNAKE);
+        r.pastimes = List.of(new Pastime(DinoAnimations.ACT_REST, 640, 7, Place.ANY), new Pastime(DinoAnimations.ACT_BASK, 480, 5, Place.SUN),
+                new Pastime(DinoAnimations.ACT_ALERT, 80, 1, Place.ANY), new Pastime(DinoAnimations.ACT_DRINK, 120, 2, Place.WATER));
+        r.hitTicks = 6;
+        r.charge = 1.0D;
+        r.flee = 1.1D;
+        r.warnRange = 5.0D;
+        r.warnRangeYoung = 5.0D;
+        r.timid = true;
+        r.rattles = true;
+        r.feelsHeat = true;
+        r.venom = 200;
+        r.venomProof = true;
+        r.pace = 0.55D;
+        r.swallows = e -> e instanceof net.minecraft.world.entity.animal.Rabbit || e instanceof net.minecraft.world.entity.animal.Chicken c && c.isBaby()
+                || e instanceof GeneAnimalEntity g && g.kind() == GeneAnimal.GECKO;
     }
 
     private static LivingHabits put(GeneAnimal animal) {

@@ -64,7 +64,7 @@ public class LivingStrikeGoal extends MeleeAttackGoal {
             animal.doHurtTarget(target);
             if (LivingHabits.of(animal.kind()).timid) {
                 animal.setTarget(null); // one kick, then off it goes
-                animal.runFrom(target);
+                if (!LivingHabits.of(animal.kind()).rattles) animal.runFrom(target);
                 return;
             }
         }
@@ -72,7 +72,7 @@ public class LivingStrikeGoal extends MeleeAttackGoal {
         if (windup < 0 && animal.getNavigation().isDone() && !near(target) && !animal.isWithinMeleeAttackRange(target)) {
             animal.getMoveControl().setWantedPosition(target.getX(), target.getY(), target.getZ(), 1.0D);
         }
-        if (LivingHabits.of(animal.kind()).venom > 0 && animal.distanceTo(target) > 6.5F) { // a snake defends itself, it never gives chase
+        if (LivingHabits.of(animal.kind()).venom > 0 && animal.distanceTo(target) > (LivingHabits.of(animal.kind()).rattles ? 2.6F : 6.5F)) { // a snake defends itself, it never gives chase
             animal.setTarget(null);
             return;
         }

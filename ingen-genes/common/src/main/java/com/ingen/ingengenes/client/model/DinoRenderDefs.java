@@ -122,6 +122,9 @@ public final class DinoRenderDefs {
         SCALE.put("spitting_cobra", 0.2F);
         SHADOW.put("spitting_cobra", 0.22F);
         STRETCH.put("spitting_cobra", 1.0F);
+        SCALE.put("rattlesnake", 0.2F);
+        SHADOW.put("rattlesnake", 0.24F);
+        STRETCH.put("rattlesnake", 1.0F);
     }
 
     private DinoRenderDefs() {}

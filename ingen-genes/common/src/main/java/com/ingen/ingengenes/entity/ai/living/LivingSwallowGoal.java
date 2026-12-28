@@ -81,15 +81,15 @@ public class LivingSwallowGoal extends Goal {
         switch (step) {
             case CREEP -> {
                 if (time > 500 || d > 18.0D) step = Step.DONE;
-                else if (d < 1.3D) {
+                else if (d < 1.5D) {
                     go(Step.BITE);
                     animal.triggerAnim(DinoAnimations.ACTION, DinoAnimations.ATTACK);
-                } else if (time % 10 == 1) approach(0.45D, d);
+                } else approach(0.45D + 0.15D * (habits.rattles ? 1 : 0), d);
             }
             case BITE -> {
                 animal.faceSlowly(prey, 20.0F);
                 if (time < habits.hitTicks) return;
-                if (d > 1.8D) {
+                if (d > 2.0D) {
                     step = Step.DONE; // jumped away in time
                     return;
                 }
@@ -100,9 +100,9 @@ public class LivingSwallowGoal extends Goal {
             case FOLLOW -> {
                 if (time == WORKS / 2) prey.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 600, 3), animal);
                 if (time == WORKS) prey.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 600, 9), animal);
-                if (time > 600) step = Step.DONE;
+                if (time > 900) step = Step.DONE;
                 else if (time > WORKS && d < 1.0D) go(Step.SWALLOW);
-                else if (time > 20 && time % 10 == 1) approach(0.8D, d);
+                else if (time > 20) approach(0.8D, d);
             }
             case SWALLOW -> swallow();
             default -> { }
@@ -112,7 +112,7 @@ public class LivingSwallowGoal extends Goal {
     /** A path ends a block short of its goal: the last bit goes straight on. */
     private void approach(double speed, double d) {
         if (d < 2.2D && animal.hasLineOfSight(prey)) animal.getMoveControl().setWantedPosition(prey.getX(), prey.getY(), prey.getZ(), speed);
-        else animal.getNavigation().moveTo(prey, speed);
+        else if (time % 10 == 1) animal.getNavigation().moveTo(prey, speed);
     }
 
     private void swallow() {

@@ -147,6 +147,7 @@ public final class DinoGait {
         put("meerkat", 0.29F, 1.45F, 0.21F, 0.22F);
         put("honey_badger", 0.33F, 3.00F, 0.24F, 0.32F);
         put("spitting_cobra", 0.53F, 1.92F, 0.28F, 0.14F);
+        put("rattlesnake", 0.43F, 1.31F, 0.24F, 0.17F);
     }
 
     private DinoGait() {}

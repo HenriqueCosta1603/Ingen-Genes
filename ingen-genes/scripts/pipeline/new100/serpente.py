@@ -74,6 +74,16 @@ class Crawler:
         if yaw: p["neck_1"][1] = self.sy * yaw
         return p
 
+    def aim(self, p, ways):
+        """the pose p with these bones, from the body forwards, pointing at (heading, climb) in degrees off the world, never rolled"""
+        from scipy.optimize import least_squares
+        p = {b: list(v) for b, v in p.items()}
+        for b, (h, e) in ways:
+            q = {k: v for k, v in p.items() if "@" not in k}; q.pop(b, None); Rp = BA.world(self.m, b, q, {})[0]; h, e = math.radians(h), math.radians(e)
+            f = np.array([math.sin(h) * math.cos(e), -math.sin(e), -math.cos(h) * math.cos(e)]); d = np.array([0, 1, 0]) - f * f[1]; d /= np.linalg.norm(d); W = np.stack([np.cross(d, -f), d, -f], 1); L = Rp.T @ W
+            p[b] = [float(v) for v in least_squares(lambda a: (D.Model._rot(*a) - L).ravel(), p.get(b, [0, 0, 0]), x_scale=30).x]
+        return p
+
     def put(self, name, length, pose, n=16, loop=True):
         zero = {b: [0, 0, 0] for b in self.m.order}; zero["root@pos"] = [0, 0, 0]; bones = {}
         for i in range(n + 1):

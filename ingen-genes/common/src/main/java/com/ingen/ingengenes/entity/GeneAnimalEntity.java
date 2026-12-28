@@ -276,10 +276,16 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         if (kind() == GeneAnimal.GIRAFFE) this.playSound(net.minecraft.sounds.SoundEvents.HORSE_BREATHE, 1.0F, 0.7F);
         if (kind() == GeneAnimal.CHEETAH) this.playSound(net.minecraft.sounds.SoundEvents.CAT_STRAY_AMBIENT, 0.8F, isBaby() ? 2.0F : 1.7F); // chirps like a bird
         if (kind() == GeneAnimal.SPITTING_COBRA) this.playSound(net.minecraft.sounds.SoundEvents.CAT_HISS, 0.8F, isBaby() ? 1.3F : 0.7F);
+        if (kind() == GeneAnimal.RATTLESNAKE) rattle();
         if (kind() == GeneAnimal.HONEY_BADGER) this.playSound(net.minecraft.sounds.SoundEvents.POLAR_BEAR_WARNING, 0.8F, isBaby() ? 2.0F : 1.7F);
         if (kind() == GeneAnimal.MEERKAT) this.playSound(net.minecraft.sounds.SoundEvents.FOX_AMBIENT, 0.9F, isBaby() ? 2.0F : 1.8F);
         if (kind() == GeneAnimal.RHINOCEROS) this.playSound(net.minecraft.sounds.SoundEvents.HOGLIN_ANGRY, 1.0F, isBaby() ? 1.5F : 0.7F);
         if (kind() == GeneAnimal.ELEPHANT) this.playSound(net.minecraft.sounds.SoundEvents.RAVAGER_ROAR, 1.2F, isBaby() ? 1.9F : 1.55F);
+    }
+
+    /** One second of its rattle (LivingWarnGoal calls it again as long as it lasts). */
+    public void rattle() {
+        this.playSound(com.ingen.ingengenes.registry.ModSounds.RATTLE.get(), 0.9F, (isBaby() ? 1.35F : 1.0F) * (0.97F + this.random.nextFloat() * 0.06F));
     }
 
     /** Goes under the ground until this game time (LivingBurrowGoal). Server only. */
