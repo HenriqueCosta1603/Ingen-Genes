@@ -41,6 +41,7 @@ public class LivingWarnGoal extends Goal {
         boolean young = !animal.level().getEntitiesOfClass(GeneAnimalEntity.class, animal.getBoundingBox().inflate(12.0D, 4.0D, 12.0D),
                 o -> o.isBaby() && o.kind() == animal.kind()).isEmpty();
         double near = (young ? habits.warnRangeYoung : habits.warnRange) + animal.getBbWidth() * 0.5D;
+        if (!young && habits.warnRange <= 0.0D && !habits.remembers) return false;
         LivingEntity best = null;
         double bestD = Double.MAX_VALUE;
         for (LivingEntity e : animal.level().getEntitiesOfClass(LivingEntity.class, animal.getBoundingBox().inflate(16.0D, 4.0D, 16.0D))) {

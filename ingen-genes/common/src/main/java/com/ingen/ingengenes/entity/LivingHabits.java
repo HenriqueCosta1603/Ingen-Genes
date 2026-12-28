@@ -10,7 +10,10 @@ import java.util.Map;
 /** 2.0.74: what a living animal does beyond walking, eating and breeding. An animal without an entry keeps the plain goals of 2.0.19. */
 public final class LivingHabits {
     /** Where a pastime can happen. */
-    public enum Place { ANY, GRASS, EARTH, WATER }
+    public enum Place { ANY, GRASS, EARTH, WATER, LEAVES }
+
+    /** How two of a kind stand when they measure their strength: not at all, side by side head to tail, or face to face. */
+    public enum Spar { NONE, SIDE, FACE }
 
     /** A pastime: pose (DinoAnimations.ACT_*), length in ticks (a whole number of turns of its clip), how often it is picked, where. */
     public record Pastime(int act, int ticks, int weight, Place place) {}
@@ -37,6 +40,12 @@ public final class LivingHabits {
     public boolean remembers;
     /** Sleeps on its feet for part of the night. */
     public boolean sleeps;
+    /** Runs from whoever hurts it, but first strikes one who stands close; never gives chase. */
+    public boolean timid;
+    /** Friendly fights between adult males, at this distance from middle to middle (blocks, adult male), blows of the clip at these ticks. */
+    public Spar spar = Spar.NONE;
+    public double sparGap;
+    public int[] sparHits = {};
     public double stepHeight = 0.6D;
     public double knockback;
     public double steadiness;
@@ -57,6 +66,22 @@ public final class LivingHabits {
         e.stepHeight = 1.1D;
         e.knockback = 1.6D;
         e.steadiness = 0.9D;
+
+        LivingHabits g = put(GeneAnimal.GIRAFFE);
+        g.pastimes = List.of(new Pastime(DinoAnimations.ACT_EAT, 224, 8, Place.LEAVES), new Pastime(DinoAnimations.ACT_DRINK, 200, 6, Place.WATER),
+                new Pastime(DinoAnimations.ACT_ALERT, 100, 2, Place.ANY), new Pastime(DinoAnimations.ACT_REST, 480, 1, Place.GRASS));
+        g.hitTicks = 9;
+        g.charge = 1.8D;
+        g.flee = 2.6D;
+        g.warnRangeYoung = 6.0D;
+        g.warnTicks = 60;
+        g.timid = true;
+        g.spar = Spar.SIDE;
+        g.sparGap = 1.75D;
+        g.sparHits = new int[] {32, 74};
+        g.sleeps = true;
+        g.stepHeight = 1.1D;
+        g.knockback = 1.2D;
     }
 
     private static LivingHabits put(GeneAnimal animal) {

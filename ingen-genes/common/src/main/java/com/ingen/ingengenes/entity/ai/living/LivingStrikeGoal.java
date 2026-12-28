@@ -1,6 +1,7 @@
 package com.ingen.ingengenes.entity.ai.living;
 
 import com.ingen.ingengenes.entity.GeneAnimalEntity;
+import com.ingen.ingengenes.entity.LivingHabits;
 import com.ingen.ingengenes.entity.anim.DinoAnimations;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.LivingEntity;
@@ -46,6 +47,11 @@ public class LivingStrikeGoal extends MeleeAttackGoal {
         if (target == null) return;
         if (windup >= 0 && windup-- == 0 && animal.distanceTo(target) < animal.getBbWidth() * 0.5F + target.getBbWidth() * 0.5F + 2.2F * animal.getScale()) {
             animal.doHurtTarget(target);
+            if (LivingHabits.of(animal.kind()).timid) {
+                animal.setTarget(null); // one kick, then off it goes
+                animal.runFrom(target);
+                return;
+            }
         }
         // the path of a very wide body can end a step short of the target: it walks the last step straight on
         if (windup < 0 && animal.getNavigation().isDone() && !animal.isWithinMeleeAttackRange(target)) {

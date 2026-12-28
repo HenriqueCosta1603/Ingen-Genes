@@ -24,6 +24,9 @@ public class LivingPastimeGoal extends Goal {
     private LivingHabits.Pastime pastime;
     private int left;
     private int wait = 100;
+    /** Leaves it wants to eat (Place.LEAVES), and how long it may still walk there. */
+    private BlockPos leaves;
+    private int walk;
 
     public LivingPastimeGoal(GeneAnimalEntity animal, LivingHabits habits) {
         this.animal = animal;
@@ -72,14 +75,50 @@ public class LivingPastimeGoal extends Goal {
             case GRASS -> ground.is(net.minecraft.world.level.block.Blocks.GRASS_BLOCK) || ground.is(net.minecraft.world.level.block.Blocks.PODZOL);
             case EARTH -> ground.is(BlockTags.DIRT) || ground.is(BlockTags.SAND);
             case WATER -> animal.level().getFluidState(pos).is(FluidTags.WATER);
+            case LEAVES -> (leaves = findLeaves()) != null;
         };
+    }
+
+    private double size() {
+        return animal.getScale() * animal.getAgeScale();
+    }
+
+    /** Leaves at the height of its mouth, the nearest of some tries. */
+    private BlockPos findLeaves() {
+        double s = size();
+        BlockPos best = null;
+        for (int i = 0; i < 90; i++) {
+            BlockPos p = animal.blockPosition().offset(animal.getRandom().nextInt(21) - 10, Mth.floor(Mth.lerp(animal.getRandom().nextDouble(), 2.8D, 5.4D) * s), animal.getRandom().nextInt(21) - 10);
+            if (animal.level().getBlockState(p).is(BlockTags.LEAVES) && (best == null || flat(p) < flat(best))) best = p;
+        }
+        return best;
+    }
+
+    private double flat(BlockPos p) {
+        double dx = p.getX() + 0.5D - animal.getX(), dz = p.getZ() + 0.5D - animal.getZ();
+        return Math.sqrt(dx * dx + dz * dz);
+    }
+
+    /** true once it stands before the leaves and looks at them */
+    private boolean atLeaves() {
+        double reach = 2.8D * size(), d = flat(leaves);
+        if (d > reach + 0.6D && walk % 20 == 0) {
+            Vec3 to = Vec3.atBottomCenterOf(leaves), from = new Vec3(animal.getX() - to.x, 0.0D, animal.getZ() - to.z).normalize().scale(reach);
+            if (!animal.getNavigation().moveTo(to.x + from.x, animal.getY(), to.z + from.z, 1.0D)) walk = 0;
+        }
+        if (d > reach + 0.6D) return false;
+        animal.getNavigation().stop();
+        float want = (float) (Mth.atan2(leaves.getZ() + 0.5D - animal.getZ(), leaves.getX() + 0.5D - animal.getX()) * Mth.RAD_TO_DEG) - 90.0F;
+        animal.turnTo(want, 5.0F);
+        return Math.abs(Mth.wrapDegrees(want - animal.getYRot())) < 4.0F;
     }
 
     @Override
     public void start() {
         left = pastime.ticks();
         animal.getNavigation().stop();
-        animal.setDinoAction(pastime.act());
+        walk = pastime.place() == LivingHabits.Place.LEAVES ? 300 : -1;
+        if (walk < 0) animal.setDinoAction(pastime.act());
     }
 
     @Override
@@ -89,11 +128,34 @@ public class LivingPastimeGoal extends Goal {
 
     @Override
     public void tick() {
+        if (walk >= 0) {
+            if (atLeaves()) {
+                walk = -1;
+                animal.setDinoAction(pastime.act());
+            } else if (--walk <= 0) {
+                left = 0;
+            }
+            return;
+        }
         left--;
         int t = pastime.ticks() - left;
         if (pastime.act() == DinoAnimations.ACT_DUSTBATH) dust((t - DinoAnimations.BLEND) % 100);
-        if (pastime.act() == DinoAnimations.ACT_EAT && (t - DinoAnimations.BLEND) % 112 == 20) animal.playSound(SoundEvents.GRASS_BREAK, 0.8F, 0.7F);
+        if (pastime.place() == LivingHabits.Place.LEAVES) strip((t - DinoAnimations.BLEND) % 112);
+        else if (pastime.act() == DinoAnimations.ACT_EAT && (t - DinoAnimations.BLEND) % 112 == 20) animal.playSound(SoundEvents.GRASS_BREAK, 0.8F, 0.7F);
         if (pastime.act() == DinoAnimations.ACT_DRINK && t % 100 == 60) animal.playSound(SoundEvents.GENERIC_DRINK, 0.7F, 0.6F);
+    }
+
+    /** the twig slips through the lips at tick 26 to 34 */
+    private void strip(int t) {
+        if (t != 28 || !(animal.level() instanceof ServerLevel level)) return;
+        BlockState leaf = level.getBlockState(leaves);
+        if (!leaf.is(BlockTags.LEAVES)) {
+            left = 0;
+            return;
+        }
+        Vec3 f = Vec3.directionFromRotation(0.0F, animal.yBodyRot).scale(2.3D * size());
+        level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, leaf), animal.getX() + f.x, animal.getY() + 4.1D * size(), animal.getZ() + f.z, 14, 0.15D, 0.15D, 0.15D, 0.03D);
+        animal.playSound(SoundEvents.AZALEA_LEAVES_HIT, 0.9F, 0.8F);
     }
 
     /** scoops at tick 20, lets go at 52 to 62: the earth it stands on rains down on its back */
@@ -120,5 +182,6 @@ public class LivingPastimeGoal extends Goal {
         animal.setDinoAction(DinoAnimations.ACT_NONE);
         wait = 160 + animal.getRandom().nextInt(300);
         pastime = null;
+        leaves = null;
     }
 }

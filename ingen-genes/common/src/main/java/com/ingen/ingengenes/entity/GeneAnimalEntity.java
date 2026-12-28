@@ -3,6 +3,7 @@ package com.ingen.ingengenes.entity;
 import com.ingen.ingengenes.InGenGenes;
 import com.ingen.ingengenes.entity.ai.living.LivingPastimeGoal;
 import com.ingen.ingengenes.entity.ai.living.LivingSleepGoal;
+import com.ingen.ingengenes.entity.ai.living.LivingSparGoal;
 import com.ingen.ingengenes.entity.ai.living.LivingStrikeGoal;
 import com.ingen.ingengenes.entity.ai.living.LivingWarnGoal;
 import com.ingen.ingengenes.entity.anim.DinoAnimations;
@@ -139,12 +140,19 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
             goals.add(new PanicGoal(this, flee));
         } else {
             goals.add(new LivingStrikeGoal(this, habits.charge, habits.hitTicks));
+            if (habits.timid) goals.add(new PanicGoal(this, flee) {
+                @Override
+                protected boolean shouldPanic() {
+                    return getTarget() == null && super.shouldPanic();
+                }
+            });
         }
-        if (habits.warnRange > 0.0D) goals.add(new LivingWarnGoal(this, habits));
+        if (Math.max(habits.warnRange, habits.warnRangeYoung) > 0.0D) goals.add(new LivingWarnGoal(this, habits));
         goals.add(new BreedGoal(this, pace));
         goals.add(new TemptGoal(this, 1.1D * pace, Ingredient.of(food()), false));
         goals.add(new FollowParentGoal(this, 1.1D * pace));
         if (habits.sleeps) goals.add(new LivingSleepGoal(this));
+        if (habits.spar != LivingHabits.Spar.NONE) goals.add(new LivingSparGoal(this, habits));
         if (!habits.pastimes.isEmpty()) goals.add(new LivingPastimeGoal(this, habits));
         goals.add(new WaterAvoidingRandomStrollGoal(this, pace));
         goals.add(new LookAtPlayerGoal(this, Player.class, 6.0F));
@@ -153,7 +161,17 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
             this.goalSelector.addGoal(i, goals.get(i));
         }
         if (!a.skittish && a.damage > 0) {
-            HurtByTargetGoal revenge = new HurtByTargetGoal(this);
+            HurtByTargetGoal revenge = !habits.timid ? new HurtByTargetGoal(this) : new HurtByTargetGoal(this) {
+                @Override
+                public boolean canUse() {
+                    return super.canUse() && getLastHurtByMob() != null && distanceTo(getLastHurtByMob()) < getBbWidth() * 0.5F + 2.6F;
+                }
+
+                @Override
+                public boolean canContinueToUse() {
+                    return getTarget() != null && super.canContinueToUse(); // the vanilla goal would name the target again after the one kick
+                }
+            };
             this.targetSelector.addGoal(1, habits.herdDefends ? revenge.setAlertOthers() : revenge);
         }
     }
@@ -242,12 +260,33 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
     /** Its loud call, with the clip. */
     public void callOut() {
         triggerAnim(DinoAnimations.ACTION, DinoAnimations.CALL);
+        if (kind() == GeneAnimal.GIRAFFE) this.playSound(net.minecraft.sounds.SoundEvents.HORSE_BREATHE, 1.0F, 0.7F);
         if (kind() == GeneAnimal.ELEPHANT) this.playSound(net.minecraft.sounds.SoundEvents.RAVAGER_ROAR, 1.2F, isBaby() ? 1.9F : 1.55F);
+    }
+
+    /** The other one of a friendly fight (LivingSparGoal), null when there is none. Server only. */
+    @Nullable
+    public GeneAnimalEntity rival;
+
+    /** Starts the clip of the one that was waiting (LivingSparGoal). */
+    public void beginSpar() {
+        goalSelector.getAvailableGoals().forEach(g -> {
+            if (g.isRunning() && g.getGoal() instanceof LivingSparGoal s) s.begin();
+        });
+    }
+
+    /** Heads for a place away from somebody, at the pace of its flight. */
+    public void runFrom(Entity other) {
+        net.minecraft.world.phys.Vec3 away = net.minecraft.world.entity.ai.util.DefaultRandomPos.getPosAway(this, 16, 7, other.position());
+        if (away != null) getNavigation().moveTo(away.x, away.y, away.z, LivingHabits.of(kind()).flee);
     }
 
     /** Turns body and head towards somebody while standing. */
     public void faceSlowly(Entity other, float step) {
-        float want = (float) (net.minecraft.util.Mth.atan2(other.getZ() - getZ(), other.getX() - getX()) * net.minecraft.util.Mth.RAD_TO_DEG) - 90.0F;
+        turnTo((float) (net.minecraft.util.Mth.atan2(other.getZ() - getZ(), other.getX() - getX()) * net.minecraft.util.Mth.RAD_TO_DEG) - 90.0F, step);
+    }
+
+    public void turnTo(float want, float step) {
         setYRot(net.minecraft.util.Mth.approachDegrees(getYRot(), want, step));
         this.yBodyRot = getYRot();
     }

@@ -104,6 +104,9 @@ public final class DinoRenderDefs {
         SCALE.put("elephant", 0.8125F);
         SHADOW.put("elephant", 1.6F);
         STRETCH.put("elephant", 1.0F);
+        SCALE.put("giraffe", 0.8F);
+        SHADOW.put("giraffe", 1.0F);
+        STRETCH.put("giraffe", 1.0F);
     }
 
     private DinoRenderDefs() {}
