@@ -46,6 +46,10 @@ public final class LivingHabits {
         /** What it strikes from above, and from how far it sees it; null = nothing. */
         public java.util.function.Predicate<net.minecraft.world.entity.LivingEntity> swoops;
         public double sight = 24.0D;
+        /** Eats from dead bodies and meat that lies about: circles over it until nobody is near, then comes down (LivingFlyGoal). */
+        public boolean scavenges;
+        /** Finds it by the smell, also under trees. */
+        public com.ingen.ingengenes.genetics.DinoVariant smells;
         /** Ticks of its takeoff clip before the feet leave the ground, and from one wing beat to the next; the sound of them. */
         public int crouch = 4;
         public int beat = 6;
@@ -157,6 +161,8 @@ public final class LivingHabits {
     public double quills;
     /** How it flies (LivingFlyGoal); null = it does not. */
     public Flight flight;
+    /** Brings up its last meal over whoever hurts it. */
+    public boolean vomits;
     public double stepHeight = 0.6D;
     public double knockback;
     public double steadiness;
@@ -513,6 +519,37 @@ public final class LivingHabits {
         c.flight.beat = 9;
         c.flight.loud = 0.3F;
         c.flight.pitch = 0.9F;
+    }
+
+    static {
+        // black vulture (savanna) and turkey vulture (badlands): up on warm air all day, one follows the other down to a dead body, wings open to the morning sun
+        LivingHabits v = put(GeneAnimal.BLACK_VULTURE);
+        v.pastimes = List.of(new Pastime(DinoAnimations.ACT_BASK, 480, 14, Place.SUN), new Pastime(DinoAnimations.ACT_ALERT, 192, 4, Place.ANY), new Pastime(DinoAnimations.ACT_DRINK, 144, 2, Place.WATER), new Pastime(DinoAnimations.ACT_REST, 576, 4, Place.ANY));
+        v.pace = 0.5D;
+        v.flee = 1.4D;
+        v.sleeps = true;
+        v.vomits = true;
+        v.stepHeight = 1.0D;
+        v.flight = new Flight();
+        v.flight.soars = true;
+        v.flight.top = 0.5D;
+        v.flight.climb = 0.2D;
+        v.flight.height = 16.0D;
+        v.flight.range = 34.0D;
+        v.flight.circle = 7.5D;
+        v.flight.turn = 6.0F;
+        v.flight.air = 1000;
+        v.flight.rest = 800;
+        v.flight.shy = 5.0D;
+        v.flight.flock = true;
+        v.flight.ground = 0.35F;
+        v.flight.scavenges = true;
+        v.flight.smells = com.ingen.ingengenes.genetics.DinoVariant.DESERT_130002;
+        v.flight.sight = 64.0D;
+        v.flight.crouch = 6;
+        v.flight.beat = 9;
+        v.flight.loud = 0.4F;
+        v.flight.pitch = 0.65F;
     }
 
     private static LivingHabits put(GeneAnimal animal) {

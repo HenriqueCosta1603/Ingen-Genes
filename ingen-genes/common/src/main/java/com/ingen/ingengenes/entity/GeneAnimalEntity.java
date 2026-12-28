@@ -342,6 +342,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         }
         if (kind() == GeneAnimal.GOLDEN_EAGLE) this.playSound(com.ingen.ingengenes.registry.ModSounds.EAGLE.get(), 1.0F, (isBaby() ? 1.35F : 1.0F) * (0.96F + this.random.nextFloat() * 0.08F));
         if (kind() == GeneAnimal.CROW) this.playSound(com.ingen.ingengenes.registry.ModSounds.CROW.get(), 0.9F, (isBaby() ? 1.3F : 1.0F) * (0.94F + this.random.nextFloat() * 0.12F));
+        if (kind() == GeneAnimal.BLACK_VULTURE) this.playSound(com.ingen.ingengenes.registry.ModSounds.VULTURE.get(), 0.8F, (isBaby() ? 1.3F : 1.0F) * (0.94F + this.random.nextFloat() * 0.12F)); // no voice: it hisses
         if (kind() == GeneAnimal.PORCUPINE) rattle(); // the hollow quills of the tail, or the teeth
         if (kind() == GeneAnimal.MEERKAT) this.playSound(net.minecraft.sounds.SoundEvents.FOX_AMBIENT, 0.9F, isBaby() ? 2.0F : 1.8F);
         if (kind() == GeneAnimal.RHINOCEROS) this.playSound(net.minecraft.sounds.SoundEvents.HOGLIN_ANGRY, 1.0F, isBaby() ? 1.5F : 0.7F);
@@ -822,7 +823,24 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         if (hit && !level().isClientSide && LivingHabits.of(kind()).remembers && source.getEntity() instanceof Player p && !p.isCreative()) {
             for (GeneAnimalEntity e : level().getEntitiesOfClass(GeneAnimalEntity.class, getBoundingBox().inflate(24.0D, 8.0D, 24.0D), o -> o.kind() == kind())) e.resent(p.getUUID());
         }
+        if (hit && LivingHabits.of(kind()).vomits && !isBaby() && source.getEntity() instanceof net.minecraft.world.entity.LivingEntity e && distanceToSqr(e) < 16.0D) vomit(e);
         return hit;
+    }
+
+    private int vomitAgain;
+
+    /** The last meal, over whoever hurt it: sour and stinking. It weakens monsters and turns the stomach of a player; the bird is lighter for the flight. */
+    private void vomit(net.minecraft.world.entity.LivingEntity at) {
+        if (!(level() instanceof ServerLevel server) || tickCount < vomitAgain) return;
+        vomitAgain = tickCount + 1200;
+        playSound(com.ingen.ingengenes.registry.ModSounds.VULTURE.get(), 1.0F, 0.8F);
+        net.minecraft.world.phys.Vec3 way = at.getEyePosition().subtract(getEyePosition()).normalize();
+        for (int i = 0; i < 14; i++) {
+            net.minecraft.world.phys.Vec3 p = getEyePosition().add(way.scale(0.25D + i * 0.1D));
+            server.sendParticles(new net.minecraft.core.particles.ItemParticleOption(net.minecraft.core.particles.ParticleTypes.ITEM, new ItemStack(net.minecraft.world.item.Items.ROTTEN_FLESH)), p.x, p.y, p.z, 1, 0.08D, 0.08D, 0.08D, 0.02D);
+        }
+        at.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.CONFUSION, 160));
+        at.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.WEAKNESS, 160));
     }
 
     @Override

@@ -134,7 +134,7 @@ public class DinoCarcassGoal extends Goal {
         dino.playEatSound();
         float bite = carcass.timesOpened() > 0 ? BITE * OPENED : BITE;
         float got = carcass.eatMeat(dino, bite);
-        dino.feed(got);
+        dino.feed(carcass.rotten() && eating % (BITE_EVERY * 4) == 0 ? dino.rottenMeal(got) : carcass.rotten() && !dino.hasGene(com.ingen.ingengenes.genetics.ExtraGene.VULTURE_STOMACH) ? got * 0.5F : got);
         if (!young(dino)) {
             for (BaseDinoEntity baby : DinoSenses.mates(dino, 16.0D)) {
                 if (young(baby) && baby.hunger() > 10.0F) baby.feed(carcass.eatMeat(baby, bite));

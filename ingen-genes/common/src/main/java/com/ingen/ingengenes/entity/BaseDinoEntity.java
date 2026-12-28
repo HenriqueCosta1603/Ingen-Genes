@@ -1014,7 +1014,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
      * Returns the hunger points it really got.
      */
     public float eatMeat(BaseDinoEntity eater, float points) {
-        if (hasGene(com.ingen.ingengenes.genetics.ExtraGene.TOXIC_FLESH) && !eater.hasEffect(net.minecraft.world.effect.MobEffects.POISON)) ExtraTraits.poison(eater);
+        if (hasGene(com.ingen.ingengenes.genetics.ExtraGene.TOXIC_FLESH) && !eater.hasGene(com.ingen.ingengenes.genetics.ExtraGene.VULTURE_STOMACH) && !eater.hasEffect(net.minecraft.world.effect.MobEffects.POISON)) ExtraTraits.poison(eater);
         float kgPerPoint = (float) Math.max(0.001D, eater.bodyMass() * 0.2D / 100.0D);
         float kg = Math.min(meat, points * kgPerPoint);
         meat -= kg;
@@ -1032,6 +1032,28 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         opened++;
         meat = Math.max(0.001F, meat - (float) edibleMass() * share);
         this.entityData.set(DATA_MEAT, (float) Mth.clamp(meat / Math.max(0.01D, edibleMass()), 0.0D, 1.0D));
+    }
+
+    /** A bird tears off so many kilos (LivingFlyGoal). */
+    public void pickAt(float kg) {
+        meat = Math.max(0.0F, meat - kg);
+        this.entityData.set(DATA_MEAT, (float) Mth.clamp(meat / Math.max(0.01D, edibleMass()), 0.0D, 1.0D));
+    }
+
+    /** How long a body lies before it is gone. */
+    private int decay() { return (int) Mth.clamp(6000.0D * Math.pow(bodyMass() / 75.0D, 0.25D), 1200.0D, 24000.0D); }
+
+    /** 2.0.77: a body that has lain for more than half its time is rotten; flies hang over it. */
+    public boolean rotten() { return meat() > 0.0F && carcassTicks < decay() / 2; }
+
+    /** Rotten meat: worth half, and now and then it makes the eater weak and slow for half a minute. Not one with the stomach of a vulture. */
+    public float rottenMeal(float points) {
+        if (hasGene(com.ingen.ingengenes.genetics.ExtraGene.VULTURE_STOMACH)) return points;
+        if (this.getRandom().nextInt(4) == 0) {
+            this.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.WEAKNESS, 600));
+            this.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 600));
+        }
+        return points * 0.5F;
     }
 
     private double edibleMass() { return bodyMass() * 0.6D; }
@@ -1054,7 +1076,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (grit > 0 && this.level().getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_DOMOBLOOT)) this.spawnAtLocation(new ItemStack(net.minecraft.world.item.Items.FLINT, grit));
         grit = 0;
         meat = (float) edibleMass();
-        carcassTicks = (int) Mth.clamp(6000.0D * Math.pow(bodyMass() / 75.0D, 0.25D), 1200.0D, 24000.0D);
+        carcassTicks = decay();
     }
 
     /** The body stays on the ground until it is eaten or rots away: about 2 minutes for a compy, 15 for a T. rex. */
@@ -1069,6 +1091,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
             return;
         }
         if (this.deathTime < 19) this.deathTime++;
+        if (carcassTicks % 10 == 0 && rotten() && this.level() instanceof ServerLevel server) server.sendParticles(ParticleTypes.MYCELIUM, getX(), getY() + getBbWidth() * 0.6D, getZ(), 3, getBbWidth() * 0.4D, 0.3D, getBbWidth() * 0.4D, 0.0D);
     }
 
     @Override
@@ -3076,9 +3099,10 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
             if (traits != null && !this.level().isClientSide) traits.fedBy(player);
             if (growth() < 1.0F) {
                 if (!this.level().isClientSide) {
+                    float worth = stack.is(net.minecraft.world.item.Items.ROTTEN_FLESH) ? rottenMeal(40.0F) : 40.0F;
                     this.usePlayerItem(player, hand, stack);
                     setGrowth(growth() + 0.1F);
-                    feed(40.0F);
+                    feed(worth);
                     this.playEatingSound();
                     if (this.level() instanceof ServerLevel server) {
                         server.sendParticles(ParticleTypes.HAPPY_VILLAGER, getX(), getY() + getBbHeight() * 0.8D, getZ(),
@@ -3089,9 +3113,10 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
             }
             if (this.getAge() == 0 && this.canFallInLove()) {
                 if (!this.level().isClientSide) {
+                    float worth = stack.is(net.minecraft.world.item.Items.ROTTEN_FLESH) ? rottenMeal(40.0F) : 40.0F;
                     this.usePlayerItem(player, hand, stack);
                     this.setInLove(player);
-                    feed(40.0F);
+                    feed(worth);
                     this.playEatingSound();
                 }
                 return InteractionResult.sidedSuccess(this.level().isClientSide);
@@ -3099,8 +3124,9 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
             // 2.0.23: a hungry adult that cannot breed right now still takes food from the hand
             if (hunger > 20.0F) {
                 if (!this.level().isClientSide) {
+                    float worth = stack.is(net.minecraft.world.item.Items.ROTTEN_FLESH) ? rottenMeal(40.0F) : 40.0F;
                     this.usePlayerItem(player, hand, stack);
-                    feed(40.0F);
+                    feed(worth);
                     this.playEatingSound();
                     this.triggerAnim(DinoAnimations.ACTION, DinoAnimations.PLAY);
                 }

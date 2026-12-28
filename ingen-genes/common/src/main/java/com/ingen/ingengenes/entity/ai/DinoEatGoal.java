@@ -156,9 +156,10 @@ public class DinoEatGoal extends Goal {
                     server.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, item.getItem().copyWithCount(1)), item.getX(), item.getY() + 0.2D,
                             item.getZ(), 8, 0.2D, 0.1D, 0.2D, 0.05D);
                 }
+                boolean rotten = item.getItem().is(net.minecraft.world.item.Items.ROTTEN_FLESH);
                 item.getItem().shrink(1);
                 if (item.getItem().isEmpty()) item.discard();
-                dino.feed(35.0F);
+                dino.feed(rotten ? dino.rottenMeal(35.0F) : 35.0F);
                 item = null;
             }
             return;

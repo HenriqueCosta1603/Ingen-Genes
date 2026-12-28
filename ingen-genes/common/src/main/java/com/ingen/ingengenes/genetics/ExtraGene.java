@@ -69,6 +69,7 @@ public enum ExtraGene {
     BAMBOO(606, "minecraft:panda"),
     BAT_IMMUNITY(607, "minecraft:bat"),
     HIBERNATION(608, "brown_bear"),
+    VULTURE_STOMACH(609, "black_vulture"),
     // 700: movement
     WALL_CLIMBING(701, "gecko", 60),
     HORSE_SPRINT(702, "minecraft:horse"),

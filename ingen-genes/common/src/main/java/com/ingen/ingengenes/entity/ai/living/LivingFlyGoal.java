@@ -10,6 +10,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -26,6 +27,7 @@ import java.util.EnumSet;
 /**
  * 2.0.77: the flight of the living birds (LivingHabits.flight). It takes off when it is scared, now and then of its own accord and at dusk, flaps or circles with still wings,
  * and comes down on a tree top, a rock or the ground. A bird of prey looks for small animals from up there, folds its wings and strikes with its feet first.
+ * One that lives on the dead (Flight.scavenges) circles over a body until the coast is clear and then feeds beside it.
  * <p>The state of the wings is synced (GeneAnimalEntity.flight); while it is not NONE the bird moves by its own speed alone (GeneAnimalEntity.travel).
  */
 public class LivingFlyGoal extends Goal {
@@ -43,6 +45,9 @@ public class LivingFlyGoal extends Goal {
     private boolean climbing, fleeing, caught;
     private Vec3 point = Vec3.ZERO, danger, last = Vec3.ZERO;
     private LivingEntity quarry;
+    /** A dead dinosaur or a piece of meat, and how long it has been circling over it. */
+    private Entity carrion;
+    private int circled;
 
     public LivingFlyGoal(GeneAnimalEntity bird, LivingHabits.Flight wings) {
         this.bird = bird;
@@ -73,7 +78,7 @@ public class LivingFlyGoal extends Goal {
     }
 
     private boolean hungry() {
-        return wings.swoops != null && !dusk() && bird.level().getGameTime() >= bird.fedUntil && huntAgain <= 0;
+        return (wings.swoops != null || wings.scavenges) && !dusk() && bird.level().getGameTime() >= bird.fedUntil && huntAgain <= 0;
     }
 
     @Override
@@ -93,7 +98,8 @@ public class LivingFlyGoal extends Goal {
         if (bird.isDinoSleeping() || bird.isInLove() || bird.dinoAction() == DinoAnimations.ACT_EAT) return false;
         if (hungry() && bird.tickCount % 20 < 4) {
             quarry = spy();
-            if (quarry != null) return begin(false);
+            if (quarry == null) carrion = carrion();
+            if (quarry != null || carrion != null) return begin(false);
         }
         if (bird.joins != null) return begin(false);
         if (wait > 0 || bird.dinoAction() != DinoAnimations.ACT_NONE) return false;
@@ -113,12 +119,36 @@ public class LivingFlyGoal extends Goal {
     /** The nearest small animal in the open that it could strike. */
     private LivingEntity spy() {
         LivingEntity best = null;
+        if (wings.swoops == null) return null;
         double r = wings.sight;
         for (LivingEntity e : bird.level().getEntitiesOfClass(LivingEntity.class, bird.getBoundingBox().inflate(r, r, r), wings.swoops)) {
             if (!e.isAlive() || e == bird || e.isInWater() || best != null && bird.distanceToSqr(e) >= bird.distanceToSqr(best)) continue;
             if (bird.level().canSeeSky(BlockPos.containing(e.getEyePosition())) && bird.hasLineOfSight(e)) best = e;
         }
         return best;
+    }
+
+    /** The nearest dead body or meat in the open; the turkey vulture smells it under trees as well. */
+    private Entity carrion() {
+        if (!wings.scavenges) return null;
+        Entity best = null;
+        double r = wings.sight;
+        boolean nose = bird.getVariant() == wings.smells;
+        for (Entity e : bird.level().getEntitiesOfClass(Entity.class, bird.getBoundingBox().inflate(r, 48.0D, r), this::edible)) {
+            if (best != null && bird.distanceToSqr(e) >= bird.distanceToSqr(best)) continue;
+            if (alive(e.position()) && bird.level().canSeeSky(e.blockPosition().above()) || nose && bird.distanceToSqr(e) < r * r * 0.25D) best = e;
+        }
+        return best;
+    }
+
+    private boolean edible(Entity e) {
+        return !e.isRemoved() && !e.isInWater() && (e instanceof BaseDinoEntity d ? d.meat() > 0.0F && !d.isStashed() : e instanceof net.minecraft.world.entity.item.ItemEntity i && i.onGround() && bird.isFood(i.getItem()));
+    }
+
+    /** Nobody at the body but its own kind: no player, no hunter that still eats. */
+    private boolean coast(Entity body) {
+        return bird.level().getNearestPlayer(body.getX(), body.getY(), body.getZ(), wings.shy + 1.0D, EntitySelector.NO_CREATIVE_OR_SPECTATOR) == null
+                && bird.level().getEntitiesOfClass(BaseDinoEntity.class, body.getBoundingBox().inflate(6.0D, 3.0D, 6.0D), d -> d.isAlive() && d.temperament().hunts() && !d.isDinoSleeping()).isEmpty();
     }
 
     @Override
@@ -128,7 +158,7 @@ public class LivingFlyGoal extends Goal {
 
     @Override
     public void start() {
-        ticks = airTicks = poseTicks = avoid = avoidFor = stuck = misses = 0;
+        ticks = circled = airTicks = poseTicks = avoid = avoidFor = stuck = misses = 0;
         vy = speed = 0.0D;
         climbing = true;
         caught = false;
@@ -161,6 +191,7 @@ public class LivingFlyGoal extends Goal {
         bird.setDeltaMovement(bird.getDeltaMovement().scale(0.3D));
         bird.resetFallDistance();
         quarry = null;
+        carrion = null;
         bird.joins = null;
         wait = wings.rest / 2 + rnd().nextInt(wings.rest);
         if (dusk() && !bird.perched()) wait = 40;
@@ -279,6 +310,10 @@ public class LivingFlyGoal extends Goal {
         if (hungry() && quarry == null && ticks % 20 == 0 && airTicks > 40 && (phase == Phase.CRUISE || phase == Phase.SOAR) && !fleeing) {
             quarry = spy();
             if (quarry != null) set(Phase.APPROACH);
+            else if (carrion == null && (carrion = carrion()) != null) {
+                bird.joins = null;
+                set(Phase.CRUISE);
+            }
         }
         switch (phase) {
             case CRUISE -> cruise();
@@ -312,6 +347,10 @@ public class LivingFlyGoal extends Goal {
     }
 
     private void cruise() {
+        if (carrion != null && !fleeing) {
+            wheel();
+            return;
+        }
         if (bird.joins != null && ticks % 10 == 0) nextPoint();
         double wanted = Math.min(floorY + altitude, ceilingY - bird.getBbHeight() - 1.0D), band = wings.soars ? 4.0D : 1.0D;
         if (bird.getY() < wanted - band) climbing = true;
@@ -334,6 +373,29 @@ public class LivingFlyGoal extends Goal {
             nextPoint();
             set(Phase.CRUISE);
         }
+    }
+
+    /** Over to the body, round and round above it, and down when nobody is there any more. */
+    private void wheel() {
+        if (!edible(carrion) || dusk() || ++circled > 1600) {
+            if (circled > 1600) huntAgain = 1200;
+            carrion = null;
+            nextPoint();
+            return;
+        }
+        Vec3 out = bird.position().subtract(carrion.position()).multiply(1.0D, 0.0D, 1.0D);
+        double wanted = Math.min(carrion.getY() + altitude * 0.7D, ceilingY - bird.getBbHeight() - 1.0D);
+        climbing = bird.getY() < wanted - (climbing ? 0.0D : 4.0D);
+        Vec3 r = out.lengthSqr() < 0.01D ? new Vec3(1.0D, 0.0D, 0.0D) : out.normalize();
+        double off = Mth.clamp((out.length() - wings.circle) / wings.circle, -0.8D, 0.8D);
+        boolean far = out.length() > wings.circle * 2.5D;
+        steer(far ? carrion.position() : bird.position().add(new Vec3(-r.z * side, 0.0D, r.x * side).add(r.scale(-off)).scale(12.0D)), wings.top * (far ? 0.8D : 0.62D), climbing ? wings.climb : bird.getY() > wanted + 5.0D ? -0.12D : 0.0D, wings.turn);
+        pose(climbing || far && (airTicks / 30) % 4 == 0);
+        if (far || circled < 140 || (circled + bird.getId()) % 20 != 0 || !coast(carrion)) return;
+        double a = rnd().nextDouble() * Math.PI * 2.0D, d = carrion.getBbWidth() * 0.5D + 0.45D;
+        point = carrion.position().add(Math.cos(a) * d, 0.0D, Math.sin(a) * d);
+        caught = true;
+        set(Phase.LAND);
     }
 
     /** Wide circles with still wings, rising slowly on warm air. */
@@ -464,6 +526,10 @@ public class LivingFlyGoal extends Goal {
 
     /** Tears its catch to pieces where it lies. */
     private void feast() {
+        if (carrion != null) {
+            pick();
+            return;
+        }
         if (phaseTicks == 1) bird.setDinoAction(DinoAnimations.ACT_EAT);
         if (phaseTicks % 24 == 10) {
             bird.playSound(SoundEvents.FOX_EAT, 0.5F, 1.4F);
@@ -482,6 +548,43 @@ public class LivingFlyGoal extends Goal {
         if (phaseTicks >= 260) bird.heal(6.0F);
         bird.setDinoAction(DinoAnimations.ACT_NONE);
         phase = Phase.LAND; // over: canContinueToUse
+    }
+
+    /** Beside the dead body: walks up to it, tears at it with the others until it is full or nothing is left. */
+    private void pick() {
+        danger = phaseTicks % 5 == 0 ? threat() : null;
+        boolean left = edible(carrion);
+        if (!left || danger != null || phaseTicks > 900 || bird.isInWater()) {
+            if (phaseTicks > 300) {
+                bird.fedUntil = bird.level().getGameTime() + 6000L;
+                bird.heal(6.0F);
+            } else huntAgain = 200;
+            bird.setDinoAction(DinoAnimations.ACT_NONE);
+            carrion = null;
+            phase = Phase.LAND; // over: canContinueToUse
+            return;
+        }
+        Vec3 to = carrion.position().subtract(bird.position());
+        if (to.horizontalDistance() > carrion.getBbWidth() * 0.5D + 0.7D) {
+            bird.setDinoAction(DinoAnimations.ACT_NONE);
+            bird.getMoveControl().setWantedPosition(carrion.getX(), carrion.getY(), carrion.getZ(), 0.9D);
+            return;
+        }
+        face(Mth.approachDegrees(bird.getYRot(), yawTo(to), 12.0F));
+        bird.setDinoAction(DinoAnimations.ACT_EAT);
+        if (phaseTicks % 24 != 10) return;
+        bird.playSound(SoundEvents.FOX_EAT, 0.5F, 1.1F);
+        if (rnd().nextInt(8) == 0) bird.playSound(com.ingen.ingengenes.registry.ModSounds.VULTURE.get(), 0.6F, 1.0F);
+        if (carrion instanceof BaseDinoEntity body) body.pickAt(0.15F);
+        else if (phaseTicks > 120 && carrion instanceof net.minecraft.world.entity.item.ItemEntity i) {
+            i.getItem().shrink(1);
+            if (i.getItem().isEmpty()) i.discard();
+            phaseTicks = Math.max(phaseTicks, 700);
+        }
+        if (bird.level() instanceof ServerLevel level) {
+            Vec3 f = heading(bird.yBodyRot).scale(0.45D);
+            level.sendParticles(new net.minecraft.core.particles.ItemParticleOption(net.minecraft.core.particles.ParticleTypes.ITEM, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BEEF)), bird.getX() + f.x, bird.getY() + 0.15D, bird.getZ() + f.z, 4, 0.06D, 0.03D, 0.06D, 0.03D);
+        }
     }
 
     // ------------------------------------------------------------------ landing
