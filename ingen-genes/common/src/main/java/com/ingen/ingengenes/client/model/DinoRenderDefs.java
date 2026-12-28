@@ -170,6 +170,9 @@ public final class DinoRenderDefs {
         SCALE.put("duck", 0.25F);
         SHADOW.put("duck", 0.24F);
         STRETCH.put("duck", 1.0F);
+        SCALE.put("glider", 0.125F);
+        SHADOW.put("glider", 0.15F);
+        STRETCH.put("glider", 1.0F);
     }
 
     private DinoRenderDefs() {}

@@ -163,6 +163,7 @@ public final class DinoGait {
         put("robin", 0.48F, 1.14F, 0.35F, 0.23F);
         put("hummingbird", 0.07F, 0.13F, 0.05F, 0.15F);
         put("duck", 0.33F, 1.06F, 0.23F, 0.33F);
+        put("glider", 0.23F, 1.07F, 0.16F, 0.26F);
     }
 
     private DinoGait() {}

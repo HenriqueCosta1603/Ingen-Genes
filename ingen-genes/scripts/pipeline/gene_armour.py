@@ -95,6 +95,16 @@ def web():
     im.save(os.path.join(OUT, "web.png"))
 
 
+def glide():
+    """32 x 16: the gliding skin of a sugar glider, from the flank (top) to the free edge (bottom): grey fur, the dark band, the pale hem (GeneGlideLayer)."""
+    im = Image.new("RGBA", (32, 16)); px = im.load()
+    for y in range(16):
+        for x in range(32):
+            n = ((x * 7 + y * 13 + (x // 3) * 5) % 7 - 3) * 3; r, g, b = (244, 238, 224) if y == 15 else (44, 38, 40) if y > 11 else (132, 136, 144) if y < 9 else (112, 114, 121)
+            px[x, y] = tuple(max(0, min(255, v + n)) for v in (r, g, b)) + (255,)
+    im.save(os.path.join(OUT, "glide.png"))
+
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     plate()
@@ -103,3 +113,4 @@ if __name__ == "__main__":
     eye()
     crest()
     web()
+    glide()

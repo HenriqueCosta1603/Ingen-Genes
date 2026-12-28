@@ -127,6 +127,8 @@ public final class LivingHabits {
     public boolean rollsUp;
     /** The mother carries her young on the base of the tail (same as the pouch, but by day as well). */
     public boolean ridesTail;
+    /** Skin between its paws: blocks it gets ahead for every block it loses, from tree to tree (LivingGlideGoal); 0 = none. */
+    public double glides;
     /** Sleeps by day. */
     public boolean nocturnal;
     /** Shoots its tongue at insects, and at food in the hand of a player, from this far (blocks from the middle of the body, female); 0 = never (LivingTongueGoal). */
@@ -645,6 +647,19 @@ public final class LivingHabits {
         h.flight.beat = 20; // the hum lasts a second
         h.flight.loud = 0.35F;
         h.flight.pitch = 1.0F;
+    }
+
+    static {
+        // glider: asleep by day; at night up a trunk, at the sap for a while, and off through the air to the next one; barks when a hunter comes, sugar brings it to the hand
+        LivingHabits g = put(GeneAnimal.GLIDER);
+        g.pastimes = List.of(new Pastime(DinoAnimations.ACT_EAT, 160, 5, Place.GRASS), new Pastime(DinoAnimations.ACT_ALERT, 80, 4, Place.ANY), new Pastime(DinoAnimations.ACT_DRINK, 120, 2, Place.WATER));
+        g.pace = 0.7D;
+        g.flee = 1.5D;
+        g.glides = 1.82D;
+        g.climbLength = 0.3D;
+        g.sleeps = true;
+        g.nocturnal = true;
+        g.stepHeight = 1.0D;
     }
 
     static {

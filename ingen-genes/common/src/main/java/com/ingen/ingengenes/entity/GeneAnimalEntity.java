@@ -165,6 +165,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
             setPathfindingMalus(net.minecraft.world.level.pathfinder.PathType.WATER_BORDER, 0.0F);
         } else goals.add(new FloatGoal(this));
         if (habits.flight != null) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingFlyGoal(this, habits.flight));
+        if (habits.glides > 0.0D) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingGlideGoal(this, habits));
         if (habits.climbs) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingTrunkGoal(this, pace));
         if (habits.burrows) goals.add(new LivingBurrowGoal(this, habits));
         if (habits.rollsUp) {
@@ -375,6 +376,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
             else this.playSound(com.ingen.ingengenes.registry.ModSounds.DUCK.get(), isBaby() ? 0.35F : isMale() ? 0.45F : 0.9F, (isBaby() ? 1.9F : isMale() ? 0.82F : 1.0F) * (0.95F + this.random.nextFloat() * 0.1F));
         }
         if (kind() == GeneAnimal.CARDINAL) this.playSound(com.ingen.ingengenes.registry.ModSounds.CARDINAL.get(), 1.0F, (isBaby() ? 1.3F : getVariant() == DinoVariant.DESERT_130002 ? 0.9F : 1.0F) * (0.96F + this.random.nextFloat() * 0.08F));
+        if (kind() == GeneAnimal.GLIDER) this.playSound(net.minecraft.sounds.SoundEvents.WOLF_AMBIENT, 0.6F, (isBaby() ? 2.0F : getVariant() == DinoVariant.DESERT_130002 ? 1.6F : 1.9F)); // barks like a tiny dog
         if (kind() == GeneAnimal.PORCUPINE) rattle(); // the hollow quills of the tail, or the teeth
         if (kind() == GeneAnimal.MEERKAT) this.playSound(net.minecraft.sounds.SoundEvents.FOX_AMBIENT, 0.9F, isBaby() ? 2.0F : 1.8F);
         if (kind() == GeneAnimal.RHINOCEROS) this.playSound(net.minecraft.sounds.SoundEvents.HOGLIN_ANGRY, 1.0F, isBaby() ? 1.5F : 0.7F);
@@ -431,7 +433,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
             }
         }
         if (habits.swims > 0.0D) floatAbout(habits.swims);
-        if (habits.climbs && !level().isClientSide && isNoGravity() && dinoAction() != DinoAnimations.ACT_CLING && dinoAction() != DinoAnimations.ACT_CLAMBER) setNoGravity(false);
+        if ((habits.climbs || habits.glides > 0.0D && !isDinoFlying()) && !level().isClientSide && isNoGravity() && dinoAction() != DinoAnimations.ACT_CLING && dinoAction() != DinoAnimations.ACT_CLAMBER) setNoGravity(false);
         if (!habits.moods) return;
         if (!level().isClientSide) {
             still = getDeltaMovement().horizontalDistanceSqr() < 1.0E-5D && dinoAction() != DinoAnimations.ACT_CLAMBER ? still + 1 : 0;
@@ -465,6 +467,9 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
     public int dugUntil;
     @Nullable
     public Player digger;
+    /** Has just barked at something, or heard it, until when (game time); ticks until it leaps after another of its family (LivingGlideGoal). */
+    public long barkAgain;
+    public int follow;
     /** Fed by a player not long ago: lets people come near until then (game time). */
     public long trustUntil;
     private final FlightAttitude attitude = new FlightAttitude();
@@ -500,7 +505,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
     @Override
     public void tick() {
         super.tick();
-        if (level().isClientSide && LivingHabits.of(kind()).flight != null) attitude.tick(this, flight());
+        if (level().isClientSide && (LivingHabits.of(kind()).flight != null || LivingHabits.of(kind()).glides > 0.0D)) attitude.tick(this, flight());
     }
 
     /** In flight only its own speed moves it, not the fall. */

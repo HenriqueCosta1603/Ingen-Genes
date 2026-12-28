@@ -140,6 +140,21 @@ public final class ExtraTraits {
         set(Attributes.FOLLOW_RANGE, "ears", sum(ExtraGene.OWL_HEARING, 0.4D), AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
     }
 
+    /** Small enough for its skin to bear it (ExtraGene.GLIDING_SKIN): a small species, or a hatchling. */
+    public static boolean sails(BaseDinoEntity dino) {
+        return dino.hasGene(ExtraGene.GLIDING_SKIN) && dino.getBbHeight() <= 1.25F && dino.getBbWidth() <= 1.15F && !dino.flyer();
+    }
+
+    /** Down on a slope, about two blocks ahead for each block it loses, where its head points. */
+    private void glide() {
+        if (dino.onGround() || dino.isInWater() || dino.isPassenger() || dino.flight() != BaseDinoEntity.FLIGHT_NONE || dino.isNoGravity() || dino.getDeltaMovement().y > -0.12D && dino.fallDistance < 0.6F || !sails(dino)) return;
+        if (dino.horizontalCollision) dino.setYRot(dino.getYRot() + 100.0F);
+        Vec3 v = dino.getDeltaMovement(), way = Vec3.directionFromRotation(0.0F, dino.getYRot()).scale(0.31D);
+        dino.yBodyRot = dino.getYRot();
+        dino.setDeltaMovement(Mth.lerp(0.2D, v.x, way.x), Math.max(v.y, Mth.lerp(0.35D, v.y, -0.08D)), Mth.lerp(0.2D, v.z, way.z)); // gravity pulls it down to about -0.15 again
+        dino.resetFallDistance();
+    }
+
     /** Webs push against the water, and flap on the ground. */
     private void paddle() {
         boolean wet = dino.isInWater();
@@ -233,6 +248,7 @@ public final class ExtraTraits {
         if (has(ExtraGene.FROG_LEAP) || has(ExtraGene.KANGAROO_HOP)) hop();
         if (!webs.isEmpty()) unravel(level);
         if (has(ExtraGene.WEBBED_FEET) && dino.tickCount % 5 == 0) paddle();
+        if (has(ExtraGene.GLIDING_SKIN)) glide();
         if (stench != null) stench.tick();
         moves();
         if (has(ExtraGene.CROW_WIT)) tricks(level);

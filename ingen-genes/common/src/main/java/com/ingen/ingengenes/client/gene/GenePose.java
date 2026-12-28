@@ -14,6 +14,8 @@ import java.util.List;
 
 /** 2.0.75: the body when a gene pulls it together: rolled up as an armadillo, drawn in under a shell, or without the end of its tail. Added to whatever the clips do. */
 public final class GenePose {
+    private static final String[][] LIMBS = {{"*_arm", "*_forearm", "*_hand"}, {"*_thigh", "*_shin", "*_foot", "*_toe"}, {"f*_upper", "f*_lower", "f*_foot"}, {"b*_upper", "b*_lower", "b*_foot", "b*_toe"}};
+
     private GenePose() {}
 
     public static void apply(BaseDinoEntity dino, ResourceLocation geo, float partialTick) {
@@ -26,6 +28,22 @@ public final class GenePose {
             boolean gone = stump && dino.tailLeft() < 0.04F;
             if (second.isHidden() != gone) second.setHidden(gone);
             if (stump) scale(second, 0.25F + 0.75F * dino.tailLeft());
+        }
+        float spread = dino.hasGene(ExtraGene.GLIDING_SKIN) ? (float) Mth.smoothstep(dino.look(BaseDinoEntity.LOOK_SAIL, partialTick)) : 0.0F;
+        if (spread > 0.001F) for (String side : new String[]{"l", "r"}) for (String[] limb : LIMBS) { // held out straight like the corners of a kite
+            GeoBone b = model.getBone(limb[0].replace("*", side)).orElse(null);
+            if (b == null) continue;
+            boolean front = limb[0].endsWith("arm") || limb[0].startsWith("f");
+            b.setRotX(Mth.lerp(spread, b.getRotX(), front ? 0.35F : -0.45F));
+            b.setRotY(b.getRotY() * (1.0F - spread));
+            b.setRotZ(Mth.lerp(spread, b.getRotZ(), -Math.signum(b.getPivotX()) * 1.4F));
+            b.resetStateChanges();
+            for (int i = 1; i < limb.length; i++) {
+                GeoBone c = model.getBone(limb[i].replace("*", side)).orElse(null);
+                if (c == null) continue;
+                c.setRotX(c.getRotX() * (1.0F - 0.92F * spread));
+                c.resetStateChanges();
+            }
         }
         float in = dino.extraGenes().isEmpty() ? 0.0F : (float) Mth.smoothstep(dino.look(BaseDinoEntity.LOOK_TUCK, partialTick));
         if (in <= 0.001F) return;

@@ -82,6 +82,7 @@ public enum ExtraGene {
     OSTRICH_STAMINA(705, "ostrich"),
     CHEETAH_BURST(706, "cheetah"),
     KANGAROO_HOP(707, "kangaroo", 4000),
+    GLIDING_SKIN(708, "glider"),
     WEBBED_FEET(709, "duck"),
     // 800: mind
     DOG_TAMENESS(801, "minecraft:wolf"),
