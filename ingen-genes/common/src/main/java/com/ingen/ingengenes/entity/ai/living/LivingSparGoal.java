@@ -64,7 +64,7 @@ public class LivingSparGoal extends Goal {
     @Override
     public void start() {
         time = 0;
-        walk = 240;
+        walk = habits.pace < 0.5D ? 900 : 240;
         animal.getNavigation().stop();
     }
 
@@ -72,6 +72,10 @@ public class LivingSparGoal extends Goal {
     public boolean canContinueToUse() {
         GeneAnimalEntity r = animal.rival;
         return r != null && r.rival == animal && ready(animal) && ready(r) && time < CLIP * ROUNDS && walk > 0 && animal.distanceTo(r) < 14.0F;
+    }
+
+    private double speed() {
+        return habits.pace < 0.5D ? habits.pace * 1.5D : 1.0D;
     }
 
     /** Where the leader stands: on the straight line between the two, so that it never pushes the other one about. */
@@ -110,10 +114,10 @@ public class LivingSparGoal extends Goal {
         double dx = to.x - animal.getX(), dz = to.z - animal.getZ(), d = Math.sqrt(dx * dx + dz * dz);
         if (d > 1.0D) {
             if (d > 3.0D) {
-                if (walk % 10 == 0) animal.getNavigation().moveTo(to.x, to.y, to.z, 1.0D);
+                if (walk % 10 == 0) animal.getNavigation().moveTo(to.x, to.y, to.z, speed());
             } else { // a path of such a wide body ends too early
                 animal.getNavigation().stop();
-                animal.getMoveControl().setWantedPosition(to.x, to.y, to.z, 1.0D);
+                animal.getMoveControl().setWantedPosition(to.x, to.y, to.z, speed());
             }
             return;
         }
@@ -143,7 +147,10 @@ public class LivingSparGoal extends Goal {
         animal.setDinoAction(DinoAnimations.ACT_NONE);
         animal.rival = null;
         wait = 2400 + animal.getRandom().nextInt(2400);
-        if (fought && !leader && r != null) animal.runFrom(r); // concedes
+        if (fought && !leader && r != null) { // concedes
+            animal.runFrom(r);
+            animal.sulk(400);
+        }
         time = 0;
     }
 }

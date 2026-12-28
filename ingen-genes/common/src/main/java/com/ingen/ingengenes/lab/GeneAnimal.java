@@ -57,7 +57,9 @@ public enum GeneAnimal {
     SPITTING_COBRA("spitting_cobra", DnaGenome.GENE_AGGRESSION, 72, 60, 50, 70, "skin", "carnivore_food", 10, 3, 0.20, 0.5, 0.35, 0.35, 0.10, false, 4, 1, 1,
             List.of(BiomeTags.IS_SAVANNA, tag("deserts"))),
     RATTLESNAKE("rattlesnake", DnaGenome.GENE_NIGHT_VISION, 74, 62, 50, 60, "skin", "carnivore_food", 12, 4, 0.18, 0.5, 0.35, 0.35, 0.15, false, 4, 1, 1,
-            List.of(tag("deserts"), BiomeTags.IS_BADLANDS, BiomeTags.IS_FOREST));
+            List.of(tag("deserts"), BiomeTags.IS_BADLANDS, BiomeTags.IS_FOREST)),
+    CHAMELEON("chameleon", DnaGenome.GENE_SKIN, 60, 78, 60, 55, "skin", "insectivore_food", 6, 1, 0.16, 0.3, 0.25, 0.40, 0.30, false, 6, 1, 2,
+            List.of(BiomeTags.IS_JUNGLE, tag("deserts")));
 
     public final String id;
     public final int gene;
@@ -137,11 +139,12 @@ public enum GeneAnimal {
      *   <li>Spitting cobra: FOREST = savanna, tan with black bars (zebra spitting cobra); DESERT = desert, matt black (black spitting cobra).</li>
      *   <li>Rattlesnake: DESERT = deserts and badlands, khaki with dark diamonds, tail ringed black and white (western diamondback); FOREST = woods,
      *       smaller, dark zigzag bands, black tail (timber rattlesnake).</li>
+     *   <li>Chameleon: FOREST = jungle, green and red (panther chameleon, Madagascar); DESERT = desert, smaller, grey brown, short tail (Namaqua chameleon).</li>
      * </ul>
      */
     public boolean hasRace(DinoVariant race) {
         return switch (this) {
-            case OSTRICH, CROCODILE, KOMODO_DRAGON, GIANT_TORTOISE, GECKO, ELEPHANT, GIRAFFE, RHINOCEROS, CHEETAH, MEERKAT, HONEY_BADGER, SPITTING_COBRA, RATTLESNAKE -> race != DinoVariant.ARCTIC_130003;
+            case OSTRICH, CROCODILE, KOMODO_DRAGON, GIANT_TORTOISE, GECKO, ELEPHANT, GIRAFFE, RHINOCEROS, CHEETAH, MEERKAT, HONEY_BADGER, SPITTING_COBRA, RATTLESNAKE, CHAMELEON -> race != DinoVariant.ARCTIC_130003;
             case OWL -> true;
         };
     }
@@ -158,7 +161,7 @@ public enum GeneAnimal {
             case OSTRICH, GIRAFFE, RHINOCEROS -> biome.is(Biomes.SAVANNA_PLATEAU) || biome.is(Biomes.WINDSWEPT_SAVANNA)
                     || DinoVariant.fromBiome(biome) == DinoVariant.FOREST_130001
                     ? DinoVariant.FOREST_130001 : DinoVariant.DESERT_130002;
-            case CHEETAH, MEERKAT, SPITTING_COBRA -> biome.is(tag("deserts")) ? DinoVariant.DESERT_130002 : DinoVariant.FOREST_130001;
+            case CHEETAH, MEERKAT, SPITTING_COBRA, CHAMELEON -> biome.is(tag("deserts")) ? DinoVariant.DESERT_130002 : DinoVariant.FOREST_130001;
             case CROCODILE -> biome.is(tag("swamps")) || biome.is(BiomeTags.IS_JUNGLE) || biome.is(BiomeTags.IS_FOREST)
                     ? DinoVariant.FOREST_130001 : DinoVariant.DESERT_130002;
             case ELEPHANT, HONEY_BADGER, RATTLESNAKE -> biome.is(BiomeTags.IS_JUNGLE) || biome.is(BiomeTags.IS_FOREST) ? DinoVariant.FOREST_130001 : DinoVariant.DESERT_130002;
@@ -175,6 +178,7 @@ public enum GeneAnimal {
         if (this == ELEPHANT && race == DinoVariant.FOREST_130001) return 0.77D;
         if (this == RHINOCEROS && race == DinoVariant.FOREST_130001) return 0.88D;
         if (this == RATTLESNAKE && race == DinoVariant.FOREST_130001) return 0.9D;
+        if (this == CHAMELEON && race == DinoVariant.DESERT_130002) return 0.8D;
         if (this == CHEETAH && race == DinoVariant.DESERT_130002) return 0.92D;
         return this == GIANT_TORTOISE && race == DinoVariant.DESERT_130002 ? 0.85D : 1.0D;
     }

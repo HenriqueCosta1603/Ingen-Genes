@@ -47,13 +47,14 @@ public class DinoEntityRenderer<T extends LivingEntity & DinoAnimations.Animated
         // 2.0.19: gene-donor animals are not dinosaur species: their size comes from GeneAnimal
         com.ingen.ingengenes.lab.GeneAnimal animal = com.ingen.ingengenes.lab.GeneAnimal.byId(species);
         if (animal != null) {
-            this.baseShadow = Math.min(4.0F, animal.width * 0.6F);
+            this.baseShadow = Math.min(4.0F, animal.width * (com.ingen.ingengenes.entity.LivingHabits.of(animal).moods ? 0.3F : 0.6F)); // narrow as a leaf
             this.hatchlingScale = animal.babyScale;
         } else {
             DinoSpecies spec = DinoSpecies.get(species);
             this.baseShadow = Math.min(4.0F, spec.width() * 0.6F);
             this.hatchlingScale = spec.hatchlingScale();
         }
+        if (animal != null && com.ingen.ingengenes.entity.LivingHabits.of(animal).moods) addRenderLayer(new MoodLayer<>(this));
         if (com.ingen.ingengenes.entity.NewDinos.blushes(species)) addRenderLayer(new BlushLayer<>(this));
         if (com.ingen.ingengenes.entity.NewDinos.scars(species)) addRenderLayer(new ScarLayer<>(this));
         if (com.ingen.ingengenes.entity.NewDinos.dusts(species)) addRenderLayer(new DustLayer<>(this));

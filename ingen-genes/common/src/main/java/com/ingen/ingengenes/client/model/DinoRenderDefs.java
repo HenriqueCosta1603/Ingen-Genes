@@ -125,6 +125,9 @@ public final class DinoRenderDefs {
         SCALE.put("rattlesnake", 0.2F);
         SHADOW.put("rattlesnake", 0.24F);
         STRETCH.put("rattlesnake", 1.0F);
+        SCALE.put("chameleon", 0.0741F);
+        SHADOW.put("chameleon", 0.12F);
+        STRETCH.put("chameleon", 1.0F);
     }
 
     private DinoRenderDefs() {}

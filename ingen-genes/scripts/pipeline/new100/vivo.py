@@ -7,7 +7,9 @@ M = importlib.import_module(sys.argv[1]); sp, I = M.SP, M.INFO; m, _ = M.fit(); 
 dump = lambda p, d: (p.parent.mkdir(parents=True, exist_ok=True), p.write_text(json.dumps(d, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"))
 for p in (f"geo/entity/{sp}.geo.json", f"animations/entity/{sp}.animation.json"): shutil.copy(HERE / "assets" / p, A / p)
 T = [HERE / f"assets/textures/entity/{sp}/{'male' if s else 'female'}_{v}.png" for v, s in M.Coat.RAMP]; (A / f"textures/entity/{sp}").mkdir(exist_ok=True)
-for t in T: shutil.copy(t, A / f"textures/entity/{sp}/{t.name}")
+for t in T:
+    shutil.copy(t, A / f"textures/entity/{sp}/{t.name}")
+    for md in getattr(M, "MOODS", ()): (A / f"textures/entity/{sp}/{md}").mkdir(exist_ok=True); shutil.copy(t.parent / md / t.name, A / f"textures/entity/{sp}/{md}/{t.name}")
 (ROOT / f"models_src/{sp}.bbmodel").write_text(json.dumps(G.bbmodel(m, A / f"textures/entity/{sp}/male_{I['guide']}.png"), indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
 dump(A / f"models/item/{sp}_spawn_egg.json", {"parent": "minecraft:item/template_spawn_egg"})
 n = lambda a, b: {"type": "minecraft:uniform", "min": float(a), "max": float(b)}

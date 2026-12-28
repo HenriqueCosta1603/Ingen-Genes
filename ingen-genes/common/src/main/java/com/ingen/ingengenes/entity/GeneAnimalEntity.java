@@ -77,6 +77,8 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
             SynchedEntityData.defineId(GeneAnimalEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DATA_ASLEEP =
             SynchedEntityData.defineId(GeneAnimalEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> DATA_MOOD =
+            SynchedEntityData.defineId(GeneAnimalEntity.class, EntityDataSerializers.INT);
     private static final ResourceLocation SEX_SCALE_ID = ResourceLocation.fromNamespaceAndPath(InGenGenes.MOD_ID, "sexual_dimorphism_scale");
 
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
@@ -125,6 +127,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         builder.define(DATA_VARIANT, 0);
         builder.define(DATA_ACTION, DinoAnimations.ACT_NONE);
         builder.define(DATA_ASLEEP, false);
+        builder.define(DATA_MOOD, 0);
     }
 
     private TagKey<Item> food() {
@@ -140,6 +143,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         LivingHabits habits = LivingHabits.of(a);
         double flee = a == GeneAnimal.GECKO ? 0.85D : a == GeneAnimal.OWL ? 1.1D : habits.flee;
         goals.add(new FloatGoal(this));
+        if (habits.climbs) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingTrunkGoal(this, pace));
         if (habits.burrows) goals.add(new LivingBurrowGoal(this, habits));
         if (a.skittish || a.damage <= 0) {
             goals.add(new PanicGoal(this, flee));
@@ -156,6 +160,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         }
         if (Math.max(habits.warnRange, habits.warnRangeYoung) > 0.0D) goals.add(new LivingWarnGoal(this, habits));
         goals.add(new BreedGoal(this, pace));
+        if (habits.tongue > 0.0D) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingTongueGoal(this, habits));
         goals.add(new TemptGoal(this, 1.1D * pace, Ingredient.of(food()), false));
         if (habits.prey != null) goals.add(new LivingHuntGoal(this, habits));
         if (habits.swallows != null) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingSwallowGoal(this, habits));
@@ -277,6 +282,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         if (kind() == GeneAnimal.CHEETAH) this.playSound(net.minecraft.sounds.SoundEvents.CAT_STRAY_AMBIENT, 0.8F, isBaby() ? 2.0F : 1.7F); // chirps like a bird
         if (kind() == GeneAnimal.SPITTING_COBRA) this.playSound(net.minecraft.sounds.SoundEvents.CAT_HISS, 0.8F, isBaby() ? 1.3F : 0.7F);
         if (kind() == GeneAnimal.RATTLESNAKE) rattle();
+        if (kind() == GeneAnimal.CHAMELEON) this.playSound(net.minecraft.sounds.SoundEvents.CAT_HISS, 0.25F, isBaby() ? 2.0F : 1.7F);
         if (kind() == GeneAnimal.HONEY_BADGER) this.playSound(net.minecraft.sounds.SoundEvents.POLAR_BEAR_WARNING, 0.8F, isBaby() ? 2.0F : 1.7F);
         if (kind() == GeneAnimal.MEERKAT) this.playSound(net.minecraft.sounds.SoundEvents.FOX_AMBIENT, 0.9F, isBaby() ? 2.0F : 1.8F);
         if (kind() == GeneAnimal.RHINOCEROS) this.playSound(net.minecraft.sounds.SoundEvents.HOGLIN_ANGRY, 1.0F, isBaby() ? 1.5F : 0.7F);
@@ -286,6 +292,69 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
     /** One second of its rattle (LivingWarnGoal calls it again as long as it lasts). */
     public void rattle() {
         this.playSound(com.ingen.ingengenes.registry.ModSounds.RATTLE.get(), 0.9F, (isBaby() ? 1.35F : 1.0F) * (0.97F + this.random.nextFloat() * 0.06F));
+    }
+
+    // ---- colours that change (LivingHabits.moods)
+    /** The coats that lie over the calm one: bright (rival, partner), dark (hurt, beaten, cold), and the shade of what it sits on. */
+    public static final String[] MOODS = {"show", "dark", "plain"};
+    private final float[] mood = new float[MOODS.length];
+    private final float[] moodBefore = new float[MOODS.length];
+    private int shade = 0xFFFFFF;
+    private int sulkUntil;
+    private int still;
+
+    /** Beaten by a rival: drab for a while. */
+    public void sulk(int ticks) {
+        sulkUntil = tickCount + ticks;
+    }
+
+    /** 0 = calm, otherwise 1 + index in MOODS. */
+    private int feel() {
+        int act = dinoAction();
+        if (isInLove() || act == DinoAnimations.ACT_SPAR || act == DinoAnimations.ACT_DISPLAY) return 1;
+        if (tickCount < sulkUntil || getLastHurtByMob() != null && tickCount - getLastHurtByMobTimestamp() < 200) return 2;
+        if (isDinoSleeping()) return 0;
+        long t = level().getDayTime() % 24000L;
+        if (act == DinoAnimations.ACT_BASK || t > 23000L || t < 1500L && level().canSeeSky(blockPosition())) return 2; // takes up the warmth of the morning
+        return still > 120 ? 3 : 0;
+    }
+
+    @Override
+    public void aiStep() {
+        super.aiStep();
+        LivingHabits habits = LivingHabits.of(kind());
+        if (habits.climbs && !level().isClientSide && isNoGravity() && dinoAction() != DinoAnimations.ACT_CLING && dinoAction() != DinoAnimations.ACT_CLAMBER) setNoGravity(false);
+        if (!habits.moods) return;
+        if (!level().isClientSide) {
+            still = getDeltaMovement().horizontalDistanceSqr() < 1.0E-5D && dinoAction() != DinoAnimations.ACT_CLAMBER ? still + 1 : 0;
+            if (tickCount % 10 == 0) this.entityData.set(DATA_MOOD, feel());
+            return;
+        }
+        int now = this.entityData.get(DATA_MOOD);
+        for (int i = 0; i < mood.length; i++) {
+            moodBefore[i] = mood[i];
+            mood[i] = net.minecraft.util.Mth.approach(mood[i], now == i + 1 ? 1.0F : 0.0F, now == 1 ? 0.05F : 0.02F);
+        }
+        if (now == 3 && tickCount % 10 == 0) {
+            BlockPos on = dinoAction() == DinoAnimations.ACT_CLING ? BlockPos.containing(position().add(net.minecraft.world.phys.Vec3.directionFromRotation(0.0F, this.yBodyRot).scale(0.5D))) : getOnPos();
+            int c = level().getBlockState(on).getMapColor(level(), on).col;
+            if (c != 0) shade = net.minecraft.util.FastColor.ARGB32.lerp(0.18F, 0xFF000000 | c, 0xFFFFFFFF) & 0xFFFFFF;
+        }
+    }
+
+    /** How strongly this coat covers the calm one (client). */
+    public float mood(int i, float partialTick) {
+        return net.minecraft.util.Mth.lerp(partialTick, moodBefore[i], mood[i]);
+    }
+
+    /** Colour of what it sits on (client). */
+    public int shade() {
+        return shade;
+    }
+
+    @Override
+    public boolean causeFallDamage(float distance, float multiplier, net.minecraft.world.damagesource.DamageSource source) {
+        return !LivingHabits.of(kind()).climbs && super.causeFallDamage(distance, multiplier, source);
     }
 
     /** Goes under the ground until this game time (LivingBurrowGoal). Server only. */

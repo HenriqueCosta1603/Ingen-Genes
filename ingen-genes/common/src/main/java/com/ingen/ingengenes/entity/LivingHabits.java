@@ -77,6 +77,12 @@ public final class LivingHabits {
     public boolean rattles;
     /** Feels the warmth of a body: neither sneaking nor an invisibility potion hides anyone from it, but the cold undead go unnoticed. */
     public boolean feelsHeat;
+    /** Its colours follow its mood and the warmth of the day; keeping still it takes on the shade of what it sits on (GeneAnimalEntity.mood). */
+    public boolean moods;
+    /** Climbs up the trunks of trees and stays there for a while (LivingTrunkGoal). */
+    public boolean climbs;
+    /** Shoots its tongue at insects, and at food in the hand of a player, from this far (blocks from the middle of the body, female); 0 = never (LivingTongueGoal). */
+    public double tongue;
     /** Tears open bees' nests for the honey (LivingRaidGoal); stings do nothing to it. */
     public boolean raidsHives;
     /** Armour points of a thick hide. */
@@ -242,6 +248,23 @@ public final class LivingHabits {
         r.pace = 0.55D;
         r.swallows = e -> e instanceof net.minecraft.world.entity.animal.Rabbit || e instanceof net.minecraft.world.entity.animal.Chicken c && c.isBaby()
                 || e instanceof GeneAnimalEntity g && g.kind() == GeneAnimal.GECKO;
+    }
+
+    static {
+        LivingHabits c = put(GeneAnimal.CHAMELEON);
+        c.pastimes = List.of(new Pastime(DinoAnimations.ACT_BASK, 480, 8, Place.SUN), new Pastime(DinoAnimations.ACT_REST, 480, 3, Place.ANY),
+                new Pastime(DinoAnimations.ACT_ALERT, 160, 4, Place.ANY));
+        c.hitTicks = 6;
+        c.pace = 0.4D;
+        c.charge = 0.6D;
+        c.flee = 0.75D;
+        c.timid = true;
+        c.sleeps = true;
+        c.moods = true;
+        c.climbs = true;
+        c.tongue = 0.5D;
+        c.spar = Spar.SIDE;
+        c.sparGap = 0.45D;
     }
 
     private static LivingHabits put(GeneAnimal animal) {

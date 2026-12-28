@@ -33,6 +33,8 @@ def cell(a):
     if n == "crane": aim(rot, 12 * math.cos(2 * math.pi * t / L) - 22, 48 * math.sin(2 * math.pi * t / L))
     im = C["im"]
     if n == "blush": im = im.copy(); im.alpha_composite(Image.open(HERE / f"assets/textures/entity/{M.SP}/blush/{tex}.png"))      # the frill full of blood, as BlushLayer draws it
+    if n in getattr(M, "PAINT", {}):                                    # the colours of a mood fade in and out over the calm ones, as MoodLayer does it: (mood, seconds to change)
+        d, g = M.PAINT[n]; T = L * max(1, math.ceil(SEC / L)); w = max(0, min(1, t / g, (T - t) / g)); im = Image.blend(im, Image.open(HERE / f"assets/textures/entity/{M.SP}/{d}/{tex}.png").convert("RGBA"), w)
     i = shot(faces(C["m"], rot, pos), im, **V, res=(CW, CH)); ImageDraw.Draw(i).text((12, 8), C["names"].get(n, n), font=font(22), fill=(20, 20, 24)); return i
 
 
