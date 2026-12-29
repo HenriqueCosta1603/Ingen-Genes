@@ -79,6 +79,8 @@ public final class LivingHabits {
         public boolean drifts;
         /** Flashes when it is touched and shines in ultraviolet light. */
         public boolean glows;
+        /** Immortal jelly: what should kill it only sends it back to the bottom, to grow up again (GeneAnimalEntity.polyp). */
+        public boolean restarts;
         /** Squirts ink at whoever hurts it. */
         public boolean inks;
         /** Out of the water one unit of its breath lasts this many ticks (300 units; a fish: 1). */
@@ -1007,7 +1009,16 @@ public final class LivingHabits {
         j.dive.burst = 0.09D;
         j.dive.deep = 7.0D;
         j.dive.dry = 2;
-        j.dive.prey = e -> e instanceof net.minecraft.world.entity.animal.frog.Tadpole;
+        j.dive.prey = e -> e instanceof net.minecraft.world.entity.animal.frog.Tadpole || e instanceof GeneAnimalEntity g && g.kind() == GeneAnimal.IMMORTAL_JELLY && !g.polyp(); // eaten it is dead for good
+        // immortal jelly: lives on plankton; hurt to death, or old, it shrinks to a ball, grows into a colony of polyps and buds off young ones
+        LivingHabits i = put(GeneAnimal.IMMORTAL_JELLY);
+        i.dive = new Dive();
+        i.dive.drifts = true;
+        i.dive.restarts = true;
+        i.dive.cruise = 0.045D;
+        i.dive.burst = 0.085D;
+        i.dive.deep = 9.0D;
+        i.dive.dry = 2;
         // leaf slug: brown until its first alga, then green; by day it lies in the sun with open wings, by night folded; hurt it flaps away
         LivingHabits e1 = put(GeneAnimal.SEA_SLUG);
         e1.stepHeight = 1.0D;

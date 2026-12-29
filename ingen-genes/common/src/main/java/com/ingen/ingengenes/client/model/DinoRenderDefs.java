@@ -224,6 +224,9 @@ public final class DinoRenderDefs {
         SCALE.put("crystal_jelly", 0.25F);
         SHADOW.put("crystal_jelly", 0.1F);
         STRETCH.put("crystal_jelly", 1.0F);
+        SCALE.put("immortal_jelly", 0.3F);
+        SHADOW.put("immortal_jelly", 0.1F);
+        STRETCH.put("immortal_jelly", 1.0F);
     }
 
     private DinoRenderDefs() {}

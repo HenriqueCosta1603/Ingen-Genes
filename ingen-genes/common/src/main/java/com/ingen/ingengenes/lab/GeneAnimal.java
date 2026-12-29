@@ -125,6 +125,8 @@ public enum GeneAnimal {
     SEA_SLUG("sea_slug", DnaGenome.GENE_SKIN, 58, 62, 60, 52, "skin", "sea_slug_food", 4, 0, 0.05, 0.42, 0.2, 0.35, 0.0, true, 7, 1, 3,
             List.of(tag("swamps"), tag("warm_seas"))),
     CRYSTAL_JELLY("crystal_jelly", DnaGenome.GENE_SKIN, 56, 60, 58, 54, "skin", "piscivore_food", 4, 0, 0.05, 0.5, 0.55, 0.35, 0.0, true, 9, 2, 5,
+            List.of(BiomeTags.IS_OCEAN)),
+    IMMORTAL_JELLY("immortal_jelly", DnaGenome.GENE_REGENERATION, 95, 98, 52, 48, "skin", "piscivore_food", 3, 0, 0.05, 0.36, 0.62, 0.35, 0.0, true, 7, 2, 4,
             List.of(BiomeTags.IS_OCEAN));
 
     public final String id;
@@ -246,6 +248,7 @@ public enum GeneAnimal {
      *       twice as long (tiger shark, Galeocerdo cuvier, just under 4 m).</li>
      *   <li>Electric eel: FOREST = swamps and jungle, nearly black, throat orange (lowland eel, Electrophorus varii, up to 572 volts); DESERT slot = rivers, olive brown with a clear band, a flat broad head
      *       (Volta's eel, E. voltai, 860 volts, hunts in packs).</li>
+     *   <li>Immortal jelly: FOREST = warm seas (immortal jelly, Turritopsis dohrnii; the real one is smaller than a fingernail); DESERT slot = colder seas, redder and a little larger (crimson jelly, T. rubra).</li>
      *   <li>Crystal jelly: FOREST = cold and temperate seas, clear as glass (crystal jelly, Aequorea victoria; drawn five times life size); DESERT slot = warm seas, bluish, half as large again
      *       (belt jelly, A. coerulescens, three times life size).</li>
      *   <li>Leaf slug: FOREST = swamps, emerald green with pale veins, like a leaf (eastern emerald elysia, Elysia chlorotica); DESERT slot = warm seas, ruffled, blue rim (lettuce sea slug, E. crispata).
@@ -259,12 +262,12 @@ public enum GeneAnimal {
      */
     /** 2.0.78: lives in the water and nowhere else (spawning, breath, movement). */
     public boolean aquatic() {
-        return this == OCTOPUS || this == SHARK || this == ELECTRIC_EEL || this == ZEBRAFISH || this == CAVEFISH || this == MANTIS_SHRIMP || this == SEA_SLUG || this == CRYSTAL_JELLY;
+        return this == OCTOPUS || this == SHARK || this == ELECTRIC_EEL || this == ZEBRAFISH || this == CAVEFISH || this == MANTIS_SHRIMP || this == SEA_SLUG || this == CRYSTAL_JELLY || this == IMMORTAL_JELLY;
     }
 
     public boolean hasRace(DinoVariant race) {
         return switch (this) {
-            case ELECTRIC_EEL, ZEBRAFISH, CAVEFISH, MANTIS_SHRIMP, SEA_SLUG, CRYSTAL_JELLY, OSTRICH, CROCODILE, KOMODO_DRAGON, GIANT_TORTOISE, GECKO, ELEPHANT, GIRAFFE, RHINOCEROS, CHEETAH, MEERKAT, HONEY_BADGER, SPITTING_COBRA, RATTLESNAKE, CHAMELEON, KANGAROO, PANGOLIN, SKUNK, PORCUPINE, GOLDEN_EAGLE, CROW, BLACK_VULTURE, PIGEON, CARDINAL, ROBIN, HUMMINGBIRD, DUCK, GLIDER, STAR_NOSED_MOLE, PRAIRIE_VOLE, NAKED_MOLE_RAT, BASILISK, PYTHON, DART_FROG, GLASS_FROG, PLATYPUS, SHARK -> race != DinoVariant.ARCTIC_130003;
+            case ELECTRIC_EEL, ZEBRAFISH, CAVEFISH, MANTIS_SHRIMP, SEA_SLUG, CRYSTAL_JELLY, IMMORTAL_JELLY, OSTRICH, CROCODILE, KOMODO_DRAGON, GIANT_TORTOISE, GECKO, ELEPHANT, GIRAFFE, RHINOCEROS, CHEETAH, MEERKAT, HONEY_BADGER, SPITTING_COBRA, RATTLESNAKE, CHAMELEON, KANGAROO, PANGOLIN, SKUNK, PORCUPINE, GOLDEN_EAGLE, CROW, BLACK_VULTURE, PIGEON, CARDINAL, ROBIN, HUMMINGBIRD, DUCK, GLIDER, STAR_NOSED_MOLE, PRAIRIE_VOLE, NAKED_MOLE_RAT, BASILISK, PYTHON, DART_FROG, GLASS_FROG, PLATYPUS, SHARK -> race != DinoVariant.ARCTIC_130003;
             case OWL -> true;
             case BROWN_BEAR, BEAVER, PENGUIN, OCTOPUS -> race != DinoVariant.DESERT_130002;
         };
@@ -303,6 +306,7 @@ public enum GeneAnimal {
             case PIGEON -> biome.is(BiomeTags.IS_SAVANNA) || biome.is(tag("deserts")) ? DinoVariant.DESERT_130002 : DinoVariant.FOREST_130001;
             case BROWN_BEAR -> biome.is(BiomeTags.IS_MOUNTAIN) || biome.value().getBaseTemperature() < 0.15F ? DinoVariant.ARCTIC_130003 : DinoVariant.FOREST_130001;
             case PLATYPUS -> biome.is(BiomeTags.IS_JUNGLE) || biome.value().getBaseTemperature() > 0.85F ? DinoVariant.DESERT_130002 : DinoVariant.FOREST_130001;
+            case IMMORTAL_JELLY -> biome.is(tag("warm_seas")) ? DinoVariant.FOREST_130001 : DinoVariant.DESERT_130002;
             case CRYSTAL_JELLY -> biome.is(tag("warm_seas")) ? DinoVariant.DESERT_130002 : DinoVariant.FOREST_130001;
             case SEA_SLUG -> biome.is(tag("swamps")) ? DinoVariant.FOREST_130001 : DinoVariant.DESERT_130002;
             case MANTIS_SHRIMP -> biome.is(Biomes.WARM_OCEAN) ? DinoVariant.FOREST_130001 : DinoVariant.DESERT_130002;
@@ -342,6 +346,7 @@ public enum GeneAnimal {
         if (this == PLATYPUS && race == DinoVariant.DESERT_130002) return 0.78D;
         if (this == SHARK && race == DinoVariant.DESERT_130002) return 0.87D;
         if (this == ELECTRIC_EEL && race == DinoVariant.DESERT_130002) return 1.1D;
+        if (this == IMMORTAL_JELLY && race == DinoVariant.DESERT_130002) return 1.3D;
         if (this == CRYSTAL_JELLY && race == DinoVariant.DESERT_130002) return 1.5D;
         if (this == MANTIS_SHRIMP && race == DinoVariant.DESERT_130002) return 0.68D;
         if (this == OCTOPUS && race == DinoVariant.ARCTIC_130003) return 0.6D; // mantle of 15 cm instead of 25

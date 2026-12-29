@@ -4,6 +4,7 @@ import com.ingen.ingengenes.entity.GeneAnimalEntity;
 import com.ingen.ingengenes.entity.LivingHabits;
 import com.ingen.ingengenes.entity.anim.DinoAnimations;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.FluidTags;
@@ -20,10 +21,10 @@ import java.util.EnumSet;
  * swallows what sticks to it. By night it stays near the surface, by day a little deeper. Hurt, it beats faster for a while. Out of the water it lies flat and cannot get back.
  */
 public class LivingDriftGoal extends Goal {
-    private enum Mode { BEAT, SINK, MEAL, FLEE, STRANDED }
+    private enum Mode { BEAT, SINK, MEAL, FLEE, STRANDED, REGRESS, COLONY, BUD }
 
     /** Length of the clips (ticks). */
-    private static final int BEAT = 32, FAST = 18;
+    private static final int BEAT = 32, FAST = 18, REGRESS = 160, BUD = 60;
     private final GeneAnimalEntity animal;
     private final LivingHabits.Dive how;
     private Mode mode = Mode.SINK;
@@ -59,6 +60,9 @@ public class LivingDriftGoal extends Goal {
             case SINK -> DinoAnimations.ACT_REST;
             case MEAL -> DinoAnimations.ACT_EAT;
             case STRANDED -> DinoAnimations.ACT_FLOP;
+            case REGRESS -> DinoAnimations.ACT_REGRESS;
+            case COLONY -> DinoAnimations.ACT_COLONY;
+            case BUD -> DinoAnimations.ACT_BUD;
         });
     }
 
@@ -79,7 +83,12 @@ public class LivingDriftGoal extends Goal {
             if (mode != Mode.STRANDED) turn(Mode.STRANDED, 0);
             return;
         }
-        if (mode == Mode.STRANDED) turn(Mode.SINK, 40);
+        if (animal.polypTicks > 0) {
+            settle(level);
+            return;
+        }
+        if (how.restarts && ++animal.medusaTicks > GeneAnimalEntity.OLD && !animal.isBaby()) animal.regress();
+        if (mode == Mode.STRANDED || mode == Mode.BUD) turn(Mode.SINK, 40);
         if (animal.hurtTime > 0 && mode != Mode.FLEE) {
             LivingEntity by = animal.getLastHurtByMob();
             head(by == null ? animal.getRandom().nextFloat() * 360.0F : yaw(animal.position().subtract(by.position())));
@@ -103,6 +112,24 @@ public class LivingDriftGoal extends Goal {
                 }
             }
             default -> {}
+        }
+    }
+
+    /** Immortal jelly: a ball that falls to the ground, then a colony that stays there until its buds are ripe. */
+    private void settle(ServerLevel level) {
+        int left = animal.polypTicks;
+        Mode now = left > GeneAnimalEntity.POLYP - REGRESS ? Mode.REGRESS : left > BUD ? Mode.COLONY : Mode.BUD;
+        if (mode != now) turn(now, 0);
+        Vec3 v = animal.getDeltaMovement();
+        animal.setDeltaMovement(v.x * 0.6D, animal.onGround() ? -0.01D : Mth.lerp(0.1D, v.y, -0.11D), v.z * 0.6D);
+        if (left > GeneAnimalEntity.POLYP - 60 && left % 6 == 0) level.sendParticles(ParticleTypes.BUBBLE, animal.getX(), animal.getY() + 0.25D, animal.getZ(), 2, 0.12D, 0.1D, 0.12D, 0.01D);
+        if (!animal.onGround() && left == GeneAnimalEntity.POLYP - REGRESS + 60) return; // the ball waits until it has come down
+        animal.polypTicks--;
+        if (animal.polypTicks == 0) {
+            animal.budOff(level);
+            aim = null;
+            lean = 0.2D;
+            turn(Mode.BEAT, BEAT * 4);
         }
     }
 

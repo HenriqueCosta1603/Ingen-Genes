@@ -121,6 +121,7 @@ public enum ExtraGene {
     LONG_LIFE(908, "giant_tortoise"),
     LONG_HEALTH(909, "naked_mole_rat"),
     ANTI_TUMOUR(910, "elephant"),
+    STARTS_OVER(911, "immortal_jelly"),
     HEART_REGROWTH(912, "zebrafish"),
     NAKED_NECK(913, "minecraft:chicken"),
     FEATHER_CREST(914, "pigeon"),
@@ -172,7 +173,7 @@ public enum ExtraGene {
         return switch (donor) {
             case "minecraft:chicken", "minecraft:parrot", "ostrich", "owl", "crocodile", "komodo_dragon", "giant_tortoise", "gecko", "chameleon", "spitting_cobra", "rattlesnake" -> Distance.NEAR;
             case "minecraft:bee", "minecraft:spider", "minecraft:squid", "minecraft:glow_squid", "minecraft:pufferfish", "minecraft:cod", "minecraft:salmon", "minecraft:tropical_fish",
-                    "python", "octopus", "shark", "electric_eel", "zebrafish", "cavefish", "mantis_shrimp", "sea_slug", "crystal_jelly" -> Distance.FAR; // close kin, but what is copied is a broken switch (ZRS): the hardest blow to an embryo
+                    "python", "octopus", "shark", "electric_eel", "zebrafish", "cavefish", "mantis_shrimp", "sea_slug", "crystal_jelly", "immortal_jelly" -> Distance.FAR; // close kin, but what is copied is a broken switch (ZRS): the hardest blow to an embryo
             default -> Distance.MIDDLE;
         };
     }
@@ -238,6 +239,7 @@ public enum ExtraGene {
             case SHARK_TEETH -> b == IRON_TEETH || b == ELECTRIC_SENSE; // one set of teeth, and none in a bill
             case ELECTRIC_SENSE -> b == STAR_NOSE; // one snout
             case BALL -> b == SHELL;
+            case STARTS_OVER -> b == BALL || b == SHELL || b == STOLEN_SUN || b == LOOSE_QUILLS; // one thing on its back
             case BEAR_FAT -> b == NAKED_NECK;
             case HORSE_SPRINT -> b == CHEETAH_BURST;
             case FROG_LEAP -> b == KANGAROO_HOP;

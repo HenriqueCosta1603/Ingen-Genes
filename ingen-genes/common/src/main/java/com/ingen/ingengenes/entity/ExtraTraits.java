@@ -280,6 +280,56 @@ public final class ExtraTraits {
 
     /** ExtraGene.STOLEN_SUN: bright daylight on its wings, which feeds it. */
     private boolean sunny;
+    /** ExtraGene.STARTS_OVER: done, once in its life; and the shrinking while it is being done. */
+    private boolean startedOver;
+    private int shrinking;
+    private float shrinksFrom;
+    private static final int SHRINKS = 50;
+
+    /** Nothing can hurt it while it shrinks. */
+    boolean shrinking() { return shrinking > 0; }
+
+    /** Instead of dying, once: it is a hatchling again, with all it has learned. */
+    boolean startOver(DamageSource source) {
+        if (startedOver || !has(ExtraGene.STARTS_OVER) || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || !(dino.level() instanceof ServerLevel level)) return false;
+        startedOver = true;
+        shrinking = SHRINKS;
+        shrinksFrom = dino.growth();
+        lived = 0;
+        dino.setHealth(dino.getMaxHealth());
+        dino.removeAllEffects();
+        dino.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.FIRE_RESISTANCE, 300, 0, false, false));
+        dino.clearFire();
+        dino.setAirSupply(dino.getMaxAirSupply());
+        dino.ejectPassengers();
+        dino.stopRiding();
+        dino.setTarget(null);
+        dino.getNavigation().stop();
+        for (Mob m : level.getEntitiesOfClass(Mob.class, dino.getBoundingBox().inflate(24.0D), m -> m.getTarget() == dino)) {
+            m.setTarget(null);
+            m.setLastHurtByMob(null);
+            if (m instanceof BaseDinoEntity d) d.setHuntCooldown(1200);
+        }
+        dino.playSound(SoundEvents.SLIME_SQUISH, 1.2F, 0.6F);
+        dino.playSound(SoundEvents.CONDUIT_ACTIVATE, 0.8F, 1.5F);
+        for (net.minecraft.server.level.ServerPlayer p : level.getEntitiesOfClass(net.minecraft.server.level.ServerPlayer.class, dino.getBoundingBox().inflate(32.0D))) p.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.ingen_genes.started_over", dino.getDisplayName()), true);
+        return true;
+    }
+
+    private void shrink(ServerLevel level) {
+        float t = --shrinking / (float) SHRINKS;
+        dino.setGrowth(shrinksFrom * t * t * (3.0F - 2.0F * t));
+        dino.getNavigation().stop();
+        dino.setTarget(null);
+        double w = dino.getBbWidth() * 0.4D, h = dino.getBbHeight() * 0.5D;
+        level.sendParticles(ParticleTypes.ITEM_SLIME, dino.getX(), dino.getY() + h, dino.getZ(), 5, w, h * 0.6D, w, 0.02D);
+        level.sendParticles(new net.minecraft.core.particles.DustParticleOptions(new org.joml.Vector3f(0.90F, 0.16F, 0.10F), 1.0F), dino.getX(), dino.getY() + h, dino.getZ(), 4, w, h * 0.6D, w, 0.0D);
+        if (shrinking == 0) {
+            dino.setHealth(dino.getMaxHealth());
+            dino.playSound(SoundEvents.SNIFFER_EGG_HATCH, 0.8F, 1.3F);
+        }
+    }
+
     /** ExtraGene.GREEN_GLOW: in the light of an ultraviolet lamp. */
     private boolean fluoresces;
 
@@ -349,6 +399,7 @@ public final class ExtraTraits {
 
     void tick() {
         ServerLevel level = (ServerLevel) dino.level();
+        if (shrinking > 0) shrink(level);
         if (tuckAgain > 0) tuckAgain--;
         if (gripAgain > 0) gripAgain--;
         if (stunAgain > 0) stunAgain--;
@@ -385,7 +436,7 @@ public final class ExtraTraits {
             fluoresces = has(ExtraGene.GREEN_GLOW) && dino.isAlive() && com.ingen.ingengenes.block.UvLampBlock.near(level, BlockPos.containing(dino.getX(), dino.getY() + dino.getBbHeight() * 0.5D, dino.getZ()));
             second(level);
         }
-        dino.showTrait(tuck | mood << 2 | (stillTicks > 60 ? 1 << 5 : 0) | (sliding ? 1 << 6 : 0) | (climate >= 1.0F ? 1 << 7 : climate <= -1.0F ? 1 << 8 : 0) | (sparks > 0 ? 1 << 9 : 0) | (punch > 0 ? 1 << 10 : 0) | (sunny ? 1 << 11 : 0) | (fluoresces ? 1 << 12 : 0));
+        dino.showTrait(tuck | mood << 2 | (stillTicks > 60 ? 1 << 5 : 0) | (sliding ? 1 << 6 : 0) | (climate >= 1.0F ? 1 << 7 : climate <= -1.0F ? 1 << 8 : 0) | (sparks > 0 ? 1 << 9 : 0) | (punch > 0 ? 1 << 10 : 0) | (sunny ? 1 << 11 : 0) | (fluoresces ? 1 << 12 : 0) | (startedOver ? 1 << 13 : 0));
     }
 
     // ------------------------------------------------------------------ into the ground (ExtraGene.TUNNELLER)
@@ -1086,6 +1137,7 @@ public final class ExtraTraits {
         }
         if (lessons > 0) t.putInt("Lessons", lessons);
         if (torn) t.putBoolean("Torn", true);
+        if (startedOver) t.putBoolean("StartedOver", true);
         if (heartAgain > 0L) t.putLong("HeartAgain", heartAgain);
         if (climate != 0.0F) t.putFloat("Climate", climate);
         if (lived > 0) t.putInt("Lived", lived);
@@ -1109,6 +1161,7 @@ public final class ExtraTraits {
         dino.showTail(1.0F - tailless / (float) TAIL_GROWS);
         lessons = t.getInt("Lessons");
         climate = t.getFloat("Climate");
+        startedOver = t.getBoolean("StartedOver");
         torn = t.getBoolean("Torn") && has(ExtraGene.HEART_REGROWTH);
         heartAgain = t.getLong("HeartAgain");
         lived = t.getInt("Lived");

@@ -347,6 +347,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
 
     @Override
     public boolean canMate(Animal other) {
+        if (polyp() || other instanceof GeneAnimalEntity o && o.polyp()) return false;
         return super.canMate(other) && other instanceof GeneAnimalEntity g && (g.isMale() != this.isMale() || kind() == GeneAnimal.SEA_SLUG) && (mate() == null || mate() == g) && (g.mate() == null || g.mate() == this);
     }
 
@@ -497,7 +498,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
             return;
         }
         super.spawnChildFromBreeding(level, partner);
-        if (!LivingHabits.of(kind()).colony && kind() != GeneAnimal.ZEBRAFISH && kind() != GeneAnimal.CAVEFISH && kind() != GeneAnimal.SEA_SLUG && kind() != GeneAnimal.CRYSTAL_JELLY) return;
+        if (!LivingHabits.of(kind()).colony && kind() != GeneAnimal.ZEBRAFISH && kind() != GeneAnimal.CAVEFISH && kind() != GeneAnimal.SEA_SLUG && kind() != GeneAnimal.CRYSTAL_JELLY && kind() != GeneAnimal.IMMORTAL_JELLY) return;
         for (int i = 2 + random.nextInt(3); i > 0; i--) if (getBreedOffspring(level, partner) instanceof GeneAnimalEntity baby) {
             baby.setBaby(true);
             baby.moveTo(getX() + (random.nextDouble() - 0.5D) * 0.3D, getY(), getZ() + (random.nextDouble() - 0.5D) * 0.3D, random.nextFloat() * 360.0F, 0.0F);
@@ -508,6 +509,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
     /** The second kind has a name of its own: it is anything but naked. */
     @Override
     protected net.minecraft.network.chat.Component getTypeName() {
+        if (kind() == GeneAnimal.IMMORTAL_JELLY) return net.minecraft.network.chat.Component.translatable(getVariant() == DinoVariant.DESERT_130002 ? "entity.ingen_genes.immortal_jelly.rubra" : "entity.ingen_genes.immortal_jelly");
         if (kind() == GeneAnimal.CRYSTAL_JELLY) return net.minecraft.network.chat.Component.translatable(getVariant() == DinoVariant.DESERT_130002 ? "entity.ingen_genes.crystal_jelly.belt" : "entity.ingen_genes.crystal_jelly");
         if (kind() == GeneAnimal.SEA_SLUG) return net.minecraft.network.chat.Component.translatable(getVariant() == DinoVariant.DESERT_130002 ? "entity.ingen_genes.sea_slug.lettuce" : "entity.ingen_genes.sea_slug");
         if (kind() == GeneAnimal.MANTIS_SHRIMP) return net.minecraft.network.chat.Component.translatable(getVariant() == DinoVariant.DESERT_130002 ? "entity.ingen_genes.mantis_shrimp.smithii" : "entity.ingen_genes.mantis_shrimp");
@@ -628,6 +630,46 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
     /** Beaten by a rival: drab for a while. */
     public void sulk(int ticks) {
         sulkUntil = tickCount + ticks;
+    }
+
+    /** Immortal jelly: ticks left on the ground as ball and polyps, 0 = swims; and how long it has lived as a jelly since. */
+    public int polypTicks, medusaTicks;
+    /** How long it lies there, and at what age it does so without any harm (8 days). */
+    public static final int POLYP = 2400, OLD = 192000;
+
+    /** Ball or colony (known on both sides). */
+    public boolean polyp() { return dinoAction() == DinoAnimations.ACT_REGRESS || dinoAction() == DinoAnimations.ACT_COLONY || dinoAction() == DinoAnimations.ACT_BUD; }
+
+    /** Hurt to death in the water it does not die: it goes back to where it began. The colony itself can be destroyed. */
+    private boolean startOver(net.minecraft.world.damagesource.DamageSource source) {
+        if (level().isClientSide || LivingHabits.of(kind()).dive == null || !LivingHabits.of(kind()).dive.restarts || polypTicks > 0 || !isInWater() || source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) return false;
+        setHealth(getMaxHealth());
+        regress();
+        return true;
+    }
+
+    public void regress() {
+        polypTicks = POLYP;
+        medusaTicks = 0;
+        resetLove();
+        invulnerableTime = 40;
+    }
+
+    /** The colony lets go of its buds: all of them are the same animal, of the same sex. */
+    public void budOff(ServerLevel level) {
+        polypTicks = 0;
+        medusaTicks = 0;
+        setAge(-24000);
+        int near = level.getEntitiesOfClass(GeneAnimalEntity.class, getBoundingBox().inflate(16.0D), g -> g.kind() == kind()).size();
+        for (int i = Math.min(2, 8 - near); i > 0; i--) if (getType().create(level) instanceof GeneAnimalEntity twin) {
+            twin.setLook(isMale(), getVariant());
+            twin.toxic = false;
+            twin.wild = wild;
+            twin.setAge(-24000);
+            twin.moveTo(getX() + (random.nextDouble() - 0.5D) * 0.5D, getY() + 0.1D, getZ() + (random.nextDouble() - 0.5D) * 0.5D, random.nextFloat() * 360.0F, 0.0F);
+            level.addFreshEntity(twin);
+        }
+        playSound(net.minecraft.sounds.SoundEvents.BUBBLE_COLUMN_BUBBLE_POP, 0.6F, 1.6F);
     }
 
     /** Client: how strongly its light shows (jellyfish). */
@@ -1103,6 +1145,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
 
     @Override
     public void die(net.minecraft.world.damagesource.DamageSource source) {
+        if (startOver(source)) return;
         letOut();
         GeneAnimalEntity left = mate();
         if (left != null) {
@@ -1498,6 +1541,8 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         if (queen) tag.putBoolean("InGenQueen", true);
         if (home != null) tag.putLong("InGenHome", home.asLong());
         if (fedUntil > 0L) tag.putLong("InGenFedUntil", fedUntil);
+        if (polypTicks > 0) tag.putInt("InGenPolyp", polypTicks);
+        if (medusaTicks > 0) tag.putInt("InGenMedusa", medusaTicks);
         if (clutch != null) {
             tag.put("InGenClutch", clutch);
             tag.putLong("InGenHatchAt", hatchAt);
@@ -1537,6 +1582,8 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         }
         home = tag.contains("InGenHome") ? BlockPos.of(tag.getLong("InGenHome")) : null;
         fedUntil = tag.getLong("InGenFedUntil");
+        polypTicks = tag.getInt("InGenPolyp");
+        medusaTicks = tag.getInt("InGenMedusa");
         if (LivingHabits.of(kind()).hangs) this.entityData.set(DATA_POUCH, tag.contains("InGenClutch"));
         clutch = tag.contains("InGenClutch") ? tag.getList("InGenClutch", net.minecraft.nbt.Tag.TAG_COMPOUND) : null;
         hatchAt = tag.getLong("InGenHatchAt");

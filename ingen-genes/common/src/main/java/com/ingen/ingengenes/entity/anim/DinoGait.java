@@ -181,6 +181,7 @@ public final class DinoGait {
         put("mantis_shrimp", 0.12F, 0.31F, 0.04F, 0.32F);
         put("sea_slug", 0.15F, 0.30F, 0.07F, 0.24F);
         put("crystal_jelly", 0.50F, 0.50F, 0.50F, 0.28F);
+        put("immortal_jelly", 0.67F, 0.67F, 0.67F, 0.28F);
     }
 
     private DinoGait() {}
