@@ -78,6 +78,21 @@ public final class LivingHabits {
         /** Leaps out of the water while it swims. */
         public boolean leaps;
         public java.util.function.Predicate<net.minecraft.world.entity.LivingEntity> prey;
+        /** 2.0.78, LivingFinGoal: degrees it can turn in a tick while it cruises, and how far its mouth is from its middle (widths of its body). */
+        public float yaw = 6.0F;
+        public double nose = 1.0D;
+        /** Has to swim on to breathe; otherwise it stands still now and then. */
+        public boolean ram;
+        /** Keeps to others of its kind within so many blocks. */
+        public double school;
+        /** A large hunter: smells wounds, comes from below, threatens whoever crowds it. */
+        public boolean blood;
+        /** Often swims so high that its back fin cuts the surface. */
+        public boolean patrols;
+        /** How far it sees its prey (blocks). */
+        public double sight = 12.0D;
+        /** Turned over by a calm hand it goes limp (GeneAnimalEntity.limp). */
+        public boolean limps;
         /** Added to the square of the distance at which it bites. */
         public double bite;
     }
@@ -899,6 +914,23 @@ public final class LivingHabits {
     }
 
     static {
+        // shark: never stops, smells blood, comes from below and bursts through the surface; one bite, then it waits; on its back it goes limp
+        LivingHabits s = put(GeneAnimal.SHARK);
+        s.hitTicks = 8;
+        s.dive = new Dive();
+        s.dive.cruise = 0.085D;
+        s.dive.burst = 0.52D;
+        s.dive.yaw = 2.6F;
+        s.dive.nose = 1.45D;
+        s.dive.deep = 22.0D;
+        s.dive.ram = true;
+        s.dive.blood = true;
+        s.dive.patrols = true;
+        s.dive.leaps = true;
+        s.dive.limps = true;
+        s.dive.sight = 20.0D;
+        s.dive.dry = 6;
+        s.dive.prey = e -> e instanceof net.minecraft.world.entity.animal.AbstractFish && !(e instanceof net.minecraft.world.entity.animal.Pufferfish) || e instanceof net.minecraft.world.entity.animal.Squid || e instanceof GeneAnimalEntity g && (g.kind() == GeneAnimal.PENGUIN || g.kind() == GeneAnimal.OCTOPUS);
         // octopus: a den by day, the colour of the ground, eight arms for crabs and fish by night; pale and wide when somebody comes near, then ink and jets of water
         LivingHabits k = put(GeneAnimal.OCTOPUS);
         k.hitTicks = 8;

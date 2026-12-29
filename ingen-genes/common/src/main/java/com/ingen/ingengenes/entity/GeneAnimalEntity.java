@@ -171,7 +171,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
             getNavigation().setCanFloat(true);
             setPathfindingMalus(net.minecraft.world.level.pathfinder.PathType.WATER, 0.0F);
             setPathfindingMalus(net.minecraft.world.level.pathfinder.PathType.WATER_BORDER, 0.0F);
-            this.goalSelector.addGoal(0, habits.dive.seabed ? new com.ingen.ingengenes.entity.ai.living.LivingSeabedGoal(this, habits.dive) : new com.ingen.ingengenes.entity.ai.living.LivingDiveGoal(this, habits.dive));
+            this.goalSelector.addGoal(0, habits.dive.seabed ? new com.ingen.ingengenes.entity.ai.living.LivingSeabedGoal(this, habits.dive) : new com.ingen.ingengenes.entity.ai.living.LivingFinGoal(this, habits.dive));
             if (habits.dive.seabed) this.goalSelector.addGoal(1, new com.ingen.ingengenes.entity.ai.living.LivingBeachedGoal(this, 1.0D));
             return;
         }
@@ -320,7 +320,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
     @Override
     public ResourceLocation getActiveTexture() {
         ResourceLocation skin = getVariant().resolveTexture(speciesId(), isMale());
-        return isBaby() && (kind() == GeneAnimal.DUCK || kind() == GeneAnimal.PENGUIN) ? skin.withPath(p -> p.substring(0, p.lastIndexOf('/')) + "/baby" + p.substring(p.lastIndexOf('/'))) : skin; // yellow down
+        return isBaby() && (kind() == GeneAnimal.DUCK || kind() == GeneAnimal.PENGUIN || kind() == GeneAnimal.SHARK) ? skin.withPath(p -> p.substring(0, p.lastIndexOf('/')) + "/baby" + p.substring(p.lastIndexOf('/'))) : skin; // yellow down
     }
 
     @Override
@@ -506,6 +506,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
     /** The second kind has a name of its own: it is anything but naked. */
     @Override
     protected net.minecraft.network.chat.Component getTypeName() {
+        if (kind() == GeneAnimal.SHARK) return net.minecraft.network.chat.Component.translatable(getVariant() == DinoVariant.DESERT_130002 ? "entity.ingen_genes.shark.tiger" : "entity.ingen_genes.shark.white");
         return kind() == GeneAnimal.NAKED_MOLE_RAT && getVariant() == DinoVariant.DESERT_130002 ? net.minecraft.network.chat.Component.translatable("entity.ingen_genes.naked_mole_rat.damaraland") : super.getTypeName();
     }
 
@@ -740,7 +741,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
     public void tick() {
         super.tick();
         if (level().isClientSide && (LivingHabits.of(kind()).flight != null || LivingHabits.of(kind()).glides > 0.0D)) attitude.tick(this, flight());
-        if (level().isClientSide && LivingHabits.of(kind()).dive != null) attitude.swim(this, dinoAction() == DinoAnimations.ACT_DIVE);
+        if (level().isClientSide && LivingHabits.of(kind()).dive != null) attitude.swim(this, dinoAction() == DinoAnimations.ACT_DIVE || dinoAction() == DinoAnimations.ACT_RUSH);
     }
 
     /** In flight only its own speed moves it, not the fall. */
@@ -925,7 +926,13 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         return this.entityData.get(DATA_POUCH) && (!LivingHabits.of(kind()).hangs || dinoAction() == DinoAnimations.ACT_HANG);
     }
 
-    private int scaredUntil;
+    private int scaredUntil, limpUntil;
+
+    /** Turned on its back, and out of its senses for a while (LivingHabits.Dive.limps). */
+    public boolean limp() {
+        return tickCount < limpUntil;
+    }
+
 
     /** Hurt, or warned by another, not long ago. */
     public boolean frightened() {
@@ -933,6 +940,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
     }
 
     public void frighten(int ticks) {
+        if (limp()) return;
         scaredUntil = Math.max(scaredUntil, tickCount + ticks);
         if (LivingHabits.of(kind()).pairs) upsetUntil = tickCount + ticks + 600;
     }
@@ -1258,6 +1266,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
             }
         }
         boolean hit = super.hurt(source, amount);
+        if (hit) limpUntil = 0;
         if (hit && kind().aquatic() && LivingHabits.of(kind()).dive.inks && source.getEntity() != null) ink(source.getEntity());
         if (hit && !level().isClientSide && venomous() > 0) SkinPoison.struck(this, source, venomous());
         if (hit && !level().isClientSide && LivingHabits.of(kind()).pairs && source.getEntity() != null) frighten(100);
@@ -1324,6 +1333,15 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
                 setLastHurtByMob(null);
                 server.sendParticles(left > 0 ? net.minecraft.core.particles.ParticleTypes.SMOKE : net.minecraft.core.particles.ParticleTypes.HEART,
                         getX(), getY() + getBbHeight(), getZ(), 6, 0.5D, 0.3D, 0.5D, 0.02D);
+            }
+            return net.minecraft.world.InteractionResult.sidedSuccess(level().isClientSide);
+        }
+        if (kind().aquatic() && LivingHabits.of(kind()).dive.limps && stack.isEmpty() && player.isShiftKeyDown() && isInWater() && !limp()) { // a calm hand on the snout: it rolls over
+            if (!level().isClientSide) {
+                limpUntil = tickCount + 400;
+                setLastHurtByMob(null);
+                player.swing(hand, true);
+                playSound(net.minecraft.sounds.SoundEvents.DOLPHIN_SPLASH, 0.6F, 0.7F);
             }
             return net.minecraft.world.InteractionResult.sidedSuccess(level().isClientSide);
         }

@@ -203,6 +203,9 @@ public final class DinoRenderDefs {
         SCALE.put("octopus", 0.2F);
         SHADOW.put("octopus", 0.34F);
         STRETCH.put("octopus", 1.0F);
+        SCALE.put("shark", 0.5F);
+        SHADOW.put("shark", 0.9F);
+        STRETCH.put("shark", 1.0F);
     }
 
     private DinoRenderDefs() {}

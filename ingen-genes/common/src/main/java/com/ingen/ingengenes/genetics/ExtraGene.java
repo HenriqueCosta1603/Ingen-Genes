@@ -67,6 +67,7 @@ public enum ExtraGene {
     POISON_SKIN(508, "dart_frog"),
     UNBEARABLE_SMELL(511, "skunk"),
     IRON_TEETH(513, "beaver"),
+    SHARK_TEETH(514, "shark"),
     // 600: what the body can stand
     ANTIFREEZE(601, "minecraft:cod"),
     BEAR_FAT(602, "minecraft:polar_bear"),
@@ -165,7 +166,7 @@ public enum ExtraGene {
         return switch (donor) {
             case "minecraft:chicken", "minecraft:parrot", "ostrich", "owl", "crocodile", "komodo_dragon", "giant_tortoise", "gecko", "chameleon", "spitting_cobra", "rattlesnake" -> Distance.NEAR;
             case "minecraft:bee", "minecraft:spider", "minecraft:squid", "minecraft:glow_squid", "minecraft:pufferfish", "minecraft:cod", "minecraft:salmon", "minecraft:tropical_fish",
-                    "python" -> Distance.FAR; // close kin, but what is copied is a broken switch (ZRS): the hardest blow to an embryo
+                    "python", "octopus", "shark" -> Distance.FAR; // close kin, but what is copied is a broken switch (ZRS): the hardest blow to an embryo
             default -> Distance.MIDDLE;
         };
     }
@@ -223,6 +224,7 @@ public enum ExtraGene {
             case LEUCISM -> b == PARROT_COLOURS || b == STRIPES || b == ROSETTES;
             case STRIPES -> b == ROSETTES;
             case LIVING_CAMOUFLAGE -> b == MOOD_COLOURS || b == GLOW;
+            case SHARK_TEETH -> b == IRON_TEETH || b == ELECTRIC_SENSE; // one set of teeth, and none in a bill
             case ELECTRIC_SENSE -> b == STAR_NOSE; // one snout
             case BALL -> b == SHELL;
             case BEAR_FAT -> b == NAKED_NECK;

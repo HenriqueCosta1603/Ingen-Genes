@@ -144,6 +144,18 @@ def bill():
     im.save(os.path.join(OUT, "bill.png"))
 
 
+def teeth():
+    """32 x 32, repeats sideways: four shark teeth, broad serrated triangles, gum at the top; below the same for the row behind, darker (GeneToothLayer)."""
+    im = Image.new("RGBA", (32, 32)); px = im.load()
+    for y in range(32):
+        for x in range(32):
+            r, k = y % 16, x % 8; half = 4.0 * (1 - max(0, r - 3) / 12.5); d = abs(k + .5 - 4)
+            if r > 2 and d > half + (.35 if r % 2 else 0): continue
+            c = (188, 108, 110) if r < 2 else (222, 210, 190) if r == 2 else (250, 248, 240) if d < half - 1 else (214, 212, 204)
+            f = 1 if y < 16 else .84; px[x, y] = tuple(int(v * f) for v in c) + (255,)
+    im.save(os.path.join(OUT, "teeth.png"))
+
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     plate()
@@ -156,3 +168,4 @@ if __name__ == "__main__":
     fin()
     star()
     bill()
+    teeth()

@@ -795,6 +795,7 @@ public final class ExtraTraits {
 
     /** False for what this body does not take in at all. */
     boolean takes(MobEffectInstance effect) {
+        if (has(ExtraGene.SHARK_TEETH) && effect.is(MobEffects.WEAKNESS)) return false; // nothing takes the edge off its bite
         return !(has(ExtraGene.BAT_IMMUNITY) && (effect.is(MobEffects.POISON) || effect.is(MobEffects.WITHER) || effect.is(MobEffects.HUNGER) || effect.is(MobEffects.CONFUSION)));
     }
 
@@ -813,6 +814,7 @@ public final class ExtraTraits {
             dino.playSound(SoundEvents.GOAT_RAM_IMPACT, 1.0F, 0.9F);
         }
         if (has(ExtraGene.BLEEDING_BITE)) bleed(target, 200);
+        if (has(ExtraGene.SHARK_TEETH)) teeth(target);
         if (has(ExtraGene.BLOOD_VENOM)) {
             bleed(target, 400);
             target.addEffect(new MobEffectInstance(MobEffects.POISON, 100, 0), dino);
@@ -829,6 +831,22 @@ public final class ExtraTraits {
             gripAgain = 120;
             grip(target, 30);
         }
+    }
+
+    /** Always sharp: armour takes only half as much off the bite. One time in four a tooth breaks and stays in the wound; the next one has moved up before the next bite. */
+    private void teeth(LivingEntity target) {
+        double full = dino.getAttributeValue(Attributes.ATTACK_DAMAGE), armour = Math.min(20.0D, target.getArmorValue());
+        float more = (float) (full * armour / 25.0D * 0.5D);
+        boolean stuck = dino.getRandom().nextInt(4) == 0;
+        if (stuck) {
+            more += (float) (full * 0.15D);
+            bleed(target, 160);
+            if (dino.level() instanceof ServerLevel level) level.sendParticles(new net.minecraft.core.particles.ItemParticleOption(net.minecraft.core.particles.ParticleTypes.ITEM, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BONE_MEAL)), target.getX(), target.getY() + target.getBbHeight() * 0.6D, target.getZ(), 6, 0.2D, 0.2D, 0.2D, 0.05D);
+            dino.playSound(SoundEvents.TURTLE_EGG_CRACK, 0.7F, 1.5F);
+        }
+        if (more < 0.5F || !target.isAlive()) return;
+        target.invulnerableTime = 0;
+        target.hurt(dino.damageSources().magic(), more);
     }
 
     private void bleed(LivingEntity target, int ticks) {
