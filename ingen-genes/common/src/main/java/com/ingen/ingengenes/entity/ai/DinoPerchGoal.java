@@ -100,7 +100,7 @@ public class DinoPerchGoal extends Goal {
             return true;
         }
         danger = threatened();
-        boolean dusk = dino.temperament().sleepTime(dino.level());
+        boolean dusk = dino.bedtime();
         boolean idle = dino.getTarget() == null && dino.eatingFrom() == null
                 && (dino.dinoAction() == DinoAnimations.ACT_NONE || dusk && dino.dinoAction() == DinoAnimations.ACT_REST);
         if (!danger && !(idle && (dusk || dino.tickCount >= readyAt && rnd().nextInt(12) == 0))) return false;
@@ -326,7 +326,7 @@ public class DinoPerchGoal extends Goal {
             return;
         }
         if (ticks % 20 == 0) danger = threatened();
-        if (dino.temperament().sleepTime(dino.level()) && !danger) {
+        if (dino.bedtime() && !danger) {
             if (!dino.isDinoSleeping() && ticks > 60) dino.setDinoSleeping(true);
             return;
         }

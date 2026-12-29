@@ -212,6 +212,9 @@ public final class DinoRenderDefs {
         SCALE.put("zebrafish", 0.112F);
         SHADOW.put("zebrafish", 0.13F);
         STRETCH.put("zebrafish", 1.0F);
+        SCALE.put("cavefish", 0.12F);
+        SHADOW.put("cavefish", 0.16F);
+        STRETCH.put("cavefish", 1.0F);
     }
 
     private DinoRenderDefs() {}

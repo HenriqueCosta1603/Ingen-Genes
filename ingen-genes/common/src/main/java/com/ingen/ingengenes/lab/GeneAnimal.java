@@ -117,7 +117,9 @@ public enum GeneAnimal {
     ELECTRIC_EEL("electric_eel", DnaGenome.GENE_AGGRESSION, 62, 56, 48, 60, "skin", "piscivore_food", 20, 3, 0.12, 0.55, 0.32, 0.35, 0.12, false, 5, 1, 2,
             List.of(BiomeTags.IS_RIVER, tag("swamps"), BiomeTags.IS_JUNGLE)),
     ZEBRAFISH("zebrafish", DnaGenome.GENE_REGENERATION, 58, 62, 54, 58, "skin", "insectivore_food", 3, 0, 0.12, 0.3, 0.24, 0.35, -0.08, true, 9, 4, 7,
-            List.of(BiomeTags.IS_RIVER, tag("swamps"), BiomeTags.IS_JUNGLE));
+            List.of(BiomeTags.IS_RIVER, tag("swamps"), BiomeTags.IS_JUNGLE)),
+    CAVEFISH("cavefish", DnaGenome.GENE_NIGHT_VISION, 60, 58, 52, 60, "skin", "insectivore_food", 4, 1, 0.12, 0.36, 0.32, 0.35, -0.10, true, 9, 3, 6,
+            List.of(tag("water_caves"), BiomeTags.IS_RIVER));
 
     public final String id;
     public final int gene;
@@ -238,18 +240,19 @@ public enum GeneAnimal {
      *       twice as long (tiger shark, Galeocerdo cuvier, just under 4 m).</li>
      *   <li>Electric eel: FOREST = swamps and jungle, nearly black, throat orange (lowland eel, Electrophorus varii, up to 572 volts); DESERT slot = rivers, olive brown with a clear band, a flat broad head
      *       (Volta's eel, E. voltai, 860 volts, hunts in packs).</li>
+     *   <li>Cavefish: FOREST = blind cavefish (Astyanax mexicanus, Pachon cave); DESERT slot = the same species in the river, silver, with eyes. Drawn four times life size.</li>
      *   <li>Zebrafish: FOREST = zebrafish (Danio rerio, rivers and swamps); DESERT slot = orange-finned danio (D. kyathit, jungle streams of Myanmar). Drawn ten times life size.</li>
      *   <li>Platypus: FOREST = Tasmania and the south, up to 3 kg, dark; DESERT slot = north Queensland, jungle rivers, males about 1 kg, more reddish. Drawn one and a half times life size.</li>
      * </ul>
      */
     /** 2.0.78: lives in the water and nowhere else (spawning, breath, movement). */
     public boolean aquatic() {
-        return this == OCTOPUS || this == SHARK || this == ELECTRIC_EEL || this == ZEBRAFISH;
+        return this == OCTOPUS || this == SHARK || this == ELECTRIC_EEL || this == ZEBRAFISH || this == CAVEFISH;
     }
 
     public boolean hasRace(DinoVariant race) {
         return switch (this) {
-            case ELECTRIC_EEL, ZEBRAFISH, OSTRICH, CROCODILE, KOMODO_DRAGON, GIANT_TORTOISE, GECKO, ELEPHANT, GIRAFFE, RHINOCEROS, CHEETAH, MEERKAT, HONEY_BADGER, SPITTING_COBRA, RATTLESNAKE, CHAMELEON, KANGAROO, PANGOLIN, SKUNK, PORCUPINE, GOLDEN_EAGLE, CROW, BLACK_VULTURE, PIGEON, CARDINAL, ROBIN, HUMMINGBIRD, DUCK, GLIDER, STAR_NOSED_MOLE, PRAIRIE_VOLE, NAKED_MOLE_RAT, BASILISK, PYTHON, DART_FROG, GLASS_FROG, PLATYPUS, SHARK -> race != DinoVariant.ARCTIC_130003;
+            case ELECTRIC_EEL, ZEBRAFISH, CAVEFISH, OSTRICH, CROCODILE, KOMODO_DRAGON, GIANT_TORTOISE, GECKO, ELEPHANT, GIRAFFE, RHINOCEROS, CHEETAH, MEERKAT, HONEY_BADGER, SPITTING_COBRA, RATTLESNAKE, CHAMELEON, KANGAROO, PANGOLIN, SKUNK, PORCUPINE, GOLDEN_EAGLE, CROW, BLACK_VULTURE, PIGEON, CARDINAL, ROBIN, HUMMINGBIRD, DUCK, GLIDER, STAR_NOSED_MOLE, PRAIRIE_VOLE, NAKED_MOLE_RAT, BASILISK, PYTHON, DART_FROG, GLASS_FROG, PLATYPUS, SHARK -> race != DinoVariant.ARCTIC_130003;
             case OWL -> true;
             case BROWN_BEAR, BEAVER, PENGUIN, OCTOPUS -> race != DinoVariant.DESERT_130002;
         };
@@ -288,6 +291,7 @@ public enum GeneAnimal {
             case PIGEON -> biome.is(BiomeTags.IS_SAVANNA) || biome.is(tag("deserts")) ? DinoVariant.DESERT_130002 : DinoVariant.FOREST_130001;
             case BROWN_BEAR -> biome.is(BiomeTags.IS_MOUNTAIN) || biome.value().getBaseTemperature() < 0.15F ? DinoVariant.ARCTIC_130003 : DinoVariant.FOREST_130001;
             case PLATYPUS -> biome.is(BiomeTags.IS_JUNGLE) || biome.value().getBaseTemperature() > 0.85F ? DinoVariant.DESERT_130002 : DinoVariant.FOREST_130001;
+            case CAVEFISH -> biome.is(tag("water_caves")) ? DinoVariant.FOREST_130001 : DinoVariant.DESERT_130002;
             case ZEBRAFISH -> biome.is(BiomeTags.IS_JUNGLE) ? DinoVariant.DESERT_130002 : DinoVariant.FOREST_130001;
             case ELECTRIC_EEL -> biome.is(BiomeTags.IS_RIVER) ? DinoVariant.DESERT_130002 : DinoVariant.FOREST_130001;
             case SHARK -> biome.is(Biomes.WARM_OCEAN) || biome.is(Biomes.LUKEWARM_OCEAN) || biome.is(Biomes.DEEP_LUKEWARM_OCEAN) ? DinoVariant.DESERT_130002 : DinoVariant.FOREST_130001;

@@ -31,7 +31,7 @@ public class DinoSleepGoal extends Goal {
     }
 
     private boolean sleepTime() {
-        return dino.temperament().sleepTime(dino.level()) || winter();
+        return dino.bedtime() || winter();
     }
 
     /** 2.0.77: the winter sleep of a bear (ExtraGene.HIBERNATION). */

@@ -177,6 +177,7 @@ public final class DinoGait {
         put("shark", 1.71F, 9.45F, 0.92F, 0.70F);
         put("electric_eel", 0.47F, 2.50F, 0.23F, 0.27F);
         put("zebrafish", 0.35F, 2.08F, 0.19F, 0.24F);
+        put("cavefish", 0.52F, 1.92F, 0.19F, 0.28F);
     }
 
     private DinoGait() {}

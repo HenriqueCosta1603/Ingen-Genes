@@ -109,7 +109,7 @@ class Coat(Skin):
                 bar = int(t * 8.4 * (.42 + .4 * (1 - f)) + .5) % 2 == 0
                 return clear(mul(ink if bar and not (self.v == "desert" and rnd(i, j, 4) > .6) else mix((230, 230, 214), fin, .55), ray))
             if c.key == "dor":
-                if f + (1 - h) * .8 < .52 - .1 * (1 - h) or f > .98 - .25 * h * (h > .8) or h < .10 * abs(f - .7) * 6: return None
+                if f < .50 * (1 - h) or f > .76 + .24 * (1 - h) ** .6 or h < .08 and f > .9: return None
                 return clear(mix(ink, fin, .4) if h < .24 else mul(mix(fin, (236, 232, 200), .35), ray))
             if c.key == "ana":
                 g = 1 - h

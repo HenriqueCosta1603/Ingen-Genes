@@ -34,7 +34,7 @@ public final class GeneSkins {
     /** WINTER, GREY and GLOW are drawn over the coat and come and go; COAT is the coat itself. */
     public enum Kind { COAT, WINTER, GREY, GLOW }
 
-    private static final Set<ExtraGene> PAINTED = EnumSet.of(ExtraGene.MELANISM, ExtraGene.ALBINISM, ExtraGene.LEUCISM, ExtraGene.PARROT_COLOURS, ExtraGene.CARDINAL_RED, ExtraGene.POISON_SKIN, ExtraGene.GLASS_BODY, ExtraGene.RNA_EDITING, ExtraGene.ELECTRIC_SHOCK, ExtraGene.HEART_REGROWTH, ExtraGene.BELLY_SLIDE, ExtraGene.STRIPES, ExtraGene.ROSETTES, ExtraGene.NAKED_NECK, ExtraGene.LONG_HEALTH);
+    private static final Set<ExtraGene> PAINTED = EnumSet.of(ExtraGene.MELANISM, ExtraGene.ALBINISM, ExtraGene.LEUCISM, ExtraGene.PARROT_COLOURS, ExtraGene.CARDINAL_RED, ExtraGene.POISON_SKIN, ExtraGene.GLASS_BODY, ExtraGene.RNA_EDITING, ExtraGene.ELECTRIC_SHOCK, ExtraGene.HEART_REGROWTH, ExtraGene.SLEEPLESS, ExtraGene.BELLY_SLIDE, ExtraGene.STRIPES, ExtraGene.ROSETTES, ExtraGene.NAKED_NECK, ExtraGene.LONG_HEALTH);
     private static final int KEPT = 96;
 
     private record Skin(BakedGeoModel model, ResourceLocation texture, int tone, boolean made) {}
@@ -184,6 +184,7 @@ public final class GeneSkins {
                             case COAT -> {
                                 if (eye) {
                                     if (genes.contains(ExtraGene.ALBINISM)) set(rgb, 205, 52, 62, 0.35F + 0.5F * Math.min(1.3F, lum(old) / 120.0F));
+                                    else if (genes.contains(ExtraGene.SLEEPLESS)) set(rgb, 198, 124, 120, 0.94F + 0.1F * noise(p.x * 20.0F, p.y * 20.0F, p.z * 20.0F)); // skin has grown over them
                                     else continue;
                                 } else {
                                     coat(rgb, genes, part, p, shape, size, shade);
@@ -267,6 +268,7 @@ public final class GeneSkins {
             } else set(rgb, white ? 240 : 26, white ? 240 : 29, white ? 236 : 38, light);
         }
         if (genes.contains(ExtraGene.ELECTRIC_SHOCK)) eel(rgb, part, p, shape, size, shade);
+        if (genes.contains(ExtraGene.SLEEPLESS)) cave(rgb, part, p, shape, size, shade);
         if (genes.contains(ExtraGene.HEART_REGROWTH)) danio(rgb, part, p, shape, size, shade);
         if (genes.contains(ExtraGene.RNA_EDITING)) octopus(rgb, part, p, shape, size, shade);
         if (genes.contains(ExtraGene.LEUCISM)) set(rgb, 238, 232, 220, 0.70F + 0.28F * Math.min(1.15F, shade));
@@ -294,6 +296,22 @@ public final class GeneSkins {
         float step = Math.max(0.125F, size * 0.13F) * (part == Part.TAIL && s != null ? Mth.clamp(s.height() / size * 1.6F, 0.45F, 1.0F) : 1.0F), on = p.z / step - Mth.floor(p.z / step) - 0.5F, tall = s == null ? size : s.height();
         float up = (level - 0.60F) * tall / step;
         if (Math.abs(on) < 0.22F && Math.abs(up) < 0.22F) set(rgb, 226, 208, 160, light);
+    }
+
+    /** The skin of a cavefish: no colour but that of the blood under it, a pearly gleam, down each side and over the head the pale dots with which it feels. */
+    private static void cave(int[] rgb, Part part, Vector3f p, GeneShape shape, float size, float shade) {
+        float light = 0.66F + 0.34F * Math.min(1.3F, shade), level = (p.y - shape.bodyBottom) / size, cell = Math.max(0.15F, size * 0.10F);
+        GeneShape.Slice s = part == Part.HEAD || part == Part.NECK || part == Part.TAIL ? shape.at(part == Part.HEAD ? "head" : part == Part.TAIL ? "tail" : "neck", p.z) : null;
+        if (s != null) level = (p.y - s.bottom()) / Math.max(0.01F, s.height());
+        float pearl = noise(p.x / cell, p.y / cell, p.z / cell);
+        if (part == Part.LID) set(rgb, 206, 134, 128, light);
+        else if (part == Part.LIMB && p.y < size * 0.14F) set(rgb, 214, 128, 124, light); // feet full of blood
+        else if (part != Part.LIMB && level < 0.24F) set(rgb, 224, 146, 140, light);
+        else set(rgb, pearl > 0.62F ? 252 : 238, pearl > 0.62F ? 228 : 196, pearl > 0.62F ? 226 : 186, light);
+        if (part == Part.LIMB || part == Part.LID) return;
+        float tall = s == null ? size : s.height(), step = Math.max(0.125F, tall * (part == Part.HEAD ? 0.22F : 0.13F)), z = p.z / step - Mth.floor(p.z / step), up = (level - 0.58F) * tall / step;
+        if (part == Part.HEAD) up -= Mth.floor(up + 0.5F);
+        if (Math.abs(z - 0.5F) < 0.20F && Math.abs(up) < 0.20F) set(rgb, 176, 92, 92, light);
     }
 
     /** The coat of a zebrafish: even dark blue stripes along the whole body into the tail, gold between them, a silver belly. */

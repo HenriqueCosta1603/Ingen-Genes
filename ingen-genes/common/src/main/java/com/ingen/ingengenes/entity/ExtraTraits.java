@@ -824,6 +824,7 @@ public final class ExtraTraits {
 
     /** False for what this body does not take in at all. */
     boolean takes(MobEffectInstance effect) {
+        if (has(ExtraGene.SLEEPLESS) && (effect.is(MobEffects.BLINDNESS) || effect.is(MobEffects.DARKNESS))) return false; // it does not go by its eyes
         if (has(ExtraGene.SHARK_TEETH) && effect.is(MobEffects.WEAKNESS)) return false; // nothing takes the edge off its bite
         return !(has(ExtraGene.BAT_IMMUNITY) && (effect.is(MobEffects.POISON) || effect.is(MobEffects.WITHER) || effect.is(MobEffects.HUNGER) || effect.is(MobEffects.CONFUSION)));
     }

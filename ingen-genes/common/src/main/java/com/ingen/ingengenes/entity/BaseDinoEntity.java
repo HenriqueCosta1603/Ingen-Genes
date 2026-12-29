@@ -1788,6 +1788,11 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     }
 
     // ------------------------------------------------------------------ sleep / combat (2.0.11)
+    /** Time to lie down; never for one that knows no sleep (ExtraGene.SLEEPLESS). */
+    public boolean bedtime() {
+        return !hasGene(com.ingen.ingengenes.genetics.ExtraGene.SLEEPLESS) && temperament().sleepTime(level());
+    }
+
     @Override
     public boolean isDinoSleeping() {
         return this.entityData.get(DATA_SLEEPING);

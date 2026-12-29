@@ -117,6 +117,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         BlockPos below = pos.below();
         GeneAnimal animal = GeneAnimal.byId(BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath());
         if ((animal == GeneAnimal.ELECTRIC_EEL || animal == GeneAnimal.ZEBRAFISH) && level.getBiome(pos).value().getBaseTemperature() < 0.4F) return false; // no frozen rivers
+        if (animal == GeneAnimal.CAVEFISH && animal.raceFor(level.getBiome(pos)) == DinoVariant.FOREST_130001) return level.getFluidState(pos).is(net.minecraft.tags.FluidTags.WATER) && !level.canSeeSky(pos) && level.getBrightness(net.minecraft.world.level.LightLayer.SKY, pos) == 0; // lakes under the ground
         if (animal != null && animal.aquatic()) return level.getFluidState(pos).is(net.minecraft.tags.FluidTags.WATER) && level.getFluidState(pos.above()).is(net.minecraft.tags.FluidTags.WATER) && pos.getY() > level.getSeaLevel() - 45;
         if (animal != null && LivingHabits.of(animal).swims > 0.0D && !waterNear(level, pos)) return false;
         if (animal == GeneAnimal.BASILISK && level.getBiome(pos).value().getBaseTemperature() < 0.4F) return false; // not on a frozen river
@@ -321,7 +322,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
     @Override
     public ResourceLocation getActiveTexture() {
         ResourceLocation skin = getVariant().resolveTexture(speciesId(), isMale());
-        return isBaby() && (kind() == GeneAnimal.DUCK || kind() == GeneAnimal.PENGUIN || kind() == GeneAnimal.SHARK || kind() == GeneAnimal.ELECTRIC_EEL || kind() == GeneAnimal.ZEBRAFISH) ? skin.withPath(p -> p.substring(0, p.lastIndexOf('/')) + "/baby" + p.substring(p.lastIndexOf('/'))) : skin; // yellow down
+        return isBaby() && (kind() == GeneAnimal.DUCK || kind() == GeneAnimal.PENGUIN || kind() == GeneAnimal.SHARK || kind() == GeneAnimal.ELECTRIC_EEL || kind() == GeneAnimal.ZEBRAFISH || kind() == GeneAnimal.CAVEFISH) ? skin.withPath(p -> p.substring(0, p.lastIndexOf('/')) + "/baby" + p.substring(p.lastIndexOf('/'))) : skin; // yellow down
     }
 
     @Override
@@ -496,7 +497,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
             return;
         }
         super.spawnChildFromBreeding(level, partner);
-        if (!LivingHabits.of(kind()).colony && kind() != GeneAnimal.ZEBRAFISH) return;
+        if (!LivingHabits.of(kind()).colony && kind() != GeneAnimal.ZEBRAFISH && kind() != GeneAnimal.CAVEFISH) return;
         for (int i = 2 + random.nextInt(3); i > 0; i--) if (getBreedOffspring(level, partner) instanceof GeneAnimalEntity baby) {
             baby.setBaby(true);
             baby.moveTo(getX() + (random.nextDouble() - 0.5D) * 0.3D, getY(), getZ() + (random.nextDouble() - 0.5D) * 0.3D, random.nextFloat() * 360.0F, 0.0F);
@@ -507,6 +508,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
     /** The second kind has a name of its own: it is anything but naked. */
     @Override
     protected net.minecraft.network.chat.Component getTypeName() {
+        if (kind() == GeneAnimal.CAVEFISH) return net.minecraft.network.chat.Component.translatable(getVariant() == DinoVariant.DESERT_130002 ? "entity.ingen_genes.cavefish.river" : "entity.ingen_genes.cavefish");
         if (kind() == GeneAnimal.ZEBRAFISH) return net.minecraft.network.chat.Component.translatable(getVariant() == DinoVariant.DESERT_130002 ? "entity.ingen_genes.zebrafish.kyathit" : "entity.ingen_genes.zebrafish");
         if (kind() == GeneAnimal.ELECTRIC_EEL) return net.minecraft.network.chat.Component.translatable(getVariant() == DinoVariant.DESERT_130002 ? "entity.ingen_genes.electric_eel.volta" : "entity.ingen_genes.electric_eel");
         if (kind() == GeneAnimal.SHARK) return net.minecraft.network.chat.Component.translatable(getVariant() == DinoVariant.DESERT_130002 ? "entity.ingen_genes.shark.tiger" : "entity.ingen_genes.shark.white");
@@ -793,13 +795,18 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
     @Nullable
     public net.minecraft.world.entity.LivingEntity packPrey;
 
+    /** A cavefish out of the dark: no eyes, no sleep, no school. */
+    public boolean blind() {
+        return kind() == GeneAnimal.CAVEFISH && getVariant() == DinoVariant.FOREST_130001;
+    }
+
     /** What the school flees from; null = nobody knows (LivingFinGoal). */
     @Nullable
     public net.minecraft.world.entity.Entity scaredBy;
 
     /** Out of the skin of a hurt danio comes a substance that all its kind can smell. */
     public void alarmSchool(@Nullable net.minecraft.world.entity.Entity from) {
-        for (GeneAnimalEntity g : level().getEntitiesOfClass(GeneAnimalEntity.class, getBoundingBox().inflate(10.0D), g -> g.kind() == kind() && g.isInWater())) {
+        for (GeneAnimalEntity g : level().getEntitiesOfClass(GeneAnimalEntity.class, getBoundingBox().inflate(10.0D), g -> g.kind() == kind() && g.isInWater() && (g == this || !g.blind() && !blind()))) {
             g.scaredBy = from == null ? this : from;
             g.frighten(g == this ? 60 : 40 + random.nextInt(20));
         }

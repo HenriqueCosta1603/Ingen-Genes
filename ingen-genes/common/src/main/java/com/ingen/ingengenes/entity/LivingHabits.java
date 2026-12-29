@@ -97,8 +97,12 @@ public final class LivingHabits {
         public int gulps;
         /** Rests on the ground while the sun shines, or by night when it is an animal of the day. */
         public boolean rests;
-        /** 2.0.78, danios: when one is hurt all the others of the school dart away, sink and keep still; at first light the males court. */
+        /** 2.0.78, danios: when one is hurt all the others of the school dart away, sink and keep still. */
         public boolean alarm;
+        /** At first light the males court. */
+        public boolean courts;
+        /** Feeds along the ground, head down. */
+        public boolean grazes;
         /** Its wounds close by themselves, slowly. */
         public boolean mends;
         /** Turned over by a calm hand it goes limp (GeneAnimalEntity.limp). */
@@ -940,7 +944,7 @@ public final class LivingHabits {
         s.dive.limps = true;
         s.dive.sight = 20.0D;
         s.dive.dry = 6;
-        s.dive.prey = e -> e instanceof net.minecraft.world.entity.animal.AbstractFish && !(e instanceof net.minecraft.world.entity.animal.Pufferfish) || e instanceof net.minecraft.world.entity.animal.Squid || e instanceof GeneAnimalEntity g && (g.kind() == GeneAnimal.PENGUIN || g.kind() == GeneAnimal.OCTOPUS || g.kind() == GeneAnimal.ZEBRAFISH);
+        s.dive.prey = e -> e instanceof net.minecraft.world.entity.animal.AbstractFish && !(e instanceof net.minecraft.world.entity.animal.Pufferfish) || e instanceof net.minecraft.world.entity.animal.Squid || e instanceof GeneAnimalEntity g && (g.kind() == GeneAnimal.PENGUIN || g.kind() == GeneAnimal.OCTOPUS || g.kind() == GeneAnimal.ZEBRAFISH || g.kind() == GeneAnimal.CAVEFISH);
         // electric eel: rests by day, comes up for air every two minutes, hunts by night with pulses; bends into a ring round strong prey
         LivingHabits z = put(GeneAnimal.ELECTRIC_EEL);
         z.hitTicks = 5;
@@ -956,7 +960,7 @@ public final class LivingHabits {
         z.dive.volts = 5.0F;
         z.dive.gulps = 2400;
         z.dive.rests = true;
-        z.dive.prey = e -> e instanceof net.minecraft.world.entity.animal.AbstractFish && !(e instanceof net.minecraft.world.entity.animal.Pufferfish) || e instanceof net.minecraft.world.entity.animal.frog.Tadpole || e instanceof net.minecraft.world.entity.animal.frog.Frog || e instanceof GeneAnimalEntity g && g.kind() == GeneAnimal.ZEBRAFISH;
+        z.dive.prey = e -> e instanceof net.minecraft.world.entity.animal.AbstractFish && !(e instanceof net.minecraft.world.entity.animal.Pufferfish) || e instanceof net.minecraft.world.entity.animal.frog.Tadpole || e instanceof net.minecraft.world.entity.animal.frog.Frog || e instanceof GeneAnimalEntity g && (g.kind() == GeneAnimal.ZEBRAFISH || g.kind() == GeneAnimal.CAVEFISH);
         // zebrafish: a school that swims in bursts, scatters when one is hurt, sleeps by night tail down, courts at first light
         LivingHabits f = put(GeneAnimal.ZEBRAFISH);
         f.hitTicks = 3;
@@ -971,6 +975,21 @@ public final class LivingHabits {
         f.dive.rests = true;
         f.dive.alarm = true;
         f.dive.mends = true;
+        f.dive.courts = true;
+        // cavefish: the blind one (GeneAnimalEntity.blind) never rests, feels its way along the walls and comes to whatever stirs the water; its kin in the river swims in schools, sees, sleeps by night
+        LivingHabits c = put(GeneAnimal.CAVEFISH);
+        c.hitTicks = 3;
+        c.dive = new Dive();
+        c.dive.cruise = 0.06D;
+        c.dive.burst = 0.32D;
+        c.dive.yaw = 11.0F;
+        c.dive.nose = 0.7D;
+        c.dive.deep = 9.0D;
+        c.dive.dry = 3;
+        c.dive.school = 9.0D;
+        c.dive.rests = true;
+        c.dive.alarm = true;
+        c.dive.grazes = true;
         // octopus: a den by day, the colour of the ground, eight arms for crabs and fish by night; pale and wide when somebody comes near, then ink and jets of water
         LivingHabits k = put(GeneAnimal.OCTOPUS);
         k.hitTicks = 8;

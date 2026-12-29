@@ -29,7 +29,7 @@ public class DinoRestGoal extends Goal {
     @Override
     public boolean canUse() {
         if (!calm()) return false;
-        if (dino.isSentinel() && dino.temperament().sleepTime(dino.level())) {
+        if (dino.isSentinel() && dino.bedtime()) {
             if (dino.getRandom().nextInt(reducedTickDelay(80)) != 0) return false;
             guard = true;
             return true;
@@ -40,6 +40,7 @@ public class DinoRestGoal extends Goal {
         if (dino.restAfterMeal() > 0) oneIn = 60;
         else if (DinoTemperament.midday(dino.level()) && dino.temperament().activity() != DinoTemperament.Activity.NOCTURNAL) oneIn = 300;
         else if (dino.temperament().activity() == DinoTemperament.Activity.NOCTURNAL && dino.level().isDay()) oneIn = 200;
+        if (dino.hasGene(com.ingen.ingengenes.genetics.ExtraGene.SLEEPLESS)) oneIn *= 4;
         return dino.getRandom().nextInt(reducedTickDelay(oneIn)) == 0;
     }
 
