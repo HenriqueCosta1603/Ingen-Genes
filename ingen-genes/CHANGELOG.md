@@ -1,5 +1,15 @@
 # Changelog — InGen Genes
 
+## [2.0.79] — Animais do Minecraft com a cara do mod, primeira parte (MC 1.21.1)
+
+- **Texturas novas para os animais do próprio jogo**, pintadas do zero no estilo dos bichos do mod e com o dobro da resolução. Só a textura muda: modelo, sons e comportamento são os do jogo.
+- **Vaca e vacas-cogumelo** (vermelha e marrom): manchas irregulares, barriga e patas claras, focinho úmido, chifres e cascos.
+- **Ovelha:** lã em cachos, que continua sendo tingida nas 16 cores e trocando de cor com o nome `jeb_`. Tosquiada, mostra a pele com as faixas da tesoura.
+- **Lobo:** as 9 raças, cada uma mansa, selvagem e brava, com dorso escuro e peito claro. A coleira segue a cor do corante.
+- **Cavalo:** as 7 pelagens e as 4 marcas, com crina, focinho e patas da cor certa, sela e arreio novos. **Burro e mula** também, com baú.
+- Um pacote de texturas escolhido pelo jogador continua valendo por cima destas.
+- Versão **2.0.79** em todos os arquivos e no `dev.bat`.
+
 ## [2.0.78] — 11 animais da água e 11 genes (MC 1.21.1)
 
 - **11 animais reais novos**, com ovo de spawn, nascimento natural, filhote, animações próprias e duas raças ou espécies da vida real cada um.
