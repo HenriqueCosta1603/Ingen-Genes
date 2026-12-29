@@ -116,6 +116,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
                                           BlockPos pos, RandomSource random) {
         BlockPos below = pos.below();
         GeneAnimal animal = GeneAnimal.byId(BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath());
+        if (animal == GeneAnimal.ELECTRIC_EEL && level.getBiome(pos).value().getBaseTemperature() < 0.4F) return false; // no frozen rivers
         if (animal != null && animal.aquatic()) return level.getFluidState(pos).is(net.minecraft.tags.FluidTags.WATER) && level.getFluidState(pos.above()).is(net.minecraft.tags.FluidTags.WATER) && pos.getY() > level.getSeaLevel() - 45;
         if (animal != null && LivingHabits.of(animal).swims > 0.0D && !waterNear(level, pos)) return false;
         if (animal == GeneAnimal.BASILISK && level.getBiome(pos).value().getBaseTemperature() < 0.4F) return false; // not on a frozen river
@@ -320,7 +321,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
     @Override
     public ResourceLocation getActiveTexture() {
         ResourceLocation skin = getVariant().resolveTexture(speciesId(), isMale());
-        return isBaby() && (kind() == GeneAnimal.DUCK || kind() == GeneAnimal.PENGUIN || kind() == GeneAnimal.SHARK) ? skin.withPath(p -> p.substring(0, p.lastIndexOf('/')) + "/baby" + p.substring(p.lastIndexOf('/'))) : skin; // yellow down
+        return isBaby() && (kind() == GeneAnimal.DUCK || kind() == GeneAnimal.PENGUIN || kind() == GeneAnimal.SHARK || kind() == GeneAnimal.ELECTRIC_EEL) ? skin.withPath(p -> p.substring(0, p.lastIndexOf('/')) + "/baby" + p.substring(p.lastIndexOf('/'))) : skin; // yellow down
     }
 
     @Override
@@ -506,6 +507,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
     /** The second kind has a name of its own: it is anything but naked. */
     @Override
     protected net.minecraft.network.chat.Component getTypeName() {
+        if (kind() == GeneAnimal.ELECTRIC_EEL) return net.minecraft.network.chat.Component.translatable(getVariant() == DinoVariant.DESERT_130002 ? "entity.ingen_genes.electric_eel.volta" : "entity.ingen_genes.electric_eel");
         if (kind() == GeneAnimal.SHARK) return net.minecraft.network.chat.Component.translatable(getVariant() == DinoVariant.DESERT_130002 ? "entity.ingen_genes.shark.tiger" : "entity.ingen_genes.shark.white");
         return kind() == GeneAnimal.NAKED_MOLE_RAT && getVariant() == DinoVariant.DESERT_130002 ? net.minecraft.network.chat.Component.translatable("entity.ingen_genes.naked_mole_rat.damaraland") : super.getTypeName();
     }
@@ -778,6 +780,20 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
     @Override
     public float getWalkTargetValue(BlockPos pos, net.minecraft.world.level.LevelReader level) {
         return kind().aquatic() ? 0.0F : super.getWalkTargetValue(pos, level);
+    }
+
+    /** A fish in the water: every action of its own replaces the swimming clip (DinoAnimations). */
+    public boolean swimsFree() {
+        return kind().aquatic() && !LivingHabits.of(kind()).dive.seabed;
+    }
+
+    /** One of its kind has found this one (LivingFinGoal, a pack of eels). */
+    @Nullable
+    public net.minecraft.world.entity.LivingEntity packPrey;
+
+    /** Discharges now? (client: arcs over its skin) */
+    public boolean sparking() {
+        return kind() == GeneAnimal.ELECTRIC_EEL && (dinoAction() == DinoAnimations.ACT_ZAP || dinoAction() == DinoAnimations.ACT_COIL || dinoAction() == DinoAnimations.ACT_LUNGE);
     }
 
     /** Out of the water it dries out, sooner or later (LivingHabits.Dive.dry). */
@@ -1265,6 +1281,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
                 if (e instanceof net.minecraft.world.entity.Mob m) loseInterest(m);
             }
         }
+        if (kind() == GeneAnimal.ELECTRIC_EEL && Shock.is(source)) return false;
         boolean hit = super.hurt(source, amount);
         if (hit) limpUntil = 0;
         if (hit && kind().aquatic() && LivingHabits.of(kind()).dive.inks && source.getEntity() != null) ink(source.getEntity());

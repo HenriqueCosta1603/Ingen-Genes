@@ -85,6 +85,8 @@ public final class ExtraTraits {
     private int burstAgain;
     private int gripAgain;
     private int stunAgain;
+    /** Ticks its skin still sparks, and until the organs are charged again (ExtraGene.ELECTRIC_SHOCK). */
+    private int sparks, chargeAgain;
     /** Ticks a dropped tail still needs. */
     private int tailless;
     /** Everybody it saw in the water a second ago (ExtraGene.WATER_SENSE). */
@@ -334,6 +336,8 @@ public final class ExtraTraits {
         if (tuckAgain > 0) tuckAgain--;
         if (gripAgain > 0) gripAgain--;
         if (stunAgain > 0) stunAgain--;
+        if (sparks > 0) sparks--;
+        if (chargeAgain > 0) chargeAgain--;
         if (tuckTicks > 0) {
             dino.getNavigation().stop();
             dino.setDinoAction(DinoAnimations.ACT_NONE);
@@ -358,7 +362,7 @@ public final class ExtraTraits {
         if (has(ExtraGene.AXOLOTL_HEALING)) heal();
         if (has(ExtraGene.MIMICRY) && dino.getRandom().nextInt(500) == 0 && !dino.isDinoSleeping()) Parrot.imitateNearbyMobs(level, dino);
         if ((dino.tickCount + dino.getId()) % 20 == 0) second(level);
-        dino.showTrait(tuck | mood << 2 | (stillTicks > 60 ? 1 << 5 : 0) | (sliding ? 1 << 6 : 0) | (climate >= 1.0F ? 1 << 7 : climate <= -1.0F ? 1 << 8 : 0));
+        dino.showTrait(tuck | mood << 2 | (stillTicks > 60 ? 1 << 5 : 0) | (sliding ? 1 << 6 : 0) | (climate >= 1.0F ? 1 << 7 : climate <= -1.0F ? 1 << 8 : 0) | (sparks > 0 ? 1 << 9 : 0));
     }
 
     // ------------------------------------------------------------------ into the ground (ExtraGene.TUNNELLER)
@@ -681,6 +685,11 @@ public final class ExtraTraits {
 
     /** What is left of a blow. */
     float soften(DamageSource source, float amount) {
+        if (has(ExtraGene.ELECTRIC_SHOCK) && (Shock.is(source) || source.is(DamageTypeTags.IS_LIGHTNING))) { // fills its organs
+            chargeAgain = 0;
+            sparks = 20;
+            return 0.0F;
+        }
         if (!physical(source)) return amount;
         boolean shot = source.is(DamageTypeTags.IS_PROJECTILE);
         if (tuck == TUCK_BALL) amount *= 0.12F;
@@ -705,6 +714,7 @@ public final class ExtraTraits {
             if (has(ExtraGene.ELEPHANT_MEMORY)) grudges.put(p.getUUID(), dino.level().getGameTime());
             if (p.getUUID().equals(friend)) friend = null;
         }
+        if (has(ExtraGene.ELECTRIC_SHOCK) && chargeAgain == 0 && dino.isAlive() && dino.distanceTo(by) < dino.getBbWidth() + by.getBbWidth() + (dino.isInWater() ? 7.0D : 2.5D)) discharge(by);
         boolean bitten = source.getDirectEntity() == by && !(by instanceof Player);
         if (bitten && has(ExtraGene.TOXIC_FLESH)) poison(by);
         if (has(ExtraGene.POISON_SKIN)) SkinPoison.struck(dino, source, 1);
@@ -814,6 +824,7 @@ public final class ExtraTraits {
             dino.playSound(SoundEvents.GOAT_RAM_IMPACT, 1.0F, 0.9F);
         }
         if (has(ExtraGene.BLEEDING_BITE)) bleed(target, 200);
+        if (has(ExtraGene.ELECTRIC_SHOCK) && chargeAgain == 0) discharge(target);
         if (has(ExtraGene.SHARK_TEETH)) teeth(target);
         if (has(ExtraGene.BLOOD_VENOM)) {
             bleed(target, 400);
@@ -831,6 +842,15 @@ public final class ExtraTraits {
             gripAgain = 120;
             grip(target, 30);
         }
+    }
+
+    /** All its electric organs at once: on land it runs through whoever touches it, in the water through everybody around. */
+    private void discharge(LivingEntity target) {
+        if (dino.growth() < 0.15F || target instanceof Player p && !matters(p)) return;
+        chargeAgain = 160;
+        sparks = 16;
+        float w = dino.getBbWidth();
+        Shock.discharge(dino, target, 4.0D + w * 1.5D, Math.min(10.0F, 2.0F + w * 2.0F), 40, e -> e instanceof BaseDinoEntity d && d.speciesId().equals(dino.speciesId()) || e instanceof Player && e != target);
     }
 
     /** Always sharp: armour takes only half as much off the bite. One time in four a tooth breaks and stays in the wound; the next one has moved up before the next bite. */

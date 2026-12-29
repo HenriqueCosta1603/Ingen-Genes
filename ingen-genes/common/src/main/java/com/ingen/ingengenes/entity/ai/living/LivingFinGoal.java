@@ -2,6 +2,7 @@ package com.ingen.ingengenes.entity.ai.living;
 
 import com.ingen.ingengenes.entity.GeneAnimalEntity;
 import com.ingen.ingengenes.entity.LivingHabits;
+import com.ingen.ingengenes.entity.Shock;
 import com.ingen.ingengenes.entity.anim.DinoAnimations;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ItemParticleOption;
@@ -27,10 +28,11 @@ import java.util.EnumSet;
 /**
  * 2.0.78: the whole life of a fish (GeneAnimal.aquatic without LivingHabits.Dive.seabed). It always goes where its nose points and turns only so many degrees a tick (Dive.yaw), keeps off walls,
  * bottom and surface, hunts, flees, comes to food, finds a partner, keeps to its school. Large hunters (Dive.blood) smell a wounded animal from afar, come from below and break through the surface.
+ * An electric eel (Dive.volts) comes up for air, rests by day, makes hidden prey twitch with two pulses, stuns it, bends round strong prey and leaps out of the water at whoever hurts it.
  * On land it beats about until it falls back into the water.
  */
 public class LivingFinGoal extends Goal {
-    private enum Mode { CRUISE, PAUSE, HUNT, STRIKE, MEAL, THREAT, LEAVE, FLEE, FOOD, PAIR, LIMP }
+    private enum Mode { CRUISE, PAUSE, HUNT, STRIKE, MEAL, THREAT, LEAVE, FLEE, FOOD, PAIR, LIMP, BREATHE, REST, PROBE, ZAP, COIL, LEAP }
 
     private final GeneAnimalEntity animal;
     private final LivingHabits.Dive how;
@@ -38,6 +40,9 @@ public class LivingFinGoal extends Goal {
     private int ticks, last = 100, together, threatAgain, blocked, veer;
     private double pace;
     private boolean airborne;
+    /** Electric eel: next breath, organs charged again, prey that is stunned already. */
+    private int breath = -1, charged, restAgain, held;
+    private boolean gulping, stunned;
     private Vec3 aim;
     private LivingEntity other;
     private ItemStack food = new ItemStack(Items.COD);
@@ -76,6 +81,11 @@ public class LivingFinGoal extends Goal {
             case THREAT -> DinoAnimations.ACT_DISPLAY;
             case LIMP -> DinoAnimations.ACT_TONIC;
             case PAUSE -> DinoAnimations.ACT_NONE;
+            case REST -> DinoAnimations.ACT_DIVE;
+            case PROBE -> DinoAnimations.ACT_SNIFF;
+            case ZAP -> DinoAnimations.ACT_ZAP;
+            case COIL -> DinoAnimations.ACT_COIL;
+            case LEAP -> DinoAnimations.ACT_LUNGE;
             default -> DinoAnimations.ACT_DIVE;
         });
     }
@@ -146,12 +156,24 @@ public class LivingFinGoal extends Goal {
                 else steer(aim, how.cruise, 1.5F);
             }
             case PAIR -> pair(level);
+            case BREATHE -> breathe(level);
+            case REST -> rest(level);
+            case PROBE -> probe(level);
+            case ZAP -> {
+                drift();
+                if (ticks > last) turn(other != null && other.isAlive() && other.isInWater() && stunned ? Mode.STRIKE : Mode.LEAVE, stunned ? 60 : 100);
+            }
+            case COIL -> coil(level);
+            case LEAP -> {
+                if (ticks > last) turn(Mode.LEAVE, 100);
+            }
             case LIMP -> animal.setDeltaMovement(animal.getDeltaMovement().multiply(0.85D, 0.0D, 0.85D).add(0.0D, animal.onGround() ? 0.0D : -0.004D, 0.0D));
         }
     }
 
     // ---- what to do
     private void mind(ServerLevel level) {
+        if (how.volts > 0.0F && volts(level)) return;
         if (mode != Mode.FLEE && (animal.frightened() || animal.getHealth() < animal.getMaxHealth() * 0.3F && animal.getLastHurtByMob() != null && animal.tickCount - animal.getLastHurtByMobTimestamp() < 100)) {
             other = animal.getLastHurtByMob();
             aim = null;
@@ -168,7 +190,7 @@ public class LivingFinGoal extends Goal {
             }
             return;
         }
-        if (mode == Mode.HUNT || mode == Mode.LEAVE) return;
+        if (mode == Mode.HUNT || mode == Mode.LEAVE || mode == Mode.BREATHE) return;
         if (animal.isInLove() && mode != Mode.PAIR) {
             other = level.getEntitiesOfClass(GeneAnimalEntity.class, animal.getBoundingBox().inflate(24.0D, 12.0D, 24.0D), g -> g != animal && animal.canMate(g)).stream().min(Comparator.comparingDouble(animal::distanceToSqr)).orElse(null);
             if (other != null) {
@@ -185,16 +207,27 @@ public class LivingFinGoal extends Goal {
                 return;
             }
         }
-        if (!animal.isBaby() && how.prey != null && now >= animal.fedUntil) {
+        if (how.volts > 0.0F && animal.packPrey != null) { // another one has found something
+            other = animal.packPrey;
+            animal.packPrey = null;
+            if (other.isAlive() && other.isInWater() && !animal.isBaby()) {
+                stunned = false;
+                turn(Mode.HUNT, 300);
+                return;
+            }
+        }
+        if (!animal.isBaby() && how.prey != null && now >= animal.fedUntil && (mode != Mode.REST || animal.getRandom().nextInt(6) == 0)) {
             LivingEntity prey = level.getEntitiesOfClass(LivingEntity.class, animal.getBoundingBox().inflate(how.sight, 10.0D, how.sight), e -> e.isInWater() && !e.hasCustomName() && how.prey.test(e) && animal.hasLineOfSight(e)).stream()
                     .min(Comparator.comparingDouble(animal::distanceToSqr)).orElse(null);
             if (prey != null) {
                 other = prey;
+                stunned = false;
+                if (how.volts > 0.0F && animal.getVariant() == com.ingen.ingengenes.genetics.DinoVariant.DESERT_130002) for (GeneAnimalEntity g : level.getEntitiesOfClass(GeneAnimalEntity.class, animal.getBoundingBox().inflate(16.0D, 8.0D, 16.0D), g -> g != animal && g.kind() == animal.kind() && !g.isBaby())) g.packPrey = prey;
                 turn(Mode.HUNT, 400);
                 return;
             }
         }
-        if (how.blood && mode == Mode.CRUISE && animal.tickCount > threatAgain && now >= animal.trustUntil && !animal.isBaby()) { // somebody swims about right in front of it
+        if ((how.blood || how.volts > 0.0F && charged == 0) && mode == Mode.CRUISE && animal.tickCount > threatAgain && now >= animal.trustUntil && !animal.isBaby()) { // somebody swims about right in front of it
             Player p = level.getNearestPlayer(animal, animal.getBbWidth() + 2.5D);
             if (p != null && p.isInWater() && worth(p) && !p.isShiftKeyDown()) {
                 other = p;
@@ -244,6 +277,160 @@ public class LivingFinGoal extends Goal {
         return false;
     }
 
+    /** Electric eel: what comes before everything else. True = nothing more to decide now. */
+    private boolean volts(ServerLevel level) {
+        if (charged > 0) charged--;
+        if (breath < 0) breath = animal.tickCount + 200 + animal.getRandom().nextInt(how.gulps);
+        if (animal.tickCount % 100 == 0 && mode != Mode.REST) { // the weak pulses with which it feels its way
+            Shock.rods(level, animal.blockPosition(), 2);
+            level.sendParticles(ParticleTypes.ELECTRIC_SPARK, animal.getX(), animal.getY() + 0.15D, animal.getZ(), 2, 0.3D, 0.1D, 0.3D, 0.05D);
+        }
+        if (mode == Mode.ZAP || mode == Mode.LEAP || mode == Mode.COIL || mode == Mode.PROBE) return true;
+        LivingEntity by = animal.getLastHurtByMob();
+        if (by != null && by.isAlive() && charged == 0 && !animal.isBaby() && animal.tickCount - animal.getLastHurtByMobTimestamp() < 20 && worth(by)) {
+            double d = animal.distanceTo(by);
+            if (by.isInWater() && d < 6.0D) {
+                other = by;
+                stunned = false;
+                zap(by, how.volts, 60);
+                return true;
+            }
+            if (!by.isInWater() && middle().subtract(by.position()).horizontalDistance() < 4.5D && Math.abs(by.getY() - surface(middle())) < 2.5D) {
+                other = by;
+                leap(level, by);
+                return true;
+            }
+        }
+        if (animal.tickCount > breath && (mode == Mode.CRUISE || mode == Mode.PAUSE || mode == Mode.REST || mode == Mode.LEAVE)) {
+            Vec3 m = middle();
+            aim = new Vec3(m.x, surface(m), m.z).add(ahead().scale(3.0D));
+            gulping = false;
+            turn(Mode.BREATHE, 300);
+            return true;
+        }
+        if (how.rests && mode == Mode.CRUISE && level.isDay() && animal.tickCount > restAgain && animal.tickCount % 40 == 0 && animal.level().getNearestPlayer(animal, 3.0D) == null) {
+            aim = null;
+            turn(Mode.REST, 900 + animal.getRandom().nextInt(900));
+            return true;
+        }
+        return false;
+    }
+
+    /** Full strength: whoever is in the water near it cannot move for a while. */
+    private void zap(LivingEntity target, float damage, int stun) {
+        turn(Mode.ZAP, 14);
+        charged = 100;
+        Shock.discharge(animal, target, 5.0D, damage * strength(), stun, e -> e instanceof GeneAnimalEntity g && g.kind() == animal.kind());
+    }
+
+    private float strength() { return animal.getVariant() == com.ingen.ingengenes.genetics.DinoVariant.DESERT_130002 ? 1.4F : 1.0F; } // 860 volts against 570
+
+    /** Straight out of the water, chin forward. The shock goes off when it touches (fall). */
+    private void leap(ServerLevel level, LivingEntity target) {
+        turn(Mode.LEAP, 60);
+        charged = 100;
+        stunned = false;
+        airborne = true;
+        animal.diving = true;
+        Vec3 way = target.position().subtract(animal.position()).multiply(1.0D, 0.0D, 1.0D);
+        animal.setYRot((float) (Mth.atan2(way.z, way.x) * Mth.RAD_TO_DEG) - 90.0F);
+        animal.yBodyRot = animal.yHeadRot = animal.getYRot();
+        double d = way.horizontalDistance(), up = Mth.clamp(surface(middle()) - animal.getY() + target.getY() + 0.4D - surface(middle()), 0.3D, 3.0D);
+        way = way.normalize().scale(Mth.clamp(d / 9.0D, 0.08D, 0.5D));
+        animal.setDeltaMovement(way.x, Math.sqrt(2.0D * 0.045D * up) + 0.12D, way.z);
+        animal.hasImpulse = true;
+        splash(level, 25);
+    }
+
+    /** Up to the surface, nose out, a mouthful of air. */
+    private void breathe(ServerLevel level) {
+        Vec3 m = middle();
+        if (!gulping && surface(m) - animal.getY() - animal.getBbHeight() < 0.12D) {
+            gulping = true;
+            ticks = 0;
+            last = 40;
+            animal.setDinoAction(DinoAnimations.ACT_GULP);
+        }
+        if (gulping) {
+            Vec3 v = animal.getDeltaMovement(), nose = ahead();
+            animal.setDeltaMovement(v.x * 0.8D + nose.x * 0.002D, (surface(m) - 0.06D - animal.getY() - animal.getBbHeight()) * 0.2D, v.z * 0.8D + nose.z * 0.002D);
+            pace *= 0.8D;
+            if (ticks == 14) {
+                animal.playSound(SoundEvents.BUBBLE_COLUMN_BUBBLE_POP, 0.7F, 0.8F);
+                Vec3 at = mouth();
+                level.sendParticles(ParticleTypes.SPLASH, at.x, surface(m) + 0.05D, at.z, 6, 0.1D, 0.0D, 0.1D, 0.0D);
+            }
+        } else {
+            if (ticks % 20 == 0) aim = new Vec3(m.x, surface(m), m.z).add(ahead().scale(2.0D));
+            steer(aim, how.cruise, 1.0F);
+        }
+        if (ticks > last) {
+            breath = animal.tickCount + how.gulps - 400 + animal.getRandom().nextInt(800);
+            turn(Mode.CRUISE, 0);
+        }
+    }
+
+    /** By day: down to the ground, there it lies. */
+    private void rest(ServerLevel level) {
+        Vec3 m = middle();
+        double gap = depth(m) - animal.getBbHeight() * 0.5D;
+        boolean lies = gap < 0.12D;
+        if (!lies && animal.dinoAction() == DinoAnimations.ACT_DIVE) steer(m.add(ahead().scale(2.0D)).add(0.0D, -Math.min(gap, 3.0D), 0.0D), how.cruise * 0.7D, 1.0F);
+        else {
+            Vec3 v = animal.getDeltaMovement();
+            animal.setDeltaMovement(v.x * 0.7D, -0.01D, v.z * 0.7D);
+            pace = 0.0D;
+            animal.setDinoAction(DinoAnimations.ACT_REST);
+        }
+        if (ticks > last || !level.isDay()) {
+            restAgain = animal.tickCount + 600 + animal.getRandom().nextInt(1200);
+            turn(Mode.CRUISE, 0);
+        }
+    }
+
+    /** Two pulses: hidden prey twitches and gives itself away; then a volley, and it is stiff. */
+    private void probe(ServerLevel level) {
+        if (other == null || !other.isAlive() || !other.isInWater()) {
+            turn(Mode.CRUISE, 0);
+            return;
+        }
+        Vec3 at = other.position().add(0.0D, other.getBbHeight() * 0.5D, 0.0D);
+        steer(at, how.cruise * 0.5D, 2.0F);
+        if (ticks == 6 || ticks == 8) {
+            other.setDeltaMovement(other.getDeltaMovement().add((animal.getRandom().nextDouble() - 0.5D) * 0.2D, 0.12D, (animal.getRandom().nextDouble() - 0.5D) * 0.2D));
+            other.hurtMarked = true;
+            level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y, at.z, 4, 0.1D, 0.1D, 0.1D, 0.1D);
+            animal.playSound(SoundEvents.LIGHTNING_BOLT_IMPACT, 0.12F, 2.0F);
+        }
+        if (ticks > 14) {
+            stunned = true;
+            boolean small = other.getBbWidth() < 0.6F;
+            zap(other, small ? 0.0F : how.volts * 0.6F, 80);
+            charged = 60;
+        }
+    }
+
+    /** Head and tail, the two poles, on either side of it: the current through it is twice as strong. */
+    private void coil(ServerLevel level) {
+        if (other == null || !other.isAlive() || !other.isInWater() || ticks > last || animal.distanceTo(other) > 3.0D) {
+            if (other != null && !other.isAlive()) {
+                animal.fedUntil = level.getGameTime() + 9000L;
+                turn(Mode.MEAL, 80);
+            } else turn(Mode.LEAVE, 100);
+            return;
+        }
+        animal.setDeltaMovement(animal.getDeltaMovement().scale(0.6D));
+        pace = 0.0D;
+        Vec3 nose = ahead(), side = new Vec3(-nose.z, 0.0D, nose.x), in = animal.position().add(nose.scale(0.25D)).add(side.scale(-0.3D)); // the middle of the ring
+        other.setDeltaMovement(in.subtract(other.position()).scale(0.3D));
+        other.hurtMarked = true;
+        if (ticks % 12 == 4) {
+            Shock.strike(level, animal, other, how.volts * 0.6F * strength(), 40);
+            animal.playSound(SoundEvents.LIGHTNING_BOLT_IMPACT, 0.2F, 1.9F);
+            Shock.rods(level, animal.blockPosition(), 3);
+        }
+    }
+
     private void hunt(ServerLevel level) {
         if (other == null || !other.isAlive() || !other.isInWater() || ticks > last || animal.distanceToSqr(other) > 1600.0D || other instanceof Player && !worth(other)) {
             if (other != null && other.isAlive()) animal.fedUntil = Math.max(animal.fedUntil, level.getGameTime() + 400L); // it got away
@@ -259,6 +446,9 @@ public class LivingFinGoal extends Goal {
                 return;
             }
             turn(Mode.STRIKE, 80);
+        } else if (how.volts > 0.0F && !stunned && charged == 0) {
+            if (animal.distanceTo(other) < 3.5D) turn(Mode.PROBE, 0);
+            else steer(at, how.cruise * 1.6D, 1.5F);
         } else if (animal.distanceTo(other) < 4.0D + 30.0D * how.burst) turn(Mode.STRIKE, 70);
         else steer(at, how.cruise * 1.5D, 1.5F);
     }
@@ -310,6 +500,11 @@ public class LivingFinGoal extends Goal {
             turn(Mode.MEAL, 100);
             return;
         }
+        if (how.volts > 0.0F && stunned && !(e instanceof Player)) { // too strong to swallow at once
+            stunned = false;
+            turn(Mode.COIL, 72);
+            return;
+        }
         aim = null;
         turn(Mode.LEAVE, 100 + animal.getRandom().nextInt(100)); // one bite, then it waits what becomes of it
     }
@@ -324,7 +519,11 @@ public class LivingFinGoal extends Goal {
         steer(round(other.position().add(0.0D, 0.5D, 0.0D), animal.getBbWidth() + 2.4D), how.cruise * 0.9D, 2.0F);
         if (ticks <= last) return;
         threatAgain = animal.tickCount + 600;
-        if (animal.distanceTo(other) < animal.getBbWidth() + 2.6D && worth(other) && !other.isShiftKeyDown()) turn(Mode.STRIKE, 60);
+        if (animal.distanceTo(other) < animal.getBbWidth() + 2.6D && worth(other) && !other.isShiftKeyDown()) {
+            stunned = false;
+            if (how.volts > 0.0F) zap(other, how.volts, 60);
+            else turn(Mode.STRIKE, 60);
+        }
         else turn(Mode.CRUISE, 0);
     }
 
@@ -483,13 +682,23 @@ public class LivingFinGoal extends Goal {
 
     private void fall(ServerLevel level) {
         Vec3 v = animal.getDeltaMovement();
-        animal.setDeltaMovement(v.x, v.y - 0.045D, v.z);
-        if (animal.dinoAction() != DinoAnimations.ACT_RUSH) animal.setDinoAction(DinoAnimations.ACT_RUSH);
+        boolean presses = mode == Mode.LEAP && stunned && --held > 0; // hangs on the enemy for a moment, chin against it
+        if (presses) v = new Vec3(v.x * 0.5D, 0.0D, v.z * 0.5D);
+        animal.setDeltaMovement(v.x, presses ? 0.0D : v.y - 0.045D, v.z);
+        int look = mode == Mode.LEAP ? DinoAnimations.ACT_LUNGE : DinoAnimations.ACT_RUSH;
+        if (animal.dinoAction() != look) animal.setDinoAction(look);
+        if (mode == Mode.LEAP && !stunned && other != null && other.isAlive() && animal.getBoundingBox().inflate(0.45D, 0.7D, 0.45D).intersects(other.getBoundingBox())) {
+            stunned = true;
+            held = 16;
+            animal.setDeltaMovement(0.0D, 0.0D, 0.0D);
+            Shock.discharge(animal, other, 1.0D, how.volts * 1.2F * strength(), 60, e -> e instanceof GeneAnimalEntity g && g.kind() == animal.kind());
+        }
         if (other != null && other.isAlive() && middle().distanceTo(other.position().add(0.0D, other.getBbHeight() * 0.5D, 0.0D)) < animal.getBbWidth() * how.nose + 1.0D && mode == Mode.STRIKE) bite(level);
         if (v.y < 0.0D && animal.isInWater() || animal.onGround()) {
             airborne = false;
             pace = 0.1D;
             animal.setDinoAction(mode == Mode.MEAL ? DinoAnimations.ACT_EAT : mode == Mode.STRIKE ? DinoAnimations.ACT_RUSH : DinoAnimations.ACT_DIVE);
+            if (mode == Mode.LEAP) turn(Mode.LEAVE, 100);
             animal.resetFallDistance();
             splash(level, 90);
         }

@@ -91,6 +91,12 @@ public final class LivingHabits {
         public boolean patrols;
         /** How far it sees its prey (blocks). */
         public double sight = 12.0D;
+        /** 2.0.78, electric eel: strength of its discharge (damage close by, 0 = none). It makes hidden prey twitch, stuns it, bends round strong prey and leaps at whoever hurts it. */
+        public float volts;
+        /** Has to come up for air every so many ticks (0 = breathes water). */
+        public int gulps;
+        /** Lies on the ground while the sun shines. */
+        public boolean rests;
         /** Turned over by a calm hand it goes limp (GeneAnimalEntity.limp). */
         public boolean limps;
         /** Added to the square of the distance at which it bites. */
@@ -931,6 +937,22 @@ public final class LivingHabits {
         s.dive.sight = 20.0D;
         s.dive.dry = 6;
         s.dive.prey = e -> e instanceof net.minecraft.world.entity.animal.AbstractFish && !(e instanceof net.minecraft.world.entity.animal.Pufferfish) || e instanceof net.minecraft.world.entity.animal.Squid || e instanceof GeneAnimalEntity g && (g.kind() == GeneAnimal.PENGUIN || g.kind() == GeneAnimal.OCTOPUS);
+        // electric eel: rests by day, comes up for air every two minutes, hunts by night with pulses; bends into a ring round strong prey
+        LivingHabits z = put(GeneAnimal.ELECTRIC_EEL);
+        z.hitTicks = 5;
+        z.nocturnal = true;
+        z.dive = new Dive();
+        z.dive.cruise = 0.05D;
+        z.dive.burst = 0.26D;
+        z.dive.yaw = 5.0F;
+        z.dive.nose = 1.0D;
+        z.dive.deep = 12.0D;
+        z.dive.sight = 12.0D;
+        z.dive.dry = 12; // can stand hours on land as long as its skin is wet
+        z.dive.volts = 5.0F;
+        z.dive.gulps = 2400;
+        z.dive.rests = true;
+        z.dive.prey = e -> e instanceof net.minecraft.world.entity.animal.AbstractFish && !(e instanceof net.minecraft.world.entity.animal.Pufferfish) || e instanceof net.minecraft.world.entity.animal.frog.Tadpole || e instanceof net.minecraft.world.entity.animal.frog.Frog;
         // octopus: a den by day, the colour of the ground, eight arms for crabs and fish by night; pale and wide when somebody comes near, then ink and jets of water
         LivingHabits k = put(GeneAnimal.OCTOPUS);
         k.hitTicks = 8;

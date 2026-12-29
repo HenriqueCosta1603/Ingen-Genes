@@ -65,6 +65,7 @@ public enum ExtraGene {
     VENOM_SPIT(506, "spitting_cobra"),
     BLOOD_VENOM(507, "rattlesnake"),
     POISON_SKIN(508, "dart_frog"),
+    ELECTRIC_SHOCK(509, "electric_eel"),
     UNBEARABLE_SMELL(511, "skunk"),
     IRON_TEETH(513, "beaver"),
     SHARK_TEETH(514, "shark"),
@@ -166,7 +167,7 @@ public enum ExtraGene {
         return switch (donor) {
             case "minecraft:chicken", "minecraft:parrot", "ostrich", "owl", "crocodile", "komodo_dragon", "giant_tortoise", "gecko", "chameleon", "spitting_cobra", "rattlesnake" -> Distance.NEAR;
             case "minecraft:bee", "minecraft:spider", "minecraft:squid", "minecraft:glow_squid", "minecraft:pufferfish", "minecraft:cod", "minecraft:salmon", "minecraft:tropical_fish",
-                    "python", "octopus", "shark" -> Distance.FAR; // close kin, but what is copied is a broken switch (ZRS): the hardest blow to an embryo
+                    "python", "octopus", "shark", "electric_eel" -> Distance.FAR; // close kin, but what is copied is a broken switch (ZRS): the hardest blow to an embryo
             default -> Distance.MIDDLE;
         };
     }
@@ -216,6 +217,7 @@ public enum ExtraGene {
             case DOUBLE_MUSCLE -> b == MINI;
             case CARDINAL_RED -> b == MELANISM || b == ALBINISM || b == LEUCISM || b == PARROT_COLOURS;
             case BELLY_SLIDE -> b == MELANISM || b == ALBINISM || b == LEUCISM || b == PARROT_COLOURS || b == CARDINAL_RED || b == POISON_SKIN || b == GLASS_BODY || b == STRIPES || b == ROSETTES; // the coat of a penguin
+            case ELECTRIC_SHOCK -> b == MELANISM || b == ALBINISM || b == LEUCISM || b == PARROT_COLOURS || b == CARDINAL_RED || b == POISON_SKIN || b == GLASS_BODY || b == BELLY_SLIDE || b == RNA_EDITING || b == STRIPES || b == ROSETTES; // the skin of an electric eel
             case RNA_EDITING -> b == MELANISM || b == ALBINISM || b == LEUCISM || b == PARROT_COLOURS || b == CARDINAL_RED || b == POISON_SKIN || b == GLASS_BODY || b == BELLY_SLIDE || b == LIVING_CAMOUFLAGE || b == MOOD_COLOURS || b == STRIPES || b == ROSETTES; // the skin of an octopus
             case GLASS_BODY -> b == MELANISM || b == ALBINISM || b == LEUCISM || b == PARROT_COLOURS || b == CARDINAL_RED || b == POISON_SKIN || b == WINTER_COAT || b == LIVING_CAMOUFLAGE || b == MOOD_COLOURS || b == STRIPES || b == ROSETTES; // no colour to put on glass
             case POISON_SKIN -> b == MELANISM || b == ALBINISM || b == LEUCISM || b == PARROT_COLOURS || b == CARDINAL_RED || b == LIVING_CAMOUFLAGE || b == MOOD_COLOURS || b == STRIPES || b == ROSETTES; // it lives by being seen

@@ -34,7 +34,7 @@ public final class GeneSkins {
     /** WINTER, GREY and GLOW are drawn over the coat and come and go; COAT is the coat itself. */
     public enum Kind { COAT, WINTER, GREY, GLOW }
 
-    private static final Set<ExtraGene> PAINTED = EnumSet.of(ExtraGene.MELANISM, ExtraGene.ALBINISM, ExtraGene.LEUCISM, ExtraGene.PARROT_COLOURS, ExtraGene.CARDINAL_RED, ExtraGene.POISON_SKIN, ExtraGene.GLASS_BODY, ExtraGene.RNA_EDITING, ExtraGene.BELLY_SLIDE, ExtraGene.STRIPES, ExtraGene.ROSETTES, ExtraGene.NAKED_NECK, ExtraGene.LONG_HEALTH);
+    private static final Set<ExtraGene> PAINTED = EnumSet.of(ExtraGene.MELANISM, ExtraGene.ALBINISM, ExtraGene.LEUCISM, ExtraGene.PARROT_COLOURS, ExtraGene.CARDINAL_RED, ExtraGene.POISON_SKIN, ExtraGene.GLASS_BODY, ExtraGene.RNA_EDITING, ExtraGene.ELECTRIC_SHOCK, ExtraGene.BELLY_SLIDE, ExtraGene.STRIPES, ExtraGene.ROSETTES, ExtraGene.NAKED_NECK, ExtraGene.LONG_HEALTH);
     private static final int KEPT = 96;
 
     private record Skin(BakedGeoModel model, ResourceLocation texture, int tone, boolean made) {}
@@ -266,10 +266,33 @@ public final class GeneSkins {
                 else set(rgb, level < 0.35F ? 236 : 26, level < 0.35F ? 236 : 29, level < 0.35F ? 232 : 38, light);
             } else set(rgb, white ? 240 : 26, white ? 240 : 29, white ? 236 : 38, light);
         }
+        if (genes.contains(ExtraGene.ELECTRIC_SHOCK)) eel(rgb, part, p, shape, size, shade);
         if (genes.contains(ExtraGene.RNA_EDITING)) octopus(rgb, part, p, shape, size, shade);
         if (genes.contains(ExtraGene.LEUCISM)) set(rgb, 238, 232, 220, 0.70F + 0.28F * Math.min(1.15F, shade));
         if (genes.contains(ExtraGene.ALBINISM)) set(rgb, 250, 232, 224, 0.72F + 0.27F * Math.min(1.1F, shade));
         if (genes.contains(ExtraGene.MELANISM)) for (int i = 0; i < 3; i++) rgb[i] = (int) (rgb[i] * 0.13F + (i == 2 ? 30 : 25) * (0.45F + 0.55F * shade));
+    }
+
+    /** The skin of an electric eel: nearly black, throat and belly glowing orange, a row of pale pores down each side. */
+    private static void eel(int[] rgb, Part part, Vector3f p, GeneShape shape, float size, float shade) {
+        float light = 0.55F + 0.45F * Math.min(1.35F, shade), wave = noise(p.x * 2.0F / size, p.y * 2.0F / size, p.z * 4.0F / size) - 0.5F, level = (p.y - shape.bodyBottom) / size;
+        GeneShape.Slice s = part == Part.HEAD || part == Part.NECK || part == Part.TAIL ? shape.at(part == Part.HEAD ? "head" : part == Part.TAIL ? "tail" : "neck", p.z) : null;
+        if (s != null) level = (p.y - s.bottom()) / Math.max(0.01F, s.height());
+        float edge = switch (part) {
+            case BODY -> 0.36F;
+            case NECK -> 0.44F;
+            case HEAD -> 0.34F;
+            case TAIL -> 0.26F;
+            default -> -9.0F;
+        } + wave * 0.16F;
+        if (part == Part.LID) set(rgb, 74, 66, 56, light);
+        else if (level < edge) set(rgb, 232, 118, 42, light * (level > edge - 0.06F ? 0.8F : 1.0F));
+        else if (part == Part.LIMB && p.y < size * 0.16F) set(rgb, 150, 78, 40, light);
+        else set(rgb, wave > 0.12F ? 66 : 50, wave > 0.12F ? 59 : 45, wave > 0.12F ? 52 : 41, light);
+        if (part == Part.LIMB || part == Part.LID || part == Part.HEAD) return;
+        float step = Math.max(0.125F, size * 0.13F) * (part == Part.TAIL && s != null ? Mth.clamp(s.height() / size * 1.6F, 0.45F, 1.0F) : 1.0F), on = p.z / step - Mth.floor(p.z / step) - 0.5F, tall = s == null ? size : s.height();
+        float up = (level - 0.60F) * tall / step;
+        if (Math.abs(on) < 0.22F && Math.abs(up) < 0.22F) set(rgb, 226, 208, 160, light);
     }
 
     /** The skin of an octopus: russet patches with dark grooves between them, a pale under side, and along its edge, down the tail and the legs, round suckers in rows. */

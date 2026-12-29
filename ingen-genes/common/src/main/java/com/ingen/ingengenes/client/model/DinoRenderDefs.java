@@ -206,6 +206,9 @@ public final class DinoRenderDefs {
         SCALE.put("shark", 0.5F);
         SHADOW.put("shark", 0.9F);
         STRETCH.put("shark", 1.0F);
+        SCALE.put("electric_eel", 0.3333333333333333F);
+        SHADOW.put("electric_eel", 0.45F);
+        STRETCH.put("electric_eel", 1.0F);
     }
 
     private DinoRenderDefs() {}

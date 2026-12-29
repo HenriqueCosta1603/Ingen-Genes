@@ -670,6 +670,8 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     /** ExtraTraits.MOOD_*. */
     public int traitMood() { return this.entityData.get(DATA_TRAIT) >> 2 & 7; }
     /** Has not moved for a while, so that its skin could take the colours of the place. */
+    public boolean sparking() { return (this.entityData.get(DATA_TRAIT) & 512) != 0; }
+
     public boolean settledIn() { return (this.entityData.get(DATA_TRAIT) & 32) != 0; }
     /** 1 = all of it, 0 = just dropped (ExtraGene.DROP_TAIL). */
     public float tailLeft() { return this.entityData.get(DATA_TAIL); }
