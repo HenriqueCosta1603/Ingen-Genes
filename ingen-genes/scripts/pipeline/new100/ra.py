@@ -9,7 +9,7 @@ import ra_head as KH
 
 
 def strut(key, dx, dy, w, d, role, extra=1.2, inflate=0.0):
-    L = math.hypot(dx, dy); return box(key, (w, round(L + extra), d), (dx / 2, -dy / 2, 0), (0, 0, math.degrees(math.atan2(dx, dy))), role, inflate)
+    L = math.hypot(dx, dy); return box(key, (w, round(L + extra), d), (dx / 2, -dy / 2, 0), (0, 0, -math.degrees(math.atan2(dx, dy))), role, inflate)
 
 
 def toes(M, p, k, T, y, z0, x0=0):
@@ -52,10 +52,10 @@ def fore(M, m, s, k):
 
 def hind(M, m, s, k, hip):
     p = "b" + s; (x0, dx, dy, w), (sx, sy, sw), (tl, ta) = M.TH; a = getattr(M, "FOLD", (-98, 156))
-    m.add(f"{p}_upper", None, (k * x0, hip, 0), (a[0], 0, 0), [strut(f"{p}_th", k * dx, dy, w, w, "leg", 1.8, .05), box(f"{p}_hip", (w, w, w), (0, 0, 0), (45, 0, 0), "leg", -.12)])
-    m.add(f"{p}_lower", f"{p}_upper", (k * dx, -dy, 0), (a[1], 0, 0), [strut(f"{p}_tib", k * sx, sy, sw, sw, "leg", .4, .1), box(f"{p}_kn", (w, w, w), (0, 0, 0), (45, 0, k * 12), "leg", .22)])
+    m.add(f"{p}_upper", None, (k * x0, hip, 0), (a[0], 0, 0), [strut(f"{p}_th", k * dx, dy, w, w, "leg", 1.8, .05)])
+    m.add(f"{p}_lower", f"{p}_upper", (k * dx, -dy, 0), (a[1], 0, 0), [strut(f"{p}_tib", k * sx, sy, sw, sw, "leg", .4, .1)])
     r = math.radians(ta)
-    m.add(f"{p}_foot", f"{p}_lower", (k * sx, -sy, 0), (-a[0] - a[1], 0, 0), [box(f"{p}_ank", (sw, sw, sw), (0, .35, 0), (0, 45, 0), "leg", -.3), box(f"{p}_tar", (2, 2, tl + 1), (k * math.sin(r) * (tl / 2 + .5), .35, math.cos(r) * (tl / 2 + .5)), (3, ta * k, 0), "leg", -.05), *toes(M, p, k, M.TOES, -.6, math.cos(r) * tl, math.sin(r) * tl)])
+    m.add(f"{p}_foot", f"{p}_lower", (k * sx, -sy, 0), (-a[0] - a[1], 0, 0), [box(f"{p}_tar", (2, 2, tl + 1), (k * math.sin(r) * (tl / 2 + .5), .35, math.cos(r) * (tl / 2 + .5)), (3, ta * k, 0), "leg", -.05), *toes(M, p, k, M.TOES, -.6, math.cos(r) * tl, math.sin(r) * tl)])
 
 
 def fit(M):

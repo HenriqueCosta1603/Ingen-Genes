@@ -48,7 +48,7 @@ def build(hip=HIP):
 
 def strut(key, dx, dy, w, d, role, extra=1.2, inflate=0.0):
     """a bone that leans out by dx while it goes down by dy"""
-    L = math.hypot(dx, dy); return box(key, (w, round(L + extra), d), (dx / 2, -dy / 2, 0), (0, 0, math.degrees(math.atan2(dx, dy))), role, inflate)
+    L = math.hypot(dx, dy); return box(key, (w, round(L + extra), d), (dx / 2, -dy / 2, 0), (0, 0, -math.degrees(math.atan2(dx, dy))), role, inflate)
 
 
 def toes(p, k, T, y=-.6):
