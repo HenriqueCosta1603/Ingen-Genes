@@ -9,7 +9,7 @@ from skin import *
 import ornitorrinco_head as KH
 SP, HIP, SCALE, SHADOW, QUAD, LIKE = "platypus", 3.7, .235, .30, True, "brachiosaurus"
 SHUT = (0, .2, 0); SHUTX = .42; DEADNECK = 0; CUTOUT = ("plume",); DIPS = ("hide", "burrow", "lurk", "swim", "dive")
-FY = [4.0]
+FY = [4.0]; LIDS = dict(dive=((0, 1), (1, 1)), dabble=((0, 1), (1, 1)))
 SHOW = ("walk", "dive", "dabble", "attack"); LENS, LIFT = 42, .8; CAMS = {}
 LABEL = dict(forest="da Tasmânia", desert="do norte, de Queensland", walk="anda", dive="nada debaixo d'água", dabble="procura comida no fundo com o bico", attack="ferroa com o esporão", hide="entra na toca", swim="nada na superfície", rest="descansa")
 INFO = dict(guide="forest", egg=(0x5A3B28, 0x4A5566), drops=[("minecraft:leather", 0, 1)], pt="Ornitorrinco", en="Platypus")
