@@ -677,9 +677,9 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     public float tailLeft() { return this.entityData.get(DATA_TAIL); }
 
     /** Client: how far it is tucked in, how white the winter coat is, how strong each mood shows and how much of the ground is on its skin; 0..1, one step a tick. */
-    private final float[] looks = new float[15], looksBefore = new float[15];
+    private final float[] looks = new float[16], looksBefore = new float[16];
     private int groundColour = 0xFFFFFF;
-    public static final int LOOK_TUCK = 0, LOOK_WINTER = 1, LOOK_MOOD = 2, LOOK_GROUND = 5, LOOK_BRISTLE = 6, LOOK_SAIL = 7, LOOK_CRAWL = 8, LOOK_CLEAR = 9, LOOK_SLIDE = 10, LOOK_HEAT = 11, LOOK_FROST = 12, LOOK_PUNCH = 13, LOOK_LEAF = 14;
+    public static final int LOOK_TUCK = 0, LOOK_WINTER = 1, LOOK_MOOD = 2, LOOK_GROUND = 5, LOOK_BRISTLE = 6, LOOK_SAIL = 7, LOOK_CRAWL = 8, LOOK_CLEAR = 9, LOOK_SLIDE = 10, LOOK_HEAT = 11, LOOK_FROST = 12, LOOK_PUNCH = 13, LOOK_LEAF = 14, LOOK_UV = 15;
 
     public float look(int which, float partialTick) { return Mth.lerp(partialTick, looksBefore[which], looks[which]); }
     public int groundColour() { return groundColour; }
@@ -700,6 +700,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         float flat = hasGene(com.ingen.ingengenes.genetics.ExtraGene.LEGLESS) && !this.isInWater() ? 1.0F : 0.0F;
         looks[LOOK_CLEAR] = Mth.approach(looks[LOOK_CLEAR], isDinoSleeping() && this.isAlive() && glassy() ? 1.0F : 0.0F, isDinoSleeping() ? 0.008F : 0.03F);
         looks[LOOK_SLIDE] = Mth.approach(looks[LOOK_SLIDE], (this.entityData.get(DATA_TRAIT) & 64) != 0 && this.isAlive() ? 1.0F : 0.0F, 0.12F);
+        looks[LOOK_UV] = Mth.approach(looks[LOOK_UV], (this.entityData.get(DATA_TRAIT) & 4096) != 0 && this.isAlive() ? 1.0F : 0.0F, 0.06F);
         looks[LOOK_LEAF] = Mth.approach(looks[LOOK_LEAF], (this.entityData.get(DATA_TRAIT) & 2048) != 0 && this.isAlive() ? 1.0F : 0.0F, 0.015F);
         boolean out = (this.entityData.get(DATA_TRAIT) & 1024) != 0;
         looks[LOOK_PUNCH] = Mth.approach(looks[LOOK_PUNCH], out ? 1.0F : 0.0F, out ? 0.6F : 0.09F);

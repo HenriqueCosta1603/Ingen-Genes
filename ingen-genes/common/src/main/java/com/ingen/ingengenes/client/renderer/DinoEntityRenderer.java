@@ -55,6 +55,7 @@ public class DinoEntityRenderer<T extends LivingEntity & DinoAnimations.Animated
             this.hatchlingScale = spec.hatchlingScale();
         }
         if (animal != null && com.ingen.ingengenes.entity.LivingHabits.of(animal).moods) addRenderLayer(new MoodLayer<>(this));
+        if (animal != null && com.ingen.ingengenes.entity.LivingHabits.of(animal).dive != null && com.ingen.ingengenes.entity.LivingHabits.of(animal).dive.glows) addRenderLayer(new GlowLayer<>(this));
         if (animal == null || animal == com.ingen.ingengenes.lab.GeneAnimal.HUMMINGBIRD || animal == com.ingen.ingengenes.lab.GeneAnimal.DUCK) addRenderLayer(new com.ingen.ingengenes.client.gene.SheenLayer<>(this));
         if (animal == null || animal == com.ingen.ingengenes.lab.GeneAnimal.ELECTRIC_EEL) addRenderLayer(new com.ingen.ingengenes.client.gene.GeneSparkLayer<>(this));
         if (com.ingen.ingengenes.entity.NewDinos.blushes(species)) addRenderLayer(new BlushLayer<>(this));

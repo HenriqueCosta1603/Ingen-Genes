@@ -221,6 +221,9 @@ public final class DinoRenderDefs {
         SCALE.put("sea_slug", 0.16F);
         SHADOW.put("sea_slug", 0.11F);
         STRETCH.put("sea_slug", 1.0F);
+        SCALE.put("crystal_jelly", 0.25F);
+        SHADOW.put("crystal_jelly", 0.1F);
+        STRETCH.put("crystal_jelly", 1.0F);
     }
 
     private DinoRenderDefs() {}

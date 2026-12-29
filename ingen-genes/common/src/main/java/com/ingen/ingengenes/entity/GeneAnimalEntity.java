@@ -173,7 +173,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
             getNavigation().setCanFloat(true);
             setPathfindingMalus(net.minecraft.world.level.pathfinder.PathType.WATER, 0.0F);
             setPathfindingMalus(net.minecraft.world.level.pathfinder.PathType.WATER_BORDER, 0.0F);
-            this.goalSelector.addGoal(0, habits.dive.leaf ? new com.ingen.ingengenes.entity.ai.living.LivingLeafSlugGoal(this, habits.dive) : habits.dive.clubs ? new com.ingen.ingengenes.entity.ai.living.LivingClubGoal(this, habits.dive) : habits.dive.seabed ? new com.ingen.ingengenes.entity.ai.living.LivingSeabedGoal(this, habits.dive) : new com.ingen.ingengenes.entity.ai.living.LivingFinGoal(this, habits.dive));
+            this.goalSelector.addGoal(0, habits.dive.drifts ? new com.ingen.ingengenes.entity.ai.living.LivingDriftGoal(this, habits.dive) : habits.dive.leaf ? new com.ingen.ingengenes.entity.ai.living.LivingLeafSlugGoal(this, habits.dive) : habits.dive.clubs ? new com.ingen.ingengenes.entity.ai.living.LivingClubGoal(this, habits.dive) : habits.dive.seabed ? new com.ingen.ingengenes.entity.ai.living.LivingSeabedGoal(this, habits.dive) : new com.ingen.ingengenes.entity.ai.living.LivingFinGoal(this, habits.dive));
             if (habits.dive.seabed) this.goalSelector.addGoal(1, new com.ingen.ingengenes.entity.ai.living.LivingBeachedGoal(this, 1.0D));
             return;
         }
@@ -497,7 +497,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
             return;
         }
         super.spawnChildFromBreeding(level, partner);
-        if (!LivingHabits.of(kind()).colony && kind() != GeneAnimal.ZEBRAFISH && kind() != GeneAnimal.CAVEFISH && kind() != GeneAnimal.SEA_SLUG) return;
+        if (!LivingHabits.of(kind()).colony && kind() != GeneAnimal.ZEBRAFISH && kind() != GeneAnimal.CAVEFISH && kind() != GeneAnimal.SEA_SLUG && kind() != GeneAnimal.CRYSTAL_JELLY) return;
         for (int i = 2 + random.nextInt(3); i > 0; i--) if (getBreedOffspring(level, partner) instanceof GeneAnimalEntity baby) {
             baby.setBaby(true);
             baby.moveTo(getX() + (random.nextDouble() - 0.5D) * 0.3D, getY(), getZ() + (random.nextDouble() - 0.5D) * 0.3D, random.nextFloat() * 360.0F, 0.0F);
@@ -508,6 +508,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
     /** The second kind has a name of its own: it is anything but naked. */
     @Override
     protected net.minecraft.network.chat.Component getTypeName() {
+        if (kind() == GeneAnimal.CRYSTAL_JELLY) return net.minecraft.network.chat.Component.translatable(getVariant() == DinoVariant.DESERT_130002 ? "entity.ingen_genes.crystal_jelly.belt" : "entity.ingen_genes.crystal_jelly");
         if (kind() == GeneAnimal.SEA_SLUG) return net.minecraft.network.chat.Component.translatable(getVariant() == DinoVariant.DESERT_130002 ? "entity.ingen_genes.sea_slug.lettuce" : "entity.ingen_genes.sea_slug");
         if (kind() == GeneAnimal.MANTIS_SHRIMP) return net.minecraft.network.chat.Component.translatable(getVariant() == DinoVariant.DESERT_130002 ? "entity.ingen_genes.mantis_shrimp.smithii" : "entity.ingen_genes.mantis_shrimp");
         if (kind() == GeneAnimal.CAVEFISH) return net.minecraft.network.chat.Component.translatable(getVariant() == DinoVariant.DESERT_130002 ? "entity.ingen_genes.cavefish.river" : "entity.ingen_genes.cavefish");
@@ -629,6 +630,23 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         sulkUntil = tickCount + ticks;
     }
 
+    /** Client: how strongly its light shows (jellyfish). */
+    private float shine, shineBefore;
+    private boolean inUv;
+    private int flashUntil;
+
+    public float shine(float partialTick) {
+        float beat = this.entityData.get(DATA_MOOD) == 2 ? 0.75F + 0.25F * net.minecraft.util.Mth.sin((tickCount + partialTick) * 0.7F) : 1.0F;
+        return net.minecraft.util.Mth.lerp(partialTick, shineBefore, shine) * beat;
+    }
+
+    /** Aequorin flashes at a touch; green fluorescent protein needs ultraviolet light and shines as long as it has it. */
+    private void mindGlow() {
+        if (tickCount % 20 == 0) inUv = com.ingen.ingengenes.block.UvLampBlock.near(level(), blockPosition());
+        if (tickCount % 4 == 0 && tickCount > flashUntil + 60 && (hurtTime > 0 || !level().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, getBoundingBox().inflate(0.15D), e -> e != this && !e.isSpectator() && !(e instanceof GeneAnimalEntity g && g.kind() == kind()) && e.getDeltaMovement().lengthSqr() > 1.0E-4D).isEmpty())) flashUntil = tickCount + 50;
+        this.entityData.set(DATA_MOOD, tickCount < flashUntil ? 2 : inUv ? 1 : 0);
+    }
+
     /** Leaf slug: the eastern emerald elysia keeps the green of its algae for months, its cousin of the reef for weeks. */
     public boolean longGreen() {
         return getVariant() != DinoVariant.DESERT_130002;
@@ -663,6 +681,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         if (!level().isClientSide && habits.dive != null && habits.dive.mends && tickCount % 200 == 0 && isAlive()) heal(0.5F);
         if (!level().isClientSide) {
             if (stench != null) stench.tick();
+            if (habits.dive != null && habits.dive.glows) mindGlow();
             if (habits.sings) sing();
             if (habits.skinPoison && tickCount % 10 == 0) mindPoison();
             if (habits.squeezes != null && tickCount % 20 == 0) this.entityData.set(DATA_MOOD, level().getGameTime() < fedUntil ? 1 : 0);
@@ -756,7 +775,12 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
     public void tick() {
         super.tick();
         if (level().isClientSide && (LivingHabits.of(kind()).flight != null || LivingHabits.of(kind()).glides > 0.0D)) attitude.tick(this, flight());
-        if (level().isClientSide && LivingHabits.of(kind()).dive != null) attitude.swim(this, dinoAction() == DinoAnimations.ACT_DIVE || dinoAction() == DinoAnimations.ACT_RUSH);
+        if (level().isClientSide && LivingHabits.of(kind()).dive != null && LivingHabits.of(kind()).dive.drifts) {
+            attitude.drift(this, dinoAction() == DinoAnimations.ACT_DIVE || dinoAction() == DinoAnimations.ACT_RUSH);
+            shineBefore = shine;
+            int now = this.entityData.get(DATA_MOOD);
+            shine = net.minecraft.util.Mth.approach(shine, now == 0 ? 0.0F : 1.0F, now == 2 ? 0.25F : 0.05F);
+        } else if (level().isClientSide && LivingHabits.of(kind()).dive != null) attitude.swim(this, dinoAction() == DinoAnimations.ACT_DIVE || dinoAction() == DinoAnimations.ACT_RUSH);
     }
 
     /** In flight only its own speed moves it, not the fall. */
@@ -1141,7 +1165,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
 
     @Override
     public boolean glassy() {
-        return LivingHabits.of(kind()).hangs || kind() == GeneAnimal.ZEBRAFISH && isBaby(); // clear as glass while it is young
+        return LivingHabits.of(kind()).hangs || LivingHabits.of(kind()).dive != null && LivingHabits.of(kind()).dive.drifts || kind() == GeneAnimal.ZEBRAFISH && isBaby(); // clear as glass while it is young
     }
 
     @Override

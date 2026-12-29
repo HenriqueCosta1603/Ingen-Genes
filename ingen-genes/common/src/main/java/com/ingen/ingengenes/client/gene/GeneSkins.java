@@ -34,7 +34,7 @@ public final class GeneSkins {
     /** WINTER, GREY and GLOW are drawn over the coat and come and go; COAT is the coat itself. */
     public enum Kind { COAT, WINTER, GREY, GLOW }
 
-    private static final Set<ExtraGene> PAINTED = EnumSet.of(ExtraGene.MELANISM, ExtraGene.ALBINISM, ExtraGene.LEUCISM, ExtraGene.PARROT_COLOURS, ExtraGene.CARDINAL_RED, ExtraGene.POISON_SKIN, ExtraGene.GLASS_BODY, ExtraGene.RNA_EDITING, ExtraGene.ELECTRIC_SHOCK, ExtraGene.HEART_REGROWTH, ExtraGene.SLEEPLESS, ExtraGene.CLUB_STRIKE, ExtraGene.STOLEN_SUN, ExtraGene.BELLY_SLIDE, ExtraGene.STRIPES, ExtraGene.ROSETTES, ExtraGene.NAKED_NECK, ExtraGene.LONG_HEALTH);
+    private static final Set<ExtraGene> PAINTED = EnumSet.of(ExtraGene.MELANISM, ExtraGene.ALBINISM, ExtraGene.LEUCISM, ExtraGene.PARROT_COLOURS, ExtraGene.CARDINAL_RED, ExtraGene.POISON_SKIN, ExtraGene.GLASS_BODY, ExtraGene.RNA_EDITING, ExtraGene.ELECTRIC_SHOCK, ExtraGene.HEART_REGROWTH, ExtraGene.SLEEPLESS, ExtraGene.CLUB_STRIKE, ExtraGene.STOLEN_SUN, ExtraGene.GREEN_GLOW, ExtraGene.BELLY_SLIDE, ExtraGene.STRIPES, ExtraGene.ROSETTES, ExtraGene.NAKED_NECK, ExtraGene.LONG_HEALTH);
     private static final int KEPT = 96;
 
     private record Skin(BakedGeoModel model, ResourceLocation texture, int tone, boolean made) {}
@@ -275,6 +275,11 @@ public final class GeneSkins {
         if (genes.contains(ExtraGene.RNA_EDITING)) octopus(rgb, part, p, shape, size, shade);
         if (genes.contains(ExtraGene.LEUCISM)) set(rgb, 238, 232, 220, 0.70F + 0.28F * Math.min(1.15F, shade));
         if (genes.contains(ExtraGene.ALBINISM)) set(rgb, 250, 232, 224, 0.72F + 0.27F * Math.min(1.1F, shade));
+        if (genes.contains(ExtraGene.GREEN_GLOW)) { // even by day bare skin has a breath of green, as in mice with this gene
+            float level = (p.y - shape.bodyBottom) / size, much = part == Part.LID ? 0.5F : part == Part.LIMB ? (p.y < size * 0.3F ? 0.42F : 0.14F) : part == Part.BODY && level < 0.3F ? 0.36F : part == Part.HEAD ? 0.24F : 0.10F, light = 0.55F + 0.45F * Math.min(1.3F, shade);
+            int[] c = {158, 236, 92};
+            for (int i = 0; i < 3; i++) rgb[i] = (int) Mth.clamp(rgb[i] + (c[i] * light - rgb[i]) * much, 0.0F, 255.0F);
+        }
         if (genes.contains(ExtraGene.MELANISM)) for (int i = 0; i < 3; i++) rgb[i] = (int) (rgb[i] * 0.13F + (i == 2 ? 30 : 25) * (0.45F + 0.55F * shade));
     }
 

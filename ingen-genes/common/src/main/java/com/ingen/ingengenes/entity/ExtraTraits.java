@@ -280,6 +280,8 @@ public final class ExtraTraits {
 
     /** ExtraGene.STOLEN_SUN: bright daylight on its wings, which feeds it. */
     private boolean sunny;
+    /** ExtraGene.GREEN_GLOW: in the light of an ultraviolet lamp. */
+    private boolean fluoresces;
 
     private boolean inSun() {
         long t = dino.level().getDayTime() % 24000L;
@@ -380,9 +382,10 @@ public final class ExtraTraits {
         if (has(ExtraGene.MIMICRY) && dino.getRandom().nextInt(500) == 0 && !dino.isDinoSleeping()) Parrot.imitateNearbyMobs(level, dino);
         if ((dino.tickCount + dino.getId()) % 20 == 0) {
             sunny = inSun();
+            fluoresces = has(ExtraGene.GREEN_GLOW) && dino.isAlive() && com.ingen.ingengenes.block.UvLampBlock.near(level, BlockPos.containing(dino.getX(), dino.getY() + dino.getBbHeight() * 0.5D, dino.getZ()));
             second(level);
         }
-        dino.showTrait(tuck | mood << 2 | (stillTicks > 60 ? 1 << 5 : 0) | (sliding ? 1 << 6 : 0) | (climate >= 1.0F ? 1 << 7 : climate <= -1.0F ? 1 << 8 : 0) | (sparks > 0 ? 1 << 9 : 0) | (punch > 0 ? 1 << 10 : 0) | (sunny ? 1 << 11 : 0));
+        dino.showTrait(tuck | mood << 2 | (stillTicks > 60 ? 1 << 5 : 0) | (sliding ? 1 << 6 : 0) | (climate >= 1.0F ? 1 << 7 : climate <= -1.0F ? 1 << 8 : 0) | (sparks > 0 ? 1 << 9 : 0) | (punch > 0 ? 1 << 10 : 0) | (sunny ? 1 << 11 : 0) | (fluoresces ? 1 << 12 : 0));
     }
 
     // ------------------------------------------------------------------ into the ground (ExtraGene.TUNNELLER)

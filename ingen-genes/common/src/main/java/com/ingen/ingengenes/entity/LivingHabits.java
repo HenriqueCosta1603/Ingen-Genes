@@ -75,6 +75,10 @@ public final class LivingHabits {
         public boolean clubs;
         /** 2.0.78, leaf slug: lives on light and the green of algae (LivingLeafSlugGoal). */
         public boolean leaf;
+        /** 2.0.78, jellyfish: beats, sinks, swallows what sticks to it (LivingDriftGoal). */
+        public boolean drifts;
+        /** Flashes when it is touched and shines in ultraviolet light. */
+        public boolean glows;
         /** Squirts ink at whoever hurts it. */
         public boolean inks;
         /** Out of the water one unit of its breath lasts this many ticks (300 units; a fish: 1). */
@@ -994,6 +998,16 @@ public final class LivingHabits {
         c.dive.rests = true;
         c.dive.alarm = true;
         c.dive.grazes = true;
+        // crystal jelly: beats and sinks, near the surface by night; swallows smaller jellies and tadpoles that touch it
+        LivingHabits j = put(GeneAnimal.CRYSTAL_JELLY);
+        j.dive = new Dive();
+        j.dive.drifts = true;
+        j.dive.glows = true;
+        j.dive.cruise = 0.05D;
+        j.dive.burst = 0.09D;
+        j.dive.deep = 7.0D;
+        j.dive.dry = 2;
+        j.dive.prey = e -> e instanceof net.minecraft.world.entity.animal.frog.Tadpole;
         // leaf slug: brown until its first alga, then green; by day it lies in the sun with open wings, by night folded; hurt it flaps away
         LivingHabits e1 = put(GeneAnimal.SEA_SLUG);
         e1.stepHeight = 1.0D;

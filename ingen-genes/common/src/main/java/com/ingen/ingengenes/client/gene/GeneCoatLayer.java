@@ -37,6 +37,13 @@ public class GeneCoatLayer<T extends LivingEntity & DinoAnimations.Animated> ext
             over(GeneSkins.Kind.GREY, dino.look(BaseDinoEntity.LOOK_FROST, partialTick) * 0.66F, 0xD4E6FA, pose, animatable, model, buffers, partialTick, packedLight, packedOverlay);
         }
         if (dino.hasGene(ExtraGene.LIVING_CAMOUFLAGE)) over(GeneSkins.Kind.GREY, dino.look(BaseDinoEntity.LOOK_GROUND, partialTick) * 0.88F, dino.groundColour(), pose, animatable, model, buffers, partialTick, packedLight, packedOverlay);
+        if (dino.hasGene(ExtraGene.GREEN_GLOW)) { // green fluorescent protein in every cell: the coat gives back ultraviolet light as green
+            float full = dino.look(BaseDinoEntity.LOOK_UV, partialTick);
+            if (full > 0.02F) {
+                RenderType over = RenderType.entityTranslucentEmissive(GeneSkins.over(dino.getActiveTexture(), getGeoModel().getModelResource(animatable), GeneSkins.Kind.GREY));
+                getRenderer().reRender(model, pose, buffers, animatable, over, buffers.getBuffer(over), partialTick, LightTexture.FULL_BRIGHT, packedOverlay, (int) (full * 226.0F) << 24 | 0x3CFF62);
+            }
+        }
         if (dino.hasGene(ExtraGene.GLOW)) {
             int sky = Math.max(0, LightTexture.sky(packedLight) - dino.level().getSkyDarken()), light = Math.max(LightTexture.block(packedLight), sky);
             if (dino.level().isClientSide && dino.level().getTimeOfDay(partialTick) > 0.27F && dino.level().getTimeOfDay(partialTick) < 0.73F) light = LightTexture.block(packedLight); // the client doesn't keep the darkness of the sky

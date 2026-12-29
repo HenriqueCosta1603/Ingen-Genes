@@ -196,6 +196,10 @@ public final class LabRegistries {
             () -> LabRegistries.ARCHIVE_BE.get(), LabRegistries::newArchive, null);
 
     /** 2.0.68: the other blocks of a machine bigger than one block. */
+    /** 2.0.78: ultraviolet tube (UvLampBlock). */
+    public static final RegistrySupplier<Block> UV_LAMP = BLOCKS.register("uv_lamp", () -> new com.ingen.ingengenes.block.UvLampBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.LANTERN).strength(1.0F)
+            .noOcclusion().lightLevel(st -> st.getValue(com.ingen.ingengenes.block.UvLampBlock.LIT) ? 6 : 0).emissiveRendering((st, level, pos) -> st.getValue(com.ingen.ingengenes.block.UvLampBlock.LIT))));
+    public static final RegistrySupplier<Item> UV_LAMP_ITEM = blockItem("uv_lamp", UV_LAMP);
     public static final RegistrySupplier<Block> MACHINE_PART = BLOCKS.register("machine_part",
             () -> new com.ingen.ingengenes.block.machine.MachinePartBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK)
                     .noOcclusion().noLootTable().dynamicShape().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
@@ -239,6 +243,7 @@ public final class LabRegistries {
         InGenCatalog.add(InGenCatalog.Category.MACHINES, SPLICER_ITEM);
         InGenCatalog.add(InGenCatalog.Category.MACHINES, PURIFIER_ITEM);
         InGenCatalog.add(InGenCatalog.Category.MACHINES, CALCIFIER_ITEM);
+        InGenCatalog.add(InGenCatalog.Category.MACHINES, UV_LAMP_ITEM);
 
         InGenCatalog.add(InGenCatalog.Category.FOSSILS, FOSSIL_BONE);
         InGenCatalog.add(InGenCatalog.Category.FOSSILS, FOSSIL_TOOTH);

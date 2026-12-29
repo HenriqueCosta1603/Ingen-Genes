@@ -39,6 +39,7 @@ public enum ExtraGene {
     ROSETTES(307, "minecraft:ocelot"),
     WINTER_COAT(308, "minecraft:fox"),
     GLOW(309, "minecraft:glow_squid"),
+    GREEN_GLOW(310, "crystal_jelly"),
     LIVING_CAMOUFLAGE(311, "minecraft:squid"),
     MOOD_COLOURS(312, "chameleon"),
     IRIDESCENCE(313, "hummingbird"),
@@ -171,7 +172,7 @@ public enum ExtraGene {
         return switch (donor) {
             case "minecraft:chicken", "minecraft:parrot", "ostrich", "owl", "crocodile", "komodo_dragon", "giant_tortoise", "gecko", "chameleon", "spitting_cobra", "rattlesnake" -> Distance.NEAR;
             case "minecraft:bee", "minecraft:spider", "minecraft:squid", "minecraft:glow_squid", "minecraft:pufferfish", "minecraft:cod", "minecraft:salmon", "minecraft:tropical_fish",
-                    "python", "octopus", "shark", "electric_eel", "zebrafish", "cavefish", "mantis_shrimp", "sea_slug" -> Distance.FAR; // close kin, but what is copied is a broken switch (ZRS): the hardest blow to an embryo
+                    "python", "octopus", "shark", "electric_eel", "zebrafish", "cavefish", "mantis_shrimp", "sea_slug", "crystal_jelly" -> Distance.FAR; // close kin, but what is copied is a broken switch (ZRS): the hardest blow to an embryo
             default -> Distance.MIDDLE;
         };
     }

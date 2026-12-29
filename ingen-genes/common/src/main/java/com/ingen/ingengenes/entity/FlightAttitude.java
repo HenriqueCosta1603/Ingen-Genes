@@ -34,6 +34,18 @@ public final class FlightAttitude {
         roll += (r - roll) * 0.2F;
     }
 
+    /** A jellyfish: the top of the bell goes first. */
+    void drift(LivingEntity e, boolean on) {
+        pitchO = pitch;
+        rollO = roll;
+        float p = 0.0F;
+        if (on && e.isAlive()) {
+            double dx = e.getX() - e.xo, dy = e.getY() - e.yo, dz = e.getZ() - e.zo, flat = Math.sqrt(dx * dx + dz * dz);
+            p = flat + Math.abs(dy) > 0.008D ? Mth.clamp(-(float) Math.toDegrees(Math.atan2(flat, dy)), -105.0F, 0.0F) : pitch;
+        }
+        pitch += (p - pitch) * 0.07F;
+    }
+
     public float pitch(float partial) { return Mth.lerp(partial, pitchO, pitch); }
     public float roll(float partial) { return Mth.lerp(partial, rollO, roll); }
 }
