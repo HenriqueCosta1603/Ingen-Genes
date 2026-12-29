@@ -1,5 +1,19 @@
 # Changelog — InGen Genes
 
+## [2.0.78] — 11 animais da água e 11 genes (MC 1.21.1)
+
+- **11 animais reais novos**, com ovo de spawn, nascimento natural, filhote, animações próprias e duas raças ou espécies da vida real cada um.
+- **Na praia e no rio:** pinguim (nada, escorrega de barriga, dá pedrinhas ao par) e ornitorrinco (fuça o fundo de olhos fechados, o macho tem esporão com veneno).
+- **Caçadores:** tubarão (sente sangue), polvo (muda de cor, solta tinta), enguia-elétrica (choque que passa pela água) e camarão-louva-a-deus (soco que quebra concha e vidro).
+- **Peixes e lesma:** peixe-zebra (cardume, sara sozinho), peixe-cego-das-cavernas (sem olhos, nunca dorme) e lesma-do-mar-verde (vive do sol depois de comer alga).
+- **Águas-vivas:** água-viva-cristal (brilha verde na luz ultravioleta) e água-viva-imortal (em vez de morrer, vira pólipos no fundo e volta filhote).
+- **11 genes extras novos**, cada um tirado de um desses animais: 310, 409, 509, 512, 514, 611, 614, 712, 810, 911 e 912. Agora são 101.
+- **Bloco novo, lâmpada ultravioleta:** parede, chão ou teto, também dentro da água, com clique ou redstone.
+- Os animais que só vivem na água secam e morrem fora dela.
+- Os muito pequenos foram desenhados maiores que o real para dar para ver: o peixe-zebra 10 vezes, a lesma 8, a água-viva-cristal 5, o peixe-cego 4, o camarão 3. A água-viva-imortal de verdade tem meio centímetro; aqui tem uns 35.
+- **Livro-guia:** seis páginas novas, com os animais da água e a lâmpada.
+- Versão **2.0.78** em todos os arquivos e no `dev.bat`.
+
 ## [2.0.77] — 20 animais da floresta, da montanha e da selva, e 23 genes (MC 1.21.1)
 
 - **20 animais reais novos**, com ovo de spawn, nascimento natural, macho e fêmea, filhote, animações próprias e duas raças da vida real cada um.

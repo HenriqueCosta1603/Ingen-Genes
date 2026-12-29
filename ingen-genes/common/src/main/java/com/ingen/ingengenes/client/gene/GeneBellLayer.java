@@ -28,7 +28,7 @@ import java.util.WeakHashMap;
  * Once the animal has started over, the cross is grey and the tentacles are short: there is no second time.
  */
 public class GeneBellLayer<T extends LivingEntity & DinoAnimations.Animated> extends GeoRenderLayer<T> {
-    /** 64 x 32: bell in the upper half (round it, from the top to the rim), below it a tentacle (0..4 wide) and the red of the stomach (16..32). */
+    /** 64 x 32: bell in the upper half (round it, from the top to the rim), below it a tentacle (0..4 wide) and the stomach, red (16..40) and grey (40..64). */
     private static final ResourceLocation PICTURE = ResourceLocation.fromNamespaceAndPath(InGenGenes.MOD_ID, "textures/entity/gene/bell.png");
     private static final int ROUND = 16, DOWN = 6, STRANDS = 22, LINKS = 5;
 
@@ -54,7 +54,7 @@ public class GeneBellLayer<T extends LivingEntity & DinoAnimations.Animated> ext
 
         // the stomach: a cross of four lobes, solid
         VertexConsumer solid = buffers.getBuffer(RenderType.entityCutoutNoCull(PICTURE));
-        int red = colour(spent, 255, 255, 255, 120, 120, 124);
+        int red = spent > 0.5F ? 24 : 0; // the grey one lies beside the red one
         float r = s.wide * 0.17F, top = s.y + high * 0.80F, foot = s.y + high * 0.10F;
         box(solid, pose, -r, foot, s.z - r, r, top, s.z + r, red, packedLight, packedOverlay);
         for (int i = 0; i < 4; i++) {
@@ -111,7 +111,7 @@ public class GeneBellLayer<T extends LivingEntity & DinoAnimations.Animated> ext
         return 0xFF000000 | (int) Mth.lerp(t, r0, r1) << 16 | (int) Mth.lerp(t, g0, g1) << 8 | (int) Mth.lerp(t, b0, b1);
     }
 
-    private static void box(VertexConsumer out, PoseStack pose, float x0, float y0, float z0, float x1, float y1, float z1, int colour, int light, int overlay) {
+    private static void box(VertexConsumer out, PoseStack pose, float x0, float y0, float z0, float x1, float y1, float z1, int shift, int light, int overlay) {
         float[][][] f = {
                 {{x0, y1, z0}, {x1, y1, z0}, {x1, y0, z0}, {x0, y0, z0}, {0, 0, -1}}, {{x1, y1, z1}, {x0, y1, z1}, {x0, y0, z1}, {x1, y0, z1}, {0, 0, 1}},
                 {{x0, y1, z1}, {x0, y1, z0}, {x0, y0, z0}, {x0, y0, z1}, {-1, 0, 0}}, {{x1, y1, z0}, {x1, y1, z1}, {x1, y0, z1}, {x1, y0, z0}, {1, 0, 0}},
@@ -121,7 +121,7 @@ public class GeneBellLayer<T extends LivingEntity & DinoAnimations.Animated> ext
             n.set(q[4][0], q[4][1], q[4][2]);
             pose.last().normal().transform(n).normalize();
             boolean lid = q[4][1] > 0;
-            for (int c = 0; c < 4; c++) put(out, pose.last().pose(), n, q[c][0], q[c][1], q[c][2], ((lid ? 32 : 16) + (c == 1 || c == 2 ? 8 : 0)) / 64.0F, (16 + (c > 1 ? lid ? 8 : 16 : 0)) / 32.0F, colour, light, overlay);
+            for (int c = 0; c < 4; c++) put(out, pose.last().pose(), n, q[c][0], q[c][1], q[c][2], ((lid ? 32 : 16) + shift + (c == 1 || c == 2 ? 8 : 0)) / 64.0F, (16 + (c > 1 ? lid ? 8 : 16 : 0)) / 32.0F, 0xFFFFFFFF, light, overlay);
         }
     }
 

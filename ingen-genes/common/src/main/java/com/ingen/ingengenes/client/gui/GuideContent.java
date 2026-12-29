@@ -74,6 +74,7 @@ public final class GuideContent {
                 new Page(Kind.TEXT, "gene_animals_hunters"), new Page(Kind.TEXT, "gene_animals_snakes"), new Page(Kind.TEXT, "gene_animals_scales"),
                 new Page(Kind.TEXT, "gene_animals_woods"), new Page(Kind.TEXT, "gene_animals_wet"), new Page(Kind.TEXT, "gene_animals_bears"), // 2.0.77
                 new Page(Kind.TEXT, "gene_animals_birds"), new Page(Kind.TEXT, "gene_animals_songs"), new Page(Kind.TEXT, "gene_animals_small"), new Page(Kind.TEXT, "gene_animals_jungle"),
+                new Page(Kind.TEXT, "gene_animals_sea_where"), new Page(Kind.TEXT, "gene_animals_shore"), new Page(Kind.TEXT, "gene_animals_deep"), new Page(Kind.TEXT, "gene_animals_fish"), new Page(Kind.TEXT, "gene_animals_drift"), new Page(Kind.TEXT, "uv_lamp"), // 2.0.78
                 new Page(Kind.TEXT, "gene_complete"), new Page(Kind.TEXT, "gene_purify"));
         // 2.0.75: genes of other animals
         List<Page> extra = new ArrayList<>(List.of(new Page(Kind.TEXT, "extra_what"), new Page(Kind.TEXT, "extra_how"), new Page(Kind.TEXT, "extra_limits")));

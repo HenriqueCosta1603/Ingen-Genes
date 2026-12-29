@@ -126,7 +126,7 @@ public enum GeneAnimal {
             List.of(tag("swamps"), tag("warm_seas"))),
     CRYSTAL_JELLY("crystal_jelly", DnaGenome.GENE_SKIN, 56, 60, 58, 54, "skin", "piscivore_food", 4, 0, 0.05, 0.5, 0.55, 0.35, 0.0, true, 9, 2, 5,
             List.of(BiomeTags.IS_OCEAN)),
-    IMMORTAL_JELLY("immortal_jelly", DnaGenome.GENE_REGENERATION, 95, 98, 52, 48, "skin", "piscivore_food", 3, 0, 0.05, 0.36, 0.62, 0.35, 0.0, true, 7, 2, 4,
+    IMMORTAL_JELLY("immortal_jelly", DnaGenome.GENE_REGENERATION, 82, 78, 56, 52, "skin", "piscivore_food", 3, 0, 0.05, 0.36, 0.62, 0.35, 0.0, true, 7, 2, 4,
             List.of(BiomeTags.IS_OCEAN));
 
     public final String id;
