@@ -1,5 +1,18 @@
 # Changelog — InGen Genes
 
+## [2.0.77] — 20 animais da floresta, da montanha e da selva, e 23 genes (MC 1.21.1)
+
+- **20 animais reais novos**, com ovo de spawn, nascimento natural, macho e fêmea, filhote, animações próprias e duas raças da vida real cada um.
+- **Mamíferos:** urso-pardo (pesca e dorme no inverno), castor (derruba árvore), gambá (jato fedido), porco-espinho (espinhos que ficam presos), petauro (plana entre as árvores), toupeira-nariz-de-estrela (anda por baixo da terra), arganaz-da-pradaria (par para a vida toda) e rato-toupeira-pelado (colônia com rainha).
+- **Aves, que voam de verdade:** águia-real, corvo, urubu, pombo (só em vilas), cardeal, pisco, beija-flor e pato.
+- **Répteis e anfíbios:** basilisco (corre sobre a água), píton (enrola e engole), sapo-ponta-de-flecha (veneno na pele) e rã-de-vidro (pele transparente, dorme debaixo da folha).
+- **23 genes extras novos**, cada um tirado de um desses animais: 208, 305, 313, 314, 408, 410, 411, 508, 511, 513, 608, 609, 612, 613, 708, 709, 710, 711, 806, 807, 909, 914 e 915. Agora são 90.
+- **Regra nova para todos os dinossauros:** carne podre e carcaça velha valem metade da comida e às vezes deixam fraco e lento. O gene 609, do urubu, livra disso.
+- Animais muito pequenos foram desenhados maiores que o real para dar para ver: a rã-de-vidro 5 vezes, o sapo-ponta-de-flecha 4, o beija-flor e a toupeira 2, o petauro uma vez e meia.
+- **Livro-guia:** páginas novas com os 20 animais e com a carne podre.
+- **Correção:** o ratel podia derrubar o jogo se a colmeia sumisse enquanto ele ia até ela.
+- Versão **2.0.77** em todos os arquivos e no `dev.bat`.
+
 ## [2.0.76] — Couraça de crocodilo (MC 1.21.1)
 
 - **Gene 201 (crocodilo) refeito:** no lugar das placas em pé, que pareciam de estegossauro, agora há uma couraça de crocodilo. São fileiras de escudos baixos com quilha, coladas nas costas, e uma crista dupla de dentes baixos na cauda, que vira uma só na ponta.

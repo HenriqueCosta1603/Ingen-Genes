@@ -100,7 +100,7 @@ public enum GeneAnimal {
             List.of(BiomeTags.IS_SAVANNA, tag("deserts"))),
     BASILISK("basilisk", DnaGenome.GENE_SPEED_RACE, 84, 72, 50, 62, "skin", "insectivore_food", 6, 1, 0.20, 0.35, 0.25, 0.35, 0.18, false, 10, 1, 3,
             List.of(BiomeTags.IS_JUNGLE, tag("swamps"), BiomeTags.IS_RIVER)),
-    PYTHON("python", DnaGenome.GENE_SIZE, 72, 60, 58, 50, "skin", "carnivore_food", 28, 4, 0.19, 0.7, 0.38, 0.25, -0.25, false, 5, 1, 1,
+    PYTHON("python", DnaGenome.GENE_SIZE, 72, 60, 58, 50, "skin", "carnivore_food", 28, 4, 0.19, 0.7, 0.38, 0.25, -0.25, false, 9, 1, 1,
             List.of(BiomeTags.IS_JUNGLE, BiomeTags.IS_SAVANNA, tag("swamps"))),
     DART_FROG("dart_frog", DnaGenome.GENE_SKIN, 60, 58, 48, 56, "skin", "insectivore_food", 3, 0, 0.20, 0.3, 0.2, 0.5, -0.10, false, 10, 2, 4,
             List.of(BiomeTags.IS_JUNGLE)),

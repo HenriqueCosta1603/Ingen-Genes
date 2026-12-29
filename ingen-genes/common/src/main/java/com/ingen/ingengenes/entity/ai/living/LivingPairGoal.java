@@ -216,6 +216,7 @@ public class LivingPairGoal extends Goal {
 
     /** Rears up and chatters; whoever does not leave is run at and nipped. */
     private void chase() {
+        if (rival == null) return; // driven off, and the goal ends only with the next look
         animal.getLookControl().setLookAt(rival, 40.0F, 40.0F);
         if (time < 24) {
             if (time == 1) {

@@ -3269,8 +3269,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
                 mother.lineage(), father.lineage(), mother.getMutation(), father.getMutation());
         if (mother.hasGene(com.ingen.ingengenes.genetics.ExtraGene.PAIR_BOND) && mother.bond().mate() == father) stress -= 10; // a calm pair, a calm egg
         String extras = ExtraTraits.inherited(mother, father); // 2.0.75
-        if (mother.traits != null) stress -= mother.traits.wisdom();
-        if (father.traits != null) stress -= father.traits.wisdom();
+        stress -= Math.max(mother.traits != null ? mother.traits.wisdom() : 0, father.traits != null ? father.traits.wisdom() : 0); // the older one counts, never both
         if (child.visible() != DinoMutation.NONE && child.visible() != mother.getMutation() && child.visible() != father.getMutation() // a new fault of the parents' germ cells
                 && (mother.hasGene(com.ingen.ingengenes.genetics.ExtraGene.LONG_HEALTH) || father.hasGene(com.ingen.ingengenes.genetics.ExtraGene.LONG_HEALTH)) && level.getRandom().nextInt(4) != 0)
             child = new GeneticInheritance.Result(child.genome(), child.mutations() - 1, DinoMutation.NONE);

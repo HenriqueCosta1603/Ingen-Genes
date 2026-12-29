@@ -52,6 +52,7 @@ public class LivingRaidGoal extends Goal {
     }
 
     private boolean full(BlockPos p) {
+        if (p == null) return false; // gone, and the goal ends only with the next look
         BlockState s = animal.level().getBlockState(p);
         return s.getBlock() instanceof BeehiveBlock && s.getValue(BeehiveBlock.HONEY_LEVEL) >= BeehiveBlock.MAX_HONEY_LEVELS;
     }

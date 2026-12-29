@@ -69,9 +69,11 @@ public final class GuideContent {
         chapter("guide.ingen_genes.chapter.animals", new Page(Kind.TEXT, "animals_collect"), new Page(Kind.TEXT, "animals_splice"),
                 new Page(Kind.TEXT, "animals_table"));
         // 2.0.19: living gene-donor animals, completing and purifying genes
-        chapter("guide.ingen_genes.chapter.gene_animals", new Page(Kind.TEXT, "gene_animals"), new Page(Kind.TEXT, "gene_animals_where"),
+        chapter("guide.ingen_genes.chapter.gene_animals", new Page(Kind.TEXT, "gene_animals"), new Page(Kind.TEXT, "gene_animals_more"), new Page(Kind.TEXT, "gene_animals_where"),
                 new Page(Kind.TEXT, "gene_animals_savanna"), new Page(Kind.TEXT, "gene_animals_grazers"), // 2.0.74
                 new Page(Kind.TEXT, "gene_animals_hunters"), new Page(Kind.TEXT, "gene_animals_snakes"), new Page(Kind.TEXT, "gene_animals_scales"),
+                new Page(Kind.TEXT, "gene_animals_woods"), new Page(Kind.TEXT, "gene_animals_wet"), new Page(Kind.TEXT, "gene_animals_bears"), // 2.0.77
+                new Page(Kind.TEXT, "gene_animals_birds"), new Page(Kind.TEXT, "gene_animals_songs"), new Page(Kind.TEXT, "gene_animals_small"), new Page(Kind.TEXT, "gene_animals_jungle"),
                 new Page(Kind.TEXT, "gene_complete"), new Page(Kind.TEXT, "gene_purify"));
         // 2.0.75: genes of other animals
         List<Page> extra = new ArrayList<>(List.of(new Page(Kind.TEXT, "extra_what"), new Page(Kind.TEXT, "extra_how"), new Page(Kind.TEXT, "extra_limits")));
@@ -104,7 +106,7 @@ public final class GuideContent {
         // 2.0.23: behaviour and toys
         chapter("guide.ingen_genes.chapter.behaviour", new Page(Kind.TEXT, "behaviour_needs"), new Page(Kind.TEXT, "behaviour_day"),
                 new Page(Kind.TEXT, "behaviour_social"), new Page(Kind.TEXT, "behaviour_hunt"),
-                new Page(Kind.TEXT, "behaviour_rank"), new Page(Kind.TEXT, "behaviour_defend"),
+                new Page(Kind.TEXT, "behaviour_rank"), new Page(Kind.TEXT, "behaviour_rotten"), new Page(Kind.TEXT, "behaviour_defend"),
                 new Page(Kind.TEXT, "behaviour_fly"), new Page(Kind.TEXT, "behaviour_toys"),
                 new Page(Kind.TEXT, "behaviour_tablet"));
         // 2.0.13: fossil catalogue (one page per species catalogued on the Cataloguing Table)
