@@ -171,6 +171,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
             setPathfindingMalus(net.minecraft.world.level.pathfinder.PathType.WATER, 0.0F);
             setPathfindingMalus(net.minecraft.world.level.pathfinder.PathType.WATER_BORDER, 0.0F);
         } else goals.add(new FloatGoal(this));
+        if (habits.hangs) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingLeafGoal(this, habits));
         if (habits.broods) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingBroodGoal(this, habits));
         if (habits.flight != null) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingFlyGoal(this, habits.flight));
         if (habits.glides > 0.0D) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingGlideGoal(this, habits));
@@ -265,7 +266,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType spawnType,
                                         @Nullable SpawnGroupData spawnData) {
         DinoVariant race = kind().raceFor(level.getBiome(this.blockPosition()));
-        if (kind() == GeneAnimal.DART_FROG) race = regionOf(this.blockPosition()) % 3 == 0 ? DinoVariant.DESERT_130002 : DinoVariant.FOREST_130001;
+        if (kind() == GeneAnimal.DART_FROG || kind() == GeneAnimal.GLASS_FROG) race = regionOf(this.blockPosition()) % 3 == 0 ? DinoVariant.DESERT_130002 : DinoVariant.FOREST_130001;
         setLook(level.getRandom().nextBoolean(), race);
         return super.finalizeSpawn(level, difficulty, spawnType, spawnData);
     }
@@ -435,7 +436,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
             baby.discard();
         }
         finalizeSpawnChildFromBreeding(level, partner, null);
-        GeneAnimalEntity mother = isMale() && partner instanceof GeneAnimalEntity g ? g : this;
+        GeneAnimalEntity mother = isMale() != LivingHabits.of(kind()).hangs && partner instanceof GeneAnimalEntity g ? g : this; // a glass frog leaves them to the father
         mother.clutch = eggs;
         mother.hatchAt = level.getGameTime() + com.ingen.ingengenes.entity.ai.living.LivingBroodGoal.WARMS;
         mother.playSound(net.minecraft.sounds.SoundEvents.SNIFFER_EGG_PLOP, 0.8F, 1.3F);
@@ -448,10 +449,16 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
             baby.setLook(egg.getBoolean("Male"), DinoVariant.values()[net.minecraft.util.Mth.clamp(egg.getInt("Variant"), 0, DinoVariant.values().length - 1)]);
             baby.setBaby(true);
             double a = random.nextDouble() * Math.PI * 2.0D;
-            baby.moveTo(getX() + Math.cos(a) * 0.35D, getY() + 0.1D, getZ() + Math.sin(a) * 0.35D, random.nextFloat() * 360.0F, 0.0F);
+            baby.moveTo(getX() + Math.cos(a) * 0.35D, getY() + (LivingHabits.of(kind()).hangs ? -0.12D : 0.1D), getZ() + Math.sin(a) * 0.35D, random.nextFloat() * 360.0F, 0.0F);
             level.addFreshEntityWithPassengers(baby);
         }
         clutch = null;
+        if (LivingHabits.of(kind()).hangs) {
+            this.entityData.set(DATA_POUCH, false);
+            level.sendParticles(net.minecraft.core.particles.ParticleTypes.SPLASH, getX(), getY(), getZ(), 12, 0.12D, 0.03D, 0.12D, 0.0D);
+            playSound(net.minecraft.sounds.SoundEvents.FROGSPAWN_HATCH, 0.8F, 1.2F);
+            return;
+        }
         level.sendParticles(new net.minecraft.core.particles.ItemParticleOption(net.minecraft.core.particles.ParticleTypes.ITEM, new ItemStack(net.minecraft.world.item.Items.EGG)), getX(), getY() + 0.25D, getZ(), 16, 0.2D, 0.08D, 0.2D, 0.03D);
         playSound(net.minecraft.sounds.SoundEvents.TURTLE_EGG_HATCH, 1.0F, 0.9F);
     }
@@ -470,7 +477,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
     /** A queen has many at once. */
     @Override
     public void spawnChildFromBreeding(ServerLevel level, Animal partner) {
-        if (LivingHabits.of(kind()).broods) {
+        if (LivingHabits.of(kind()).broods || LivingHabits.of(kind()).hangs) {
             layClutch(level, partner);
             return;
         }
@@ -522,7 +529,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         if (tickCount < songAt) return;
         songAt = -1;
         if (LivingHabits.of(kind()).croaks) {
-            if (!isMale() || isBaby() || isDinoSleeping() || hurtTime > 0 || isInWater() || dinoAction() != DinoAnimations.ACT_NONE || level().isDay() == LivingHabits.of(kind()).nocturnal) return;
+            if (!isMale() || isBaby() || isDinoSleeping() || hurtTime > 0 || isInWater() || dinoAction() != DinoAnimations.ACT_NONE && dinoAction() != DinoAnimations.ACT_HANG || level().isDay() == LivingHabits.of(kind()).nocturnal) return;
         } else if (isBaby() || isDinoSleeping() || isDinoFlying() || hurtTime > 0 || !level().isDay() && !(LivingHabits.of(kind()).singsByLamp && level().getBrightness(net.minecraft.world.level.LightLayer.BLOCK, blockPosition()) >= 9) || level().isRaining()) return;
         sungAt = tickCount;
         callOut();
@@ -572,6 +579,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
             boolean golden = getVariant() == DinoVariant.DESERT_130002;
             this.playSound((golden ? com.ingen.ingengenes.registry.ModSounds.FROG_TRILL : com.ingen.ingengenes.registry.ModSounds.FROG_BUZZ).get(), golden ? 0.7F : 0.45F, 0.95F + this.random.nextFloat() * 0.1F);
         }
+        if (kind() == GeneAnimal.GLASS_FROG) this.playSound(com.ingen.ingengenes.registry.ModSounds.FROG_PEEP.get(), 0.6F, (getVariant() == DinoVariant.DESERT_130002 ? 0.92F : 1.0F) * (0.96F + this.random.nextFloat() * 0.08F)); // one high peep
         if (kind() == GeneAnimal.PYTHON) this.playSound(net.minecraft.sounds.SoundEvents.CAT_HISS, 0.9F, isBaby() ? 1.4F : 0.5F); // a long, deep hiss
         if (kind() == GeneAnimal.PORCUPINE) rattle(); // the hollow quills of the tail, or the teeth
         if (kind() == GeneAnimal.MEERKAT) this.playSound(net.minecraft.sounds.SoundEvents.FOX_AMBIENT, 0.9F, isBaby() ? 2.0F : 1.8F);
@@ -613,12 +621,17 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
     public void aiStep() {
         super.aiStep();
         LivingHabits habits = LivingHabits.of(kind());
+        if (level().isClientSide && habits.hangs) {
+            solidBefore = solid;
+            solid = net.minecraft.util.Mth.approach(solid, isDinoSleeping() ? 0.42F : 1.0F, isDinoSleeping() ? 0.006F : 0.02F);
+        }
         if (!level().isClientSide) {
             if (stench != null) stench.tick();
             if (habits.sings) sing();
             if (habits.skinPoison && tickCount % 10 == 0) mindPoison();
             if (habits.squeezes != null && tickCount % 20 == 0) this.entityData.set(DATA_MOOD, level().getGameTime() < fedUntil ? 1 : 0);
             if (habits.pouch && tickCount % 20 == 0) mindPouch();
+            if (habits.hangs && tickCount % 20 == 0) mindSpawn();
             if (habits.colony && (tickCount + getId()) % 40 == 0) succession();
             if (tickCount == slapAt || tickCount == slapAt + 7) slap();
             if (tickCount == barkAt) setDinoAction(DinoAnimations.ACT_EAT);
@@ -818,7 +831,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
     private static final int TOO_BIG = -5000;
 
     public boolean carriesYoung() {
-        return this.entityData.get(DATA_POUCH);
+        return this.entityData.get(DATA_POUCH) && (!LivingHabits.of(kind()).hangs || dinoAction() == DinoAnimations.ACT_HANG);
     }
 
     private int scaredUntil;
@@ -958,11 +971,32 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
 
     @Override
     public boolean causeFallDamage(float distance, float multiplier, net.minecraft.world.damagesource.DamageSource source) {
-        return !LivingHabits.of(kind()).climbs && LivingHabits.of(kind()).flight == null && super.causeFallDamage(LivingHabits.of(kind()).hops > 0.0D ? distance - 4.0F : distance, multiplier, source);
+        return !LivingHabits.of(kind()).climbs && !LivingHabits.of(kind()).hangs && LivingHabits.of(kind()).flight == null && super.causeFallDamage(LivingHabits.of(kind()).hops > 0.0D ? distance - 4.0F : distance, multiplier, source);
     }
 
     /** Goes under the ground until this game time (LivingBurrowGoal). Server only. */
     public long alarmUntil;
+
+    /** Once a second: the eggs of a glass frog hatch wherever the father is; now and then he wets them. */
+    private void mindSpawn() {
+        this.entityData.set(DATA_POUCH, clutch != null);
+        if (clutch == null || !(level() instanceof ServerLevel level)) return;
+        if (level.getGameTime() >= hatchAt) hatch(level);
+        else if (random.nextInt(8) == 0 && dinoAction() == DinoAnimations.ACT_HANG) level.sendParticles(net.minecraft.core.particles.ParticleTypes.FALLING_WATER, getX(), getY() + getBbHeight() - 0.03D, getZ(), 2, 0.08D, 0.0D, 0.08D, 0.0D);
+    }
+
+    /** Client: how much of its blood goes round (glass frog); 1 = awake. */
+    private float solid = 1.0F, solidBefore = 1.0F;
+
+    @Override
+    public boolean glassy() {
+        return LivingHabits.of(kind()).hangs;
+    }
+
+    @Override
+    public float solid(float partialTick) {
+        return net.minecraft.util.Mth.lerp(partialTick, solidBefore, solid);
+    }
 
     /** Under the ground: nobody sees, touches or hurts it. */
     public boolean underGround() {
@@ -976,7 +1010,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
 
     @Override
     public boolean canBeSeenAsEnemy() {
-        return super.canBeSeenAsEnemy() && !underGround() && !(LivingHabits.of(kind()).hides && dinoAction() == DinoAnimations.ACT_COWER) && (stench == null || !stench.unwanted());
+        return super.canBeSeenAsEnemy() && !underGround() && !(LivingHabits.of(kind()).hangs && isDinoSleeping()) && !(LivingHabits.of(kind()).hides && dinoAction() == DinoAnimations.ACT_COWER) && (stench == null || !stench.unwanted());
     }
 
     @Override
@@ -1279,6 +1313,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         }
         home = tag.contains("InGenHome") ? BlockPos.of(tag.getLong("InGenHome")) : null;
         fedUntil = tag.getLong("InGenFedUntil");
+        if (LivingHabits.of(kind()).hangs) this.entityData.set(DATA_POUCH, tag.contains("InGenClutch"));
         clutch = tag.contains("InGenClutch") ? tag.getList("InGenClutch", net.minecraft.nbt.Tag.TAG_COMPOUND) : null;
         hatchAt = tag.getLong("InGenHatchAt");
         if (tag.hasUUID("InGenFriend")) {

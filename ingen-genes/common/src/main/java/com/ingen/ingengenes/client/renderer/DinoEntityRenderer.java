@@ -47,7 +47,7 @@ public class DinoEntityRenderer<T extends LivingEntity & DinoAnimations.Animated
         // 2.0.19: gene-donor animals are not dinosaur species: their size comes from GeneAnimal
         com.ingen.ingengenes.lab.GeneAnimal animal = com.ingen.ingengenes.lab.GeneAnimal.byId(species);
         if (animal != null) {
-            this.baseShadow = Math.min(4.0F, animal.width * (com.ingen.ingengenes.entity.LivingHabits.of(animal).moods || animal == com.ingen.ingengenes.lab.GeneAnimal.HUMMINGBIRD || animal == com.ingen.ingengenes.lab.GeneAnimal.DART_FROG ? 0.3F : 0.6F)); // narrow as a leaf
+            this.baseShadow = Math.min(4.0F, animal.width * (com.ingen.ingengenes.entity.LivingHabits.of(animal).moods || animal == com.ingen.ingengenes.lab.GeneAnimal.HUMMINGBIRD || animal == com.ingen.ingengenes.lab.GeneAnimal.DART_FROG || animal == com.ingen.ingengenes.lab.GeneAnimal.GLASS_FROG ? 0.3F : 0.6F)); // narrow as a leaf
             this.hatchlingScale = animal.babyScale;
         } else {
             DinoSpecies spec = DinoSpecies.get(species);
@@ -99,13 +99,29 @@ public class DinoEntityRenderer<T extends LivingEntity & DinoAnimations.Animated
         return Mth.lerp(Mth.clamp(entity.growth(), 0.0F, 1.0F), hatchlingScale, 1.0F);
     }
 
+    /** 2.0.77: glass is drawn with see-through colours. */
+    @Override
+    public RenderType getRenderType(T animatable, ResourceLocation texture, @org.jetbrains.annotations.Nullable MultiBufferSource buffers, float partialTick) {
+        RenderType usual = super.getRenderType(animatable, texture, buffers, partialTick);
+        return usual == null || animatable.isInvisible() || !animatable.glassy() ? usual : RenderType.entityTranslucent(texture);
+    }
+
+    /** What grows on it fades with the body. */
+    @Override
+    public void applyRenderLayers(PoseStack poseStack, T animatable, BakedGeoModel model, @org.jetbrains.annotations.Nullable RenderType type, MultiBufferSource buffers,
+                                  @org.jetbrains.annotations.Nullable com.mojang.blaze3d.vertex.VertexConsumer buffer, float partialTick, int light, int overlay) {
+        if (animatable.glassy() && animatable.solid(partialTick) < 0.55F) return;
+        super.applyRenderLayers(poseStack, animatable, model, type, buffers, buffer, partialTick, light, overlay);
+    }
+
     /** 2.0.12: visible mutations tint the skin / feathers. */
     @Override
     public Color getRenderColor(T animatable, float partialTick, int packedLight) {
         Color base = super.getRenderColor(animatable, partialTick, packedLight);
         int tint = animatable.tint();
-        if (tint == 0xFFFFFF) return base;
-        return Color.ofARGB(base.getAlpha(), (tint >> 16) & 0xFF, (tint >> 8) & 0xFF, tint & 0xFF);
+        float solid = animatable.glassy() ? animatable.solid(partialTick) : 1.0F;
+        if (tint == 0xFFFFFF && solid >= 1.0F) return base;
+        return Color.ofARGB((int) (base.getAlpha() * solid), (tint >> 16) & 0xFF, (tint >> 8) & 0xFF, tint & 0xFF);
     }
 
     @Override
@@ -113,6 +129,7 @@ public class DinoEntityRenderer<T extends LivingEntity & DinoAnimations.Animated
                                     BakedGeoModel model, boolean isReRender, float partialTick, int packedLight, int packedOverlay) {
         float g = growthScale(animatable);
         this.shadowRadius = buried(animatable) ? 0.0F : baseShadow * g;
+        this.shadowStrength = animatable.glassy() ? animatable.solid(partialTick) * 0.8F : 1.0F;
         super.scaleModelForRender(widthScale * g, heightScale * g, poseStack, animatable, model, isReRender, partialTick, packedLight, packedOverlay);
     }
 

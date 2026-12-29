@@ -94,7 +94,7 @@ class Skin:
                     for i in range(w):
                         for j in range(h):
                             col = self.texel(n, c, f, i, j, w, h)
-                            if col is not None: px[c.uv[0] + u + i, c.uv[1] + v + j] = (*[int(round(a)) for a in col], 255)
+                            if col is not None: px[c.uv[0] + u + i, c.uv[1] + v + j] = (*[int(round(a)) for a in col[:3]], int(col[3]) if len(col) > 3 else 255)
         return im
 
 

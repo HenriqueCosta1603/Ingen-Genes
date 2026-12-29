@@ -7,11 +7,11 @@ LIGHTS = [np.array(v, float) / np.linalg.norm(v) for v in ((-.5, -.75, .85), (.6
 
 
 def faces(m, rot={}, pos={}, k=1 / 16, kz=1.0):
-    out = []; RR = D.Model._rot(*rot.get("root", (0, 0, 0)))                      # the whole animal turning (tail strikes)
+    out = []; RR = D.Model._rot(*rot.get("root", (0, 0, 0))); r0 = pos.get("root", (0, 0, 0)); r0 = np.array([r0[0], -r0[1], r0[2]], float)                      # the whole animal turning (tail strikes)
     for n in m.order:
         for c in m.parts[n].cubes:
             pts = BA.corners(m, n, c, rot, pos)
-            if any(rot.get("root", (0, 0, 0))) and "root" not in m.parts: pts = {e: RR @ np.asarray(p, float) for e, p in pts.items()}
+            if any(rot.get("root", (0, 0, 0))) and "root" not in m.parts: pts = {e: RR @ (np.asarray(p, float) - r0) + r0 for e, p in pts.items()}
             q = {a: np.array([p[0] * k, p[2] * k * kz, -p[1] * k]) for a, p in pts.items()}
             mid = sum(q.values()) / 8
             for f, cs in P.FACE_CORNERS.items():
@@ -33,6 +33,7 @@ def shot(fs, tex, cam, target, res=(1000, 620), ortho=None, lens=42, roll=None, 
     img = np.zeros((H, W, 3), np.float32); img[:] = bg
     zb = np.full((H, W), 1e9, np.float32)
     ids = np.full((H, W), -1, np.int32)
+    thin = [np.full((H, W), 1e9, np.float32), np.zeros((H, W, 4), np.float32)] if ((T[..., 3] > 20) & (T[..., 3] < 250)).any() else None     # glass: the nearest see-through layer is laid over what is behind it
     X, Y = np.meshgrid(np.arange(W) + .5 - W / 2, H / 2 - np.arange(H) - .5)
     if ortho is None or not (abs(f[2]) < .02):
         if ground:
@@ -66,9 +67,12 @@ def shot(fs, tex, cam, target, res=(1000, 620), ortho=None, lens=42, roll=None, 
         ok = (U >= 0) & (U < 1) & (V >= 0) & (V < 1) & (t < zb[y0:y1, x0:x1])
         if not ok.any(): continue
         col = T[(tv + (V * rh).clip(0, rh - 1)).astype(int), (tu + (U * rw).clip(0, rw - 1)).astype(int)]
-        ok &= col[..., 3] > 127
         L = min(1.0, .46 + .62 * sum(max(0, nr @ l) for l in LIGHTS))
+        if thin:
+            g = ok & (col[..., 3] > 20) & (col[..., 3] < 250) & (t < thin[0][y0:y1, x0:x1]); thin[0][y0:y1, x0:x1][g] = t[g]; thin[1][y0:y1, x0:x1][g] = np.dstack([col[..., :3] * L, col[..., 3] / 255])[g]; ok &= col[..., 3] >= 250
+        ok &= col[..., 3] > 127
         img[y0:y1, x0:x1][ok] = (col[..., :3] * L)[ok]; zb[y0:y1, x0:x1][ok] = t[ok]; ids[y0:y1, x0:x1][ok] = i
+    if thin: g = thin[0] < zb; w = thin[1][..., 3:]; img[g] = (img * (1 - w) + thin[1][..., :3] * w)[g]
     im = Image.fromarray(img.clip(0, 255).astype(np.uint8)); im.ids = ids
     return im
 

@@ -191,6 +191,9 @@ public final class DinoRenderDefs {
         SCALE.put("dart_frog", 0.08F);
         SHADOW.put("dart_frog", 0.05F);
         STRETCH.put("dart_frog", 1.0F);
+        SCALE.put("glass_frog", 0.062F);
+        SHADOW.put("glass_frog", 0.04F);
+        STRETCH.put("glass_frog", 1.0F);
     }
 
     private DinoRenderDefs() {}

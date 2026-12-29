@@ -103,6 +103,8 @@ public enum GeneAnimal {
     PYTHON("python", DnaGenome.GENE_SIZE, 72, 60, 58, 50, "skin", "carnivore_food", 28, 4, 0.19, 0.7, 0.38, 0.25, -0.25, false, 5, 1, 1,
             List.of(BiomeTags.IS_JUNGLE, BiomeTags.IS_SAVANNA, tag("swamps"))),
     DART_FROG("dart_frog", DnaGenome.GENE_SKIN, 60, 58, 48, 56, "skin", "insectivore_food", 3, 0, 0.20, 0.3, 0.2, 0.5, -0.10, false, 10, 2, 4,
+            List.of(BiomeTags.IS_JUNGLE)),
+    GLASS_FROG("glass_frog", DnaGenome.GENE_SKIN, 60, 58, 48, 56, "skin", "insectivore_food", 2, 0, 0.20, 0.26, 0.16, 0.5, -0.06, true, 10, 2, 4,
             List.of(BiomeTags.IS_JUNGLE));
 
     public final String id;
@@ -216,11 +218,13 @@ public enum GeneAnimal {
      *       arrowhead on the crown (African rock python). The females are larger and brood their eggs.</li>
      *   <li>Dart frog: FOREST = jungle, sky blue with black spots and azure limbs (dyeing dart frog, Dendrobates tinctorius "azureus"); DESERT = other stretches of the jungle, golden yellow all over, a little larger and
      *       far more poisonous (golden poison frog, Phyllobates terribilis). Each stretch has its own (GeneAnimalEntity.finalizeSpawn). Drawn four times as large as they are.</li>
+     *   <li>Glass frog: FOREST = jungle, lime green with faint yellow dots (northern glass frog, Hyalinobatrachium fleischmanni); DESERT = other stretches of the jungle, large yellow spots in a green net
+     *       (reticulated glass frog, H. valerioi). Clear belly, the organs show. Drawn five times as large as they are.</li>
      * </ul>
      */
     public boolean hasRace(DinoVariant race) {
         return switch (this) {
-            case OSTRICH, CROCODILE, KOMODO_DRAGON, GIANT_TORTOISE, GECKO, ELEPHANT, GIRAFFE, RHINOCEROS, CHEETAH, MEERKAT, HONEY_BADGER, SPITTING_COBRA, RATTLESNAKE, CHAMELEON, KANGAROO, PANGOLIN, SKUNK, PORCUPINE, GOLDEN_EAGLE, CROW, BLACK_VULTURE, PIGEON, CARDINAL, ROBIN, HUMMINGBIRD, DUCK, GLIDER, STAR_NOSED_MOLE, PRAIRIE_VOLE, NAKED_MOLE_RAT, BASILISK, PYTHON, DART_FROG -> race != DinoVariant.ARCTIC_130003;
+            case OSTRICH, CROCODILE, KOMODO_DRAGON, GIANT_TORTOISE, GECKO, ELEPHANT, GIRAFFE, RHINOCEROS, CHEETAH, MEERKAT, HONEY_BADGER, SPITTING_COBRA, RATTLESNAKE, CHAMELEON, KANGAROO, PANGOLIN, SKUNK, PORCUPINE, GOLDEN_EAGLE, CROW, BLACK_VULTURE, PIGEON, CARDINAL, ROBIN, HUMMINGBIRD, DUCK, GLIDER, STAR_NOSED_MOLE, PRAIRIE_VOLE, NAKED_MOLE_RAT, BASILISK, PYTHON, DART_FROG, GLASS_FROG -> race != DinoVariant.ARCTIC_130003;
             case OWL -> true;
             case BROWN_BEAR, BEAVER -> race != DinoVariant.DESERT_130002;
         };

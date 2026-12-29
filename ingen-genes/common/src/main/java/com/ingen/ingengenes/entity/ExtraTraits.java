@@ -908,6 +908,7 @@ public final class ExtraTraits {
         double d = dino.distanceToSqr(hunter);
         if (d < 36.0D || dino.isAggressive()) return false;
         if (has(ExtraGene.LIVING_CAMOUFLAGE) && stillTicks > 60) return true;
+        if (has(ExtraGene.GLASS_BODY) && (dino.isDinoSleeping() || stillTicks > 60)) return true;
         if (has(ExtraGene.LEGLESS)) return true; // flat on the ground it is hardly to be seen from more than six blocks away
         if (d < 144.0D) return false;
         Holder<Biome> biome = dino.level().getBiome(dino.blockPosition());

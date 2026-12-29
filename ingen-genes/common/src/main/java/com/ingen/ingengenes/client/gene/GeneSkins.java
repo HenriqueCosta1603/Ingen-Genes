@@ -34,7 +34,7 @@ public final class GeneSkins {
     /** WINTER, GREY and GLOW are drawn over the coat and come and go; COAT is the coat itself. */
     public enum Kind { COAT, WINTER, GREY, GLOW }
 
-    private static final Set<ExtraGene> PAINTED = EnumSet.of(ExtraGene.MELANISM, ExtraGene.ALBINISM, ExtraGene.LEUCISM, ExtraGene.PARROT_COLOURS, ExtraGene.CARDINAL_RED, ExtraGene.POISON_SKIN, ExtraGene.STRIPES, ExtraGene.ROSETTES, ExtraGene.NAKED_NECK, ExtraGene.LONG_HEALTH);
+    private static final Set<ExtraGene> PAINTED = EnumSet.of(ExtraGene.MELANISM, ExtraGene.ALBINISM, ExtraGene.LEUCISM, ExtraGene.PARROT_COLOURS, ExtraGene.CARDINAL_RED, ExtraGene.POISON_SKIN, ExtraGene.GLASS_BODY, ExtraGene.STRIPES, ExtraGene.ROSETTES, ExtraGene.NAKED_NECK, ExtraGene.LONG_HEALTH);
     private static final int KEPT = 96;
 
     private record Skin(BakedGeoModel model, ResourceLocation texture, int tone, boolean made) {}
@@ -141,6 +141,15 @@ public final class GeneSkins {
         float mean = n == 0 ? 110.0F : Math.max(12.0F, sum / (float) n);
 
         float size = Math.max(0.35F, shape.bodyTop - shape.bodyBottom);
+        float[] trunk = {Float.MAX_VALUE, -Float.MAX_VALUE}; // chest and rump
+        for (GeoBone b : bones) if (b.getName().equals("body")) {
+            Matrix4f at = GeneShape.atRest(b);
+            for (GeoCube c : b.getCubes()) for (Vector3f q : GeneShape.corners(c)) {
+                float z = at.transformPosition(q).z;
+                trunk[0] = Math.min(trunk[0], z);
+                trunk[1] = Math.max(trunk[1], z);
+            }
+        }
         boolean[] done = new boolean[w * h];
         Vector3f p = new Vector3f();
         int[] rgb = new int[3];
@@ -178,6 +187,7 @@ public final class GeneSkins {
                                     else continue;
                                 } else {
                                     coat(rgb, genes, part, p, shape, size, shade);
+                                    if (genes.contains(ExtraGene.GLASS_BODY)) alpha = glass(rgb, part, p, shape, size, trunk, shade);
                                     if (genes.contains(ExtraGene.CARDINAL_RED)) cardinal(rgb, part, eyes.isEmpty() || part != Part.HEAD || name.equals("crest") || name.equals("frill") ? -1.0F : (p.z - eyeZ) / Math.min(-0.01F, tipZ - eyeZ), shade, male);
                                 }
                             }
@@ -251,6 +261,48 @@ public final class GeneSkins {
         if (genes.contains(ExtraGene.LEUCISM)) set(rgb, 238, 232, 220, 0.70F + 0.28F * Math.min(1.15F, shade));
         if (genes.contains(ExtraGene.ALBINISM)) set(rgb, 250, 232, 224, 0.72F + 0.27F * Math.min(1.1F, shade));
         if (genes.contains(ExtraGene.MELANISM)) for (int i = 0; i < 3; i++) rgb[i] = (int) (rgb[i] * 0.13F + (i == 2 ? 30 : 25) * (0.45F + 0.55F * shade));
+    }
+
+    /** The coat of a glass frog: lime green above with yellow dots, clear below, where the red heart, the pale liver and the white gut show. Returns how solid the pixel is. */
+    private static int glass(int[] rgb, Part part, Vector3f p, GeneShape shape, float size, float[] trunk, float shade) {
+        float light = 0.55F + 0.45F * Math.min(1.3F, shade), level = (p.y - shape.bodyBottom) / size + (noise(p.x * 4.0F, p.y * 4.0F, p.z * 4.0F) - 0.5F) * 0.10F;
+        if (part == Part.LID) {
+            set(rgb, 150, 206, 84, light);
+            return 255;
+        }
+        float cell = Math.max(0.22F, size * 0.22F) * (part == Part.BODY ? 1.0F : 0.7F);
+        boolean dot = cell(p.x / cell + 80.0F, p.y / cell, p.z / cell)[0] < 0.17F;
+        if (part == Part.LIMB) {
+            set(rgb, 172, 226, 128, light);
+            return level > 0.45F ? 190 : 140;
+        }
+        if (part == Part.BODY) {
+            float along = (p.z - trunk[0]) / Math.max(0.1F, trunk[1] - trunk[0]), high = (p.y - shape.bodyBottom) / size, far = (trunk[1] - trunk[0]) / size;
+            if (organ(along - 0.20F, high - 0.34F, far, 0.13F, p)) {
+                set(rgb, 208, 26, 36, light);
+                return 250;
+            }
+            if (organ(along - 0.40F, high - 0.38F, far, 0.17F, p)) {
+                set(rgb, 224, 186, 172, light);
+                return 235;
+            }
+            if (organ(along - 0.58F, high - 0.32F, far, 0.17F, p) || organ(along - 0.74F, high - 0.36F, far, 0.14F, p)) {
+                set(rgb, 238, 242, 236, light);
+                return 235;
+            }
+            if (level < 0.50F) {
+                set(rgb, 214, 240, 204, light);
+                return 96;
+            }
+        }
+        if (dot) set(rgb, 238, 236, 104, light);
+        else set(rgb, 136, 208, 70, light);
+        return part == Part.BODY && level < 0.62F ? 170 : part == Part.TAIL ? 185 : 228;
+    }
+
+    private static boolean organ(float along, float high, float far, float r, Vector3f p) {
+        float d = (float) Math.sqrt(along * along * far * far + high * high);
+        return d < r + 0.05F * (noise(p.x * 9.0F, p.y * 9.0F, p.z * 9.0F) - 0.5F);
     }
 
     private static void coat(int[] rgb, Set<ExtraGene> genes, Part part, Vector3f p, GeneShape shape, float size, float shade) {

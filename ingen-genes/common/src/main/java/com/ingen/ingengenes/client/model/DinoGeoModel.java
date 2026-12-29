@@ -97,6 +97,8 @@ public class DinoGeoModel<T extends LivingEntity & DinoAnimations.Animated> exte
         // 2.0.74: calves are born without tusks (one model for all ages, so it is set every time)
         getBone("tusks").ifPresent(b -> b.setHidden(animatable.growth() < 0.3F));
         getBone("joey").ifPresent(b -> b.setHidden(!(animatable instanceof com.ingen.ingengenes.entity.GeneAnimalEntity g && g.carriesYoung() && !g.rolledUp())));
+        if (animatable instanceof com.ingen.ingengenes.entity.GeneAnimalEntity g && com.ingen.ingengenes.entity.LivingHabits.of(g.kind()).hangs)
+            getBone("heart").ifPresent(b -> b.setHidden(g.solid(state.getPartialTick()) < 0.62F)); // glass frog asleep: nearly all of its blood waits in the liver
         if (animatable instanceof com.ingen.ingengenes.entity.GeneAnimalEntity g && com.ingen.ingengenes.entity.LivingHabits.of(g.kind()).squeezes != null) {
             // python: the last meal is a bulge behind the middle; what follows is made small again by as much (set for every one: they share this model)
             boolean full = g.gorged();

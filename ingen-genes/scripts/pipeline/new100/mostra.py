@@ -24,9 +24,15 @@ def aim(rot, pitch, yaw):
         r[1] += yaw * w * math.cos(b); r[2] -= yaw * w * math.sin(b); r[0] += pitch * (.5, .4, .22, 0, 0)[k]; bent += r[0]
 
 
+def bare(m, M, n):
+    """eggs on the leaf are only there while their father hangs beside them"""
+    if getattr(M, "EGGS", None) and n != "hang": m.parts["joey"].cubes.clear()
+    return m
+
+
 def cell(a):
     mod, n, t, tex, k = a; M = importlib.import_module(mod)
-    if not C: C.update(names={**NAMES, **getattr(M, "LABEL", {})}, m=M.fit()[0], A=json.load(open(HERE / f"assets/animations/entity/{M.SP}.animation.json"))["animations"], im=Image.open(HERE / f"assets/textures/entity/{M.SP}/{tex}.png").convert("RGBA")); C["v"] = views(C["m"], room=getattr(M, "ROOM", 0))["q"]
+    if not C: C.update(names={**NAMES, **getattr(M, "LABEL", {})}, m=bare(M.fit()[0], M, n), A=json.load(open(HERE / f"assets/animations/entity/{M.SP}.animation.json"))["animations"], im=Image.open(HERE / f"assets/textures/entity/{M.SP}/{tex}.png").convert("RGBA")); C["v"] = views(C["m"], room=getattr(M, "ROOM", 0))["q"]
     an = C["A"][f"animation.{M.SP}.{n}"]; L = an["animation_length"]; V = {**C["v"], "lens": getattr(M, "LENS", 50)}; V["target"] = [V["target"][0], V["target"][1], V["target"][2] * 1.05 * getattr(M, "LIFT", 1)]
     V.update(getattr(M, "CAMS", {}).get(n, {}))                       # a clip that needs a camera of its own
     rot, pos = BA.pose_from_anim(an, t % L if an.get("loop") else min(t % (L + .5), L - .001))
@@ -39,7 +45,7 @@ def cell(a):
 
 
 if __name__ == "__main__":
-    mod = sys.argv[1]; M = importlib.import_module(mod); m = M.fit()[0]; V = views(m); sp = M.SP; J, U = [], []; want = sys.argv[2:] or ["corpo", "variantes", "animacoes"]
+    mod = sys.argv[1]; M = importlib.import_module(mod); m = bare(M.fit()[0], M, ""); V = views(m); sp = M.SP; J, U = [], []; want = sys.argv[2:] or ["corpo", "variantes", "animacoes"]
     R = list(dict.fromkeys(v for v, _ in M.Coat.RAMP)); R0 = "forest" if len(R) == 3 else M.INFO["guide"]; R.sort(key=lambda v: v != R0); A = [(s, v) for s in ("male", "female") for v in R]      # a living animal has only its real races
     PH = ({}, {})
     if hasattr(M, "PHOTO"):                                             # a snake is not photographed lying straight: (clip, share of its length, camera)
@@ -52,12 +58,15 @@ if __name__ == "__main__":
         blender([dict(obj=o, out=f[0], res=[1400, 900], **V["q"]), dict(obj=o, out=f[1], res=[700, 450], **{**V["head"], "lens": 38}), dict(obj=o, out=f[2], res=[700, 450], **V["qb"])], 24, "c")
         S = Image.new("RGB", (2100, 900)); [S.paste(Image.open(p).convert("RGB"), q) for p, q in zip(f, ((0, 0), (1400, 0), (1400, 450)))]; S.save(OUT / f"{sp}_corpo.png")
     if "variantes" in want:
-        blender(J, 16, "v"); S = Image.new("RGB", (740 * len(R), 920)); W = {**dict(male="Macho", female="Fêmea", forest="floresta", desert="deserto", arctic="tundra"), **getattr(M, "LABEL", {})}
+        if getattr(M, "GLASS", 0):                                           # the quick painter shows what lies behind the clear skin
+            for j, (s, v) in zip(J, A): shot(faces(m, *PH), Image.open(OUT / f"{sp}_{s}_{v}.png").convert("RGBA"), V["q"]["cam"], V["q"]["target"], res=(740, 460), lens=V["q"].get("lens", 48)).save(j["out"])
+        else: blender(J, 16, "v")
+        S = Image.new("RGB", (740 * len(R), 920)); W = {**dict(male="Macho", female="Fêmea", forest="floresta", desert="deserto", arctic="tundra"), **getattr(M, "LABEL", {})}
         for k, (s, v) in enumerate(A): i = Image.open(J[k]["out"]).convert("RGB"); ImageDraw.Draw(i).text((14, 10), f"{W[s]}, {W[v]}", font=font(24), fill=(20, 20, 24)); S.paste(i, (k % len(R) * 740, k // len(R) * 460))
         S.save(OUT / f"{sp}_variantes.png")
     if "animacoes" in want:
         AN = json.load(open(HERE / f"assets/animations/entity/{sp}.animation.json"))["animations"]
-        for n in getattr(M, "SHOW", ("walk", "run", "attack"))[:4]:
+        for n in (os.environ.get("CLIPS") or " ".join(getattr(M, "SHOW", ("walk", "run", "attack"))[:4])).split():
             an = AN[f"animation.{sp}.{n}"]; L = an["animation_length"] + (0 if an.get("loop") else .5); T = L * max(1, math.ceil(SEC / L)); F = round(T * FPS)      # whole turns only, so that the GIF starts over without a jump
             with Pool(3) as p: I = p.map(cell, [(mod, n, k * T / F, f"male_{R0}", 0) for k in range(F)], 6)
             P0 = I[0].quantize(200, dither=0); Q = [g.quantize(palette=P0, dither=0) for g in I]; Q[0].save(OUT / f"{sp}_anim_{n}.gif", save_all=True, append_images=Q[1:], duration=round(1000 / FPS), loop=0, optimize=False)

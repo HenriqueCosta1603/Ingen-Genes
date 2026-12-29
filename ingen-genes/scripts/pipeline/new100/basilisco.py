@@ -54,8 +54,8 @@ def strut(key, dx, dy, w, d, role, extra=1.2, inflate=0.0):
 def toes(p, k, T, y=-.6):
     out = []
     for i, (L, a) in enumerate(T):
-        r = math.radians(a); out.append(box(f"{p}_t{i}", (1, 1, L), (k * math.sin(r) * L / 2, y, .6 + math.cos(r) * L / 2), (0, a * k, 0), "toe", .02 * i - .08))
-        if L > 7: out.append(box(f"{p}_f{i}", (3, 1, L - 2), (k * math.sin(r) * (L / 2 - .4), y - .1, .6 + math.cos(r) * (L / 2 - .4)), (0, a * k, 0), "fringe", -.3))
+        r = math.radians(a); out.append(box(f"{p}_t{i}", (1, 1, L), (k * math.sin(r) * L / 2, y, .6 + math.cos(r) * L / 2), (0, -a * k, 0), "toe", .02 * i - .08))
+        if L > 7: out.append(box(f"{p}_f{i}", (3, 1, L - 2), (k * math.sin(r) * (L / 2 - .4), y - .1, .6 + math.cos(r) * (L / 2 - .4)), (0, -a * k, 0), "fringe", -.3))
     return out
 
 

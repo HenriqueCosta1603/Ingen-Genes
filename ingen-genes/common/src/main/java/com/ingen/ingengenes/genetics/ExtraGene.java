@@ -42,6 +42,7 @@ public enum ExtraGene {
     LIVING_CAMOUFLAGE(311, "minecraft:squid"),
     MOOD_COLOURS(312, "chameleon"),
     IRIDESCENCE(313, "hummingbird"),
+    GLASS_BODY(314, "glass_frog"),
     // 400: senses
     ECHOLOCATION(401, "minecraft:bat"),
     OWL_HEARING(402, "owl"),
@@ -210,6 +211,7 @@ public enum ExtraGene {
         return switch (a) {
             case DOUBLE_MUSCLE -> b == MINI;
             case CARDINAL_RED -> b == MELANISM || b == ALBINISM || b == LEUCISM || b == PARROT_COLOURS;
+            case GLASS_BODY -> b == MELANISM || b == ALBINISM || b == LEUCISM || b == PARROT_COLOURS || b == CARDINAL_RED || b == POISON_SKIN || b == WINTER_COAT || b == LIVING_CAMOUFLAGE || b == MOOD_COLOURS || b == STRIPES || b == ROSETTES; // no colour to put on glass
             case POISON_SKIN -> b == MELANISM || b == ALBINISM || b == LEUCISM || b == PARROT_COLOURS || b == CARDINAL_RED || b == LIVING_CAMOUFLAGE || b == MOOD_COLOURS || b == STRIPES || b == ROSETTES; // it lives by being seen
             case MELANISM -> b == ALBINISM || b == LEUCISM || b == PARROT_COLOURS;
             case ALBINISM -> b == LEUCISM || b == PARROT_COLOURS || b == STRIPES || b == ROSETTES; // no pigment, no pattern

@@ -294,7 +294,9 @@ public final class DinoAnimations {
     public static final int ACT_CURL = 125;
     /** 2.0.77: head under water, tail up (duck). */
     public static final int ACT_DABBLE = 126;
-    private static final String[] ACT_NAMES = {"idle", "rest", "sniff", "eat", "drink", "rub", "stalk", "display", "alert", "pin", "drag", "crane", "bask", "angle", "pull", "dredge", "bow", "hide", "lurk", "hoist", "haul", "lock", "lockb", "hook", "cling", "flank", "flankb", "scent", "muster", "brace", "pant", "reach", "feign", "cower", "crunch", "crop", "sing", "dig", "stir", "blush", "nuzzle", "carry", "lay", "caress", "gulp", "flush", "rip", "delve", "watch", "dance", "mourn", "dustbath", "track", "groom", "tug", "toss", "flag", "wrest", "thrash", "snatch", "brood", "balloon", "sow", "thicket", "offer", "swim", "shake", "gnaw", "race", "waltz", "beckon", "point", "hone", "shove", "savor", "crack", "bulwark", "swat", "hail", "shield", "parry", "bait", "carve", "stamp", "plug", "slam", "stoop", "boost", "sense", "plant", "coil", "demand", "edict", "attract", "discharge", "envenom", "bide", "unseat", "tweeze", "challenge", "joust", "homage", "gather", "drench", "rake", "heap", "mill", "spit", "scout", "recall", "hearken", "probe", "feel", "ease", "heft", "batter", "scuff", "molt", "perched", "lift", "spar", "burrow", "clamber", "lash", "lick", "curl", "dabble"};
+    /** Upside down under a leaf, also while it sleeps (LivingLeafGoal). */
+    public static final int ACT_HANG = 127;
+    private static final String[] ACT_NAMES = {"idle", "rest", "sniff", "eat", "drink", "rub", "stalk", "display", "alert", "pin", "drag", "crane", "bask", "angle", "pull", "dredge", "bow", "hide", "lurk", "hoist", "haul", "lock", "lockb", "hook", "cling", "flank", "flankb", "scent", "muster", "brace", "pant", "reach", "feign", "cower", "crunch", "crop", "sing", "dig", "stir", "blush", "nuzzle", "carry", "lay", "caress", "gulp", "flush", "rip", "delve", "watch", "dance", "mourn", "dustbath", "track", "groom", "tug", "toss", "flag", "wrest", "thrash", "snatch", "brood", "balloon", "sow", "thicket", "offer", "swim", "shake", "gnaw", "race", "waltz", "beckon", "point", "hone", "shove", "savor", "crack", "bulwark", "swat", "hail", "shield", "parry", "bait", "carve", "stamp", "plug", "slam", "stoop", "boost", "sense", "plant", "coil", "demand", "edict", "attract", "discharge", "envenom", "bide", "unseat", "tweeze", "challenge", "joust", "homage", "gather", "drench", "rake", "heap", "mill", "spit", "scout", "recall", "hearken", "probe", "feel", "ease", "heft", "batter", "scuff", "molt", "perched", "lift", "spar", "burrow", "clamber", "lash", "lick", "curl", "dabble", "hang"};
 
     /** What the main controller needs from the entity, without caring which class it is. */
     public interface Animated extends GeoEntity {
@@ -336,6 +338,16 @@ public final class DinoAnimations {
         /** 0 = hatchling, 1 = adult. */
         default float growth() {
             return 1.0F;
+        }
+
+        /** 2.0.77: how solid it is: 1 = like any other, less = seen through (glass frogs, ExtraGene.GLASS_BODY). Client only. */
+        default float solid(float partialTick) {
+            return 1.0F;
+        }
+
+        /** Its skin is clear in places: it is drawn with see-through colours. */
+        default boolean glassy() {
+            return false;
         }
 
         /** 2.0.12: RGB multiplied with the texture (visible mutations); 0xFFFFFF = unchanged. */
@@ -439,6 +451,7 @@ public final class DinoAnimations {
         }
         state.setControllerSpeed(1.0F);
         if (entity.isDinoSleeping()) {
+            if (entity.dinoAction() == ACT_HANG) return state.setAndContinue(anims.actions()[ACT_HANG]);
             return state.setAndContinue(anims.sleep());
         }
         if (entity.isDinoFlying()) {
@@ -446,7 +459,7 @@ public final class DinoAnimations {
         }
         float amount = state.getLimbSwingAmount();
         int action = entity.dinoAction();
-        if (action == ACT_SWIM || action == ACT_BURROW || action == ACT_DABBLE || action == ACT_CURL || action == ACT_CHALLENGE || action == ACT_JOUST || action == ACT_HOMAGE || action == ACT_DRENCH || action == ACT_HOIST || action == ACT_HAUL || action == ACT_LOCK || action == ACT_LOCKB || action == ACT_HOOK || action == ACT_CLING || action == ACT_FLANK || action == ACT_FLANKB || action == ACT_NUZZLE || action == ACT_LAY || action == ACT_WREST || action == ACT_SNATCH || action == ACT_STAMP || action == ACT_PLUG || action == ACT_SLAM || action == ACT_STOOP || action == ACT_BOOST || action == ACT_PLANT || action == ACT_EDICT || action == ACT_DISCHARGE || action == ACT_ENVENOM || action == ACT_UNSEAT) {
+        if (action == ACT_HANG || action == ACT_SWIM || action == ACT_BURROW || action == ACT_DABBLE || action == ACT_CURL || action == ACT_CHALLENGE || action == ACT_JOUST || action == ACT_HOMAGE || action == ACT_DRENCH || action == ACT_HOIST || action == ACT_HAUL || action == ACT_LOCK || action == ACT_LOCKB || action == ACT_HOOK || action == ACT_CLING || action == ACT_FLANK || action == ACT_FLANKB || action == ACT_NUZZLE || action == ACT_LAY || action == ACT_WREST || action == ACT_SNATCH || action == ACT_STAMP || action == ACT_PLUG || action == ACT_SLAM || action == ACT_STOOP || action == ACT_BOOST || action == ACT_PLANT || action == ACT_EDICT || action == ACT_DISCHARGE || action == ACT_ENVENOM || action == ACT_UNSEAT) {
             return state.setAndContinue(anims.actions()[action]); // at once, even out of a run: two animals move by the same clock
         }
         float speed = entity.groundSpeed();

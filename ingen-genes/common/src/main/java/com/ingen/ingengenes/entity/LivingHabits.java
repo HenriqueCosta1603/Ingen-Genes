@@ -159,6 +159,8 @@ public final class LivingHabits {
     public boolean skinPoison;
     /** It is the father who carries the young, and he lets them go at the water. */
     public boolean fatherCarries;
+    /** Sleeps by day upside down under a leaf, and is hard to see there; the father keeps the eggs on the leaf until they hatch (LivingLeafGoal). */
+    public boolean hangs;
     /** Only the males call, in the rain as well (frogs); a nocturnal one does it by night. */
     public boolean croaks;
     /** The male bows and turns before the females (LivingCourtGoal). */
@@ -763,6 +765,25 @@ public final class LivingHabits {
         f.ridesTail = true;
         f.fatherCarries = true;
         f.stepHeight = 1.0D;
+    }
+
+    static {
+        // glass frog: hangs under a leaf by day, all but invisible; by night it hunts, the males peep from their leaf and guard the eggs
+        LivingHabits g = put(GeneAnimal.GLASS_FROG);
+        g.pastimes = List.of(new Pastime(DinoAnimations.ACT_EAT, 120, 7, Place.ANY), new Pastime(DinoAnimations.ACT_ALERT, 160, 4, Place.ANY),
+                new Pastime(DinoAnimations.ACT_DRINK, 160, 3, Place.WATER), new Pastime(DinoAnimations.ACT_REST, 320, 2, Place.ANY));
+        g.pace = 0.36D;
+        g.hops = 0.62D;
+        g.flee = 0.90D;
+        g.sleeps = true;
+        g.nocturnal = true;
+        g.hangs = true;
+        g.tongue = 0.24D;
+        g.spar = Spar.FACE;
+        g.sparGap = 0.15D;
+        g.sings = true;
+        g.croaks = true;
+        g.stepHeight = 1.0D;
     }
 
     static {

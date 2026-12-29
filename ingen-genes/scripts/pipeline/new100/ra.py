@@ -16,7 +16,7 @@ def toes(M, p, k, T, y, z0, x0=0):
     out = []; w = getattr(M, "DISC", 2)
     for i, (L, a) in enumerate(T):
         r = math.radians(a); at = lambda q: (k * (x0 + math.sin(r) * q), y, z0 + math.cos(r) * q)
-        out.append(box(f"{p}_t{i}", (1, 1, L), at(L / 2), (0, a * k, 0), "toe", .02 * i - .08)); out.append(box(f"{p}_d{i}", (w, 1, w), at(L), (0, a * k, 0), "disc", .012 * i - .05))
+        out.append(box(f"{p}_t{i}", (1, 1, L), at(L / 2), (0, -a * k, 0), "toe", .02 * i - .08)); out.append(box(f"{p}_d{i}", (w, 1, w), at(L), (0, -a * k, 0), "disc", .012 * i - .05))
     return out
 
 
@@ -26,7 +26,10 @@ def build(M, hip):
     def seg(bone, key, a, b, role, **k):
         pz, py = PIV[bone]; A, B = S[a], S[b]; return loft(key, (A[0] - pz, A[1] - py), (B[0] - pz, B[1] - py), A[2:], B[2:], role, **{**dict(wt=.56, wb=.66, hs=.56, diag=3, tuck=True, o=(.6, .6)), **k})
     N = list(M.ST); up = [seg("body", f"tr{i}", a, b, "torso", **(dict(diag=0, wb=.8, hs=.8) if i == 0 else {})) for i, (a, b) in enumerate(zip(N, N[1:]))]
-    m.add("body", None, (0, hip, 0), (0, 0, 0), [c for s in up for c in s])
+    if getattr(M, "GLASS", 0):                                                                                             # what lies inside is drawn before the see-through skin
+        m.add("body", None, (0, hip, 0), (0, 0, 0), M.organs()); m.add("heart", "body", M.HEART, (0, 0, 0), M.heart()); m.add("hide", "body", (0, 0, 0), (0, 0, 0), [c for s in up for c in s])
+    else: m.add("body", None, (0, hip, 0), (0, 0, 0), [c for s in up for c in s])
+    if getattr(M, "EGGS", None): m.add("joey", None, (0, 0, 0), (0, 0, 0), eggs(M))
     if getattr(M, "RIDERS", 0): m.add("joey", "body", (0, 0, 0), (0, 0, 0), riders(M))
     a, b = PIV["body"], PIV["neck_1"]; m.add("neck_1", "body", (0, b[1] - a[1], b[0] - a[0]), (0, 0, 0), seg("neck_1", "nk0", "n0", "n1", "torso", diag=1, hs=.7))
     A, B = PIV["neck_1"], PIV["head"]; KH.add(m, "neck_1", (0, B[1] - A[1], B[0] - A[0]), M.HEAD)
@@ -39,23 +42,34 @@ def riders(M):
     out = []
     for i, (x, z, a) in enumerate(((0, 14.5, 0), (2.6, 11, 14), (-2.6, 10.4, -12), (.4, 7.4, 6), (3.0, 5.4, -8), (-2.8, 4.6, 10))):
         y = interp([(q[0], q[1] + q[2]) for q in M.ST.values()], z) - M.PIV["body"][1] - .22 * abs(x) + 1.0; r = math.radians(a)
-        out += fine([box(f"pm_tp{i}", (4, 3, 5), (0, 0, 0), (-6, a, 0), "tadpole"), box(f"pm_tq{i}", (1, 2, 7), (-math.sin(r) * 5.5, .2, -math.cos(r) * 5.5), (-6, a + 10, 0), "tadtail", -.1)], 2, (x, y, z))
+        out += fine([box(f"pm_tp{i}", (4, 3, 5), (0, 0, 0), (-6, -a, 0), "tadpole"), box(f"pm_tq{i}", (1, 2, 7), (-math.sin(r) * 5.5, .2, -math.cos(r) * 5.5), (-6, 10 - a, 0), "tadtail", -.1)], 2, (x, y, z))
     return out
+
+
+def eggs(M):
+    """a clutch in clear jelly, stuck to the leaf beside the father: the embryos first, the jelly over them"""
+    x0, z0, R = M.EGGS; P = [(0, 0)] + [(math.cos(a) * 3.1, math.sin(a) * 3.1) for a in (math.pi / 3 * i for i in range(6))] + [(math.cos(a) * 6.0, math.sin(a) * 6.0) for a in (math.pi / 5 * i + .2 for i in range(10))]
+    return [*[box(f"pm_eg{i}", (2, 1, 2), (x0 + x, 1.3 + .013 * i, z0 + z), (0, 37 * i, 0), "egg") for i, (x, z) in enumerate(P)], box("pm_jel1", (2 * R, 2, 2 * R - 4), (x0, 1.35, z0), (0, 0, 0), "jelly"), box("pm_jel2", (2 * R - 4, 2, 2 * R), (x0, 1.35, z0), (0, 0, 0), "jelly", .06)]
+
+
+def core(M, key, dx, dy):
+    """the bone inside a see-through limb"""
+    return [strut(key, dx, dy, 1, 1, "bone", -.6, -.12)] if getattr(M, "GLASS", 0) else []
 
 
 def fore(M, m, s, k):
     p = "f" + s; X, Z = M.SH; (ux, uy), (lx, ly) = M.ARM; w = M.FA
-    m.add(f"{p}_upper", None, (k * X, M.FY[0], Z), (34, 0, 0), [strut(f"{p}_arm", k * ux, uy, w, w, "leg", 1.6, .1)])
-    m.add(f"{p}_lower", f"{p}_upper", (k * ux, -uy, 0), (-58, 0, 0), [strut(f"{p}_for", k * lx, ly, w, w, "leg", 1.2)])
+    m.add(f"{p}_upper", None, (k * X, M.FY[0], Z), (34, 0, 0), [*core(M, f"{p}_c1", k * ux, uy), strut(f"{p}_arm", k * ux, uy, w, w, "leg", 1.6, .1)])
+    m.add(f"{p}_lower", f"{p}_upper", (k * ux, -uy, 0), (-58, 0, 0), [*core(M, f"{p}_c2", k * lx, ly), strut(f"{p}_for", k * lx, ly, w, w, "leg", 1.2)])
     m.add(f"{p}_foot", f"{p}_lower", (k * lx, -ly, 0), (24, 0, 0), [box(f"{p}_paw", (2, 1, 2), (0, -.5, .3), (0, 0, 0), "paw", .1), *toes(M, p, k, M.FTOES, -.6, .6)])
 
 
 def hind(M, m, s, k, hip):
     p = "b" + s; (x0, dx, dy, w), (sx, sy, sw), (tl, ta) = M.TH; a = getattr(M, "FOLD", (-98, 156))
-    m.add(f"{p}_upper", None, (k * x0, hip, 0), (a[0], 0, 0), [strut(f"{p}_th", k * dx, dy, w, w, "leg", 1.8, .05)])
-    m.add(f"{p}_lower", f"{p}_upper", (k * dx, -dy, 0), (a[1], 0, 0), [strut(f"{p}_tib", k * sx, sy, sw, sw, "leg", .4, .1)])
+    m.add(f"{p}_upper", None, (k * x0, hip, 0), (a[0], 0, 0), [*core(M, f"{p}_c1", k * dx, dy), strut(f"{p}_th", k * dx, dy, w, w, "leg", 1.8, .05)])
+    m.add(f"{p}_lower", f"{p}_upper", (k * dx, -dy, 0), (a[1], 0, 0), [*core(M, f"{p}_c2", k * sx, sy), strut(f"{p}_tib", k * sx, sy, sw, sw, "leg", .4, .1)])
     r = math.radians(ta)
-    m.add(f"{p}_foot", f"{p}_lower", (k * sx, -sy, 0), (-a[0] - a[1], 0, 0), [box(f"{p}_tar", (2, 2, tl + 1), (k * math.sin(r) * (tl / 2 + .5), .35, math.cos(r) * (tl / 2 + .5)), (3, ta * k, 0), "leg", -.05), *toes(M, p, k, M.TOES, -.6, math.cos(r) * tl, math.sin(r) * tl)])
+    m.add(f"{p}_foot", f"{p}_lower", (k * sx, -sy, 0), (-a[0] - a[1], 0, 0), [box(f"{p}_tar", (2, 2, tl + 1), (k * math.sin(r) * (tl / 2 + .5), .35, math.cos(r) * (tl / 2 + .5)), (3, -ta * k, 0), "leg", -.05), *toes(M, p, k, M.TOES, -.6, math.cos(r) * tl, math.sin(r) * tl)])
 
 
 def fit(M):
@@ -173,6 +187,9 @@ def maker(M, sp):
             self.put("swim", 1.0, swim, 36)
             up = {"root": [-90, 0, 0], "root@pos": [0, M.CLING[0], self.rz * M.CLING[1]]}; grip = f(-.30, 6)
             self.put("cling", 6.0, lambda t: add(grip, up, breathe(2 * t), gulp(9 * t), look(n(-4, 4), n(-4, 4, 14, 6), n(-4, 4, -14, -6))(t)), 120)
+            if getattr(M, "HANG", 0):                                                                                       # upside down under a leaf
+                over = {"root": [0, 0, 180], "root@pos": [0, M.HANG, 0]}; beat = lambda t: {"heart@scl": [1 + .22 * max(0, S(12 * t))] * 3}
+                self.put("hang", 6.0, lambda t: add(self.low_(-.50), over, breathe(2 * t), gulp(8 * t), beat(t)), 150)
             st = lambda p: (lambda u: (.7 * (.5 - u / .7) if u < .7 else .7 * (ez(u, .7, 1) - .5), 0 if u < .7 else .3 * math.sin(math.pi * (u - .7) / .3), 0))(p % 1)
             self.put("clamber", 1.0, lambda t: add(f(-.26, 6, **{l: st(t + o) for l, o in zip(("bl", "fl", "br", "fr"), H.WALK)}), up, n(-4, 4, -5 * S(t)), {"body": [0, 5 * S(t), 0]}), 34)
             # wrestling: upright, arms round the other, one pushes and the other gives way
