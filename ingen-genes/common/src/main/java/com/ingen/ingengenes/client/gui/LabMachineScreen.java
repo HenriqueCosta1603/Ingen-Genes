@@ -99,7 +99,8 @@ public class LabMachineScreen extends AbstractContainerScreen<LabMachineMenu> {
 
     @Override
     protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
-        super.renderLabels(g, mouseX, mouseY);
+        TextFit.line(g, font, title, titleLabelX, titleLabelY, imageWidth - 14, 0xFF404040); // 2.0.81: long names stay in the panel
+        TextFit.line(g, font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, showOrigin() ? 66 : imageWidth - 14, 0xFF404040);
         if (menu.progress() > 0) {
             String pct = menu.progress() * 100 / menu.totalTime() + "%";
             g.drawString(font, pct, menu.kind.arrowX + 12 - font.width(pct) / 2, menu.kind.arrowY - 10, 0xFF404040, false);
@@ -125,13 +126,8 @@ public class LabMachineScreen extends AbstractContainerScreen<LabMachineMenu> {
             boolean hidden = first.getItem() instanceof SampleItem item && (item.isRaw() || (item.isFossil() && !data.identified()));
             Component origin = Component.translatable("tooltip.ingen_genes.sample.origin").append(" ")
                     .append(hidden ? Component.translatable("part.ingen_genes.unknown") : SampleItem.origin(data.ownOrigin()));
-            float s = 0.75F;
-            int w = Math.round(font.width(origin) * s);
-            g.pose().pushPose();
-            g.pose().translate(imageWidth - 7 - Math.min(w, 95), inventoryLabelY + 1, 0);
-            g.pose().scale(s, s, 1.0F);
-            g.drawString(font, font.substrByWidth(origin, Math.round(95 / s)).getString(), 0, 0, 0xFF5A4A2A, false);
-            g.pose().popPose();
+            int w = Math.round(font.width(origin) * TextFit.scale(font, origin, 95, 0.75F));
+            TextFit.line(g, font, origin, imageWidth - 7 - Math.min(w, 95), inventoryLabelY + 1, 95, 0.75F, 0xFF5A4A2A);
         }
     }
 

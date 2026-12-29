@@ -98,7 +98,7 @@ public class DnaExtractorBlockEntity extends LabMachineBlockEntity {
         dnaTag.putString("Sequence72", genome.getSequence());
         dnaTag.putString("RaceCode", variant.getRaceCode());
         vial.set(DataComponents.CUSTOM_DATA, CustomData.of(dnaTag));
-        vial.set(DataComponents.CUSTOM_NAME, Component.literal("DNA Sample [" + variant.getRaceCode() + "]"));
+        vial.set(DataComponents.CUSTOM_NAME, Component.translatable("item.ingen_genes.dna_vial.sample", variant.getRaceCode()));
 
         items.get(SLOT_SAMPLE).shrink(1);
         items.set(SLOT_OUTPUT, vial);

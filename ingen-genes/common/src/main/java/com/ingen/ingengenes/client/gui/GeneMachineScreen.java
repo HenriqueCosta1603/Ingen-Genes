@@ -186,7 +186,7 @@ public class GeneMachineScreen extends LabMachineScreen {
             g.fill(bx + 1, by + 1, bx + b.w - 1, by + b.h - 1, face);
             g.fill(bx + 1, by + 1, bx + b.w - 1, by + 2, b.selected ? 0xFF5AB07A : 0xFFFFFFFF);
             int color = !b.enabled ? 0xFF555555 : b.selected ? 0xFFFFFFFF : 0xFF202020;
-            float s = font.width(b.label) > b.w - 4 ? 0.75F : 1.0F;
+            float s = font.width(b.label) > b.w - 4 ? Math.min(0.75F, (b.w - 3) / (float) font.width(b.label)) : 1.0F;
             g.pose().pushPose();
             g.pose().translate(bx + b.w / 2.0F - font.width(b.label) * s / 2.0F, by + (b.h - 8 * s) / 2.0F + 0.5F, 0);
             g.pose().scale(s, s, 1.0F);
@@ -240,12 +240,7 @@ public class GeneMachineScreen extends LabMachineScreen {
             String v = String.valueOf(value);
             g.drawString(font, v, x + 158, ry, value == before ? 0xFFDDDDDD : 0xFF58B4FF, false);
             Component eff = Component.translatable(effect.key(), signed(effect.number()));
-            float s = 0.72F;
-            g.pose().pushPose();
-            g.pose().translate(x + 174, ry + 1, 0);
-            g.pose().scale(s, s, 1.0F);
-            g.drawString(font, font.substrByWidth(eff, Math.round(60 / s)).getString(), 0, 0, severityColor(effect.severity()), false);
-            g.pose().popPose();
+            TextFit.line(g, font, eff, x + 174, ry + 1, 60, 0.72F, severityColor(effect.severity()));
         }
     }
 
@@ -308,12 +303,7 @@ public class GeneMachineScreen extends LabMachineScreen {
     }
 
     private void small(GuiGraphics g, Component text, int x, int y, int color, int maxWidth) {
-        float s = 0.75F;
-        g.pose().pushPose();
-        g.pose().translate(x, y, 0);
-        g.pose().scale(s, s, 1.0F);
-        g.drawString(font, font.substrByWidth(text, Math.round(maxWidth / s)).getString(), 0, 0, color, false);
-        g.pose().popPose();
+        TextFit.line(g, font, text, x, y, maxWidth, 0.75F, color);
     }
 
     private void workbenchLabels(GuiGraphics g) {
@@ -327,7 +317,7 @@ public class GeneMachineScreen extends LabMachineScreen {
         }
         line.append(Component.literal("  "))
                 .append(Component.translatable("gui.ingen_genes.genetic_workbench.error", GeneLab.editErrorChance(data.integrity(), data.foreign())));
-        small(g, line, 30, 108, 0xFF303030, 205);
+        small(g, line, 30, 108, 0xFF303030, 120);
         if ((flags() & GeneticWorkbenchBlockEntity.FLAG_PENDING) != 0) {
             small(g, Component.translatable("gui.ingen_genes.genetic_workbench.pending"), 160, 108, 0xFF2050A0, 75);
         }
@@ -426,13 +416,22 @@ public class GeneMachineScreen extends LabMachineScreen {
         } else {
             describe(stack, lines);
         }
-        for (Component c : lines) {
-            for (var l : font.split(c, 196)) {
-                if (y > 128) break;
-                g.drawString(font, l, x, y, 0xFF9CF0B0, false);
-                y += 10;
-            }
-        }
+        // 2.0.81: smaller when the lines of a longer language would run out of the screen
+        float s = 1.0F;
+        List<net.minecraft.util.FormattedCharSequence> rows = rows(lines, s);
+        while (rows.size() * 10 * s > 114 && s > 0.65F) rows = rows(lines, s -= 0.1F);
+        if (s < 0.95F && !lines.isEmpty() && TextFit.dense(lines.get(0))) rows = rows(lines, s = TextFit.crisp(s));
+        g.pose().pushPose();
+        g.pose().translate(x, y, 0);
+        g.pose().scale(s, s, 1.0F);
+        for (int i = 0; i < rows.size() && (i + 1) * 10 * s <= 116; i++) g.drawString(font, rows.get(i), 0, i * 10, 0xFF9CF0B0, false);
+        g.pose().popPose();
+    }
+
+    private List<net.minecraft.util.FormattedCharSequence> rows(List<Component> lines, float s) {
+        List<net.minecraft.util.FormattedCharSequence> rows = new ArrayList<>();
+        for (Component c : lines) rows.addAll(font.split(c, Math.round(196 / s)));
+        return rows;
     }
 
     private void describe(ItemStack stack, List<Component> lines) {
