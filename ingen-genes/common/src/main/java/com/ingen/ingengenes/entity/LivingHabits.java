@@ -67,6 +67,8 @@ public final class LivingHabits {
         public double deep = 8.0D;
         public int air = 300;
         public int stay = 500;
+        /** Feels over the bottom with its bill and shovels its food out of the mud. */
+        public boolean grubs;
         /** Leaps out of the water while it swims. */
         public boolean leaps;
         public java.util.function.Predicate<net.minecraft.world.entity.LivingEntity> prey;
@@ -125,6 +127,8 @@ public final class LivingHabits {
     public boolean venomProof;
     /** Ticks of poison in its bite (snakes); 0 = none. Whoever mobs snakes knows them by this. */
     public int venom;
+    /** The male has a poisonous spur: it does not kill whoever is bigger, but it hurts for this many ticks. */
+    public int spur;
     /** Spits venom into the eyes of whoever does not heed the threat, up to this many blocks (LivingSpitGoal); 0 = never. */
     public double spits;
     /** Small animals it bites and swallows whole (LivingSwallowGoal); null = none. */
@@ -861,6 +865,31 @@ public final class LivingHabits {
         d.flight.beat = 4;
         d.flight.loud = 0.4F;
         d.flight.pitch = 1.2F;
+    }
+
+    static {
+        // platypus: by day in a burrow in the bank; from dusk on it dives, eyes shut, and finds its food in the mud with the bill; the male has a spur
+        LivingHabits o = put(GeneAnimal.PLATYPUS);
+        o.pastimes = List.of(new Pastime(DinoAnimations.ACT_GROOM, 288, 6, Place.ANY), new Pastime(DinoAnimations.ACT_DIG, 160, 3, Place.EARTH), new Pastime(DinoAnimations.ACT_ALERT, 80, 2, Place.ANY), new Pastime(DinoAnimations.ACT_REST, 320, 1, Place.ANY));
+        o.hitTicks = 8;
+        o.pace = 0.5D;
+        o.charge = 0.9D;
+        o.flee = 1.0D;
+        o.timid = true;
+        o.burrows = true;
+        o.nocturnal = true;
+        o.spur = 900;
+        o.steadiness = 0.8D;
+        o.swims = 0.05D;
+        o.stepHeight = 1.0D;
+        o.dive = new Dive();
+        o.dive.cruise = 0.05D;
+        o.dive.burst = 0.13D;
+        o.dive.turn = 0.12D;
+        o.dive.air = 500;
+        o.dive.stay = 700;
+        o.dive.grubs = true;
+        o.dive.prey = e -> e instanceof net.minecraft.world.entity.animal.frog.Tadpole;
     }
 
     static {

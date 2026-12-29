@@ -85,6 +85,7 @@ public class LivingTunnelGoal extends Goal {
 
     @Override
     public boolean canUse() {
+        if (animal.tickCount < animal.digAgain) return false;
         if (animal.isInWater() || animal.isLeashed() || animal.isPassenger() || animal.isInLove() || !animal.onGround() || !LivingBurrowGoal.soft(animal)) return false;
         fear = animal.frightened() || (animal.tickCount + animal.getId()) % 6 < 2 && danger();
         if (fear) return true;
@@ -153,6 +154,13 @@ public class LivingTunnelGoal extends Goal {
     public void tick() {
         time++;
         if (!(animal.level() instanceof ServerLevel level)) return;
+        if (animal.dugOut) {
+            animal.dugOut = false;
+            animal.digAgain = animal.tickCount + 80;
+            heap(level, 14);
+            go(Step.DONE);
+            return;
+        }
         if (!LivingBurrowGoal.soft(animal) && animal.onGround() && (step != Step.UNDER || time > 6) || animal.isInWater()) { // the soil ends here, or somebody took it away
             if (step == Step.UNDER) heap(level, 14);
             go(Step.DONE);

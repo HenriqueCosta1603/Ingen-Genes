@@ -55,7 +55,7 @@ public class LivingBurrowGoal extends Goal {
 
     private boolean night() {
         long t = animal.level().getDayTime() % 24000L;
-        return t > 13000L && t < 23200L;
+        return habits.nocturnal ? t > 500L && t < 11500L : t > 13000L && t < 23200L;
     }
 
     /** Somebody who would eat it, or an armed enemy: seen, not merely near. */
@@ -94,6 +94,7 @@ public class LivingBurrowGoal extends Goal {
 
     @Override
     public boolean canUse() {
+        if (animal.tickCount < animal.digAgain) return false;
         if (animal.isInWater() || animal.isLeashed() || animal.isPassenger()) return false;
         long now = animal.level().getGameTime();
         if ((animal.tickCount + animal.getId()) % 10 == 0 && now >= animal.alarmUntil) {
@@ -140,6 +141,13 @@ public class LivingBurrowGoal extends Goal {
     @Override
     public void tick() {
         time++;
+        if (animal.dugOut) {
+            animal.dugOut = false;
+            animal.digAgain = animal.tickCount + 80;
+            if (animal.level() instanceof ServerLevel level) LivingPastimeGoal.kickUp(animal, level, 12);
+            go(Step.DONE);
+            return;
+        }
         if ((step == Step.DIG || step == Step.UNDER || step == Step.PEEK) && (!soft() || animal.isInWater())) { // somebody took the ground away
             go(Step.DONE);
             return;

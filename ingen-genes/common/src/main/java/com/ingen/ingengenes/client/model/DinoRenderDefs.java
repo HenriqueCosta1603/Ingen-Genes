@@ -197,6 +197,9 @@ public final class DinoRenderDefs {
         SCALE.put("penguin", 0.25F);
         SHADOW.put("penguin", 0.26F);
         STRETCH.put("penguin", 1.0F);
+        SCALE.put("platypus", 0.235F);
+        SHADOW.put("platypus", 0.3F);
+        STRETCH.put("platypus", 1.0F);
     }
 
     private DinoRenderDefs() {}

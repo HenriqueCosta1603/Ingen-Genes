@@ -30,7 +30,7 @@ public class LivingDiveGoal extends Goal {
     private final LivingHabits.Dive how;
     private Vec3 aim;
     private LivingEntity fish;
-    private int wait = 20, time, length, breath, stage, leaps, look;
+    private int wait = 20, time, length, breath, stage, leaps, look, grub;
     private boolean airborne, up;
 
     public LivingDiveGoal(GeneAnimalEntity animal, LivingHabits.Dive how) {
@@ -71,7 +71,7 @@ public class LivingDiveGoal extends Goal {
 
     @Override
     public void start() {
-        time = breath = stage = 0;
+        time = breath = stage = grub = 0;
         length = how.stay + animal.getRandom().nextInt(how.stay);
         airborne = up = false;
         fish = null;
@@ -84,7 +84,7 @@ public class LivingDiveGoal extends Goal {
     @Override
     public void stop() {
         animal.diving = false;
-        if (animal.dinoAction() == DinoAnimations.ACT_DIVE) animal.setDinoAction(DinoAnimations.ACT_NONE);
+        if (animal.dinoAction() == DinoAnimations.ACT_DIVE || animal.dinoAction() == DinoAnimations.ACT_DABBLE) animal.setDinoAction(DinoAnimations.ACT_NONE);
         wait = 200 + animal.getRandom().nextInt(300);
         fish = null;
     }
@@ -120,12 +120,20 @@ public class LivingDiveGoal extends Goal {
             fish = animal.level().getEntitiesOfClass(LivingEntity.class, animal.getBoundingBox().inflate(12.0D, 8.0D, 12.0D), e -> e.isInWater() && !e.hasCustomName() && how.prey.test(e) && animal.hasLineOfSight(e)).stream()
                     .min(java.util.Comparator.comparingDouble(animal::distanceToSqr)).orElse(null);
         Vec3 here = animal.position();
+        if (grub > 0) {
+            grub(here, v, hurry);
+            return;
+        }
         if (fish != null) {
             aim = fish.position().add(fish.getDeltaMovement().scale(3.0D));
             if (animal.distanceToSqr(fish) < 0.9D + how.bite) {
                 eat();
                 return;
             }
+        } else if (how.grubs && !up && !hurry && aim != null && here.distanceToSqr(aim) < 1.0D && !water(BlockPos.containing(here.x, here.y - 0.7D, here.z))) {
+            grub = 80 + animal.getRandom().nextInt(120);
+            aim = null;
+            return;
         } else if (aim == null || here.distanceToSqr(aim) < 1.0D || ++stage > 120 || animal.horizontalCollision && stage > 10) next(here);
         double speed = (fish != null || hurry || up && leaps > 0 ? how.burst : how.cruise) * (animal.isBaby() ? 0.6D : 1.0D);
         Vec3 to = aim.subtract(here);
@@ -149,6 +157,30 @@ public class LivingDiveGoal extends Goal {
         if (time % 6 == 0 && animal.level() instanceof ServerLevel level) level.sendParticles(ParticleTypes.BUBBLE, here.x, here.y + animal.getBbHeight() * 0.35D, here.z, speed > how.cruise ? 4 : 1, 0.1D, 0.05D, 0.1D, 0.0D);
     }
 
+    /** Head down over the bottom, the bill swinging from side to side; now and then there is something in the mud. */
+    private void grub(Vec3 here, Vec3 v, boolean hurry) {
+        BlockPos floor = BlockPos.containing(here.x, here.y - 0.5D, here.z);
+        if (--grub <= 0 || up || hurry || water(floor)) {
+            grub = 0;
+            animal.setDinoAction(DinoAnimations.ACT_DIVE);
+            return;
+        }
+        animal.setDinoAction(DinoAnimations.ACT_DABBLE);
+        if (grub % 40 == 0) animal.setYRot(animal.getYRot() + animal.getRandom().nextInt(91) - 45);
+        animal.yBodyRot = Mth.approachDegrees(animal.yBodyRot, animal.getYRot(), 4.0F);
+        animal.yHeadRot = animal.yBodyRot;
+        Vec3 ahead = Vec3.directionFromRotation(0.0F, animal.yBodyRot);
+        animal.setDeltaMovement(v.lerp(new Vec3(ahead.x * 0.02D, Mth.clamp(floor.getY() + 1.03D - here.y, -0.06D, 0.06D), ahead.z * 0.02D), 0.2D));
+        if (!(animal.level() instanceof ServerLevel level)) return;
+        double r = animal.getBbWidth() * 0.6D;
+        if (grub % 5 == 0) level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, level.getBlockState(floor)), here.x + ahead.x * r, here.y + 0.1D, here.z + ahead.z * r, 4, 0.12D, 0.02D, 0.12D, 0.02D);
+        if (grub % 45 == 0) {
+            level.sendParticles(ParticleTypes.ELECTRIC_SPARK, here.x + ahead.x * r, here.y + 0.08D, here.z + ahead.z * r, 5, 0.12D, 0.02D, 0.12D, 0.02D); // the muscles of a shrimp give it away
+            animal.playSound(SoundEvents.GENERIC_EAT, 0.25F, 1.7F);
+            animal.heal(1.0F);
+        }
+    }
+
     /** Height of the surface over this spot. */
     private double surface(Vec3 at) {
         BlockPos.MutableBlockPos p = BlockPos.containing(at).mutable();
@@ -167,7 +199,12 @@ public class LivingDiveGoal extends Goal {
             Vec3 p = new Vec3(here.x + Math.cos(a) * r, up ? top - 0.2D : top - 0.9D - animal.getRandom().nextDouble() * how.deep, here.z + Math.sin(a) * r);
             if (i < 12 && p.subtract(here).multiply(1.0D, 0.0D, 1.0D).normalize().dot(ahead) < 0.2D) continue; // rather on than back
             BlockPos b = BlockPos.containing(p);
-            if (!water(b) || !water(b.below()) && !up || animal.level().clip(new ClipContext(here.add(0.0D, 0.3D, 0.0D), p.add(0.0D, up ? -0.3D : 0.3D, 0.0D), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, animal)).getType() != HitResult.Type.MISS) continue;
+            if (how.grubs && !up) { // down to the bottom
+                int n = 0;
+                while (water(b) && water(b.below()) && n++ < how.deep) b = b.below();
+                p = new Vec3(p.x, b.getY() + 0.1D, p.z);
+            }
+            if (!water(b) || !how.grubs && !water(b.below()) && !up || animal.level().clip(new ClipContext(here.add(0.0D, 0.3D, 0.0D), p.add(0.0D, up ? -0.3D : 0.3D, 0.0D), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, animal)).getType() != HitResult.Type.MISS) continue;
             aim = p;
         }
         if (aim == null) aim = new Vec3(here.x + animal.getRandom().nextDouble() - 0.5D, up ? top : here.y + animal.getRandom().nextDouble() - 0.5D, here.z + animal.getRandom().nextDouble() - 0.5D);

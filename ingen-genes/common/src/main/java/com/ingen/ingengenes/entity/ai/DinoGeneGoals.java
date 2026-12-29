@@ -387,6 +387,142 @@ public final class DinoGeneGoals {
         }
     }
 
+    /**
+     * Feels the current of living muscles with the bill of a platypus (ExtraGene.ELECTRIC_SENSE): sparks show whoever is hidden, a small one in the earth is dug out,
+     * and in wet ground, also at the bottom of the water, it finds its own food.
+     */
+    public static class Bill extends Goal {
+        private static final double RANGE = 12.0D;
+        private static final int SWEEPS = 90;
+        private final BaseDinoEntity dino;
+        private net.minecraft.world.entity.LivingEntity hidden;
+        private BlockPos spot;
+        private int time, walk, look, wait;
+
+        public Bill(BaseDinoEntity dino) {
+            this.dino = dino;
+            this.wait = 60 + dino.getRandom().nextInt(200);
+            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() { return true; }
+
+        private boolean calm() {
+            return dino.growth() >= 0.10F && dino.getTarget() == null && dino.alarmTicks() <= 0 && !dino.isDinoSleeping() && !dino.isHeld() && !dino.isPassenger() && !dino.isVehicle() && !dino.isLeashed() && !dino.isInLove()
+                    && dino.hurtTime == 0 && dino.tucked() == 0 && (dino.onGround() || dino.isInWater());
+        }
+
+        private boolean unseen(net.minecraft.world.entity.LivingEntity e) {
+            if (e == dino || !e.isAlive() || e.isSpectator() || e instanceof net.minecraft.world.entity.player.Player p && p.isCreative()) return false;
+            return e.isInvisible() || e instanceof com.ingen.ingengenes.entity.GeneAnimalEntity g && g.underGround() || e instanceof BaseDinoEntity d && d.underGround() || e.isUnderWater() && dino.isInWater();
+        }
+
+        /** Whatever is out of sight and near enough; the nearest small animal in the earth comes out of it as prey. */
+        private void feel(ServerLevel level) {
+            hidden = null;
+            double least = Double.MAX_VALUE;
+            int shown = 0;
+            for (var e : level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, dino.getBoundingBox().inflate(RANGE), this::unseen)) {
+                if (shown++ < 8) level.sendParticles(ParticleTypes.ELECTRIC_SPARK, e.getX(), e.getY() + e.getBbHeight() * 0.6D + (e.isUnderWater() ? 0.0D : 0.3D), e.getZ(), 6, 0.2D, 0.15D, 0.2D, 0.05D);
+                double d = dino.distanceToSqr(e);
+                if (e instanceof com.ingen.ingengenes.entity.GeneAnimalEntity g && g.underGround() && !dino.isInWater() && d < least) {
+                    least = d;
+                    hidden = e;
+                }
+            }
+        }
+
+        @Override
+        public boolean canUse() {
+            if (!(dino.level() instanceof ServerLevel level)) return false;
+            if (++look % 15 == 0 && !dino.isDinoSleeping()) feel(level);
+            if (!calm()) return false;
+            if (hidden != null && hidden.isAlive() && dino.hunger() > 25.0F && DinoTemperament.of(dino.speciesId()).diet() != DinoTemperament.Diet.HERBIVORE) {
+                spot = hidden.blockPosition().below();
+                return true;
+            }
+            hidden = null;
+            if ((wait -= 2) > 0) return false;
+            wait = 40;
+            spot = mud();
+            return spot != null;
+        }
+
+        /** Soft ground with water at most three blocks away, or the bottom of the water itself. */
+        private BlockPos mud() {
+            for (int i = 0; i < 24; i++) {
+                BlockPos p = dino.blockPosition().offset(dino.getRandom().nextInt(17) - 8, 0, dino.getRandom().nextInt(17) - 8);
+                for (int y = 1; y >= -4; y--) {
+                    BlockPos g = p.above(y - 1), a = p.above(y);
+                    var s = dino.level().getBlockState(g);
+                    if (!ExtraTraits.soft(s) && !s.is(net.minecraft.world.level.block.Blocks.MUD) || !dino.level().getBlockState(a).getCollisionShape(dino.level(), a).isEmpty()) continue;
+                    if (dino.level().getFluidState(a).is(net.minecraft.tags.FluidTags.WATER)) {
+                        if (dino.level().getFluidState(a.above(Math.max(1, net.minecraft.util.Mth.ceil(dino.getBbHeight())))).isEmpty()) return g; // no deeper than it can stand in
+                        continue;
+                    }
+                    if (s.is(net.minecraft.world.level.block.Blocks.MUD)) return g;
+                    for (BlockPos w : BlockPos.betweenClosed(g.offset(-3, -1, -3), g.offset(3, 0, 3))) if (dino.level().getFluidState(w).is(net.minecraft.tags.FluidTags.WATER)) return g;
+                }
+            }
+            return null;
+        }
+
+        @Override
+        public boolean canContinueToUse() { return spot != null && calm() && walk < 240 && time < SWEEPS; }
+
+        @Override
+        public void start() { time = walk = 0; }
+
+        @Override
+        public void tick() {
+            if (spot == null || !(dino.level() instanceof ServerLevel level)) return;
+            if (++look % 15 == 0) {
+                var before = hidden;
+                feel(level);
+                if (before != null && hidden != null) spot = hidden.blockPosition().below(); // it digs on, and the bill follows
+                else if (before != null) {
+                    spot = null;
+                    return;
+                }
+            }
+            Vec3 to = Vec3.atCenterOf(spot).add(0.0D, 0.5D, 0.0D);
+            dino.getLookControl().setLookAt(to.x, to.y, to.z, 20.0F, 40.0F);
+            double reach = dino.getBbWidth() * 0.5D + 0.8D;
+            if (time == 0 && to.subtract(dino.position()).horizontalDistance() > reach) {
+                if (walk++ % 10 == 0) dino.getNavigation().moveTo(to.x, to.y, to.z, DinoSpecies.STROLL_MULT * 1.3D);
+                return;
+            }
+            dino.getNavigation().stop();
+            time++;
+            dino.setDinoAction(time < SWEEPS * 2 / 3 ? DinoAnimations.ACT_SNIFF : DinoAnimations.ACT_EAT);
+            Vec3 side = Vec3.directionFromRotation(0.0F, dino.yBodyRot + 90.0F).scale(Math.sin(time * 0.4D) * 0.3D * Math.max(0.6D, dino.getBbWidth())); // the bill sweeps from side to side
+            Vec3 mouth = dino.position().add(Vec3.directionFromRotation(0.0F, dino.yBodyRot).scale(reach)).add(side);
+            if (time % 4 == 0) level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, level.getBlockState(spot)), mouth.x, to.y + 0.05D, mouth.z, 4, 0.08D, 0.02D, 0.08D, 0.03D);
+            if (time % 12 == 0) level.sendParticles(ParticleTypes.ELECTRIC_SPARK, mouth.x, to.y + 0.1D, mouth.z, 4, 0.15D, 0.05D, 0.15D, 0.03D);
+            if (hidden instanceof com.ingen.ingengenes.entity.GeneAnimalEntity g) {
+                if (time < 40) return;
+                if (g.underGround() && g.isAlive()) {
+                    g.dugOut = true;
+                    dino.playSound(SoundEvents.ROOTED_DIRT_BREAK, 1.0F, 0.8F);
+                    dino.setTarget(g);
+                }
+                hidden = null;
+                spot = null;
+                return;
+            }
+            if (time == SWEEPS - 20 || time == SWEEPS - 8) dino.playSound(SoundEvents.GENERIC_EAT, 0.5F, 1.2F);
+            if (time == SWEEPS - 8) dino.feed((float) net.minecraft.util.Mth.clamp(80.0D / (1.0D + Math.sqrt(dino.bodyMass() / 20.0D)), 4.0D, 40.0D));
+        }
+
+        @Override
+        public void stop() {
+            if (dino.dinoAction() == DinoAnimations.ACT_SNIFF || dino.dinoAction() == DinoAnimations.ACT_EAT) dino.setDinoAction(DinoAnimations.ACT_NONE);
+            wait = time < SWEEPS - 10 ? 100 : dino.hunger() > 40.0F ? 300 + dino.getRandom().nextInt(300) : 1200 + dino.getRandom().nextInt(1800);
+            spot = null;
+        }
+    }
+
     /** Goes along with the player who fed it (ExtraGene.DOG_TAMENESS). */
     public static class Follow extends Goal {
         private final BaseDinoEntity dino;

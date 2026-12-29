@@ -572,6 +572,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
             if (getVariant() == DinoVariant.DESERT_130002 && !isBaby()) this.playSound(net.minecraft.sounds.SoundEvents.CAT_HISS, 0.25F, 0.8F);
             else this.playSound(com.ingen.ingengenes.registry.ModSounds.DUCK.get(), isBaby() ? 0.35F : isMale() ? 0.45F : 0.9F, (isBaby() ? 1.9F : isMale() ? 0.82F : 1.0F) * (0.95F + this.random.nextFloat() * 0.1F));
         }
+        if (kind() == GeneAnimal.PLATYPUS) this.playSound(net.minecraft.sounds.SoundEvents.FOX_AGGRO, 0.35F, isBaby() ? 1.7F : 0.75F); // a low growl
         if (kind() == GeneAnimal.PENGUIN) this.playSound(com.ingen.ingengenes.registry.ModSounds.PENGUIN.get(), 0.7F, (isBaby() ? 1.8F : getVariant() == DinoVariant.ARCTIC_130003 ? 1.15F : 0.95F) * (0.94F + this.random.nextFloat() * 0.12F)); // brays
         if (kind() == GeneAnimal.CARDINAL) this.playSound(com.ingen.ingengenes.registry.ModSounds.CARDINAL.get(), 1.0F, (isBaby() ? 1.3F : getVariant() == DinoVariant.DESERT_130002 ? 0.9F : 1.0F) * (0.96F + this.random.nextFloat() * 0.08F));
         if (kind() == GeneAnimal.GLIDER) this.playSound(net.minecraft.sounds.SoundEvents.WOLF_AMBIENT, 0.6F, (isBaby() ? 2.0F : getVariant() == DinoVariant.DESERT_130002 ? 1.6F : 1.9F)); // barks like a tiny dog
@@ -637,6 +638,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
             if (habits.pouch && tickCount % 20 == 0) mindPouch();
             if (habits.hangs && tickCount % 20 == 0) mindSpawn();
             if (habits.colony && (tickCount + getId()) % 40 == 0) succession();
+            if (spurred != null) spur();
             if (tickCount == slapAt || tickCount == slapAt + 7) slap();
             if (tickCount == barkAt) setDinoAction(DinoAnimations.ACT_EAT);
             if (tickCount == barkAt + 200) {
@@ -743,6 +745,10 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
     public boolean skimming, under;
     /** Swims under water by its own strength (LivingDiveGoal). */
     public boolean diving;
+    /** Something with an electric sense has dug it out (DinoGeneGoals.Bill): out of the ground with it. */
+    public boolean dugOut;
+    /** Until then it cannot dig itself in again. */
+    public int digAgain;
     /** Where the one before it slides to, and when it follows (LivingSlideGoal). */
     @Nullable
     public net.minecraft.world.phys.Vec3 slideTo;
@@ -1117,7 +1123,12 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
     @Override
     public boolean doHurtTarget(Entity target) {
         boolean hit = super.doHurtTarget(target);
-        int venom = LivingHabits.of(kind()).venom;
+        int venom = LivingHabits.of(kind()).venom, spur = isMale() && !isBaby() ? LivingHabits.of(kind()).spur : 0;
+        if (hit && spur > 0 && target instanceof net.minecraft.world.entity.LivingEntity e) { // no danger to life for anything big, but the pain lasts
+            e.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.WEAKNESS, spur, 1), this);
+            e.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, spur, 0), this);
+            e.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.POISON, e.getMaxHealth() <= 12.0F ? 300 : 60, 0), this);
+        }
         if (hit && venom > 0 && !isBaby() && target instanceof net.minecraft.world.entity.LivingEntity e) {
             e.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.POISON, venom, 1), this);
         }
@@ -1181,8 +1192,32 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         if (hit && !level().isClientSide && LivingHabits.of(kind()).remembers && source.getEntity() instanceof Player p && !p.isCreative()) {
             for (GeneAnimalEntity e : level().getEntitiesOfClass(GeneAnimalEntity.class, getBoundingBox().inflate(24.0D, 8.0D, 24.0D), o -> o.kind() == kind())) e.resent(p.getUUID());
         }
+        if (hit && !level().isClientSide && LivingHabits.of(kind()).spur > 0 && isMale() && !isBaby() && spurred == null && tickCount > spurAt + 40 && source.getDirectEntity() instanceof net.minecraft.world.entity.LivingEntity e && e != this && distanceTo(e) < 3.0F
+                && !(e instanceof Player p && p.isCreative())) {
+            spurred = e;
+            spurAt = tickCount + LivingHabits.of(kind()).hitTicks + 2;
+        }
         if (hit && LivingHabits.of(kind()).vomits && !isBaby() && source.getEntity() instanceof net.minecraft.world.entity.LivingEntity e && distanceToSqr(e) < 16.0D) vomit(e);
         return hit;
+    }
+
+    private int spurAt = -100;
+    @Nullable
+    private net.minecraft.world.entity.LivingEntity spurred;
+
+    /** Whoever lays hands on a male platypus: he whirls round and drives both spurs in. */
+    private void spur() {
+        net.minecraft.world.entity.LivingEntity e = spurred;
+        if (e == null || !e.isAlive()) return;
+        if (tickCount == spurAt - LivingHabits.of(kind()).hitTicks) triggerAnim(DinoAnimations.ACTION, DinoAnimations.ATTACK);
+        if (tickCount < spurAt) {
+            getNavigation().stop();
+            faceSlowly(e, 30.0F);
+            if (distanceTo(e) > getBbWidth() + 0.7F && onGround()) setDeltaMovement(getDeltaMovement().add(e.position().subtract(position()).multiply(1.0D, 0.0D, 1.0D).normalize().scale(0.12D)));
+        } else if (tickCount == spurAt) {
+            if (distanceTo(e) < getBbWidth() + 1.6F) doHurtTarget(e);
+            spurred = null;
+        }
     }
 
     private int vomitAgain;

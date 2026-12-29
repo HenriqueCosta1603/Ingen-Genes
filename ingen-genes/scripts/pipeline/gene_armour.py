@@ -127,6 +127,23 @@ def fin():
     im.save(os.path.join(OUT, "fin.png"))
 
 
+def bill():
+    """32 x 32: left the upper side of a platypus' bill, tip at the top: blue-grey leather, pores in rows, two nostrils near the tip, the shield in the last quarter; right a strip for the edge, then the pinkish under side (GeneBillLayer)."""
+    im = Image.new("RGBA", (32, 32)); px = im.load()
+    for y in range(32):
+        for x in range(32):
+            n = ((x * 7 + y * 13 + (x // 3) * 5) % 7 - 3) * 2
+            if x < 16:
+                c = (84, 97, 118) if y < 24 else (74, 85, 104) if y % 3 else (62, 72, 90)
+                if y < 24 and (x * 3 + y * 2) % 7 == 0: c = (62, 72, 90)
+                if 4 < y < 24 and x in (7, 8): c = tuple(v + 10 for v in c)
+                if y in (4, 5) and x in (5, 10): c, n = (16, 16, 20), 0
+            elif x < 18: c = (60, 69, 86)
+            else: c = (206, 160, 150) if (x * 5 + y * 3) % 11 else (150, 116, 118)
+            px[x, y] = tuple(max(0, min(255, v + n)) for v in c) + (255,)
+    im.save(os.path.join(OUT, "bill.png"))
+
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     plate()
@@ -138,3 +155,4 @@ if __name__ == "__main__":
     glide()
     fin()
     star()
+    bill()

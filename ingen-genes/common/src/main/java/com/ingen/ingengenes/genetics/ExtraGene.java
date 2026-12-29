@@ -52,6 +52,7 @@ public enum ExtraGene {
     WIDE_SIGHT(406, "minecraft:sheep"),
     HEAT_SIGHT(407, "rattlesnake"),
     INNER_COMPASS(408, "robin"),
+    ELECTRIC_SENSE(409, "platypus"),
     EAGLE_EYE(410, "golden_eagle"),
     STAR_NOSE(411, "star_nosed_mole"),
     INFRASOUND(412, "elephant"),
@@ -220,6 +221,7 @@ public enum ExtraGene {
             case LEUCISM -> b == PARROT_COLOURS || b == STRIPES || b == ROSETTES;
             case STRIPES -> b == ROSETTES;
             case LIVING_CAMOUFLAGE -> b == MOOD_COLOURS || b == GLOW;
+            case ELECTRIC_SENSE -> b == STAR_NOSE; // one snout
             case BALL -> b == SHELL;
             case BEAR_FAT -> b == NAKED_NECK;
             case HORSE_SPRINT -> b == CHEETAH_BURST;
