@@ -209,6 +209,9 @@ public final class DinoRenderDefs {
         SCALE.put("electric_eel", 0.3333333333333333F);
         SHADOW.put("electric_eel", 0.45F);
         STRETCH.put("electric_eel", 1.0F);
+        SCALE.put("zebrafish", 0.112F);
+        SHADOW.put("zebrafish", 0.13F);
+        STRETCH.put("zebrafish", 1.0F);
     }
 
     private DinoRenderDefs() {}

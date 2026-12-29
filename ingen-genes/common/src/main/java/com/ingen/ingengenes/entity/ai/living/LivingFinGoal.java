@@ -29,10 +29,11 @@ import java.util.EnumSet;
  * 2.0.78: the whole life of a fish (GeneAnimal.aquatic without LivingHabits.Dive.seabed). It always goes where its nose points and turns only so many degrees a tick (Dive.yaw), keeps off walls,
  * bottom and surface, hunts, flees, comes to food, finds a partner, keeps to its school. Large hunters (Dive.blood) smell a wounded animal from afar, come from below and break through the surface.
  * An electric eel (Dive.volts) comes up for air, rests by day, makes hidden prey twitch with two pulses, stuns it, bends round strong prey and leaps out of the water at whoever hurts it.
+ * Danios (Dive.alarm) keep together, scatter and freeze when one is hurt, and court at first light.
  * On land it beats about until it falls back into the water.
  */
 public class LivingFinGoal extends Goal {
-    private enum Mode { CRUISE, PAUSE, HUNT, STRIKE, MEAL, THREAT, LEAVE, FLEE, FOOD, PAIR, LIMP, BREATHE, REST, PROBE, ZAP, COIL, LEAP }
+    private enum Mode { CRUISE, PAUSE, HUNT, STRIKE, MEAL, THREAT, LEAVE, FLEE, FOOD, PAIR, LIMP, BREATHE, REST, PROBE, ZAP, COIL, LEAP, FREEZE, COURT }
 
     private final GeneAnimalEntity animal;
     private final LivingHabits.Dive how;
@@ -80,7 +81,7 @@ public class LivingFinGoal extends Goal {
             case MEAL -> DinoAnimations.ACT_EAT;
             case THREAT -> DinoAnimations.ACT_DISPLAY;
             case LIMP -> DinoAnimations.ACT_TONIC;
-            case PAUSE -> DinoAnimations.ACT_NONE;
+            case PAUSE -> how.school > 0.0D && animal.getRandom().nextInt(3) == 0 ? DinoAnimations.ACT_SNIFF : DinoAnimations.ACT_NONE;
             case REST -> DinoAnimations.ACT_DIVE;
             case PROBE -> DinoAnimations.ACT_SNIFF;
             case ZAP -> DinoAnimations.ACT_ZAP;
@@ -122,13 +123,13 @@ public class LivingFinGoal extends Goal {
                 if (aim == null || ticks > last || reached(aim)) {
                     if (mode == Mode.LEAVE && ticks > last) turn(Mode.CRUISE, 0);
                     if (mode == Mode.CRUISE && !how.ram && aim != null && animal.getRandom().nextInt(2) == 0) {
-                        turn(Mode.PAUSE, 30 + animal.getRandom().nextInt(90));
+                        turn(Mode.PAUSE, how.school > 0.0D ? 15 + animal.getRandom().nextInt(35) : 30 + animal.getRandom().nextInt(90));
                         aim = null;
                         break;
                     }
                     wander(mode == Mode.LEAVE ? other : null);
                 }
-                steer(aim, how.cruise, 1.0F);
+                steer(aim, how.cruise * hurry, 1.0F);
             }
             case PAUSE -> {
                 drift();
@@ -148,8 +149,20 @@ public class LivingFinGoal extends Goal {
             case FLEE -> {
                 if (aim == null || reached(aim)) wander(other);
                 steer(aim, how.burst * 0.8D, 2.0F);
-                if (ticks > last && !animal.frightened()) turn(Mode.CRUISE, 0);
+                if (ticks > last && !animal.frightened()) {
+                    aim = null;
+                    if (how.alarm) turn(Mode.FREEZE, 80 + animal.getRandom().nextInt(80));
+                    else turn(Mode.CRUISE, 0);
+                }
             }
+            case FREEZE -> {
+                if (!sink(0.35D)) {
+                    drift();
+                    animal.setDinoAction(DinoAnimations.ACT_ALERT);
+                }
+                if (ticks > last) turn(Mode.CRUISE, 0);
+            }
+            case COURT -> court();
             case FOOD -> {
                 if (aim == null || ticks > last) turn(Mode.CRUISE, 0);
                 else if (reached(aim)) circle(aim, 2.0D + animal.getBbWidth());
@@ -176,11 +189,12 @@ public class LivingFinGoal extends Goal {
         if (how.volts > 0.0F && volts(level)) return;
         if (mode != Mode.FLEE && (animal.frightened() || animal.getHealth() < animal.getMaxHealth() * 0.3F && animal.getLastHurtByMob() != null && animal.tickCount - animal.getLastHurtByMobTimestamp() < 100)) {
             other = animal.getLastHurtByMob();
+            if (how.alarm && animal.scaredBy instanceof LivingEntity e) other = e;
             aim = null;
-            turn(Mode.FLEE, 80);
+            turn(Mode.FLEE, how.alarm ? 25 : 80);
             return;
         }
-        if (mode == Mode.FLEE || mode == Mode.STRIKE || mode == Mode.MEAL || (ticks + animal.getId()) % 10 != 0) return;
+        if (mode == Mode.FLEE || mode == Mode.STRIKE || mode == Mode.MEAL || mode == Mode.FREEZE || (ticks + animal.getId()) % 10 != 0) return;
         long now = level.getGameTime();
         LivingEntity by = animal.getLastHurtByMob();
         if (by != null && by.isAlive() && how.blood && !animal.isBaby() && animal.tickCount - animal.getLastHurtByMobTimestamp() < 100 && by.isInWater() && worth(by)) {
@@ -235,7 +249,63 @@ public class LivingFinGoal extends Goal {
                 return;
             }
         }
+        if (how.alarm && mode != Mode.COURT && now >= animal.trustUntil) { // too close, and not on tiptoe
+            Player p = level.getNearestPlayer(animal, 2.2D);
+            if (p != null && !p.isSpectator() && !p.isShiftKeyDown() && p.getKnownMovement().horizontalDistanceSqr() > 1.0E-3D) {
+                other = p;
+                aim = null;
+                turn(Mode.FLEE, 12);
+                return;
+            }
+        }
+        if (how.volts == 0.0F && how.rests && (mode == Mode.CRUISE || mode == Mode.PAUSE) && restful(level) && animal.tickCount > restAgain) {
+            aim = null;
+            turn(Mode.REST, 900 + animal.getRandom().nextInt(900));
+            return;
+        }
+        if (how.alarm && mode == Mode.CRUISE && animal.isMale() && !animal.isBaby() && dawn(level) && animal.getRandom().nextInt(12) == 0) {
+            LivingEntity she = level.getEntitiesOfClass(GeneAnimalEntity.class, animal.getBoundingBox().inflate(8.0D), g -> g.kind() == animal.kind() && !g.isMale() && !g.isBaby() && g.isInWater()).stream().min(Comparator.comparingDouble(animal::distanceToSqr)).orElse(null);
+            if (she != null) {
+                other = she;
+                turn(Mode.COURT, 160 + animal.getRandom().nextInt(120));
+                return;
+            }
+        }
         if (mode == Mode.CRUISE && how.school > 0.0D) school(level);
+    }
+
+    private boolean restful(ServerLevel level) { return level.isDay() == LivingHabits.of(animal.kind()).nocturnal; }
+
+    /** First light: the hour at which danios spawn. */
+    private static boolean dawn(ServerLevel level) {
+        long t = level.getDayTime() % 24000L;
+        return t > 23000L || t < 1500L;
+    }
+
+    /** Close beside her, every fin spread, quivering. */
+    private void court() {
+        if (other == null || !other.isAlive() || !other.isInWater() || ticks > last) {
+            turn(Mode.CRUISE, 0);
+            return;
+        }
+        Vec3 nose = Vec3.directionFromRotation(0.0F, other.getYRot()), at = other.position().add(0.0D, other.getBbHeight() * 0.5D, 0.0D).add(new Vec3(-nose.z, 0.0D, nose.x).scale((animal.getId() % 2 == 0 ? 1.0D : -1.0D) * animal.getBbWidth())).add(nose.scale(0.15D));
+        double d = middle().distanceTo(at);
+        if (d > 0.35D) steer(at.add(nose.scale(0.3D)), how.cruise * Mth.clamp(d * 1.6D, 1.2D, 2.6D), 2.5F);
+        else {
+            animal.setDeltaMovement(other.getDeltaMovement().add(at.subtract(middle()).scale(0.1D)));
+            animal.setYRot(Mth.approachDegrees(animal.getYRot(), other.getYRot(), 12.0F));
+            animal.yBodyRot = animal.yHeadRot = animal.getYRot();
+        }
+        animal.setDinoAction(d < 0.8D ? DinoAnimations.ACT_DISPLAY : DinoAnimations.ACT_DIVE);
+    }
+
+    /** Down until it hangs so far over the ground; true = still on its way. */
+    private boolean sink(double over) {
+        Vec3 m = middle();
+        double gap = depth(m) - animal.getBbHeight() * 0.5D;
+        if (gap < over + 0.3D) return false;
+        steer(m.add(ahead().scale(1.2D)).add(0.0D, over - gap, 0.0D), how.cruise * 1.2D, 1.0F);
+        return true;
     }
 
     /** Not its own kind, nobody who cannot be hurt, nobody in armour of peace. */
@@ -370,10 +440,21 @@ public class LivingFinGoal extends Goal {
         }
     }
 
-    /** By day: down to the ground, there it lies. */
+    /** Down to the ground, there it lies: by day, or by night (LivingHabits.nocturnal). */
     private void rest(ServerLevel level) {
         Vec3 m = middle();
         double gap = depth(m) - animal.getBbHeight() * 0.5D;
+        if (how.volts == 0.0F) { // hangs a little over the ground, tail down
+            if (!sink(0.25D)) {
+                drift();
+                animal.setDinoAction(DinoAnimations.ACT_REST);
+            } else animal.setDinoAction(DinoAnimations.ACT_DIVE);
+            if (ticks > last || !restful(level)) {
+                restAgain = animal.tickCount + 100 + animal.getRandom().nextInt(200);
+                turn(Mode.CRUISE, 0);
+            }
+            return;
+        }
         boolean lies = gap < 0.12D;
         if (!lies && animal.dinoAction() == DinoAnimations.ACT_DIVE) steer(m.add(ahead().scale(2.0D)).add(0.0D, -Math.min(gap, 3.0D), 0.0D), how.cruise * 0.7D, 1.0F);
         else {
@@ -484,6 +565,7 @@ public class LivingFinGoal extends Goal {
         LivingEntity e = other;
         if (how.prey != null && how.prey.test(e) && e.getBbWidth() < animal.getBbWidth() * 0.8F && !(e instanceof Player) && !e.hasCustomName()) { // in one piece
             food = new ItemStack(e instanceof Salmon ? Items.SALMON : e instanceof net.minecraft.world.entity.animal.Squid ? Items.INK_SAC : Items.COD);
+            if (e instanceof GeneAnimalEntity g && g.kind().aquatic() && LivingHabits.of(g.kind()).dive.alarm) g.alarmSchool(animal);
             e.discard();
             crumbs(level);
             animal.playSound(SoundEvents.GENERIC_EAT, 0.8F, how.blood ? 0.6F : 1.5F);
@@ -538,15 +620,19 @@ public class LivingFinGoal extends Goal {
         if (animal.isMale() && animal.distanceTo(g) < near + 1.5D && ++together > 80) animal.spawnChildFromBreeding(level, g);
     }
 
+    private double hurry = 1.0D;
+
     /** Somewhere near the middle of the others, a little apart from each, and in their direction. */
     private void school(ServerLevel level) {
         GeneAnimalEntity lead = animal;
         for (GeneAnimalEntity g : level.getEntitiesOfClass(GeneAnimalEntity.class, animal.getBoundingBox().inflate(how.school), g -> g.kind() == animal.kind() && g.isInWater())) if (g.getId() < lead.getId()) lead = g;
+        hurry = 1.0D;
         if (lead == animal) return;
         java.util.Random own = new java.util.Random(animal.getId() * 77L + ticks / 200);
         double r = animal.getBbWidth() * 2.5D + 0.5D;
         aim = lead.position().add(Vec3.directionFromRotation(0.0F, lead.getYRot()).scale(2.0D)).add((own.nextDouble() - 0.5D) * 2.0D * r, (own.nextDouble() - 0.5D) * r, (own.nextDouble() - 0.5D) * 2.0D * r);
         if (!water(BlockPos.containing(aim))) aim = lead.position();
+        hurry = Mth.clamp(animal.distanceTo(lead) / (r * 2.0D), 1.0D, 2.4D); // whoever stays behind catches up
         ticks = 0;
         last = 60;
     }

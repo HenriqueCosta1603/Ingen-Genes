@@ -116,7 +116,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
                                           BlockPos pos, RandomSource random) {
         BlockPos below = pos.below();
         GeneAnimal animal = GeneAnimal.byId(BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath());
-        if (animal == GeneAnimal.ELECTRIC_EEL && level.getBiome(pos).value().getBaseTemperature() < 0.4F) return false; // no frozen rivers
+        if ((animal == GeneAnimal.ELECTRIC_EEL || animal == GeneAnimal.ZEBRAFISH) && level.getBiome(pos).value().getBaseTemperature() < 0.4F) return false; // no frozen rivers
         if (animal != null && animal.aquatic()) return level.getFluidState(pos).is(net.minecraft.tags.FluidTags.WATER) && level.getFluidState(pos.above()).is(net.minecraft.tags.FluidTags.WATER) && pos.getY() > level.getSeaLevel() - 45;
         if (animal != null && LivingHabits.of(animal).swims > 0.0D && !waterNear(level, pos)) return false;
         if (animal == GeneAnimal.BASILISK && level.getBiome(pos).value().getBaseTemperature() < 0.4F) return false; // not on a frozen river
@@ -321,7 +321,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
     @Override
     public ResourceLocation getActiveTexture() {
         ResourceLocation skin = getVariant().resolveTexture(speciesId(), isMale());
-        return isBaby() && (kind() == GeneAnimal.DUCK || kind() == GeneAnimal.PENGUIN || kind() == GeneAnimal.SHARK || kind() == GeneAnimal.ELECTRIC_EEL) ? skin.withPath(p -> p.substring(0, p.lastIndexOf('/')) + "/baby" + p.substring(p.lastIndexOf('/'))) : skin; // yellow down
+        return isBaby() && (kind() == GeneAnimal.DUCK || kind() == GeneAnimal.PENGUIN || kind() == GeneAnimal.SHARK || kind() == GeneAnimal.ELECTRIC_EEL || kind() == GeneAnimal.ZEBRAFISH) ? skin.withPath(p -> p.substring(0, p.lastIndexOf('/')) + "/baby" + p.substring(p.lastIndexOf('/'))) : skin; // yellow down
     }
 
     @Override
@@ -496,7 +496,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
             return;
         }
         super.spawnChildFromBreeding(level, partner);
-        if (!LivingHabits.of(kind()).colony) return;
+        if (!LivingHabits.of(kind()).colony && kind() != GeneAnimal.ZEBRAFISH) return;
         for (int i = 2 + random.nextInt(3); i > 0; i--) if (getBreedOffspring(level, partner) instanceof GeneAnimalEntity baby) {
             baby.setBaby(true);
             baby.moveTo(getX() + (random.nextDouble() - 0.5D) * 0.3D, getY(), getZ() + (random.nextDouble() - 0.5D) * 0.3D, random.nextFloat() * 360.0F, 0.0F);
@@ -507,6 +507,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
     /** The second kind has a name of its own: it is anything but naked. */
     @Override
     protected net.minecraft.network.chat.Component getTypeName() {
+        if (kind() == GeneAnimal.ZEBRAFISH) return net.minecraft.network.chat.Component.translatable(getVariant() == DinoVariant.DESERT_130002 ? "entity.ingen_genes.zebrafish.kyathit" : "entity.ingen_genes.zebrafish");
         if (kind() == GeneAnimal.ELECTRIC_EEL) return net.minecraft.network.chat.Component.translatable(getVariant() == DinoVariant.DESERT_130002 ? "entity.ingen_genes.electric_eel.volta" : "entity.ingen_genes.electric_eel");
         if (kind() == GeneAnimal.SHARK) return net.minecraft.network.chat.Component.translatable(getVariant() == DinoVariant.DESERT_130002 ? "entity.ingen_genes.shark.tiger" : "entity.ingen_genes.shark.white");
         return kind() == GeneAnimal.NAKED_MOLE_RAT && getVariant() == DinoVariant.DESERT_130002 ? net.minecraft.network.chat.Component.translatable("entity.ingen_genes.naked_mole_rat.damaraland") : super.getTypeName();
@@ -649,6 +650,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
             solidBefore = solid;
             solid = net.minecraft.util.Mth.approach(solid, isDinoSleeping() ? 0.42F : 1.0F, isDinoSleeping() ? 0.006F : 0.02F);
         }
+        if (!level().isClientSide && habits.dive != null && habits.dive.mends && tickCount % 200 == 0 && isAlive()) heal(0.5F);
         if (!level().isClientSide) {
             if (stench != null) stench.tick();
             if (habits.sings) sing();
@@ -790,6 +792,18 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
     /** One of its kind has found this one (LivingFinGoal, a pack of eels). */
     @Nullable
     public net.minecraft.world.entity.LivingEntity packPrey;
+
+    /** What the school flees from; null = nobody knows (LivingFinGoal). */
+    @Nullable
+    public net.minecraft.world.entity.Entity scaredBy;
+
+    /** Out of the skin of a hurt danio comes a substance that all its kind can smell. */
+    public void alarmSchool(@Nullable net.minecraft.world.entity.Entity from) {
+        for (GeneAnimalEntity g : level().getEntitiesOfClass(GeneAnimalEntity.class, getBoundingBox().inflate(10.0D), g -> g.kind() == kind() && g.isInWater())) {
+            g.scaredBy = from == null ? this : from;
+            g.frighten(g == this ? 60 : 40 + random.nextInt(20));
+        }
+    }
 
     /** Discharges now? (client: arcs over its skin) */
     public boolean sparking() {
@@ -1105,7 +1119,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
 
     @Override
     public boolean glassy() {
-        return LivingHabits.of(kind()).hangs;
+        return LivingHabits.of(kind()).hangs || kind() == GeneAnimal.ZEBRAFISH && isBaby(); // clear as glass while it is young
     }
 
     @Override
@@ -1284,6 +1298,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         if (kind() == GeneAnimal.ELECTRIC_EEL && Shock.is(source)) return false;
         boolean hit = super.hurt(source, amount);
         if (hit) limpUntil = 0;
+        if (hit && !level().isClientSide && kind().aquatic() && LivingHabits.of(kind()).dive.alarm) alarmSchool(source.getEntity());
         if (hit && kind().aquatic() && LivingHabits.of(kind()).dive.inks && source.getEntity() != null) ink(source.getEntity());
         if (hit && !level().isClientSide && venomous() > 0) SkinPoison.struck(this, source, venomous());
         if (hit && !level().isClientSide && LivingHabits.of(kind()).pairs && source.getEntity() != null) frighten(100);

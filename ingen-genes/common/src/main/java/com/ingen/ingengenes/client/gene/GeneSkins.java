@@ -34,7 +34,7 @@ public final class GeneSkins {
     /** WINTER, GREY and GLOW are drawn over the coat and come and go; COAT is the coat itself. */
     public enum Kind { COAT, WINTER, GREY, GLOW }
 
-    private static final Set<ExtraGene> PAINTED = EnumSet.of(ExtraGene.MELANISM, ExtraGene.ALBINISM, ExtraGene.LEUCISM, ExtraGene.PARROT_COLOURS, ExtraGene.CARDINAL_RED, ExtraGene.POISON_SKIN, ExtraGene.GLASS_BODY, ExtraGene.RNA_EDITING, ExtraGene.ELECTRIC_SHOCK, ExtraGene.BELLY_SLIDE, ExtraGene.STRIPES, ExtraGene.ROSETTES, ExtraGene.NAKED_NECK, ExtraGene.LONG_HEALTH);
+    private static final Set<ExtraGene> PAINTED = EnumSet.of(ExtraGene.MELANISM, ExtraGene.ALBINISM, ExtraGene.LEUCISM, ExtraGene.PARROT_COLOURS, ExtraGene.CARDINAL_RED, ExtraGene.POISON_SKIN, ExtraGene.GLASS_BODY, ExtraGene.RNA_EDITING, ExtraGene.ELECTRIC_SHOCK, ExtraGene.HEART_REGROWTH, ExtraGene.BELLY_SLIDE, ExtraGene.STRIPES, ExtraGene.ROSETTES, ExtraGene.NAKED_NECK, ExtraGene.LONG_HEALTH);
     private static final int KEPT = 96;
 
     private record Skin(BakedGeoModel model, ResourceLocation texture, int tone, boolean made) {}
@@ -267,6 +267,7 @@ public final class GeneSkins {
             } else set(rgb, white ? 240 : 26, white ? 240 : 29, white ? 236 : 38, light);
         }
         if (genes.contains(ExtraGene.ELECTRIC_SHOCK)) eel(rgb, part, p, shape, size, shade);
+        if (genes.contains(ExtraGene.HEART_REGROWTH)) danio(rgb, part, p, shape, size, shade);
         if (genes.contains(ExtraGene.RNA_EDITING)) octopus(rgb, part, p, shape, size, shade);
         if (genes.contains(ExtraGene.LEUCISM)) set(rgb, 238, 232, 220, 0.70F + 0.28F * Math.min(1.15F, shade));
         if (genes.contains(ExtraGene.ALBINISM)) set(rgb, 250, 232, 224, 0.72F + 0.27F * Math.min(1.1F, shade));
@@ -293,6 +294,28 @@ public final class GeneSkins {
         float step = Math.max(0.125F, size * 0.13F) * (part == Part.TAIL && s != null ? Mth.clamp(s.height() / size * 1.6F, 0.45F, 1.0F) : 1.0F), on = p.z / step - Mth.floor(p.z / step) - 0.5F, tall = s == null ? size : s.height();
         float up = (level - 0.60F) * tall / step;
         if (Math.abs(on) < 0.22F && Math.abs(up) < 0.22F) set(rgb, 226, 208, 160, light);
+    }
+
+    /** The coat of a zebrafish: even dark blue stripes along the whole body into the tail, gold between them, a silver belly. */
+    private static void danio(int[] rgb, Part part, Vector3f p, GeneShape shape, float size, float shade) {
+        float light = 0.58F + 0.42F * Math.min(1.35F, shade), level = (p.y - shape.bodyBottom) / size;
+        GeneShape.Slice s = part == Part.HEAD || part == Part.NECK || part == Part.TAIL ? shape.at(part == Part.HEAD ? "head" : part == Part.TAIL ? "tail" : "neck", p.z) : null;
+        if (s != null) level = (p.y - s.bottom()) / Math.max(0.01F, s.height());
+        level += (noise(p.x * 2.0F / size, p.y * 2.0F / size, p.z * 3.0F / size) - 0.5F) * 0.05F;
+        if (part == Part.LID) set(rgb, 206, 200, 176, light);
+        else if (part == Part.LIMB) { // like the fins: pale, with a few bars
+            float bar = p.y / (size * 0.30F);
+            boolean ink = bar - Mth.floor(bar) < 0.34F;
+            set(rgb, ink ? 40 : 226, ink ? 54 : 212, ink ? 112 : 160, light);
+        } else if (part == Part.HEAD) {
+            if (level > 0.62F) set(rgb, 42, 58, 116, light);
+            else set(rgb, level > 0.30F ? 190 : 232, level > 0.30F ? 204 : 234, level > 0.30F ? 216 : 226, light);
+        } else {
+            float low = part == Part.BODY ? 0.24F : 0.10F, n = 3.0F, at = (level - low) / (1.0F - low) * n;
+            if (level < low) set(rgb, 234, 234, 226, light);
+            else if (level > 0.93F || at - Mth.floor(at) > 0.48F) set(rgb, 34, 48, 104, light);
+            else set(rgb, 228, 194, 100, light);
+        }
     }
 
     /** The skin of an octopus: russet patches with dark grooves between them, a pale under side, and along its edge, down the tail and the legs, round suckers in rows. */

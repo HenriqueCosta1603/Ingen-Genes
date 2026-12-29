@@ -87,6 +87,10 @@ public final class ExtraTraits {
     private int stunAgain;
     /** Ticks its skin still sparks, and until the organs are charged again (ExtraGene.ELECTRIC_SHOCK). */
     private int sparks, chargeAgain;
+    /** Its heart was nearly torn (ExtraGene.HEART_REGROWTH); grows back once it is left in peace, once a day. */
+    private boolean torn;
+    private int struckAt = -1000;
+    private long heartAgain;
     /** Ticks a dropped tail still needs. */
     private int tailless;
     /** Everybody it saw in the water a second ago (ExtraGene.WATER_SENSE). */
@@ -488,10 +492,23 @@ public final class ExtraTraits {
         if (has(ExtraGene.HIBERNATION)) winter();
         if (has(ExtraGene.RNA_EDITING)) acclimatize(level);
         if (has(ExtraGene.UNBEARABLE_SMELL) && dino.level().getEntitiesOfClass(Mob.class, dino.getBoundingBox().inflate(4.0D, 2.0D, 4.0D), m -> m.getTarget() == dino && m != dino.getTarget()).stream().anyMatch(Stench::smells)) reek();
+        if (torn) regrow(level);
         if (has(ExtraGene.VIRGIN_BIRTH)) alone(level);
         if (has(ExtraGene.FEATHER_CREST)) charm(level);
         if (has(ExtraGene.INNER_COMPASS) && nest == null && dino.onGround()) nest = dino.blockPosition();
         if (has(ExtraGene.SEX_CHANGE) && dino.tickCount % 1200 < 20) change(level);
+    }
+
+    /** New heart muscle, without a scar: ten seconds after the last blow it begins, and in forty the animal is whole again. */
+    private void regrow(ServerLevel level) {
+        if (!dino.isAlive() || dino.tickCount - struckAt < 200 || level.getGameTime() < heartAgain) return;
+        dino.heal(dino.getMaxHealth() * 0.025F);
+        level.sendParticles(ParticleTypes.HEART, dino.getX(), dino.getY() + dino.getBbHeight() * 0.7D, dino.getZ(), 2, dino.getBbWidth() * 0.4D, dino.getBbHeight() * 0.2D, dino.getBbWidth() * 0.4D, 0.0D);
+        if (dino.tickCount % 40 < 20) dino.playSound(net.minecraft.sounds.SoundEvents.WARDEN_HEARTBEAT, 0.5F, 1.4F);
+        if (dino.getHealth() < dino.getMaxHealth()) return;
+        torn = false;
+        heartAgain = level.getGameTime() + 24000L;
+        dino.setScars(0);
     }
 
     /** One half of the brain is awake: it hears whoever comes close. */
@@ -709,6 +726,8 @@ public final class ExtraTraits {
     void hurt(DamageSource source, float amount) {
         LivingEntity by = source.getEntity() instanceof LivingEntity e ? e : null;
         float left = dino.getHealth() / Math.max(1.0F, dino.getMaxHealth());
+        struckAt = dino.tickCount;
+        if (has(ExtraGene.HEART_REGROWTH) && dino.isAlive() && left <= 0.2F) torn = true;
         if (by == null) return;
         if (by instanceof Player p && matters(p)) {
             if (has(ExtraGene.ELEPHANT_MEMORY)) grudges.put(p.getUUID(), dino.level().getGameTime());
@@ -1017,6 +1036,8 @@ public final class ExtraTraits {
             t.putLong("WinterAgain", winterAgain);
         }
         if (lessons > 0) t.putInt("Lessons", lessons);
+        if (torn) t.putBoolean("Torn", true);
+        if (heartAgain > 0L) t.putLong("HeartAgain", heartAgain);
         if (climate != 0.0F) t.putFloat("Climate", climate);
         if (lived > 0) t.putInt("Lived", lived);
         if (nest != null) t.putLong("Nest", nest.asLong());
@@ -1039,6 +1060,8 @@ public final class ExtraTraits {
         dino.showTail(1.0F - tailless / (float) TAIL_GROWS);
         lessons = t.getInt("Lessons");
         climate = t.getFloat("Climate");
+        torn = t.getBoolean("Torn") && has(ExtraGene.HEART_REGROWTH);
+        heartAgain = t.getLong("HeartAgain");
         lived = t.getInt("Lived");
         if (lived >= 1200) apply();
         if (t.contains("Nest")) nest = BlockPos.of(t.getLong("Nest"));
