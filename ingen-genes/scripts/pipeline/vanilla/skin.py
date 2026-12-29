@@ -66,6 +66,11 @@ class Skin:
         return o
 
     @property
+    def box(s):
+        if not hasattr(s, '_box'): s._box = np.vectorize(lambda a: a.split(':')[0], otypes=[object])(s.part)
+        return s._box
+
+    @property
     def all(s): return s.part != ''
 
     def put(s, m, rgb, a=255):

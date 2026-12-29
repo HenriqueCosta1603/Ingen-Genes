@@ -99,6 +99,7 @@ public final class InGenGenesNeoForgeClient {
 
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        com.ingen.ingengenes.client.vanilla.VanillaRenderers.register(event::registerEntityRenderer); // 2.0.80: the game's own animals
         event.registerEntityRenderer(ModRegistries.VELOCIRAPTOR.get(), DinoEntityRenderer.<BaseDinoEntity>of("velociraptor"));
         event.registerEntityRenderer(ModRegistries.DEINONYCHUS.get(), DinoEntityRenderer.<BaseDinoEntity>of("deinonychus"));
         event.registerEntityRenderer(ModRegistries.GALLIMIMUS.get(), DinoEntityRenderer.<BaseDinoEntity>of("gallimimus"));

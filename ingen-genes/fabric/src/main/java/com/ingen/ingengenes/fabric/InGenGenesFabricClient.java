@@ -5,6 +5,7 @@ import com.ingen.ingengenes.client.gui.LabStorageScreen;
 import com.ingen.ingengenes.registry.LabRegistries;
 import dev.architectury.registry.menu.MenuRegistry;
 import com.ingen.ingengenes.client.renderer.DinoEntityRenderer;
+import com.ingen.ingengenes.client.vanilla.VanillaRenderers;
 import com.ingen.ingengenes.entity.BaseDinoEntity;
 import com.ingen.ingengenes.registry.ModRegistries;
 import net.fabricmc.api.ClientModInitializer;
@@ -21,6 +22,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 public final class InGenGenesFabricClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
+        VanillaRenderers.register(EntityRendererRegistry::register); // 2.0.80: the game's own animals
         EntityRendererRegistry.register(ModRegistries.VELOCIRAPTOR.get(), DinoEntityRenderer.<BaseDinoEntity>of("velociraptor"));
         EntityRendererRegistry.register(ModRegistries.DEINONYCHUS.get(), DinoEntityRenderer.<BaseDinoEntity>of("deinonychus"));
         EntityRendererRegistry.register(ModRegistries.GALLIMIMUS.get(), DinoEntityRenderer.<BaseDinoEntity>of("gallimimus"));
