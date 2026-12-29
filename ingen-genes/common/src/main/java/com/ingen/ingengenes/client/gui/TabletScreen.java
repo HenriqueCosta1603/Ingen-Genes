@@ -452,6 +452,14 @@ public class TabletScreen extends Screen {
         if (dino == null) return y;
         y = wrap(g, Component.translatable("gui.ingen_genes.dino_info.race", Component.translatable("race.ingen_genes." + dino.getVariant().getKey())), x, y, COL_W, SOFT);
         y = wrap(g, Component.translatable("gui.ingen_genes.dino_info.mutation", dino.getMutation().describe()), x, y, COL_W, SOFT) + 3;
+        if (!dino.extraGenes().isEmpty()) { // 2.0.75
+            y = wrap(g, Component.translatable("tooltip.ingen_genes.extra_genes", dino.extraGenes().size(), com.ingen.ingengenes.genetics.ExtraGenes.SAFE), x, y, COL_W, TITLE);
+            for (var gene : dino.extraGenes()) {
+                y = wrap(g, gene.line(), x, y, COL_W, TEXT);
+                y = wrap(g, gene.description(), x, y, COL_W, SOFT);
+            }
+            y += 3;
+        }
         buttonY = y;
         boolean over = in(mx, my, x, y, COL_W - 6, 14);
         g.fill(x, y, x + COL_W - 6, y + 14, over ? 0xFFF0C860 : 0xFFB88A34);

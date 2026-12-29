@@ -74,7 +74,8 @@ public class HybridComposerBlockEntity extends LabMachineBlockEntity {
         SampleData hybrid = new SampleData(a.species(), a.region(), a.source(), Math.min(a.quality(), b.quality()), a.ageMa(),
                 Math.min(a.integrity(), b.integrity()), strand, foreign, donors, a.part(), a.identified(), "", mutation,
                 a.edits() + b.edits(), Math.min(a.purityValue(), b.purityValue()))
-                .withOrigins(origins);
+                .withOrigins(origins)
+                .withExtras(com.ingen.ingengenes.genetics.ExtraGenes.merge(a.extras(), b.extras()));
         ItemStack result = new ItemStack(LabRegistries.DNA_SAMPLE.get());
         LabSampling.set(result, hybrid);
         items.set(3, result);

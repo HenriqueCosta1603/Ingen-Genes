@@ -58,7 +58,7 @@ public class EmbryoCalcifierBlockEntity extends LabMachineBlockEntity {
         }
         // 2.0.21: genetic stress (forced edits, hybrid distance, low purity, guessed letters, mutation severity)
         int stress = com.ingen.ingengenes.genetics.GeneticStress.ofSample(data, filled.mutations());
-        DinoEggData egg = new DinoEggData(data.species(), filled.genome(), "", "", "", "", mutations, visible.id, 0, stress);
+        DinoEggData egg = new DinoEggData(data.species(), filled.genome(), "", "", "", "", mutations, visible.id, 0, stress).withExtras(data.extras());
         items.set(2, DinoEggItem.create(egg));
         items.get(0).shrink(1);
         items.get(1).shrink(1);

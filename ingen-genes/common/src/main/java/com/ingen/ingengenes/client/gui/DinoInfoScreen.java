@@ -15,7 +15,7 @@ import org.jetbrains.annotations.Nullable;
  */
 public class DinoInfoScreen extends Screen {
     private static final int W = 236;
-    private static final int H = 186;
+    private static final int PLAIN_H = 186;
     private static final int[] GENES = {DnaGenome.GENE_SIZE, DnaGenome.GENE_AGGRESSION, DnaGenome.GENE_SKIN,
             DnaGenome.GENE_SPEED_RACE, DnaGenome.GENE_NIGHT_VISION, DnaGenome.GENE_REGENERATION};
     private static final int INK = 0xFF3B2A1A;
@@ -27,6 +27,12 @@ public class DinoInfoScreen extends Screen {
     public DinoInfoScreen(BaseDinoEntity dino) {
         super(Component.translatable("gui.ingen_genes.dino_info.title"));
         this.dino = dino;
+    }
+
+    /** 2.0.75: genes of other animals take lines of their own, two on each. */
+    private int extraHeight() {
+        int n = dino.extraGenes().size();
+        return n == 0 ? 0 : 15 + (n + 1) / 2 * 11;
     }
 
     @Override
@@ -43,9 +49,14 @@ public class DinoInfoScreen extends Screen {
         }
     }
 
+    /** Drawn once, before the card: the call in {@code super.render} would blur the card itself. */
+    @Override
+    public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {}
+
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        renderBackground(g, mouseX, mouseY, partialTick);
+        super.renderBackground(g, mouseX, mouseY, partialTick);
+        int H = PLAIN_H + extraHeight();
         int x = (width - W) / 2;
         int y = (height - H) / 2;
         // paper card
@@ -109,6 +120,16 @@ public class DinoInfoScreen extends Screen {
             g.drawString(font, Component.translatable("gui.ingen_genes.dino_info.mother", lineage[0]), x + 8, ly, 0xFFC0508A, false);
             g.drawString(font, Component.translatable("gui.ingen_genes.dino_info.father", lineage[1]), x + 84, ly, 0xFF3A6AC0, false);
             g.drawString(font, Component.translatable("gui.ingen_genes.dino_info.generation", lineage[4]), x + 162, ly, INK_SOFT, false);
+        }
+        if (!dino.extraGenes().isEmpty()) {
+            ly += 15;
+            g.drawString(font, Component.translatable("tooltip.ingen_genes.extra_genes", dino.extraGenes().size(), com.ingen.ingengenes.genetics.ExtraGenes.SAFE), x + 8, ly, GOLD, false);
+            int i = 0;
+            for (var gene : dino.extraGenes()) {
+                if (i % 2 == 0) ly += 11;
+                g.drawString(font, font.plainSubstrByWidth(gene.code + " " + gene.title().getString().replaceAll(" \\(.*\\)$", ""), 108), x + 8 + i % 2 * 112, ly, INK, false);
+                i++;
+            }
         }
         super.render(g, mouseX, mouseY, partialTick);
     }

@@ -11,6 +11,7 @@ import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 public final class InGenGenesNeoForge {
     public InGenGenesNeoForge(IEventBus modEventBus) {
         InGenGenes.init();
+        GeneAnimalSpawns.register(modEventBus);
         // CRITICAL: EntityAttributeCreationEvent MUST be registered on the MOD event bus!
         modEventBus.addListener(this::registerAttributes);
     }

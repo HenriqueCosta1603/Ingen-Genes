@@ -23,6 +23,9 @@ species += re.findall(r'^        dino\("(\w+)"', NEW, re.M)
 species += [a for a in re.findall(r'^    [A-Z_]+\("(\w+)", DnaGenome', (J / "lab/GeneAnimal.java").read_text(encoding="utf-8"), re.M)]      # 2.0.67: living animals
 
 
+SLITHER = {"zebrafish": dict(walk=.42, run=.5, stalk=.3), "cavefish": dict(walk=.42, run=.5, stalk=.3), "electric_eel": dict(walk=.75, run=1.5, stalk=.55), "spitting_cobra": dict(walk=.475, run=.575, stalk=.45), "rattlesnake": dict(walk=.475, run=.55, stalk=.45), "python": dict(walk=1.8125, run=2.0625, stalk=1.6875), "immortal_jelly": dict(walk=.8, run=.8, stalk=.8), "crystal_jelly": dict(walk=.8, run=.8, stalk=.8), "sea_slug": dict(walk=.36, run=.36, stalk=.3), "mantis_shrimp": dict(walk=.0975, run=.131, stalk=.0625), "octopus": dict(walk=.4234, run=.580, stalk=.2257), "shark": dict(walk=2.9, run=5.2, stalk=2.4)}          # snakes: length of the standing wave in blocks (new100/serpente.py), covered once per cycle
+
+
 def measure(s, cyc):
     geo = json.loads((AS / f"geo/entity/{s}.geo.json").read_text(encoding="utf-8"))["minecraft:geometry"][0]["bones"]
     B = {b["name"]: b for b in geo}
@@ -45,6 +48,8 @@ def measure(s, cyc):
         return -p[2], -p[1]
     feet = [n for n in B if re.search(r"(toe|foot|paw)$" if "l_thigh" in B else r"(toe|foot|hand|paw)$", n) and not any(b.get("parent") == n and re.search(r"(toe|foot|hand|paw)$", b["name"]) for b in geo)]
     T = an["animation_length"]
+    if s in SLITHER:
+        return SLITHER[s][cyc] / T
     out = []
 
     def contact(f):

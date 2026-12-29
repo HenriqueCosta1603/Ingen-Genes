@@ -7,6 +7,8 @@ import com.ingen.ingengenes.lab.FossilRegion;
 import com.ingen.ingengenes.lab.GeneAnimal;
 import com.ingen.ingengenes.lab.GeneFragmentData;
 import com.ingen.ingengenes.item.GeneFragmentItem;
+import com.ingen.ingengenes.genetics.ExtraGene;
+import com.ingen.ingengenes.genetics.ExtraGenes;
 import com.ingen.ingengenes.genetics.GeneEditing;
 import com.ingen.ingengenes.lab.LabSampling;
 import com.ingen.ingengenes.lab.SampleData;
@@ -36,6 +38,8 @@ import java.util.List;
  *       chance; otherwise it is foreign and becomes a mutation when the egg is made.</li>
  *   <li>The letters come from the animal's own strand, so its signature gene shows up in the dinosaur.</li>
  * </ul>
+ * <p>2.0.75: a vial set to one of the animal's own genes ({@link ExtraGene}, picked by using the vial) writes that gene into any sequenced
+ * sample, with or without gaps.
  */
 public class GeneSplicerBlockEntity extends LabMachineBlockEntity {
     public GeneSplicerBlockEntity(BlockPos pos, BlockState state) {
@@ -63,8 +67,42 @@ public class GeneSplicerBlockEntity extends LabMachineBlockEntity {
                 && GeneEditing.hasGaps(data.sequence(), frag.locus());
     }
 
+    /** 2.0.75: the extra gene chosen in the vial of the second slot, or null. */
+    @org.jetbrains.annotations.Nullable
+    public static ExtraGene extraGene(ItemStack stack) {
+        GeneFragmentData frag = GeneFragmentItem.data(stack);
+        if (frag != null) return frag.extraGene();
+        AnimalGeneData genes = AnimalSampleItem.data(stack);
+        return genes == null ? null : genes.extraGene();
+    }
+
+    /** 2.0.75: why this gene does not go into that sample, or null when it does. The sample may have gaps or not. */
+    @org.jetbrains.annotations.Nullable
+    public static net.minecraft.network.chat.Component refusal(ItemStack sample, ExtraGene gene) {
+        SampleData data = LabSampling.get(sample);
+        if (data == null || !data.isSequenced() || !data.hasSpecies() || !DinoSpecies.exists(data.species())) return net.minecraft.network.chat.Component.translatable("gui.ingen_genes.gene_splicer.extra.no_sample");
+        return ExtraGenes.refusal(data.extras(), gene, data.species());
+    }
+
+    /** 2.0.75: writes one gene of a living animal next to the 72 letters. An unclean vial brings some foreign letters along. */
+    private void insert(ExtraGene gene, RandomSource random) {
+        SampleData data = LabSampling.get(items.get(0));
+        if (data == null) return;
+        GeneFragmentData frag = GeneFragmentItem.data(items.get(1));
+        AnimalGeneData genes = AnimalSampleItem.data(items.get(1));
+        int purity = frag != null ? frag.purity() : genes != null ? genes.purity() : 50;
+        int foreign = random.nextInt(1 + (100 - Math.max(0, Math.min(100, purity))) / 12);
+        ItemStack out = new ItemStack(LabRegistries.DNA_SAMPLE.get());
+        LabSampling.set(out, data.withExtras(ExtraGenes.with(data.extras(), gene)).withSplice(data.sequence(), foreign, gene.donor));
+        items.set(2, out);
+        items.get(0).shrink(1);
+        items.get(1).shrink(1);
+    }
+
     @Override
     protected boolean canProcess() {
+        ExtraGene extra = extraGene(items.get(1));
+        if (extra != null) return items.get(2).isEmpty() && kind.accepts(1, items.get(1)) && refusal(items.get(0), extra) == null;
         if (!items.get(2).isEmpty() || !hasGaps(items.get(0))) return false;
         if (items.get(1).is(LabRegistries.GENE_FRAGMENT.get())) return fragmentFits(items.get(0), items.get(1));
         if (items.get(1).is(LabRegistries.DNA_SAMPLE.get())) return sameSpeciesDonor(items.get(0), items.get(1));
@@ -74,6 +112,11 @@ public class GeneSplicerBlockEntity extends LabMachineBlockEntity {
 
     @Override
     protected void process(ServerLevel level, RandomSource random) {
+        ExtraGene extra = extraGene(items.get(1));
+        if (extra != null) {
+            insert(extra, random);
+            return;
+        }
         if (items.get(1).is(LabRegistries.DNA_SAMPLE.get())) {
             mergeSameSpecies();
             return;

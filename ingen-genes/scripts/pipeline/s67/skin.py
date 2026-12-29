@@ -94,7 +94,7 @@ class Skin:
                     for i in range(w):
                         for j in range(h):
                             col = self.texel(n, c, f, i, j, w, h)
-                            if col is not None: px[c.uv[0] + u + i, c.uv[1] + v + j] = (*[int(round(a)) for a in col], 255)
+                            if col is not None: px[c.uv[0] + u + i, c.uv[1] + v + j] = (*[int(round(a)) for a in col[:3]], int(col[3]) if len(col) > 3 else 255)
         return im
 
 
@@ -104,6 +104,9 @@ def one(a):
     M.Coat(m, h, v, male).paint().save(d / f"{'male' if male else 'female'}_{v}.png")
     if hasattr(M.Coat, "lit"):                                                                # second picture that the game lays over the first: the frill full of blood (Chasmosaurus)
         k = M.Coat(m, h, v, male); k.lit = True; (d / "blush").mkdir(exist_ok=True); k.paint().save(d / f"blush/{'male' if male else 'female'}_{v}.png")
+
+    for md in getattr(M, "MOODS", ()):                                                            # whole coats that the game fades over the calm one (chameleon)
+        k = M.Coat(m, h, v, male); k.mood = md; (d / md).mkdir(exist_ok=True); k.paint().save(d / f"{md}/{'male' if male else 'female'}_{v}.png")
 
     if hasattr(M.Coat, "scar") and v == "forest" and male:                                        # healed bites on the face, one picture for each rank; the same for every coat (Daspletosaurus)
         for n in (1, 2, 3):

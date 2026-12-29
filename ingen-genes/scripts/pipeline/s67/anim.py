@@ -37,7 +37,7 @@ def lids(mk):
         elif n in ("idle", "rest", "alert"):
             for t in ((.11, .37, .40, .71, .93) if T * .03 > .23 else (.11, .37, .71, .93)): k.update({f"{T * t - .10:.3f}": [0, 0, 0], f"{T * t:.3f}": SHUT, f"{T * t + .12:.3f}": [0, 0, 0]})
             k = dict(sorted(k.items(), key=lambda e: float(e[0])))
-        elif n in getattr(M, "LIDS", {}): k = {"0": [0, 0, 0], **{f"{T * t:.3f}": SHUT if shut else [0, 0, 0] for t, shut in M.LIDS[n]}}        # shut on purpose, e.g. while it strikes
+        elif n in getattr(M, "LIDS", {}): k = {**({"0": [0, 0, 0]} if M.LIDS[n][0][0] else {}), **{f"{T * t:.3f}" if t else "0": SHUT if shut else [0, 0, 0] for t, shut in M.LIDS[n]}}        # shut on purpose, e.g. while it strikes
         X = getattr(M, "SHUTX", 0)
         for s in "lr":
             sg = 1 if LX[s] > 0 else -1; hit = lambda v: 1 if n in ("sleep", "dead") or v is SHUT else 0
@@ -57,7 +57,7 @@ if __name__ == "__main__":
     for g in [g for g in ("walk", "run", "stalk") if g in mk.c]: c = list(mk.c[g]); [c.__setitem__(*e) for e in getattr(M, "GAIT", {}).get(g, {}).items()]; c[1] *= k; mk.c[g] = tuple(c)
     lows = mk.make(); lift(mk)
     if hasattr(M, "post") and mod != "trex": M.post(mk)
-    mk.A["dead"] = dead(mk.m)
+    mk.A["dead"] = M.dead(mk) if hasattr(M, "dead") else dead(mk.m)
     if "l_lid" in mk.m.parts: lids(mk)
     (K.ASSETS / f"animations/entity/{SP}.animation.json").write_text(json.dumps({"format_version": "1.8.0", "animations": {f"animation.{SP}.{n}": a for n, a in mk.A.items()}}, indent=1) + "\n", encoding="utf-8")
     print("m/s", {a: round(v, 2) for a, v in mk.speed.items()}, "k", round(k, 3), "hit ticks", round(mk.hit * 20, 1), "\nbelow floor before lifting", lows)

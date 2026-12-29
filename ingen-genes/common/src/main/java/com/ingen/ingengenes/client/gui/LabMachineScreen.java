@@ -105,6 +105,18 @@ public class LabMachineScreen extends AbstractContainerScreen<LabMachineMenu> {
             g.drawString(font, pct, menu.kind.arrowX + 12 - font.width(pct) / 2, menu.kind.arrowY - 10, 0xFF404040, false);
         }
         renderExtraLabels(g, mouseX, mouseY);
+        if (menu.kind == LabMachine.GENE_SPLICER) { // 2.0.75: why an extra gene does not go in
+            var gene = com.ingen.ingengenes.block.entity.GeneSplicerBlockEntity.extraGene(menu.getSlot(1).getItem());
+            Component no = gene == null || menu.getSlot(0).getItem().isEmpty() ? null : com.ingen.ingengenes.block.entity.GeneSplicerBlockEntity.refusal(menu.getSlot(0).getItem(), gene);
+            if (no != null) {
+                float s = Math.min(0.8F, (imageWidth - 16) / (float) Math.max(1, font.width(no)));
+                g.pose().pushPose();
+                g.pose().translate(imageWidth / 2.0F - font.width(no) * s / 2.0F, inventoryLabelY - 9, 0);
+                g.pose().scale(s, s, 1.0F);
+                g.drawString(font, no, 0, 0, 0xFFB02020, false);
+                g.pose().popPose();
+            }
+        }
         if (!showOrigin()) return;
         // 2.0.13: "Origin: Tyrannosaurus - Skull" of the sample in the first slot (hidden until catalogued)
         ItemStack first = menu.getSlot(0).getItem();

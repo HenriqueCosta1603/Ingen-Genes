@@ -54,7 +54,8 @@ public class DinoEatGoal extends Goal {
         if (dino.hunger() < 35.0F || dino.getRandom().nextInt(reducedTickDelay(40)) != 0) return false;
         item = findFoodItem();
         plant = null;
-        if (item == null && dino.temperament().eatsPlants() && !fromTrees()) plant = findPlant();
+        if (item == null && dino.hasGene(com.ingen.ingengenes.genetics.ExtraGene.BAMBOO)) plant = DinoSenses.findBlock(dino, 10, 2, 3, (pos, state) -> state.is(Blocks.BAMBOO) || state.is(Blocks.BAMBOO_SAPLING));
+        if (item == null && plant == null && dino.temperament().eatsPlants() && !fromTrees()) plant = findPlant();
         return item != null || plant != null;
     }
 
@@ -65,7 +66,7 @@ public class DinoEatGoal extends Goal {
 
     @Nullable
     private ItemEntity findFoodItem() {
-        List<ItemEntity> items = dino.level().getEntitiesOfClass(ItemEntity.class, dino.getBoundingBox().inflate(12.0D, 4.0D, 12.0D),
+        List<ItemEntity> items = dino.level().getEntitiesOfClass(ItemEntity.class, dino.getBoundingBox().inflate(ultraviolet() ? 26.0D : 12.0D, 4.0D, ultraviolet() ? 26.0D : 12.0D),
                 e -> e.isAlive() && dino.isFood(e.getItem()) && !(fromTrees() && (e.getItem().is(ItemTags.LEAVES) || e.getItem().is(ItemTags.SAPLINGS))));
         ItemEntity best = null;
         double bestDist = Double.MAX_VALUE;
@@ -77,6 +78,11 @@ public class DinoEatGoal extends Goal {
             }
         }
         return best;
+    }
+
+    /** 2.0.75: flowers and ripe plants shine out from afar. */
+    private boolean ultraviolet() {
+        return dino.hasGene(com.ingen.ingengenes.genetics.ExtraGene.ULTRAVIOLET);
     }
 
     /** Grass and ferns on the ground; leaves up to head height; hay bales anywhere close. */
@@ -92,7 +98,7 @@ public class DinoEatGoal extends Goal {
                     pos.getY() - dino.blockPosition().getY() >= head - 3 && state.is(BlockTags.LEAVES));
             if (leaves != null) return leaves;
         }
-        return DinoSenses.findBlock(dino, 8, 1, Math.max(1, head), (pos, state) -> {
+        return DinoSenses.findBlock(dino, ultraviolet() ? 16 : 8, 1, Math.max(1, head), (pos, state) -> {
             if (state.is(Blocks.HAY_BLOCK)) return true;
             int dy = pos.getY() - dino.blockPosition().getY();
             if (dy <= 1 && (state.is(Blocks.SHORT_GRASS) || state.is(Blocks.TALL_GRASS) || state.is(Blocks.FERN)
@@ -150,9 +156,10 @@ public class DinoEatGoal extends Goal {
                     server.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, item.getItem().copyWithCount(1)), item.getX(), item.getY() + 0.2D,
                             item.getZ(), 8, 0.2D, 0.1D, 0.2D, 0.05D);
                 }
+                boolean rotten = item.getItem().is(net.minecraft.world.item.Items.ROTTEN_FLESH);
                 item.getItem().shrink(1);
                 if (item.getItem().isEmpty()) item.discard();
-                dino.feed(35.0F);
+                dino.feed(rotten ? dino.rottenMeal(35.0F) : 35.0F);
                 item = null;
             }
             return;

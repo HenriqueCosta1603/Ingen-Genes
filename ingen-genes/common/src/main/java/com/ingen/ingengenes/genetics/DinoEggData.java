@@ -22,9 +22,16 @@ import net.minecraft.network.codec.StreamCodec;
  * @param stress    2.0.21: genetic stress 0-100 ({@link GeneticStress}); 0 for eggs made before 2.0.21
  * @param markers   2.0.25: 1 = the genome has real race markers M2 / M3 (see RaceMarkers); 0 = an egg made before
  *                  2.0.25, whose genome is upgraded when read (race from marker M1, as it was read then)
+ * @param extras    2.0.75: genes of living animals, "201,306" ({@link ExtraGenes})
  */
 public record DinoEggData(String species, String genome, String mother, String father, String motherDna,
-                          String fatherDna, int mutations, String mutation, int generation, int stress, int markers) {
+                          String fatherDna, int mutations, String mutation, int generation, int stress, int markers, String extras) {
+
+    /** 2.0.25 shape (no extra genes yet). */
+    public DinoEggData(String species, String genome, String mother, String father, String motherDna,
+                       String fatherDna, int mutations, String mutation, int generation, int stress, int markers) {
+        this(species, genome, mother, father, motherDna, fatherDna, mutations, mutation, generation, stress, markers, "");
+    }
 
     /** 2.0.21-2.0.24 shape (no race-marker version yet); new eggs are made with real markers. */
     public DinoEggData(String species, String genome, String mother, String father, String motherDna,
@@ -49,18 +56,28 @@ public record DinoEggData(String species, String genome, String mother, String f
             Codec.STRING.optionalFieldOf("mutation", "").forGetter(DinoEggData::mutation),
             Codec.INT.optionalFieldOf("generation", 0).forGetter(DinoEggData::generation),
             Codec.INT.optionalFieldOf("stress", 0).forGetter(DinoEggData::stress),
-            Codec.INT.optionalFieldOf("markers", 0).forGetter(DinoEggData::markers)
+            Codec.INT.optionalFieldOf("markers", 0).forGetter(DinoEggData::markers),
+            Codec.STRING.optionalFieldOf("extras", "").forGetter(DinoEggData::extras)
     ).apply(i, DinoEggData::new));
 
     public static final StreamCodec<ByteBuf, DinoEggData> STREAM_CODEC = ByteBufCodecs.fromCodec(CODEC);
 
     public DinoEggData withStress(int value) {
         return new DinoEggData(species, genome, mother, father, motherDna, fatherDna, mutations, mutation, generation,
-                GeneticStress.clamp(value), markers);
+                GeneticStress.clamp(value), markers, extras);
     }
 
     public DinoEggData withMutation(DinoMutation value) {
-        return new DinoEggData(species, genome, mother, father, motherDna, fatherDna, mutations, value.id, generation, stress, markers);
+        return new DinoEggData(species, genome, mother, father, motherDna, fatherDna, mutations, value.id, generation, stress, markers, extras);
+    }
+
+    public DinoEggData withExtras(String value) {
+        return new DinoEggData(species, genome, mother, father, motherDna, fatherDna, mutations, mutation, generation, stress, markers, value);
+    }
+
+    /** 2.0.75: laid by a female that never met a male (ExtraGene.VIRGIN_BIRTH): only males hatch, as in the Komodo dragon. */
+    public boolean fatherless() {
+        return !mother.isEmpty() && father.isEmpty();
     }
 
     public boolean fromLab() {

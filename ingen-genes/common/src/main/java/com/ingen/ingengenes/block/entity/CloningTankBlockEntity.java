@@ -52,7 +52,7 @@ public class CloningTankBlockEntity extends LabMachineBlockEntity {
         }
         // 2.0.21: genetic stress of the sample (no gaps here: a cloned strand is always complete)
         int stress = com.ingen.ingengenes.genetics.GeneticStress.ofSample(data, 0);
-        DinoEggData egg = new DinoEggData(data.species(), data.sequence(), "", "", "", "", data.foreign(), visible.id, 0, stress);
+        DinoEggData egg = new DinoEggData(data.species(), data.sequence(), "", "", "", "", data.foreign(), visible.id, 0, stress).withExtras(data.extras());
         items.set(7, ClonedEggItem.create(egg));
         items.get(0).shrink(1);
         items.get(1).shrink(1);

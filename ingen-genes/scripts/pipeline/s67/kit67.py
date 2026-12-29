@@ -261,8 +261,20 @@ def pose_from_anim(an, t):
     return rot, pos
 
 
+def _nested(m, name, rot, pos, sc):
+    """2.0.78: as GeckoLib does it, a scale also carries everything that hangs on the bone (Model.nested, jellyfish)"""
+    chain, n = [], name
+    while n: chain.append(n); n = m.parts[n].parent
+    rp = pos.get("root", [0, 0, 0]); R, t = np.diag([float(v) for v in sc.get("root", (1, 1, 1))]), np.array([rp[0], -rp[1], rp[2]], float)
+    for n in reversed(chain):
+        p = m.parts[n]; d = pos.get(n, (0, 0, 0)); t = t + R @ np.array([p.pivot[0] + d[0], -p.pivot[1] - d[1], -p.pivot[2] + d[2]])
+        R = R @ D.Model._rot(*[a + b for a, b in zip(p.rot, rot.get(n, (0, 0, 0)))]) @ np.diag([max(1e-4, float(v)) for v in sc.get(n, (1, 1, 1))])
+    return R, t
+
+
 def _worlds(m, name, rot, pos):
     sc = rot.get("@scale")
+    if sc and getattr(m, "nested", False): return _nested(m, name, rot, pos, sc)
     if not sc or not getattr(m, "bone_scale", None): return _world(m, name, rot, pos)
     keep, m.bone_scale = m.bone_scale, {**m.bone_scale, **{b: tuple(v) for b, v in sc.items()}}
     try: return _world(m, name, rot, pos)

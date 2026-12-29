@@ -31,7 +31,12 @@ public class DinoSleepGoal extends Goal {
     }
 
     private boolean sleepTime() {
-        return dino.temperament().sleepTime(dino.level());
+        return dino.bedtime() || winter();
+    }
+
+    /** 2.0.77: the winter sleep of a bear (ExtraGene.HIBERNATION). */
+    private boolean winter() {
+        return dino.traits() != null && dino.traits().winterSleep();
     }
 
     @Override
@@ -39,8 +44,8 @@ public class DinoSleepGoal extends Goal {
         if (dino.isDinoSleeping()) {
             return calm();
         }
-        if (!sleepTime() || !calm() || dino.isSentinel() || dino.getRandom().nextInt(120) != 0) return false;
-        return !dino.hungry() || dino.temperament().diet() == DinoTemperament.Diet.HERBIVORE || dino.starving();
+        if (!sleepTime() || !calm() || dino.isSentinel() && !winter() || dino.getRandom().nextInt(winter() ? 10 : 120) != 0) return false;
+        return winter() || !dino.hungry() || dino.temperament().diet() == DinoTemperament.Diet.HERBIVORE || dino.starving();
     }
 
     @Override

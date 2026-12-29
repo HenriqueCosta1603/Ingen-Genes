@@ -1,5 +1,69 @@
 # Changelog — InGen Genes
 
+## [2.0.78] — 11 animais da água e 11 genes (MC 1.21.1)
+
+- **11 animais reais novos**, com ovo de spawn, nascimento natural, filhote, animações próprias e duas raças ou espécies da vida real cada um.
+- **Na praia e no rio:** pinguim (nada, escorrega de barriga, dá pedrinhas ao par) e ornitorrinco (fuça o fundo de olhos fechados, o macho tem esporão com veneno).
+- **Caçadores:** tubarão (sente sangue), polvo (muda de cor, solta tinta), enguia-elétrica (choque que passa pela água) e camarão-louva-a-deus (soco que quebra concha e vidro).
+- **Peixes e lesma:** peixe-zebra (cardume, sara sozinho), peixe-cego-das-cavernas (sem olhos, nunca dorme) e lesma-do-mar-verde (vive do sol depois de comer alga).
+- **Águas-vivas:** água-viva-cristal (brilha verde na luz ultravioleta) e água-viva-imortal (em vez de morrer, vira pólipos no fundo e volta filhote).
+- **11 genes extras novos**, cada um tirado de um desses animais: 310, 409, 509, 512, 514, 611, 614, 712, 810, 911 e 912. Agora são 101.
+- **Bloco novo, lâmpada ultravioleta:** parede, chão ou teto, também dentro da água, com clique ou redstone.
+- Os animais que só vivem na água secam e morrem fora dela.
+- Os muito pequenos foram desenhados maiores que o real para dar para ver: o peixe-zebra 10 vezes, a lesma 8, a água-viva-cristal 5, o peixe-cego 4, o camarão 3. A água-viva-imortal de verdade tem meio centímetro; aqui tem uns 35.
+- **Livro-guia:** seis páginas novas, com os animais da água e a lâmpada.
+- Versão **2.0.78** em todos os arquivos e no `dev.bat`.
+
+## [2.0.77] — 20 animais da floresta, da montanha e da selva, e 23 genes (MC 1.21.1)
+
+- **20 animais reais novos**, com ovo de spawn, nascimento natural, macho e fêmea, filhote, animações próprias e duas raças da vida real cada um.
+- **Mamíferos:** urso-pardo (pesca e dorme no inverno), castor (derruba árvore), gambá (jato fedido), porco-espinho (espinhos que ficam presos), petauro (plana entre as árvores), toupeira-nariz-de-estrela (anda por baixo da terra), arganaz-da-pradaria (par para a vida toda) e rato-toupeira-pelado (colônia com rainha).
+- **Aves, que voam de verdade:** águia-real, corvo, urubu, pombo (só em vilas), cardeal, pisco, beija-flor e pato.
+- **Répteis e anfíbios:** basilisco (corre sobre a água), píton (enrola e engole), sapo-ponta-de-flecha (veneno na pele) e rã-de-vidro (pele transparente, dorme debaixo da folha).
+- **23 genes extras novos**, cada um tirado de um desses animais: 208, 305, 313, 314, 408, 410, 411, 508, 511, 513, 608, 609, 612, 613, 708, 709, 710, 711, 806, 807, 909, 914 e 915. Agora são 90.
+- **Regra nova para todos os dinossauros:** carne podre e carcaça velha valem metade da comida e às vezes deixam fraco e lento. O gene 609, do urubu, livra disso.
+- Animais muito pequenos foram desenhados maiores que o real para dar para ver: a rã-de-vidro 5 vezes, o sapo-ponta-de-flecha 4, o beija-flor e a toupeira 2, o petauro uma vez e meia.
+- **Livro-guia:** páginas novas com os 20 animais e com a carne podre.
+- **Correção:** o ratel podia derrubar o jogo se a colmeia sumisse enquanto ele ia até ela.
+- Versão **2.0.77** em todos os arquivos e no `dev.bat`.
+
+## [2.0.76] — Couraça de crocodilo (MC 1.21.1)
+
+- **Gene 201 (crocodilo) refeito:** no lugar das placas em pé, que pareciam de estegossauro, agora há uma couraça de crocodilo. São fileiras de escudos baixos com quilha, coladas nas costas, e uma crista dupla de dentes baixos na cauda, que vira uma só na ponta.
+- Versão **2.0.76** em todos os arquivos e no `dev.bat`.
+
+## [2.0.75] — 67 genes extras de animais reais (MC 1.21.1)
+
+- **67 genes novos**, tirados de 45 animais que já existem no jogo: do Minecraft (vaca, gato, lobo, cabra, sapo, abelha...) e do mod (guepardo, naja, elefante, pangolim...). O gene é real; o efeito é de jogo.
+- **Como usar:** tire uma amostra do animal com a Seringa Doadora, passe pelo Extrator e pela Centrífuga, use o frasco na mão para escolher qual gene ele leva e junte com o DNA do dinossauro no Unidor de Genes. As 72 letras do DNA não mudam: os genes extras ficam à parte.
+- **Limite:** 3 genes são seguros e cabem até 6. Cada um acima de 3 soma 14 de estresse ao ovo. Alguns não combinam, e o Unidor diz qual.
+- **Corpo e cor:** placas nas costas, casco de tartaruga, músculo dobrado, tamanho mini, enrolar em bola, melanismo, albinismo, leucismo, listras, rosetas, brilho no escuro, camuflagem, cor por humor e outros. Aparecem no dinossauro.
+- **Armas e sentidos:** teia, cuspe de veneno, mordida que sangra, ecolocalização, visão de calor, faro de dragão e outros.
+- **Movimento e mente:** escalar parede, salto de rã e de canguru, explosão de guepardo, manso como cachorro, sentinela, memória de elefante e outros.
+- **Crescimento e ovos:** crescimento turbo, gêmeos, ovo sem pai, soltar a cauda, mudar de sexo e outros.
+- **Herança:** o filhote recebe quase sempre o gene que os dois pais têm, e metade das vezes o que só um tem.
+- **Livro-guia:** capítulo novo "Genes Extras", com todos. O tablet, a ficha do dinossauro e o Analisador também mostram os genes.
+- **Correção:** a ficha do dinossauro aparecia embaçada. Agora está nítida.
+- Versão **2.0.75** em todos os arquivos e no `dev.bat`.
+
+## [2.0.74] — 11 animais da savana, do deserto e da selva (MC 1.21.1)
+
+- **11 animais reais novos**, com ovo de spawn, nascimento natural, macho e fêmea, filhote, animações próprias e duas raças da vida real quando elas existem. Cada um doa um dos genes que já existiam; os genes novos vêm depois.
+- **Elefante:** avisa antes de atacar, toma banho de poeira e guarda rancor até ganhar comida.
+- **Girafa:** come alto e os machos lutam com o pescoço.
+- **Rinoceronte** (branco e negro): enxerga mal e investe em linha reta; um passo para o lado resolve.
+- **Guepardo:** espreita, dispara e logo cansa.
+- **Suricato:** um fica de vigia, o grupo some na toca quando ele late e passa a noite lá.
+- **Ratel:** abre colmeia cheia, ataca cobras e solta uma nuvem fedida quando está muito ferido.
+- **Naja-cuspideira:** ergue o capuz e cospe veneno nos olhos. Engole a presa inteira.
+- **Cascavel:** chocalha antes de morder e sente o calor de quem está agachado. Tem som próprio.
+- **Camaleão:** muda de cor com o humor, sobe em troncos e pega insetos com a língua.
+- **Canguru** (vermelho e cinza): anda aos saltos, os machos lutam boxe e o filhote entra na bolsa.
+- **Pangolim:** vira uma bola de escamas que corta quem morde, cava atrás de formigas e leva o filhote na cauda.
+- **Correção no NeoForge:** os animais de genes não nasciam sozinhos no mundo, nem os seis antigos (avestruz, crocodilo, dragão-de-komodo, tartaruga-gigante, coruja e lagartixa). Agora nascem, principalmente em terreno novo.
+- **Livro-guia:** o capítulo "Animais de Genes" mostra os 17 animais, onde vivem e o que fazem.
+- Versão **2.0.74** em todos os arquivos e no `dev.bat`.
+
 ## [2.0.73] — Tablet e livro-guia em 3D (MC 1.21.1)
 
 - **Tablet redesenhado**, no estilo das máquinas e sem verde: corpo ocre, aro de ferro em volta da tela, punhos de borracha e tela âmbar. Agora é deitado, como um tablet de campo.

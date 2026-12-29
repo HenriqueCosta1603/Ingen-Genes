@@ -2,9 +2,12 @@ package com.ingen.ingengenes.entity.ai;
 
 import com.ingen.ingengenes.entity.BaseDinoEntity;
 import com.ingen.ingengenes.entity.NewDinos;
+import com.ingen.ingengenes.genetics.ExtraGene;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.UUID;
@@ -19,6 +22,8 @@ public final class DinoBond {
     private static final int GONE = 24000;
     /** How many times its own weight an attacker may have before it does not dare to help. */
     private static final double DARES = 4.0D;
+    /** The same with the gene of the prairie vole. */
+    private static final double DEVOTED = 12.0D;
     /** Up to how many times its own weight a hunter may let go of the prey when the mate strikes it. */
     private static final double IMPRESSED = 1.5D;
 
@@ -34,9 +39,17 @@ public final class DinoBond {
     long danceAt;
     @Nullable
     DinoPairGoal.Dance dance;
+    /** What it is doing with its mate just now (DinoGeneGoals.Devotion). */
+    @Nullable
+    DinoGeneGoals.Couple couple;
 
     public DinoBond(BaseDinoEntity dino) {
         this.dino = dino;
+    }
+
+    /** By nature, or with the gene of the prairie vole (ExtraGene.PAIR_BOND). */
+    public static boolean bonds(BaseDinoEntity d) {
+        return NewDinos.pairs(d.speciesId()) || d.hasGene(ExtraGene.PAIR_BOND);
     }
 
     private long now() {
@@ -65,16 +78,19 @@ public final class DinoBond {
 
     /** Two that are free become a pair; one that has a mate keeps it. */
     public static void join(BaseDinoEntity a, BaseDinoEntity b) {
-        if (!NewDinos.pairs(a.speciesId()) || a.bond().paired() || b.bond().paired()) return;
+        if (!bonds(a) && !bonds(b) || a.bond().paired() || b.bond().paired()) return;
         a.bond().mate = b.getUUID();
         b.bond().mate = a.getUUID();
         a.bond().missing = b.bond().missing = 0;
+        a.bond().freeAt = b.bond().freeAt = 0L;
+        a.keepsToMate();
+        b.keepsToMate();
         a.bond().danceAt = b.bond().danceAt = a.level().getGameTime() + 9000L + a.getRandom().nextInt(6000);
     }
 
     /** A hunter struck by the mate of its prey: every other time it gives up and looks for something easier. */
     public static void struck(BaseDinoEntity hunter, @Nullable Entity by) {
-        if (!(by instanceof BaseDinoEntity m) || !NewDinos.pairs(m.speciesId()) || !m.cornered() || !m.bond().paired() || !hunter.temperament().hunts()
+        if (!(by instanceof BaseDinoEntity m) || !bonds(m) || !m.cornered() || !m.bond().paired() || !hunter.temperament().hunts()
                 || hunter.expelledTicks() > 0 || hunter.bodyMass() > m.bodyMass() * IMPRESSED || hunter.getRandom().nextBoolean()) return;
         hunter.setTarget(null);
         hunter.setHuntCooldown(1200);
@@ -105,15 +121,15 @@ public final class DinoBond {
         if (body() == null) {
             mate = null;
             body = null;
-            freeAt = now() + ALONE;
+            freeAt = dino.hasGene(ExtraGene.PAIR_BOND) ? Long.MAX_VALUE : now() + ALONE; // with the gene it takes no other by itself; one it is bred with counts (join)
         }
     }
 
     /** Somebody bites this animal: its mate comes and fights at its side. */
     public void bitten(@Nullable Entity by) {
         BaseDinoEntity m = mate();
-        if (m == null || !(by instanceof BaseDinoEntity foe) || foe == m || !foe.isAlive() || m.growth() < 0.8F || m.isHeld() || m.isPassenger()
-                || m.distanceToSqr(dino) > 32.0D * 32.0D || foe.bodyMass() > m.bodyMass() * DARES) return;
+        if (m == null || !(by instanceof LivingEntity foe) || foe == m || !foe.isAlive() || foe instanceof Player p && (p.isCreative() || p.isSpectator()) || !(foe instanceof BaseDinoEntity) && !m.hasGene(ExtraGene.PAIR_BOND) || m.growth() < 0.8F || m.isHeld() || m.isPassenger()
+                || m.distanceToSqr(dino) > 32.0D * 32.0D || foe instanceof BaseDinoEntity d && d.bodyMass() > m.bodyMass() * (m.hasGene(ExtraGene.PAIR_BOND) ? DEVOTED : DARES)) return;
         m.setDinoSleeping(false);
         m.standsUpTo(foe, 240);
     }
@@ -128,5 +144,6 @@ public final class DinoBond {
         mate = tag.hasUUID("InGenMate") ? tag.getUUID("InGenMate") : null;
         freeAt = tag.getLong("InGenWidowed");
         danceAt = tag.getLong("InGenDance");
+        if (mate != null) dino.keepsToMate();
     }
 }

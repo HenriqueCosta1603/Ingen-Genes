@@ -29,13 +29,13 @@ public class DinoHerdGoal extends Goal {
             case HERD -> 6.0D + dino.getBbWidth() * 3.0D;
             case PACK -> 5.0D + dino.getBbWidth() * 2.0D;
             case PAIR -> 6.0D + dino.getBbWidth() * 2.0D;
-            default -> Double.MAX_VALUE;
+            default -> dino.hasGene(com.ingen.ingengenes.genetics.ExtraGene.HERD_INSTINCT) ? 6.0D + dino.getBbWidth() * 3.0D : Double.MAX_VALUE;
         };
     }
 
     @Override
     public boolean canUse() {
-        if (!dino.temperament().groupLiving() || dino.isDinoSleeping() || dino.getTarget() != null || dino.growth() < 0.5F) return false;
+        if (!dino.temperament().groupLiving() && !dino.hasGene(com.ingen.ingengenes.genetics.ExtraGene.HERD_INSTINCT) || dino.isDinoSleeping() || dino.getTarget() != null || dino.growth() < 0.5F) return false;
         if (dino.getRandom().nextInt(reducedTickDelay(40)) != 0) return false;
         List<BaseDinoEntity> mates = DinoSenses.mates(dino, 32.0D);
         if (mates.isEmpty()) return false;

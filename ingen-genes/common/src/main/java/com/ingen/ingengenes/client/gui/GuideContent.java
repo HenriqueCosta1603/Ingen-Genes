@@ -12,12 +12,14 @@ import java.util.List;
  */
 public final class GuideContent {
     /** 2.0.13: CATALOG = fossil catalogue page of one species, PARTS = part -> genes table.
-     *  2.0.71: PROGRESS = how many species this guide has catalogued. */
-    public enum Kind { COVER, CONTENTS, TEXT, SPECIES, CREDITS, CATALOG, PARTS, PROGRESS }
+     *  2.0.71: PROGRESS = how many species this guide has catalogued.
+     *  2.0.75: GENES = some of the extra genes of one group, "extra_group_<group>.<part>". */
+    public enum Kind { COVER, CONTENTS, TEXT, SPECIES, CREDITS, CATALOG, PARTS, PROGRESS, GENES }
 
     /** @param id lang key stem; for SPECIES pages it is also the species id (texture + entity name). */
     public record Page(Kind kind, String id) {
         public String titleKey() {
+            if (kind == Kind.GENES) return "guide.ingen_genes." + id.substring(0, id.indexOf('.')) + ".title";
             return kind == Kind.SPECIES || kind == Kind.CATALOG ? "entity.ingen_genes." + id : "guide.ingen_genes." + id + ".title";
         }
 
@@ -67,8 +69,19 @@ public final class GuideContent {
         chapter("guide.ingen_genes.chapter.animals", new Page(Kind.TEXT, "animals_collect"), new Page(Kind.TEXT, "animals_splice"),
                 new Page(Kind.TEXT, "animals_table"));
         // 2.0.19: living gene-donor animals, completing and purifying genes
-        chapter("guide.ingen_genes.chapter.gene_animals", new Page(Kind.TEXT, "gene_animals"), new Page(Kind.TEXT, "gene_animals_where"),
+        chapter("guide.ingen_genes.chapter.gene_animals", new Page(Kind.TEXT, "gene_animals"), new Page(Kind.TEXT, "gene_animals_more"), new Page(Kind.TEXT, "gene_animals_where"),
+                new Page(Kind.TEXT, "gene_animals_savanna"), new Page(Kind.TEXT, "gene_animals_grazers"), // 2.0.74
+                new Page(Kind.TEXT, "gene_animals_hunters"), new Page(Kind.TEXT, "gene_animals_snakes"), new Page(Kind.TEXT, "gene_animals_scales"),
+                new Page(Kind.TEXT, "gene_animals_woods"), new Page(Kind.TEXT, "gene_animals_wet"), new Page(Kind.TEXT, "gene_animals_bears"), // 2.0.77
+                new Page(Kind.TEXT, "gene_animals_birds"), new Page(Kind.TEXT, "gene_animals_songs"), new Page(Kind.TEXT, "gene_animals_small"), new Page(Kind.TEXT, "gene_animals_jungle"),
+                new Page(Kind.TEXT, "gene_animals_sea_where"), new Page(Kind.TEXT, "gene_animals_shore"), new Page(Kind.TEXT, "gene_animals_deep"), new Page(Kind.TEXT, "gene_animals_fish"), new Page(Kind.TEXT, "gene_animals_drift"), new Page(Kind.TEXT, "uv_lamp"), // 2.0.78
                 new Page(Kind.TEXT, "gene_complete"), new Page(Kind.TEXT, "gene_purify"));
+        // 2.0.75: genes of other animals
+        List<Page> extra = new ArrayList<>(List.of(new Page(Kind.TEXT, "extra_what"), new Page(Kind.TEXT, "extra_how"), new Page(Kind.TEXT, "extra_limits")));
+        for (var group : com.ingen.ingengenes.genetics.ExtraGene.Group.values()) {
+            for (int part = 0; !genes(group, part).isEmpty(); part++) extra.add(new Page(Kind.GENES, "extra_group_" + group.ordinal() + "." + part));
+        }
+        chapter("guide.ingen_genes.chapter.extra_genes", extra.toArray(Page[]::new));
         // 2.0.20: genetic engineering machines
         chapter("guide.ingen_genes.chapter.genetic_machines", new Page(Kind.TEXT, "gm_chain"), new Page(Kind.TEXT, "gm_synthesizer"),
                 new Page(Kind.TEXT, "gm_workbench"), new Page(Kind.TEXT, "gm_workbench2"), new Page(Kind.TEXT, "gm_analyzer"),
@@ -94,7 +107,7 @@ public final class GuideContent {
         // 2.0.23: behaviour and toys
         chapter("guide.ingen_genes.chapter.behaviour", new Page(Kind.TEXT, "behaviour_needs"), new Page(Kind.TEXT, "behaviour_day"),
                 new Page(Kind.TEXT, "behaviour_social"), new Page(Kind.TEXT, "behaviour_hunt"),
-                new Page(Kind.TEXT, "behaviour_rank"), new Page(Kind.TEXT, "behaviour_defend"),
+                new Page(Kind.TEXT, "behaviour_rank"), new Page(Kind.TEXT, "behaviour_rotten"), new Page(Kind.TEXT, "behaviour_defend"),
                 new Page(Kind.TEXT, "behaviour_fly"), new Page(Kind.TEXT, "behaviour_toys"),
                 new Page(Kind.TEXT, "behaviour_tablet"));
         // 2.0.13: fossil catalogue (one page per species catalogued on the Cataloguing Table)
@@ -116,6 +129,18 @@ public final class GuideContent {
         if (pages.size() % 2 != 0) {
             pages.add(new Page(Kind.CREDITS, "blank"));
         }
+    }
+
+    private static final int GENES_A_PAGE = 4;
+
+    private static List<com.ingen.ingengenes.genetics.ExtraGene> genes(com.ingen.ingengenes.genetics.ExtraGene.Group group, int part) {
+        return Arrays.stream(com.ingen.ingengenes.genetics.ExtraGene.values()).filter(g -> g.group() == group).skip((long) part * GENES_A_PAGE).limit(GENES_A_PAGE).toList();
+    }
+
+    /** The genes on a page of kind GENES. */
+    public static List<com.ingen.ingengenes.genetics.ExtraGene> genesOn(Page page) {
+        String[] at = page.id().substring("extra_group_".length()).split("\\.");
+        return genes(com.ingen.ingengenes.genetics.ExtraGene.Group.values()[Integer.parseInt(at[0])], Integer.parseInt(at[1]));
     }
 
     private void chapter(String titleKey, Page... pages) {

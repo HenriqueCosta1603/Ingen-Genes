@@ -33,7 +33,7 @@ if __name__ == "__main__":
                 for i in range(w):
                     for j in range(hh): U.setdefault((c.uv[0] + u + i, c.uv[1] + v + j), set()).add(c.key)
     print("uv overlaps:", sum(len(s) > 1 for s in U.values()))
-    for t in sorted((RES / f"textures/entity/{M_SP}").glob("*.png")):
+    for t in sorted((HERE if M_SP != M.SP else RES).glob(f"{'assets/' if M_SP != M.SP else ''}textures/entity/{M.SP}/*.png")):
         q = HERE / f"assets/textures/entity/{M.SP}/{t.name}"; im = Image.open(q).load(); e = {next(iter(s)) for p, s in U.items() if im[p][3] == 0} - {c.key for b in m.order for c in m.parts[b].cubes if c.role in getattr(M, "CUTOUT", ())}; print(t.name, "ok" if q.exists() else "MISSING", "unpainted:", sorted(e))
     with Pool(5) as p:
         for r in p.imap(low, [(mod, k) for k in A]): print(*r)

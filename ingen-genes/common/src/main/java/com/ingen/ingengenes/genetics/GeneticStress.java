@@ -18,6 +18,7 @@ import net.minecraft.util.RandomSource;
  *   <li>low purity: (100 - integrity) / 4, max 25; foreign letters x2, max 20; letters guessed for gaps x2, max 20</li>
  *   <li>mutation already written in the DNA: mild 3, moderate 8, aberration 15</li>
  *   <li>2.0.22: impure DNA: (100 - purity) / 5, max 15</li>
+ *   <li>2.0.75: genes of living animals: 3 to 10 each by the distance of the donor, and 14 for each one over three ({@link ExtraGenes})</li>
  * </ul>
  * Bred egg ({@link #ofBreeding}): siblings 25, parent x child 35, plus each parent's mutation (as above).
  * <p>At hatching: dead egg chance 0% up to 30 stress, then rising to 60% at 100. Chance that the mutation gets
@@ -46,6 +47,7 @@ public final class GeneticStress {
         stress += Math.min(20, guessed * 2);
         stress += com.ingen.ingengenes.lab.DnaPurity.stress(data.purityValue()); // 2.0.22
         stress += DinoMutation.byId(data.mutation()).severity.stress;
+        stress += ExtraGenes.stress(ExtraGenes.parse(data.extras())); // 2.0.75
         return clamp(stress);
     }
 
@@ -165,7 +167,9 @@ public final class GeneticStress {
     public static Hatch roll(DinoEggData egg, RandomSource random) {
         int stress = egg.stress();
         if (random.nextInt(100) < deathChance(stress)) return new Hatch(true, egg, false);
-        if (random.nextInt(100) < escalateChance(stress)) {
+        java.util.Set<ExtraGene> genes = ExtraGenes.parse(egg.extras());
+        boolean guarded = genes.contains(ExtraGene.ANTI_TUMOUR), whole = genes.contains(ExtraGene.LONG_HEALTH); // 2.0.75: broken cells are weeded out; 2.0.77: or hardly ever break
+        if (random.nextInt(100) < escalateChance(stress) && !(guarded && random.nextInt(4) != 0) && !(whole && random.nextBoolean())) {
             DinoMutation now = DinoMutation.byId(egg.mutation());
             DinoMutation worse = now.escalate(random);
             if (worse != now) return new Hatch(false, egg.withMutation(worse), true);

@@ -38,6 +38,7 @@ public class DinoFleeGoal extends Goal {
     }
 
     private boolean timid() {
+        if (dino.hasGene(com.ingen.ingengenes.genetics.ExtraGene.FEARLESS) && dino.growth() >= 0.5F) return false;
         return dino.temperament().defense() == DinoTemperament.Defense.FLEE || dino.growth() < 0.5F || dino.species().massKg() < 100.0D;
     }
 
@@ -181,7 +182,7 @@ public class DinoFleeGoal extends Goal {
 
     /** Flat out for eight seconds, then it tires: a persistent hunter gets its chance. */
     private double runSpeed() {
-        return DinoSpecies.RUN_MULT * (ticks < 160 ? 1.0D : 0.8D);
+        return DinoSpecies.RUN_MULT * (ticks < 160 || dino.hasGene(com.ingen.ingengenes.genetics.ExtraGene.OSTRICH_STAMINA) || dino.hasGene(com.ingen.ingengenes.genetics.ExtraGene.GIRAFFE_HEART) ? 1.0D : 0.8D);
     }
 
     /** Nearest adult of its species that does not run away itself. */

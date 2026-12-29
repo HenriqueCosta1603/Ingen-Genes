@@ -32,12 +32,28 @@ public enum AnimalDonor {
     WOLF("minecraft:wolf", "blood", "mammal", 35, 30, 30, 30, 0.60F, DnaGenome.GENE_AGGRESSION, 0x9A9A9A),
     FOX("minecraft:fox", "fur", "mammal", 35, 30, 30, 30, 0.55F, DnaGenome.GENE_NIGHT_VISION, 0xE0782A),
     CAT("minecraft:cat", "fur", "mammal", 30, 30, 30, 30, 0.55F, DnaGenome.GENE_NIGHT_VISION, 0x6A6A6A),
-    OCELOT("minecraft:ocelot", "fur", "mammal", 30, 30, 30, 30, 0.55F, DnaGenome.GENE_NIGHT_VISION, 0xE2C060);
+    OCELOT("minecraft:ocelot", "fur", "mammal", 30, 30, 30, 30, 0.55F, DnaGenome.GENE_NIGHT_VISION, 0xE2C060),
+    // 2.0.75: they fill gaps badly, but each has a gene of its own (ExtraGene)
+    ARMADILLO("minecraft:armadillo", "blood", "mammal", 35, 50, 35, 30, 0.55F, DnaGenome.GENE_SKIN, 0xB06A5A),
+    BAT("minecraft:bat", "blood", "mammal", 30, 25, 20, 55, 0.50F, DnaGenome.GENE_NIGHT_VISION, 0x5A4636),
+    CAMEL("minecraft:camel", "hair", "mammal", 30, 40, 45, 25, 0.60F, DnaGenome.GENE_SIZE, 0xD9A55A),
+    LLAMA("minecraft:llama", "wool", "mammal", 30, 40, 45, 25, 0.60F, DnaGenome.GENE_SKIN, 0xE4D2B0),
+    PANDA("minecraft:panda", "blood", "mammal", 30, 40, 40, 25, 0.60F, DnaGenome.GENE_SIZE, 0xF0F0F0),
+    POLAR_BEAR("minecraft:polar_bear", "blood", "mammal", 35, 35, 40, 25, 0.60F, DnaGenome.GENE_AGGRESSION, 0xF4F4EC),
+    DOLPHIN("minecraft:dolphin", "blood", "mammal", 25, 25, 25, 25, 0.50F, DnaGenome.GENE_SPEED_RACE, 0x7FA3BE),
+    COD("minecraft:cod", "scale", "fish", 20, 20, 20, 20, 0.40F, DnaGenome.GENE_REGENERATION, 0xB89A6E),
+    SALMON("minecraft:salmon", "scale", "fish", 20, 20, 20, 20, 0.40F, DnaGenome.GENE_SIZE, 0xB0403A),
+    CLOWNFISH("minecraft:tropical_fish", "scale", "fish", 20, 20, 20, 20, 0.40F, DnaGenome.GENE_SKIN, 0xF27A24),
+    PUFFERFISH("minecraft:pufferfish", "scale", "fish", 20, 20, 20, 20, 0.40F, DnaGenome.GENE_AGGRESSION, 0xF0C030),
+    SQUID("minecraft:squid", "mucus", "mollusc", 10, 10, 10, 10, 0.30F, DnaGenome.GENE_SKIN, 0x3E5A72),
+    GLOW_SQUID("minecraft:glow_squid", "mucus", "mollusc", 10, 10, 10, 10, 0.30F, DnaGenome.GENE_NIGHT_VISION, 0x3FD6C2),
+    BEE("minecraft:bee", "hemolymph", "arthropod", 8, 8, 8, 8, 0.30F, DnaGenome.GENE_SPEED_RACE, 0xF2C23A),
+    SPIDER("minecraft:spider", "hemolymph", "arthropod", 8, 8, 8, 8, 0.30F, DnaGenome.GENE_NIGHT_VISION, 0x6A5148);
 
     public final String entityId;
-    /** What the syringe takes: feather, blood, skin, wool, hair or fur (lang key sample_kind.ingen_genes.*). */
+    /** What the syringe takes: feather, blood, skin, wool, hair, fur, scale, mucus or hemolymph (lang key sample_kind.ingen_genes.*). */
     public final String sampleKind;
-    /** bird, reptile, amphibian or mammal (lang key animal_class.ingen_genes.*). */
+    /** bird, reptile, amphibian, mammal, fish, mollusc or arthropod (lang key animal_class.ingen_genes.*). */
     public final String animalClass;
     private final int theropod;
     private final int ornithischian;

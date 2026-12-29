@@ -120,7 +120,7 @@ public final class ModRegistries {
     static {
         for (GeneAnimal animal : GeneAnimal.values()) {
             GENE_ANIMALS.put(animal, ENTITIES.register(animal.id,
-                    () -> EntityType.Builder.<GeneAnimalEntity>of(GeneAnimalEntity::new, MobCategory.CREATURE)
+                    () -> EntityType.Builder.<GeneAnimalEntity>of(GeneAnimalEntity::new, animal.aquatic() ? MobCategory.WATER_CREATURE : MobCategory.CREATURE)
                             .sized(animal.width, animal.height)
                             .eyeHeight(animal.height * 0.85F)
                             .clientTrackingRange(8)
@@ -167,6 +167,48 @@ public final class ModRegistries {
     public static final RegistrySupplier<Item> GIANT_TORTOISE_EGG = egg("giant_tortoise", GENE_ANIMALS.get(GeneAnimal.GIANT_TORTOISE), 0x4E463A, 0xAA9E80);
     public static final RegistrySupplier<Item> OWL_EGG = egg("owl", GENE_ANIMALS.get(GeneAnimal.OWL), 0x785C3E, 0xECAA28);
     public static final RegistrySupplier<Item> GECKO_EGG = egg("gecko", GENE_ANIMALS.get(GeneAnimal.GECKO), 0x6E82A0, 0xE6783C);
+    public static final RegistrySupplier<Item> ELEPHANT_EGG = egg("elephant", GENE_ANIMALS.get(GeneAnimal.ELEPHANT), 0x7C7771, 0xB87C50);
+    public static final RegistrySupplier<Item> GIRAFFE_EGG = egg("giraffe", GENE_ANIMALS.get(GeneAnimal.GIRAFFE), 0xE6CFA2, 0x8A4420);
+    public static final RegistrySupplier<Item> RHINOCEROS_EGG = egg("rhinoceros", GENE_ANIMALS.get(GeneAnimal.RHINOCEROS), 0x8F887E, 0x4C463F);
+    public static final RegistrySupplier<Item> CHEETAH_EGG = egg("cheetah", GENE_ANIMALS.get(GeneAnimal.CHEETAH), 0xDDB070, 0x2A201C);
+    public static final RegistrySupplier<Item> MEERKAT_EGG = egg("meerkat", GENE_ANIMALS.get(GeneAnimal.MEERKAT), 0xB99A74, 0x2E2623);
+    public static final RegistrySupplier<Item> HONEY_BADGER_EGG = egg("honey_badger", GENE_ANIMALS.get(GeneAnimal.HONEY_BADGER), 0xD8D4C8, 0x201C1C);
+    public static final RegistrySupplier<Item> SPITTING_COBRA_EGG = egg("spitting_cobra", GENE_ANIMALS.get(GeneAnimal.SPITTING_COBRA), 0xC8A488, 0x1C1818);
+    public static final RegistrySupplier<Item> RATTLESNAKE_EGG = egg("rattlesnake", GENE_ANIMALS.get(GeneAnimal.RATTLESNAKE), 0xA8957A, 0x4A3828);
+    public static final RegistrySupplier<Item> CHAMELEON_EGG = egg("chameleon", GENE_ANIMALS.get(GeneAnimal.CHAMELEON), 0x4FB38A, 0xC8472E);
+    public static final RegistrySupplier<Item> KANGAROO_EGG = egg("kangaroo", GENE_ANIMALS.get(GeneAnimal.KANGAROO), 0xA8572F, 0xD9C7AE);
+    public static final RegistrySupplier<Item> PANGOLIN_EGG = egg("pangolin", GENE_ANIMALS.get(GeneAnimal.PANGOLIN), 0x7A6242, 0xCDB98C);
+    public static final RegistrySupplier<Item> BROWN_BEAR_EGG = egg("brown_bear", GENE_ANIMALS.get(GeneAnimal.BROWN_BEAR), 0x7A5636, 0x33241B);
+    public static final RegistrySupplier<Item> BEAVER_EGG = egg("beaver", GENE_ANIMALS.get(GeneAnimal.BEAVER), 0x6B4327, 0x241C1A);
+    public static final RegistrySupplier<Item> SKUNK_EGG = egg("skunk", GENE_ANIMALS.get(GeneAnimal.SKUNK), 0x1B1819, 0xECE8E0);
+    public static final RegistrySupplier<Item> PORCUPINE_EGG = egg("porcupine", GENE_ANIMALS.get(GeneAnimal.PORCUPINE), 0x2A211C, 0xEDE6D4);
+    public static final RegistrySupplier<Item> GOLDEN_EAGLE_EGG = egg("golden_eagle", GENE_ANIMALS.get(GeneAnimal.GOLDEN_EAGLE), 0x3A2719, 0xC98F45);
+    public static final RegistrySupplier<Item> CROW_EGG = egg("crow", GENE_ANIMALS.get(GeneAnimal.CROW), 0x17171C, 0x5A6078);
+    public static final RegistrySupplier<Item> BLACK_VULTURE_EGG = egg("black_vulture", GENE_ANIMALS.get(GeneAnimal.BLACK_VULTURE), 0x1B1B1E, 0x8A8780);
+    public static final RegistrySupplier<Item> PIGEON_EGG = egg("pigeon", GENE_ANIMALS.get(GeneAnimal.PIGEON), 0x7C8898, 0x3F7A62);
+    public static final RegistrySupplier<Item> ROBIN_EGG = egg("robin", GENE_ANIMALS.get(GeneAnimal.ROBIN), 0x6E6448, 0xE8742A);
+    public static final RegistrySupplier<Item> HUMMINGBIRD_EGG = egg("hummingbird", GENE_ANIMALS.get(GeneAnimal.HUMMINGBIRD), 0x1F8A4C, 0xC81E3C);
+    public static final RegistrySupplier<Item> GLIDER_EGG = egg("glider", GENE_ANIMALS.get(GeneAnimal.GLIDER), 0x8E949C, 0x2A2624);
+    public static final RegistrySupplier<Item> STAR_NOSED_MOLE_EGG = egg("star_nosed_mole", GENE_ANIMALS.get(GeneAnimal.STAR_NOSED_MOLE), 0x2A2422, 0xE58A94);
+    public static final RegistrySupplier<Item> DUCK_EGG = egg("duck", GENE_ANIMALS.get(GeneAnimal.DUCK), 0x1E6B45, 0xC9B23C);
+    public static final RegistrySupplier<Item> CARDINAL_EGG = egg("cardinal", GENE_ANIMALS.get(GeneAnimal.CARDINAL), 0xC21F1F, 0x1A1212);
+    public static final RegistrySupplier<Item> PRAIRIE_VOLE_EGG = egg("prairie_vole", GENE_ANIMALS.get(GeneAnimal.PRAIRIE_VOLE), 0x7A6248, 0xD8B880);
+    public static final RegistrySupplier<Item> NAKED_MOLE_RAT_EGG = egg("naked_mole_rat", GENE_ANIMALS.get(GeneAnimal.NAKED_MOLE_RAT), 0xE8B4A4, 0xB87468);
+    public static final RegistrySupplier<Item> BASILISK_EGG = egg("basilisk", GENE_ANIMALS.get(GeneAnimal.BASILISK), 0x3FA046, 0x9FD8D0);
+    public static final RegistrySupplier<Item> PYTHON_EGG = egg("python", GENE_ANIMALS.get(GeneAnimal.PYTHON), 0xB08A3C, 0x2A241C);
+    public static final RegistrySupplier<Item> DART_FROG_EGG = egg("dart_frog", GENE_ANIMALS.get(GeneAnimal.DART_FROG), 0x2A62D8, 0x0C1024);
+    public static final RegistrySupplier<Item> GLASS_FROG_EGG = egg("glass_frog", GENE_ANIMALS.get(GeneAnimal.GLASS_FROG), 0x9BD44A, 0xF2E45C);
+    public static final RegistrySupplier<Item> PENGUIN_EGG = egg("penguin", GENE_ANIMALS.get(GeneAnimal.PENGUIN), 0x1B1D26, 0xF0EFEA);
+    public static final RegistrySupplier<Item> PLATYPUS_EGG = egg("platypus", GENE_ANIMALS.get(GeneAnimal.PLATYPUS), 0x5A3B28, 0x4A5566);
+    public static final RegistrySupplier<Item> OCTOPUS_EGG = egg("octopus", GENE_ANIMALS.get(GeneAnimal.OCTOPUS), 0x9A5A38, 0xE2C9A6);
+    public static final RegistrySupplier<Item> SHARK_EGG = egg("shark", GENE_ANIMALS.get(GeneAnimal.SHARK), 0x59636E, 0xEDEEEA);
+    public static final RegistrySupplier<Item> ELECTRIC_EEL_EGG = egg("electric_eel", GENE_ANIMALS.get(GeneAnimal.ELECTRIC_EEL), 0x3E3A33, 0xD9792F);
+    public static final RegistrySupplier<Item> ZEBRAFISH_EGG = egg("zebrafish", GENE_ANIMALS.get(GeneAnimal.ZEBRAFISH), 0x2B3E78, 0xE8D48A);
+    public static final RegistrySupplier<Item> CAVEFISH_EGG = egg("cavefish", GENE_ANIMALS.get(GeneAnimal.CAVEFISH), 0xF0C8BE, 0xD8786E);
+    public static final RegistrySupplier<Item> MANTIS_SHRIMP_EGG = egg("mantis_shrimp", GENE_ANIMALS.get(GeneAnimal.MANTIS_SHRIMP), 0x2E8A62, 0xE8602C);
+    public static final RegistrySupplier<Item> SEA_SLUG_EGG = egg("sea_slug", GENE_ANIMALS.get(GeneAnimal.SEA_SLUG), 0x2E9A3C, 0xBFE08A);
+    public static final RegistrySupplier<Item> CRYSTAL_JELLY_EGG = egg("crystal_jelly", GENE_ANIMALS.get(GeneAnimal.CRYSTAL_JELLY), 0xDCEEF4, 0x5CF09A);
+    public static final RegistrySupplier<Item> IMMORTAL_JELLY_EGG = egg("immortal_jelly", GENE_ANIMALS.get(GeneAnimal.IMMORTAL_JELLY), 0xDDE9EE, 0xD8301E);
 
     // Creative tab catalog ----------------------------------------------------------------------
     static {
@@ -209,6 +251,48 @@ public final class ModRegistries {
         InGenCatalog.add(InGenCatalog.Category.GENETICS, GIANT_TORTOISE_EGG);
         InGenCatalog.add(InGenCatalog.Category.GENETICS, OWL_EGG);
         InGenCatalog.add(InGenCatalog.Category.GENETICS, GECKO_EGG);
+        InGenCatalog.add(InGenCatalog.Category.GENETICS, ELEPHANT_EGG);
+        InGenCatalog.add(InGenCatalog.Category.GENETICS, GIRAFFE_EGG);
+        InGenCatalog.add(InGenCatalog.Category.GENETICS, RHINOCEROS_EGG);
+        InGenCatalog.add(InGenCatalog.Category.GENETICS, CHEETAH_EGG);
+        InGenCatalog.add(InGenCatalog.Category.GENETICS, MEERKAT_EGG);
+        InGenCatalog.add(InGenCatalog.Category.GENETICS, HONEY_BADGER_EGG);
+        InGenCatalog.add(InGenCatalog.Category.GENETICS, SPITTING_COBRA_EGG);
+        InGenCatalog.add(InGenCatalog.Category.GENETICS, RATTLESNAKE_EGG);
+        InGenCatalog.add(InGenCatalog.Category.GENETICS, CHAMELEON_EGG);
+        InGenCatalog.add(InGenCatalog.Category.GENETICS, KANGAROO_EGG);
+        InGenCatalog.add(InGenCatalog.Category.GENETICS, PANGOLIN_EGG);
+        InGenCatalog.add(InGenCatalog.Category.GENETICS, BROWN_BEAR_EGG);
+        InGenCatalog.add(InGenCatalog.Category.GENETICS, BEAVER_EGG);
+        InGenCatalog.add(InGenCatalog.Category.GENETICS, SKUNK_EGG);
+        InGenCatalog.add(InGenCatalog.Category.GENETICS, PORCUPINE_EGG);
+        InGenCatalog.add(InGenCatalog.Category.GENETICS, GOLDEN_EAGLE_EGG);
+        InGenCatalog.add(InGenCatalog.Category.GENETICS, CROW_EGG);
+        InGenCatalog.add(InGenCatalog.Category.GENETICS, BLACK_VULTURE_EGG);
+        InGenCatalog.add(InGenCatalog.Category.GENETICS, PIGEON_EGG);
+        InGenCatalog.add(InGenCatalog.Category.GENETICS, CARDINAL_EGG);
+        InGenCatalog.add(InGenCatalog.Category.GENETICS, ROBIN_EGG);
+        InGenCatalog.add(InGenCatalog.Category.GENETICS, HUMMINGBIRD_EGG);
+        InGenCatalog.add(InGenCatalog.Category.GENETICS, DUCK_EGG);
+        InGenCatalog.add(InGenCatalog.Category.GENETICS, GLIDER_EGG);
+        InGenCatalog.add(InGenCatalog.Category.GENETICS, STAR_NOSED_MOLE_EGG);
+        InGenCatalog.add(InGenCatalog.Category.GENETICS, PRAIRIE_VOLE_EGG);
+        InGenCatalog.add(InGenCatalog.Category.GENETICS, NAKED_MOLE_RAT_EGG);
+        InGenCatalog.add(InGenCatalog.Category.GENETICS, BASILISK_EGG);
+        InGenCatalog.add(InGenCatalog.Category.GENETICS, PYTHON_EGG);
+        InGenCatalog.add(InGenCatalog.Category.GENETICS, DART_FROG_EGG);
+        InGenCatalog.add(InGenCatalog.Category.GENETICS, GLASS_FROG_EGG);
+        InGenCatalog.add(InGenCatalog.Category.GENETICS, PENGUIN_EGG);
+        InGenCatalog.add(InGenCatalog.Category.GENETICS, PLATYPUS_EGG);
+        InGenCatalog.add(InGenCatalog.Category.GENETICS, OCTOPUS_EGG);
+        InGenCatalog.add(InGenCatalog.Category.GENETICS, SHARK_EGG);
+        InGenCatalog.add(InGenCatalog.Category.GENETICS, ELECTRIC_EEL_EGG);
+        InGenCatalog.add(InGenCatalog.Category.GENETICS, ZEBRAFISH_EGG);
+        InGenCatalog.add(InGenCatalog.Category.GENETICS, CAVEFISH_EGG);
+        InGenCatalog.add(InGenCatalog.Category.GENETICS, MANTIS_SHRIMP_EGG);
+        InGenCatalog.add(InGenCatalog.Category.GENETICS, SEA_SLUG_EGG);
+        InGenCatalog.add(InGenCatalog.Category.GENETICS, CRYSTAL_JELLY_EGG);
+        InGenCatalog.add(InGenCatalog.Category.GENETICS, IMMORTAL_JELLY_EGG);
         // 2.0.12: one fertile lab egg per species (wild genome of the forest race), for creative testing
         for (DinoSpecies spec : DinoSpecies.all()) {
             InGenCatalog.addStack(InGenCatalog.Category.DINOSAURS, () -> DinoEggItem.create(new DinoEggData(spec.id(),
@@ -263,6 +347,7 @@ public final class ModRegistries {
     public static void registerAll() {
         LabRegistries.COMPONENTS.register();
         IncubationRegistries.registerComponents();
+        ModSounds.SOUNDS.register();
         BLOCKS.register();
         LabRegistries.registerBlocks();
         GeneLabRegistries.registerBlocks(); // 2.0.20
@@ -288,22 +373,25 @@ public final class ModRegistries {
         com.ingen.ingengenes.nest.NestRegistries.registerRest();
         TABS.register();
         registerGeneAnimalSpawns();
+        com.ingen.ingengenes.entity.PigeonFlocks.init();
+        com.ingen.ingengenes.entity.ai.living.LivingGleanGoal.init();
     }
 
     /**
-     * 2.0.19: natural spawns of the gene-donor animals (Architectury: NeoForge biome modifier / Fabric biome API
-     * under the hood) and their placement rule (on solid ground, in daylight).
+     * 2.0.19: natural spawns of the gene-donor animals (Fabric biome API through Architectury; on NeoForge see
+     * GeneAnimalSpawns there) and their placement rule (on solid ground, in daylight).
      */
     private static void registerGeneAnimalSpawns() {
         for (GeneAnimal animal : GeneAnimal.values()) {
             RegistrySupplier<EntityType<GeneAnimalEntity>> type = GENE_ANIMALS.get(animal);
             dev.architectury.registry.level.entity.SpawnPlacementsRegistry.register(type,
-                    net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND,
+                    animal.aquatic() ? net.minecraft.world.entity.SpawnPlacementTypes.IN_WATER : net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND,
                     net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                     GeneAnimalEntity::checkSpawnRules);
+            if (dev.architectury.platform.Platform.isNeoForge()) continue;
             dev.architectury.registry.level.biome.BiomeModifications.addProperties(
                     ctx -> animal.biomes.stream().anyMatch(ctx::hasTag),
-                    (ctx, props) -> props.getSpawnProperties().addSpawn(MobCategory.CREATURE,
+                    (ctx, props) -> props.getSpawnProperties().addSpawn(animal.aquatic() ? MobCategory.WATER_CREATURE : MobCategory.CREATURE,
                             new net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData(type.get(),
                                     animal.spawnWeight, animal.spawnMin, animal.spawnMax)));
         }

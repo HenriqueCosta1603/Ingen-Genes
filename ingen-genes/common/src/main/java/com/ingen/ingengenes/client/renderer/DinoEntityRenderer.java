@@ -47,13 +47,17 @@ public class DinoEntityRenderer<T extends LivingEntity & DinoAnimations.Animated
         // 2.0.19: gene-donor animals are not dinosaur species: their size comes from GeneAnimal
         com.ingen.ingengenes.lab.GeneAnimal animal = com.ingen.ingengenes.lab.GeneAnimal.byId(species);
         if (animal != null) {
-            this.baseShadow = Math.min(4.0F, animal.width * 0.6F);
+            this.baseShadow = Math.min(4.0F, animal.width * (com.ingen.ingengenes.entity.LivingHabits.of(animal).moods || animal == com.ingen.ingengenes.lab.GeneAnimal.HUMMINGBIRD || animal == com.ingen.ingengenes.lab.GeneAnimal.DART_FROG || animal == com.ingen.ingengenes.lab.GeneAnimal.GLASS_FROG ? 0.3F : 0.6F)); // narrow as a leaf
             this.hatchlingScale = animal.babyScale;
         } else {
             DinoSpecies spec = DinoSpecies.get(species);
             this.baseShadow = Math.min(4.0F, spec.width() * 0.6F);
             this.hatchlingScale = spec.hatchlingScale();
         }
+        if (animal != null && com.ingen.ingengenes.entity.LivingHabits.of(animal).moods) addRenderLayer(new MoodLayer<>(this));
+        if (animal != null && com.ingen.ingengenes.entity.LivingHabits.of(animal).dive != null && com.ingen.ingengenes.entity.LivingHabits.of(animal).dive.glows) addRenderLayer(new GlowLayer<>(this));
+        if (animal == null || animal == com.ingen.ingengenes.lab.GeneAnimal.HUMMINGBIRD || animal == com.ingen.ingengenes.lab.GeneAnimal.DUCK) addRenderLayer(new com.ingen.ingengenes.client.gene.SheenLayer<>(this));
+        if (animal == null || animal == com.ingen.ingengenes.lab.GeneAnimal.ELECTRIC_EEL) addRenderLayer(new com.ingen.ingengenes.client.gene.GeneSparkLayer<>(this));
         if (com.ingen.ingengenes.entity.NewDinos.blushes(species)) addRenderLayer(new BlushLayer<>(this));
         if (com.ingen.ingengenes.entity.NewDinos.scars(species)) addRenderLayer(new ScarLayer<>(this));
         if (com.ingen.ingengenes.entity.NewDinos.dusts(species)) addRenderLayer(new DustLayer<>(this));
@@ -66,6 +70,23 @@ public class DinoEntityRenderer<T extends LivingEntity & DinoAnimations.Animated
         if (com.ingen.ingengenes.entity.NewDinos.carves(species)) addRenderLayer(new GiftLayer<>(this, 1.3F));
         if (com.ingen.ingengenes.entity.NewDinos.lights(species) > 0.0D) addRenderLayer(new GiftLayer<>(this, 0.9F));
         if (com.ingen.ingengenes.entity.NewDinos.cracks(species) > 0.0D) addRenderLayer(new GiftLayer<>(this, 0.62F));
+        if (animal == null || com.ingen.ingengenes.entity.LivingHabits.of(animal).collects || com.ingen.ingengenes.entity.LivingHabits.of(animal).feedsMate) addRenderLayer(new BillLayer<>(this));
+        if (animal == null) { // 2.0.75
+            addRenderLayer(new com.ingen.ingengenes.client.gene.GeneCoatLayer<>(this));
+            addRenderLayer(new com.ingen.ingengenes.client.gene.GeneArmourLayer<>(this));
+            addRenderLayer(new com.ingen.ingengenes.client.gene.GeneQuillLayer<>(this));
+            addRenderLayer(new com.ingen.ingengenes.client.gene.GeneEyeLayer<>(this));
+            addRenderLayer(new com.ingen.ingengenes.client.gene.GeneCrestLayer<>(this));
+            addRenderLayer(new com.ingen.ingengenes.client.gene.GeneWebLayer<>(this));
+            addRenderLayer(new com.ingen.ingengenes.client.gene.GeneGlideLayer<>(this));
+            addRenderLayer(new com.ingen.ingengenes.client.gene.GeneStarLayer<>(this));
+            addRenderLayer(new com.ingen.ingengenes.client.gene.GeneBillLayer<>(this));
+            addRenderLayer(new com.ingen.ingengenes.client.gene.GeneFinLayer<>(this));
+            addRenderLayer(new com.ingen.ingengenes.client.gene.GeneToothLayer<>(this));
+            addRenderLayer(new com.ingen.ingengenes.client.gene.GeneClubLayer<>(this));
+            addRenderLayer(new com.ingen.ingengenes.client.gene.GeneLeafLayer<>(this));
+            addRenderLayer(new com.ingen.ingengenes.client.gene.GeneBellLayer<>(this));
+        }
         addRenderLayer(new SplinterLayer<>(this, species));
         this.shadowRadius = baseShadow;
         // 2.0.12: real height; horizontal stretch towards the real length (see DinoRenderDefs.stretch)
@@ -85,20 +106,37 @@ public class DinoEntityRenderer<T extends LivingEntity & DinoAnimations.Animated
         return Mth.lerp(Mth.clamp(entity.growth(), 0.0F, 1.0F), hatchlingScale, 1.0F);
     }
 
+    /** 2.0.77: glass is drawn with see-through colours. */
+    @Override
+    public RenderType getRenderType(T animatable, ResourceLocation texture, @org.jetbrains.annotations.Nullable MultiBufferSource buffers, float partialTick) {
+        RenderType usual = super.getRenderType(animatable, texture, buffers, partialTick);
+        return usual == null || animatable.isInvisible() || !animatable.glassy() ? usual : RenderType.entityTranslucent(texture);
+    }
+
+    /** What grows on it fades with the body. */
+    @Override
+    public void applyRenderLayers(PoseStack poseStack, T animatable, BakedGeoModel model, @org.jetbrains.annotations.Nullable RenderType type, MultiBufferSource buffers,
+                                  @org.jetbrains.annotations.Nullable com.mojang.blaze3d.vertex.VertexConsumer buffer, float partialTick, int light, int overlay) {
+        if (animatable.glassy() && animatable.solid(partialTick) < 0.55F) return;
+        super.applyRenderLayers(poseStack, animatable, model, type, buffers, buffer, partialTick, light, overlay);
+    }
+
     /** 2.0.12: visible mutations tint the skin / feathers. */
     @Override
     public Color getRenderColor(T animatable, float partialTick, int packedLight) {
         Color base = super.getRenderColor(animatable, partialTick, packedLight);
         int tint = animatable.tint();
-        if (tint == 0xFFFFFF) return base;
-        return Color.ofARGB(base.getAlpha(), (tint >> 16) & 0xFF, (tint >> 8) & 0xFF, tint & 0xFF);
+        float solid = animatable.glassy() ? animatable.solid(partialTick) : 1.0F;
+        if (tint == 0xFFFFFF && solid >= 1.0F) return base;
+        return Color.ofARGB((int) (base.getAlpha() * solid), (tint >> 16) & 0xFF, (tint >> 8) & 0xFF, tint & 0xFF);
     }
 
     @Override
     public void scaleModelForRender(float widthScale, float heightScale, PoseStack poseStack, T animatable,
                                     BakedGeoModel model, boolean isReRender, float partialTick, int packedLight, int packedOverlay) {
         float g = growthScale(animatable);
-        this.shadowRadius = baseShadow * g;
+        this.shadowRadius = buried(animatable) ? 0.0F : baseShadow * g;
+        this.shadowStrength = animatable.glassy() ? animatable.solid(partialTick) * 0.8F : 1.0F;
         super.scaleModelForRender(widthScale * g, heightScale * g, poseStack, animatable, model, isReRender, partialTick, packedLight, packedOverlay);
     }
 
@@ -119,9 +157,12 @@ public class DinoEntityRenderer<T extends LivingEntity & DinoAnimations.Animated
             rotationYaw = Mth.rotLerp(partialTick, parent.yBodyRotO, parent.yBodyRot) + 90.0F;
         }
         super.applyRotations(animatable, poseStack, ageInTicks, rotationYaw, partialTick, nativeScale);
-        if (animatable instanceof BaseDinoEntity dino && dino.winged()) {
+        boolean ptero = animatable instanceof BaseDinoEntity d && d.winged();
+        if (ptero || animatable instanceof com.ingen.ingengenes.entity.GeneAnimalEntity) {
             // 2.0.60: the nose follows the path and the body leans into the curve, around its middle
-            float pitch = dino.flightPitch(partialTick), roll = dino.flightRoll(partialTick);
+            LivingEntity dino = animatable;
+            float pitch = ptero ? ((BaseDinoEntity) dino).flightPitch(partialTick) : ((com.ingen.ingengenes.entity.GeneAnimalEntity) dino).attitude().pitch(partialTick);
+            float roll = ptero ? ((BaseDinoEntity) dino).flightRoll(partialTick) : ((com.ingen.ingengenes.entity.GeneAnimalEntity) dino).attitude().roll(partialTick);
             if (Math.abs(pitch) + Math.abs(roll) > 0.1F) {
                 float mid = dino.getBbHeight() * 0.5F / Math.max(0.01F, nativeScale);
                 poseStack.translate(0.0F, mid, 0.0F);
@@ -137,6 +178,7 @@ public class DinoEntityRenderer<T extends LivingEntity & DinoAnimations.Animated
         if (!(entity instanceof BaseDinoEntity dino)) return;
         float[] xz = dino.getMutation().bodyScaleXZ();
         if (xz[0] != 1.0F || xz[1] != 1.0F) poseStack.scale(xz[0], 1.0F, xz[1]);
+        if (dino.hasGene(com.ingen.ingengenes.genetics.ExtraGene.DOUBLE_MUSCLE)) poseStack.scale(1.26F, 1.05F, 1.04F);
         if (dino.isTrembling() && entity.deathTime <= 0) {
             poseStack.mulPose(Axis.ZP.rotationDegrees(Mth.sin(ageInTicks * 2.7F) * 3.0F));
             poseStack.mulPose(Axis.XP.rotationDegrees(Mth.cos(ageInTicks * 3.1F) * 2.0F));
@@ -154,6 +196,7 @@ public class DinoEntityRenderer<T extends LivingEntity & DinoAnimations.Animated
 
     @Override
     public void render(T entity, float entityYaw, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {
+        com.ingen.ingengenes.client.gene.Molehill.render(entity, partialTick, poseStack, bufferSource, packedLight);
         MeshModel mesh = (meshRenderType == null || meshBroken) ? null : MeshModel.get(species);
         if (mesh == null) {
             super.render(entity, entityYaw, partialTick, poseStack, bufferSource, packedLight);
@@ -183,7 +226,7 @@ public class DinoEntityRenderer<T extends LivingEntity & DinoAnimations.Animated
     private void renderMesh(MeshModel mesh, T entity, float partialTick, PoseStack poseStack,
                             MultiBufferSource bufferSource, int packedLight) {
         float g = growthScale(entity);
-        this.shadowRadius = baseShadow * g;
+        this.shadowRadius = buried(entity) ? 0.0F : baseShadow * g;
         float s = meshScale * g * entity.getScale();
 
         float bodyYaw = Mth.rotLerp(partialTick, entity.yBodyRotO, entity.yBodyRot);
@@ -226,5 +269,10 @@ public class DinoEntityRenderer<T extends LivingEntity & DinoAnimations.Animated
             }
         }
         return 0xFF000000 | (Math.round(r * 255.0F) << 16) | (Math.round(gr * 255.0F) << 8) | Math.round(b * 255.0F);
+    }
+
+    /** In the ground: no shadow. */
+    private static boolean buried(LivingEntity e) {
+        return e instanceof com.ingen.ingengenes.entity.GeneAnimalEntity a && a.underGround() || e instanceof BaseDinoEntity d && d.underGround();
     }
 }

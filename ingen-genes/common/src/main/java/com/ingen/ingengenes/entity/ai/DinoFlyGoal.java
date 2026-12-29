@@ -119,7 +119,7 @@ public class DinoFlyGoal extends Goal {
         if (dino.isInWater()) return rnd().nextInt(reducedTickDelay(20)) == 0 && headroom(); // it does not stay in the water
         if (cooldown > 0 && !wantsFish() || dino.isDinoSleeping() || dino.eatingFrom() != null
                 || dino.dinoAction() == DinoAnimations.ACT_EAT) return false;
-        if (dino.temperament().sleepTime(dino.level()) || dino.level().isThundering()) return false;
+        if (dino.bedtime() || dino.level().isThundering()) return false;
         boolean wants = dino.takeFlightCall() || wantsFish() && rnd().nextInt(reducedTickDelay(60)) == 0
                 || cooldown <= 0 && rnd().nextInt(reducedTickDelay(soarer ? 500 : 800)) == 0;
         return wants && headroom();
@@ -347,7 +347,7 @@ public class DinoFlyGoal extends Goal {
         }
         boolean there = dino.position().multiply(1.0D, 0.0D, 1.0D).distanceToSqr(point.x, 0.0D, point.z) < 64.0D;
         if (!there && phaseTicks < 400) return;
-        boolean tired = airTicks > airTime || dino.temperament().sleepTime(dino.level());
+        boolean tired = airTicks > airTime || dino.bedtime();
         if (tired && !fleeing) {
             chooseLanding();
         } else if (soarer && !fleeing && !dino.level().isRaining() && ceilingY > dino.getY() + 12.0D && rnd().nextInt(5) < 3) {

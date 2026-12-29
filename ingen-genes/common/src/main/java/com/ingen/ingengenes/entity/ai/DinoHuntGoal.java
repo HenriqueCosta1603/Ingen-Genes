@@ -145,6 +145,11 @@ public class DinoHuntGoal extends Goal {
         }
     }
 
+    /** 2.0.75: runs on when others have long given up. */
+    private int stamina() {
+        return dino.hasGene(com.ingen.ingengenes.genetics.ExtraGene.OSTRICH_STAMINA) || dino.hasGene(com.ingen.ingengenes.genetics.ExtraGene.GIRAFFE_HEART) ? 2 : 1;
+    }
+
     private double burstDistance() {
         return 5.0D + dino.getBbWidth() * 1.5D;
     }
@@ -259,14 +264,14 @@ public class DinoHuntGoal extends Goal {
                 } else {
                     speed = DinoSpecies.RUN_MULT;
                     burstTicks++;
-                    if (burstTicks > (dino.isWarm() ? 160 : 100) && !dino.isWithinMeleeAttackRange(target)) {
+                    if (burstTicks > (dino.isWarm() ? 160 : 100) * stamina() && !dino.isWithinMeleeAttackRange(target)) {
                         if (pouncer() && mateOn(target)) burstTicks = 0; // does not leave its mate alone with the prey
                         else gaveUp = true;
                     }
                 }
             }
             case PURSUIT -> {
-                if (chaseTicks > 600) gaveUp = true;
+                if (chaseTicks > 600 * stamina()) gaveUp = true;
             }
             case PACK -> {
                 speed = DinoSpecies.RUN_MULT * 0.95D;
@@ -277,7 +282,7 @@ public class DinoHuntGoal extends Goal {
                     goal = target.position().add(side);
                     flank = true;
                 }
-                if (chaseTicks > 500) gaveUp = true;
+                if (chaseTicks > 500 * stamina()) gaveUp = true;
             }
             case FISHER -> {
                 speed = DinoSpecies.RUN_MULT * 0.9D;
@@ -292,6 +297,7 @@ public class DinoHuntGoal extends Goal {
         }
         if (phase == Phase.CHASE && dino.temperament().hunts() && target instanceof BaseDinoEntity o && o.outlasts()) {
             tired++; // the sprint is the hunter's, the long run is the herd's (DinoStampedeGoal)
+            if (stamina() > 1 && chaseTicks % 2 == 0) tired--;
             if (tired > 60) speed *= Math.max(0.7D, 1.0D - (tired - 60) * 0.004D);
             if (tired > 200) gaveUp = true;
         }
