@@ -71,6 +71,8 @@ public final class LivingHabits {
         public boolean grubs;
         /** Never comes up: creeps over the bottom and lives in a den (LivingSeabedGoal). */
         public boolean seabed;
+        /** 2.0.78, mantis shrimp: a burrow in loose ground, a club that hits like a bullet (LivingClubGoal). */
+        public boolean clubs;
         /** Squirts ink at whoever hurts it. */
         public boolean inks;
         /** Out of the water one unit of its breath lasts this many ticks (300 units; a fish: 1). */
@@ -990,6 +992,18 @@ public final class LivingHabits {
         c.dive.rests = true;
         c.dive.alarm = true;
         c.dive.grazes = true;
+        // mantis shrimp: keeps a burrow in the sand, looks out of it with both eyes, smashes shells, small fish and whoever comes too near; two of them settle a quarrel with blows on the rolled-up tail
+        LivingHabits m = put(GeneAnimal.MANTIS_SHRIMP);
+        m.hitTicks = 6;
+        m.broods = true;
+        m.stepHeight = 1.0D;
+        m.dive = new Dive();
+        m.dive.seabed = true;
+        m.dive.clubs = true;
+        m.dive.cruise = 0.022D;
+        m.dive.burst = 0.30D;
+        m.dive.dry = 8;
+        m.dive.prey = e -> e instanceof net.minecraft.world.entity.animal.TropicalFish || e instanceof net.minecraft.world.entity.animal.Turtle t && t.isBaby() || e instanceof net.minecraft.world.entity.monster.Silverfish;
         // octopus: a den by day, the colour of the ground, eight arms for crabs and fish by night; pale and wide when somebody comes near, then ink and jets of water
         LivingHabits k = put(GeneAnimal.OCTOPUS);
         k.hitTicks = 8;

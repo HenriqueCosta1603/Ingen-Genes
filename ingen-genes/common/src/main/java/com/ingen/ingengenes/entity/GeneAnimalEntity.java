@@ -173,7 +173,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
             getNavigation().setCanFloat(true);
             setPathfindingMalus(net.minecraft.world.level.pathfinder.PathType.WATER, 0.0F);
             setPathfindingMalus(net.minecraft.world.level.pathfinder.PathType.WATER_BORDER, 0.0F);
-            this.goalSelector.addGoal(0, habits.dive.seabed ? new com.ingen.ingengenes.entity.ai.living.LivingSeabedGoal(this, habits.dive) : new com.ingen.ingengenes.entity.ai.living.LivingFinGoal(this, habits.dive));
+            this.goalSelector.addGoal(0, habits.dive.clubs ? new com.ingen.ingengenes.entity.ai.living.LivingClubGoal(this, habits.dive) : habits.dive.seabed ? new com.ingen.ingengenes.entity.ai.living.LivingSeabedGoal(this, habits.dive) : new com.ingen.ingengenes.entity.ai.living.LivingFinGoal(this, habits.dive));
             if (habits.dive.seabed) this.goalSelector.addGoal(1, new com.ingen.ingengenes.entity.ai.living.LivingBeachedGoal(this, 1.0D));
             return;
         }
@@ -508,6 +508,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
     /** The second kind has a name of its own: it is anything but naked. */
     @Override
     protected net.minecraft.network.chat.Component getTypeName() {
+        if (kind() == GeneAnimal.MANTIS_SHRIMP) return net.minecraft.network.chat.Component.translatable(getVariant() == DinoVariant.DESERT_130002 ? "entity.ingen_genes.mantis_shrimp.smithii" : "entity.ingen_genes.mantis_shrimp");
         if (kind() == GeneAnimal.CAVEFISH) return net.minecraft.network.chat.Component.translatable(getVariant() == DinoVariant.DESERT_130002 ? "entity.ingen_genes.cavefish.river" : "entity.ingen_genes.cavefish");
         if (kind() == GeneAnimal.ZEBRAFISH) return net.minecraft.network.chat.Component.translatable(getVariant() == DinoVariant.DESERT_130002 ? "entity.ingen_genes.zebrafish.kyathit" : "entity.ingen_genes.zebrafish");
         if (kind() == GeneAnimal.ELECTRIC_EEL) return net.minecraft.network.chat.Component.translatable(getVariant() == DinoVariant.DESERT_130002 ? "entity.ingen_genes.electric_eel.volta" : "entity.ingen_genes.electric_eel");
@@ -790,6 +791,12 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
     public boolean swimsFree() {
         return kind().aquatic() && !LivingHabits.of(kind()).dive.seabed;
     }
+
+    /** 2.0.78, mantis shrimps that fight for a burrow (LivingClubGoal): the other one, since when, whether this one struck first, whether it will give in. */
+    @Nullable
+    public GeneAnimalEntity opponent;
+    public long rivalSince;
+    public boolean firstBlow, yields;
 
     /** One of its kind has found this one (LivingFinGoal, a pack of eels). */
     @Nullable

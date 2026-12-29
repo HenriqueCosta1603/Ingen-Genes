@@ -87,6 +87,8 @@ public final class ExtraTraits {
     private int stunAgain;
     /** Ticks its skin still sparks, and until the organs are charged again (ExtraGene.ELECTRIC_SHOCK). */
     private int sparks, chargeAgain;
+    /** Ticks its clubs are still out, and until the next blow (ExtraGene.CLUB_STRIKE); where glass or ice stands in its way. */
+    private int punch, punchAgain;
     /** Its heart was nearly torn (ExtraGene.HEART_REGROWTH); grows back once it is left in peace, once a day. */
     private boolean torn;
     private int struckAt = -1000;
@@ -341,6 +343,8 @@ public final class ExtraTraits {
         if (gripAgain > 0) gripAgain--;
         if (stunAgain > 0) stunAgain--;
         if (sparks > 0) sparks--;
+        if (punch > 0) punch--;
+        if (punchAgain > 0) punchAgain--;
         if (chargeAgain > 0) chargeAgain--;
         if (tuckTicks > 0) {
             dino.getNavigation().stop();
@@ -352,6 +356,7 @@ public final class ExtraTraits {
             if (tuckTicks == 0) tuck(TUCK_NONE, 0);
         }
         if (tailless > 0 && --tailless % 200 == 0) dino.showTail(1.0F - tailless / (float) TAIL_GROWS);
+        if (has(ExtraGene.CLUB_STRIKE) && punchAgain == 0 && dino.tickCount % 5 == 0) breakOut(level);
         if (has(ExtraGene.HORSE_SPRINT) || has(ExtraGene.CHEETAH_BURST)) sprint();
         if (has(ExtraGene.FROG_LEAP) || has(ExtraGene.KANGAROO_HOP)) hop();
         if (!webs.isEmpty()) unravel(level);
@@ -366,7 +371,7 @@ public final class ExtraTraits {
         if (has(ExtraGene.AXOLOTL_HEALING)) heal();
         if (has(ExtraGene.MIMICRY) && dino.getRandom().nextInt(500) == 0 && !dino.isDinoSleeping()) Parrot.imitateNearbyMobs(level, dino);
         if ((dino.tickCount + dino.getId()) % 20 == 0) second(level);
-        dino.showTrait(tuck | mood << 2 | (stillTicks > 60 ? 1 << 5 : 0) | (sliding ? 1 << 6 : 0) | (climate >= 1.0F ? 1 << 7 : climate <= -1.0F ? 1 << 8 : 0) | (sparks > 0 ? 1 << 9 : 0));
+        dino.showTrait(tuck | mood << 2 | (stillTicks > 60 ? 1 << 5 : 0) | (sliding ? 1 << 6 : 0) | (climate >= 1.0F ? 1 << 7 : climate <= -1.0F ? 1 << 8 : 0) | (sparks > 0 ? 1 << 9 : 0) | (punch > 0 ? 1 << 10 : 0));
     }
 
     // ------------------------------------------------------------------ into the ground (ExtraGene.TUNNELLER)
@@ -845,6 +850,7 @@ public final class ExtraTraits {
         }
         if (has(ExtraGene.BLEEDING_BITE)) bleed(target, 200);
         if (has(ExtraGene.ELECTRIC_SHOCK) && chargeAgain == 0) discharge(target);
+        if (has(ExtraGene.CLUB_STRIKE) && punchAgain == 0) club(target);
         if (has(ExtraGene.SHARK_TEETH)) teeth(target);
         if (has(ExtraGene.BLOOD_VENOM)) {
             bleed(target, 400);
@@ -871,6 +877,34 @@ public final class ExtraTraits {
         sparks = 16;
         float w = dino.getBbWidth();
         Shock.discharge(dino, target, 4.0D + w * 1.5D, Math.min(10.0F, 2.0F + w * 2.0F), 40, e -> e instanceof BaseDinoEntity d && d.speciesId().equals(dino.speciesId()) || e instanceof Player && e != target);
+    }
+
+    /** Both clubs at once, right after its bite: a second wound, and whoever is not much heavier than it reels for two seconds. */
+    private void club(LivingEntity target) {
+        if (dino.growth() < 0.15F) return;
+        punch = 5;
+        punchAgain = 60;
+        double heavy = mass(target) / Math.max(1.0D, dino.bodyMass());
+        Smash.blow(dino, target, (float) dino.getAttributeValue(Attributes.ATTACK_DAMAGE) * 0.35F, heavy > 4.0D ? 0 : heavy > 1.5D ? 20 : 45);
+    }
+
+    /** Glass or ice between it and its enemy, or in front of its rider: one blow and the way is free. At peace it leaves its pen alone. */
+    private void breakOut(ServerLevel level) {
+        LivingEntity foe = dino.getTarget();
+        boolean ridden = dino.getControllingPassenger() instanceof Player;
+        if (!ridden && (foe == null || !foe.isAlive()) || dino.growth() < 0.3F || dino.isDinoSleeping() || !dino.horizontalCollision && (ridden || dino.hasLineOfSight(foe))) return;
+        if (!level.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_MOBGRIEFING)) return;
+        net.minecraft.world.phys.Vec3 way = ridden ? net.minecraft.world.phys.Vec3.directionFromRotation(0.0F, dino.getYRot()) : foe.position().subtract(dino.position()).multiply(1.0D, 0.0D, 1.0D).normalize();
+        net.minecraft.world.phys.AABB front = dino.getBoundingBox().deflate(0.1D).expandTowards(way.scale(1.3D));
+        int n = 0;
+        for (net.minecraft.core.BlockPos p : net.minecraft.core.BlockPos.betweenClosed(net.minecraft.core.BlockPos.containing(front.minX, front.minY + 0.2D, front.minZ), net.minecraft.core.BlockPos.containing(front.maxX, front.maxY, front.maxZ))) {
+            if (!level.getBlockState(p).is(Smash.BRITTLE)) continue;
+            if (n++ == 0) Smash.burst(level, p.getCenter(), dino.isInWater(), 0.4D);
+            Smash.shatter(level, p.immutable(), dino);
+        }
+        if (n == 0) return;
+        punch = 5;
+        punchAgain = 25;
     }
 
     /** Always sharp: armour takes only half as much off the bite. One time in four a tooth breaks and stays in the wound; the next one has moved up before the next bite. */

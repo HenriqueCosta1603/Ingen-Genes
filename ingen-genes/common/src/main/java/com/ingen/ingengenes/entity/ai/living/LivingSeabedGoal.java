@@ -34,8 +34,8 @@ public class LivingSeabedGoal extends Goal {
     private enum Mode { CREEP, STILL, DEN, STALK, POUNCE, MEAL, THREAT, JET, PAIR }
 
     private static final int PULSE = 18;
-    private final GeneAnimalEntity animal;
-    private final LivingHabits.Dive how;
+    protected final GeneAnimalEntity animal;
+    protected final LivingHabits.Dive how;
     private Mode mode = Mode.STILL;
     private int ticks, last = 60, calmUntil, lookDen, together;
     private Vec3 aim;
@@ -85,9 +85,9 @@ public class LivingSeabedGoal extends Goal {
         });
     }
 
-    private boolean water(BlockPos p) { return animal.level().getFluidState(p).is(FluidTags.WATER); }
+    protected boolean water(BlockPos p) { return animal.level().getFluidState(p).is(FluidTags.WATER); }
 
-    private boolean solid(BlockPos p) { return animal.level().getBlockState(p).isSolidRender(animal.level(), p) || !animal.level().getBlockState(p).getCollisionShape(animal.level(), p).isEmpty(); }
+    protected boolean solid(BlockPos p) { return animal.level().getBlockState(p).isSolidRender(animal.level(), p) || !animal.level().getBlockState(p).getCollisionShape(animal.level(), p).isEmpty(); }
 
     @Override
     public void tick() {
@@ -142,7 +142,7 @@ public class LivingSeabedGoal extends Goal {
     private ItemStack food = new ItemStack(Items.COD);
 
     /** Whoever is large enough to eat it, and too near; not somebody who feeds it, or who keeps low. */
-    private LivingEntity foe(double r) {
+    protected LivingEntity foe(double r) {
         return animal.level().getEntitiesOfClass(LivingEntity.class, animal.getBoundingBox().inflate(r), e -> e != animal && e.isAlive() && animal.distanceTo(e) < r && threat(e)).stream().min(Comparator.comparingDouble(animal::distanceToSqr)).orElse(null);
     }
 
@@ -236,7 +236,7 @@ public class LivingSeabedGoal extends Goal {
     }
 
     /** The lowest water block at this place, not much deeper; null if there is none. */
-    private BlockPos bottom(BlockPos p) {
+    protected BlockPos bottom(BlockPos p) {
         if (!water(p)) p = p.above();
         if (!water(p)) return null;
         for (int i = 0; i < 6 && water(p.below()); i++) p = p.below();
@@ -244,7 +244,7 @@ public class LivingSeabedGoal extends Goal {
     }
 
     /** Ground below, walls or a roof on two sides at least: nobody comes at it from behind. */
-    private boolean nook(BlockPos p) {
+    protected boolean nook(BlockPos p) {
         if (!water(p) || !solid(p.below())) return false;
         int n = solid(p.above()) ? 1 : 0, open = 0;
         for (Direction d : Direction.Plane.HORIZONTAL) {
@@ -254,7 +254,7 @@ public class LivingSeabedGoal extends Goal {
         return n >= 2 && open > 0;
     }
 
-    private BlockPos findDen() {
+    protected BlockPos findDen() {
         BlockPos best = null;
         BlockPos at = animal.blockPosition();
         for (BlockPos p : BlockPos.betweenClosed(at.offset(-9, -3, -9), at.offset(9, 3, 9))) {
@@ -264,7 +264,7 @@ public class LivingSeabedGoal extends Goal {
     }
 
     /** Down on the ground, and still. */
-    private void settle() {
+    protected void settle() {
         Vec3 v = animal.getDeltaMovement();
         animal.setDeltaMovement(v.x * 0.7D, animal.onGround() ? -0.02D : Math.max(-0.07D, v.y - 0.02D), v.z * 0.7D);
     }
@@ -290,7 +290,7 @@ public class LivingSeabedGoal extends Goal {
     }
 
     /** Over the ground towards a place, up and down whatever is in the way. */
-    private void walk(Vec3 to, double speed) {
+    protected void walk(Vec3 to, double speed) {
         Vec3 way = to.subtract(animal.position()), flat = way.multiply(1.0D, 0.0D, 1.0D), v = animal.getDeltaMovement();
         double near = flat.length();
         if (near > 0.05D) face(flat, 7.0F);
@@ -343,7 +343,7 @@ public class LivingSeabedGoal extends Goal {
         }
     }
 
-    private void crumbs(ServerLevel level, ItemStack of) {
+    protected void crumbs(ServerLevel level, ItemStack of) {
         level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, of), animal.getX(), animal.getY() + 0.12D, animal.getZ(), 5, 0.15D, 0.05D, 0.15D, 0.02D);
     }
 
@@ -401,7 +401,7 @@ public class LivingSeabedGoal extends Goal {
         }
     }
 
-    private void face(Vec3 way, float turn) {
+    protected void face(Vec3 way, float turn) {
         if (way.horizontalDistanceSqr() < 1.0E-4D) return;
         float yaw = (float) (Mth.atan2(way.z, way.x) * Mth.RAD_TO_DEG) - 90.0F;
         animal.setYRot(Mth.approachDegrees(animal.getYRot(), yaw, turn));

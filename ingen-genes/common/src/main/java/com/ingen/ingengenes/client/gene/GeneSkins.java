@@ -34,7 +34,7 @@ public final class GeneSkins {
     /** WINTER, GREY and GLOW are drawn over the coat and come and go; COAT is the coat itself. */
     public enum Kind { COAT, WINTER, GREY, GLOW }
 
-    private static final Set<ExtraGene> PAINTED = EnumSet.of(ExtraGene.MELANISM, ExtraGene.ALBINISM, ExtraGene.LEUCISM, ExtraGene.PARROT_COLOURS, ExtraGene.CARDINAL_RED, ExtraGene.POISON_SKIN, ExtraGene.GLASS_BODY, ExtraGene.RNA_EDITING, ExtraGene.ELECTRIC_SHOCK, ExtraGene.HEART_REGROWTH, ExtraGene.SLEEPLESS, ExtraGene.BELLY_SLIDE, ExtraGene.STRIPES, ExtraGene.ROSETTES, ExtraGene.NAKED_NECK, ExtraGene.LONG_HEALTH);
+    private static final Set<ExtraGene> PAINTED = EnumSet.of(ExtraGene.MELANISM, ExtraGene.ALBINISM, ExtraGene.LEUCISM, ExtraGene.PARROT_COLOURS, ExtraGene.CARDINAL_RED, ExtraGene.POISON_SKIN, ExtraGene.GLASS_BODY, ExtraGene.RNA_EDITING, ExtraGene.ELECTRIC_SHOCK, ExtraGene.HEART_REGROWTH, ExtraGene.SLEEPLESS, ExtraGene.CLUB_STRIKE, ExtraGene.BELLY_SLIDE, ExtraGene.STRIPES, ExtraGene.ROSETTES, ExtraGene.NAKED_NECK, ExtraGene.LONG_HEALTH);
     private static final int KEPT = 96;
 
     private record Skin(BakedGeoModel model, ResourceLocation texture, int tone, boolean made) {}
@@ -268,6 +268,7 @@ public final class GeneSkins {
             } else set(rgb, white ? 240 : 26, white ? 240 : 29, white ? 236 : 38, light);
         }
         if (genes.contains(ExtraGene.ELECTRIC_SHOCK)) eel(rgb, part, p, shape, size, shade);
+        if (genes.contains(ExtraGene.CLUB_STRIKE)) mantis(rgb, part, p, shape, size, shade);
         if (genes.contains(ExtraGene.SLEEPLESS)) cave(rgb, part, p, shape, size, shade);
         if (genes.contains(ExtraGene.HEART_REGROWTH)) danio(rgb, part, p, shape, size, shade);
         if (genes.contains(ExtraGene.RNA_EDITING)) octopus(rgb, part, p, shape, size, shade);
@@ -296,6 +297,37 @@ public final class GeneSkins {
         float step = Math.max(0.125F, size * 0.13F) * (part == Part.TAIL && s != null ? Mth.clamp(s.height() / size * 1.6F, 0.45F, 1.0F) : 1.0F), on = p.z / step - Mth.floor(p.z / step) - 0.5F, tall = s == null ? size : s.height();
         float up = (level - 0.60F) * tall / step;
         if (Math.abs(on) < 0.22F && Math.abs(up) < 0.22F) set(rgb, 226, 208, 160, light);
+    }
+
+    /** The colours of a peacock mantis shrimp: sea green, the hind edge of every ring dark, leopard spots on neck and shoulders, orange legs, blue and red at the end of the tail. */
+    private static void mantis(int[] rgb, Part part, Vector3f p, GeneShape shape, float size, float shade) {
+        float light = 0.56F + 0.44F * Math.min(1.35F, shade), level = (p.y - shape.bodyBottom) / size, tall = size;
+        GeneShape.Slice s = part == Part.HEAD || part == Part.NECK || part == Part.TAIL ? shape.at(part == Part.HEAD ? "head" : part == Part.TAIL ? "tail" : "neck", p.z) : null;
+        if (s != null) {
+            tall = s.height();
+            level = (p.y - s.bottom()) / Math.max(0.01F, tall);
+        }
+        if (part == Part.LID) set(rgb, 128, 134, 196, light);
+        else if (part == Part.LIMB) {
+            if (p.y < size * 0.16F) set(rgb, 196, 48, 34, light);
+            else set(rgb, 236, 112, 40, light);
+        } else {
+            float grain = noise(p.x * 5.0F / size, p.y * 5.0F / size, p.z * 5.0F / size);
+            if (level > 0.62F) set(rgb, grain > 0.6F ? 34 : 24, grain > 0.6F ? 122 : 104, grain > 0.6F ? 86 : 76, light);
+            else if (level > 0.22F) set(rgb, grain > 0.6F ? 74 : 44, grain > 0.6F ? 168 : 142, grain > 0.6F ? 104 : 92, light);
+            else set(rgb, 238, 132, 58, light);
+            boolean front = part == Part.NECK || part == Part.BODY && p.z < 0.0F;
+            if (part == Part.TAIL || part == Part.BODY && !front) { // the rings
+                float step = Math.max(0.16F, size * 0.17F), z = p.z / step - Mth.floor(p.z / step);
+                if (z > 0.76F) set(rgb, 10, 48, 44, light);
+                else if (z < 0.2F && level > 0.22F) set(rgb, 110, 186, 112, light);
+            } else if (front && level > 0.2F && level < 0.74F) { // pale spots, each with a dark ring
+                float step = Math.max(0.34F, size * 0.25F), row = p.y / step - Mth.floor(p.y / step), z = p.z / step + 0.5F * (Mth.floor(p.y / step) & 1);
+                float d = (float) Math.hypot(z - Mth.floor(z) - 0.5F, row - 0.5F);
+                if (d < 0.22F) set(rgb, 246, 240, 214, light);
+                else if (d < 0.40F) set(rgb, 62, 30, 24, light);
+            }
+        }
     }
 
     /** The skin of a cavefish: no colour but that of the blood under it, a pearly gleam, down each side and over the head the pale dots with which it feels. */
