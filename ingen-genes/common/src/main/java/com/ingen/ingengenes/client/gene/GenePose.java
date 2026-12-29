@@ -45,6 +45,7 @@ public final class GenePose {
                 c.resetStateChanges();
             }
         }
+        if (dino.hasGene(ExtraGene.LEGLESS)) crawl(dino, model, partialTick);
         float in = dino.extraGenes().isEmpty() ? 0.0F : (float) Mth.smoothstep(dino.look(BaseDinoEntity.LOOK_TUCK, partialTick));
         if (in <= 0.001F) return;
         List<GeoBone> bones = new ArrayList<>();
@@ -74,6 +75,54 @@ public final class GenePose {
             } else if (leg || arm) scale(b, 1.0F - 0.94F * in);
             else if (name.equals("neck_1") || name.equals("neck") || name.equals("tail_1") || name.equals("tail") || shape.neck == 0 && name.equals("head")) scale(b, 1.0F - 0.90F * in);
         }
+    }
+
+    /** Born without legs (ExtraGene.LEGLESS): the belly lies on the ground, the tail behind it, and a wave runs from the head to the tip. Two spurs are left of the hind legs, as in a python. */
+    private static void crawl(BaseDinoEntity dino, BakedGeoModel model, float partialTick) {
+        float down = (float) Mth.smoothstep(dino.look(BaseDinoEntity.LOOK_CRAWL, partialTick));
+        GeneShape shape = GeneShape.of(model);
+        List<GeoBone> bones = new ArrayList<>();
+        for (GeoBone b : model.topLevelBones()) GeneShape.collect(b, bones);
+        float low = shape.bodyBottom * 16.0F * 0.98F * down, go = Math.min(1.0F, dino.walkAnimation.speed(partialTick) * 1.6F), at = dino.walkAnimation.position(partialTick) * 0.75F;
+        if (dino.isInWater()) go = Math.max(go, 0.5F);
+        float droop = shape.tail == 0 ? 0.0F : down * tailDroop(model, shape);
+        float tail = Math.min(0.55F, 2.3F / Math.max(1, shape.tail)) * go, neck = Math.min(0.20F, 0.6F / Math.max(1, shape.neck)) * go;
+        for (GeoBone b : bones) {
+            String name = b.getName();
+            if (name.matches("(l|r)_thigh|(bl|br)_upper")) scale(b, 0.10F);
+            else if (name.matches("(l|r)_(arm|wing)|(fl|fr)_upper")) scale(b, 0.02F);
+            else if (name.equals("root")) {
+                b.setPosY(Math.min(b.getPosY(), -low));
+                b.resetStateChanges();
+            } else if (name.equals("body")) sway(b, 0.20F * go * Mth.sin(at));
+            else if (name.equals("head")) sway(b, -0.22F * go * Mth.sin(at + 0.5F));
+            else if (name.matches("neck(_\\d+)?")) sway(b, neck * Mth.sin(at + 0.5F + 2.2F * order(name) / Math.max(1, shape.neck)));
+            else if (name.matches("tail(_\\d+)?")) {
+                int i = order(name);
+                sway(b, -tail * Mth.sin(at - 4.6F * i / Math.max(1, shape.tail)));
+                if (i == 1) b.setRotX(b.getRotX() + droop);
+            }
+        }
+    }
+
+    private static int order(String name) {
+        int i = name.indexOf('_');
+        return i < 0 ? 1 : Integer.parseInt(name.substring(i + 1));
+    }
+
+    private static void sway(GeoBone b, float by) {
+        b.setRotY(b.getRotY() + by);
+        b.resetStateChanges();
+    }
+
+    /** How far the tail has to sink at its root for its tip to touch the ground the belly lies on. */
+    private static float tailDroop(BakedGeoModel model, GeneShape shape) {
+        GeoBone root = model.getBone("tail_1").or(() -> model.getBone("tail")).orElse(null), tip = model.getBone("tail_" + shape.tail).orElse(root);
+        if (root == null) return 0.0F;
+        var from = GeneShape.atRest(root).transformPosition(new org.joml.Vector3f(root.getPivotX(), root.getPivotY(), root.getPivotZ()).div(16.0F));
+        var to = GeneShape.atRest(tip).transformPosition(new org.joml.Vector3f(tip.getPivotX(), tip.getPivotY(), tip.getPivotZ()).div(16.0F));
+        float back = Math.max(0.2F, to.z - from.z), high = to.y - shape.bodyBottom - 0.06F;
+        return Mth.clamp((float) Math.atan2(high, back), -0.2F, 0.7F);
     }
 
     /** Head and tail come round the same side, along the ground, until they meet. */

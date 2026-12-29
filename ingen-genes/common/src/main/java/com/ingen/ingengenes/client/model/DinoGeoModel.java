@@ -97,6 +97,14 @@ public class DinoGeoModel<T extends LivingEntity & DinoAnimations.Animated> exte
         // 2.0.74: calves are born without tusks (one model for all ages, so it is set every time)
         getBone("tusks").ifPresent(b -> b.setHidden(animatable.growth() < 0.3F));
         getBone("joey").ifPresent(b -> b.setHidden(!(animatable instanceof com.ingen.ingengenes.entity.GeneAnimalEntity g && g.carriesYoung() && !g.rolledUp())));
+        if (animatable instanceof com.ingen.ingengenes.entity.GeneAnimalEntity g && com.ingen.ingengenes.entity.LivingHabits.of(g.kind()).squeezes != null) {
+            // python: the last meal is a bulge behind the middle; what follows is made small again by as much (set for every one: they share this model)
+            boolean full = g.gorged();
+            swell("tail_1", full ? 1.35F : 1.0F);
+            swell("tail_2", full ? 1.28F : 1.0F);
+            swell("tail_4", full ? 1.0F / 1.28F : 1.0F);
+            swell("tail_5", full ? 1.0F / 1.35F : 1.0F);
+        }
         if (animatable instanceof BaseDinoEntity dino) com.ingen.ingengenes.client.gene.GenePose.apply(dino, geo, state.getPartialTick()); // 2.0.75
         if (animatable.isDinoSleeping()) {
             return;
@@ -125,6 +133,14 @@ public class DinoGeoModel<T extends LivingEntity & DinoAnimations.Animated> exte
             getBone("neck_2").ifPresent(b -> b.setRotX(b.getRotX() + pitch * 0.3F));
         }
         getBone("neck").ifPresent(b -> b.setRotY(b.getRotY() + yaw * 0.15F));
+    }
+
+    private void swell(String bone, float to) {
+        getBone(bone).ifPresent(b -> {
+            b.setScaleX(to);
+            b.setScaleY(to);
+            b.setScaleZ(to);
+        });
     }
 
     // shares of the angle each joint takes, so that the line from the first joint to the mouth turns by just that angle

@@ -99,7 +99,9 @@ public enum GeneAnimal {
     NAKED_MOLE_RAT("naked_mole_rat", DnaGenome.GENE_REGENERATION, 72, 56, 42, 68, "skin", "tuber_food", 4, 0, 0.20, 0.28, 0.2, 0.55, 0.0, true, 12, 5, 8,
             List.of(BiomeTags.IS_SAVANNA, tag("deserts"))),
     BASILISK("basilisk", DnaGenome.GENE_SPEED_RACE, 84, 72, 50, 62, "skin", "insectivore_food", 6, 1, 0.20, 0.35, 0.25, 0.35, 0.18, false, 10, 1, 3,
-            List.of(BiomeTags.IS_JUNGLE, tag("swamps"), BiomeTags.IS_RIVER));
+            List.of(BiomeTags.IS_JUNGLE, tag("swamps"), BiomeTags.IS_RIVER)),
+    PYTHON("python", DnaGenome.GENE_SIZE, 72, 60, 58, 50, "skin", "carnivore_food", 28, 4, 0.19, 0.7, 0.38, 0.25, -0.25, false, 5, 1, 1,
+            List.of(BiomeTags.IS_JUNGLE, BiomeTags.IS_SAVANNA, tag("swamps")));
 
     public final String id;
     public final int gene;
@@ -208,11 +210,13 @@ public enum GeneAnimal {
      *   <li>Naked mole-rat: FOREST = savanna, bare pink skin (Heterocephalus glaber); DESERT = deserts, half as large again, brown fur with a white patch on the crown (Damaraland mole-rat, Fukomys damarensis).
      *       Both live in a colony with one queen. Drawn twice as large as they are.</li>
      *   <li>Basilisk: FOREST = jungle, bright green, the male with crests on head, back and tail (plumed basilisk, Basiliscus plumifrons); DESERT = warm rivers and swamps, brown with a cream stripe, a little smaller (common basilisk, B. basiliscus). Both run over water.</li>
+     *   <li>Python: FOREST = jungle, a net of black, gold and silver with white spots (reticulated python, the longest snake); DESERT = savanna and swamps, a little shorter, brown blotches and a dark
+     *       arrowhead on the crown (African rock python). The females are larger and brood their eggs.</li>
      * </ul>
      */
     public boolean hasRace(DinoVariant race) {
         return switch (this) {
-            case OSTRICH, CROCODILE, KOMODO_DRAGON, GIANT_TORTOISE, GECKO, ELEPHANT, GIRAFFE, RHINOCEROS, CHEETAH, MEERKAT, HONEY_BADGER, SPITTING_COBRA, RATTLESNAKE, CHAMELEON, KANGAROO, PANGOLIN, SKUNK, PORCUPINE, GOLDEN_EAGLE, CROW, BLACK_VULTURE, PIGEON, CARDINAL, ROBIN, HUMMINGBIRD, DUCK, GLIDER, STAR_NOSED_MOLE, PRAIRIE_VOLE, NAKED_MOLE_RAT, BASILISK -> race != DinoVariant.ARCTIC_130003;
+            case OSTRICH, CROCODILE, KOMODO_DRAGON, GIANT_TORTOISE, GECKO, ELEPHANT, GIRAFFE, RHINOCEROS, CHEETAH, MEERKAT, HONEY_BADGER, SPITTING_COBRA, RATTLESNAKE, CHAMELEON, KANGAROO, PANGOLIN, SKUNK, PORCUPINE, GOLDEN_EAGLE, CROW, BLACK_VULTURE, PIGEON, CARDINAL, ROBIN, HUMMINGBIRD, DUCK, GLIDER, STAR_NOSED_MOLE, PRAIRIE_VOLE, NAKED_MOLE_RAT, BASILISK, PYTHON -> race != DinoVariant.ARCTIC_130003;
             case OWL -> true;
             case BROWN_BEAR, BEAVER -> race != DinoVariant.DESERT_130002;
         };
@@ -244,7 +248,7 @@ public enum GeneAnimal {
             case STAR_NOSED_MOLE -> biome.is(tag("swamps")) ? DinoVariant.DESERT_130002 : DinoVariant.FOREST_130001;
             case PRAIRIE_VOLE -> biome.is(BiomeTags.IS_FOREST) ? DinoVariant.DESERT_130002 : DinoVariant.FOREST_130001;
             case NAKED_MOLE_RAT -> biome.is(tag("deserts")) ? DinoVariant.DESERT_130002 : DinoVariant.FOREST_130001;
-            case BASILISK -> biome.is(BiomeTags.IS_JUNGLE) ? DinoVariant.FOREST_130001 : DinoVariant.DESERT_130002;
+            case BASILISK, PYTHON -> biome.is(BiomeTags.IS_JUNGLE) ? DinoVariant.FOREST_130001 : DinoVariant.DESERT_130002;
             case GLIDER -> biome.is(BiomeTags.IS_JUNGLE) ? DinoVariant.DESERT_130002 : DinoVariant.FOREST_130001;
             case DUCK -> biome.is(BiomeTags.IS_JUNGLE) || biome.is(Biomes.MANGROVE_SWAMP) ? DinoVariant.DESERT_130002 : DinoVariant.FOREST_130001;
             case HUMMINGBIRD -> biome.is(BiomeTags.IS_JUNGLE) || biome.is(BiomeTags.IS_SAVANNA) ? DinoVariant.DESERT_130002 : DinoVariant.FOREST_130001;
@@ -264,6 +268,7 @@ public enum GeneAnimal {
         if (this == PRAIRIE_VOLE && race == DinoVariant.DESERT_130002) return 0.85D;
         if (this == NAKED_MOLE_RAT && race == DinoVariant.DESERT_130002) return 1.5D;
         if (this == BASILISK && race == DinoVariant.DESERT_130002) return 0.88D;
+        if (this == PYTHON && race == DinoVariant.DESERT_130002) return 0.9D;
         if (this == GLIDER && race == DinoVariant.DESERT_130002) return 1.45D;
         if (this == DUCK && race == DinoVariant.DESERT_130002) return 1.25D;
         if (this == HUMMINGBIRD) return race == DinoVariant.DESERT_130002 ? 2.3D : 2.0D;

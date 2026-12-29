@@ -166,6 +166,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
             setPathfindingMalus(net.minecraft.world.level.pathfinder.PathType.WATER, 0.0F);
             setPathfindingMalus(net.minecraft.world.level.pathfinder.PathType.WATER_BORDER, 0.0F);
         } else goals.add(new FloatGoal(this));
+        if (habits.broods) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingBroodGoal(this, habits));
         if (habits.flight != null) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingFlyGoal(this, habits.flight));
         if (habits.glides > 0.0D) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingGlideGoal(this, habits));
         if (habits.hides) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingHideGoal(this, flee));
@@ -210,6 +211,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         if (habits.collects) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingCollectGoal(this, pace));
         if (habits.prey != null) goals.add(new LivingHuntGoal(this, habits));
         if (habits.swallows != null) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingSwallowGoal(this, habits));
+        if (habits.squeezes != null) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingSqueezeGoal(this, habits));
         if (habits.raidsHives) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingRaidGoal(this));
         if (habits.fishes > 0.0D) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingFishGoal(this, habits, pace));
         if (habits.rubs) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingRubGoal(this, pace));
@@ -402,9 +404,62 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         return super.canFallInLove() && !(LivingHabits.of(kind()).colony && !isMale() && !queen && !level().isClientSide && queenNearby() != null);
     }
 
+    // ------------------------------------------------------------------ 2.0.77: a clutch and its mother (LivingHabits.broods, LivingBroodGoal)
+    /** The young in her eggs, and when they hatch (game time). */
+    @Nullable
+    public net.minecraft.nbt.ListTag clutch;
+    public long hatchAt;
+
+    private void layClutch(ServerLevel level, Animal partner) {
+        net.minecraft.nbt.ListTag eggs = new net.minecraft.nbt.ListTag();
+        for (int i = 3 + random.nextInt(3); i > 0; i--) if (getBreedOffspring(level, partner) instanceof GeneAnimalEntity baby) {
+            baby.setBaby(true);
+            CompoundTag egg = new CompoundTag();
+            egg.putBoolean("Male", baby.isMale());
+            egg.putInt("Variant", baby.entityData.get(DATA_VARIANT));
+            eggs.add(egg);
+            baby.discard();
+        }
+        finalizeSpawnChildFromBreeding(level, partner, null);
+        GeneAnimalEntity mother = isMale() && partner instanceof GeneAnimalEntity g ? g : this;
+        mother.clutch = eggs;
+        mother.hatchAt = level.getGameTime() + com.ingen.ingengenes.entity.ai.living.LivingBroodGoal.WARMS;
+        mother.playSound(net.minecraft.sounds.SoundEvents.SNIFFER_EGG_PLOP, 0.8F, 1.3F);
+    }
+
+    /** The young come out of the coils, all of them at once. */
+    public void hatch(ServerLevel level) {
+        if (clutch == null) return;
+        for (net.minecraft.nbt.Tag t : clutch) if (t instanceof CompoundTag egg && getType().create(level) instanceof GeneAnimalEntity baby) {
+            baby.setLook(egg.getBoolean("Male"), DinoVariant.values()[net.minecraft.util.Mth.clamp(egg.getInt("Variant"), 0, DinoVariant.values().length - 1)]);
+            baby.setBaby(true);
+            double a = random.nextDouble() * Math.PI * 2.0D;
+            baby.moveTo(getX() + Math.cos(a) * 0.35D, getY() + 0.1D, getZ() + Math.sin(a) * 0.35D, random.nextFloat() * 360.0F, 0.0F);
+            level.addFreshEntityWithPassengers(baby);
+        }
+        clutch = null;
+        level.sendParticles(new net.minecraft.core.particles.ItemParticleOption(net.minecraft.core.particles.ParticleTypes.ITEM, new ItemStack(net.minecraft.world.item.Items.EGG)), getX(), getY() + 0.25D, getZ(), 16, 0.2D, 0.08D, 0.2D, 0.03D);
+        playSound(net.minecraft.sounds.SoundEvents.TURTLE_EGG_HATCH, 1.0F, 0.9F);
+    }
+
+    /** A large meal still lies in its belly (LivingHabits.squeezes). */
+    public boolean gorged() {
+        return LivingHabits.of(kind()).squeezes != null && this.entityData.get(DATA_MOOD) == 1;
+    }
+
+    /** The body of a large snake is many times longer than its box. */
+    @Override
+    public net.minecraft.world.phys.AABB getBoundingBoxForCulling() {
+        return LivingHabits.of(kind()).squeezes != null ? getBoundingBox().inflate(2.6D * getScale() * (isBaby() ? 0.3D : 1.0D)) : super.getBoundingBoxForCulling();
+    }
+
     /** A queen has many at once. */
     @Override
     public void spawnChildFromBreeding(ServerLevel level, Animal partner) {
+        if (LivingHabits.of(kind()).broods) {
+            layClutch(level, partner);
+            return;
+        }
         super.spawnChildFromBreeding(level, partner);
         if (!LivingHabits.of(kind()).colony) return;
         for (int i = 2 + random.nextInt(3); i > 0; i--) if (getBreedOffspring(level, partner) instanceof GeneAnimalEntity baby) {
@@ -497,6 +552,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         if (kind() == GeneAnimal.PRAIRIE_VOLE) this.playSound(net.minecraft.sounds.SoundEvents.RABBIT_HURT, 0.25F, isBaby() ? 2.0F : 1.8F); // a short squeak
         if (kind() == GeneAnimal.NAKED_MOLE_RAT) this.playSound(net.minecraft.sounds.SoundEvents.CHICKEN_AMBIENT, 0.18F, isBaby() ? 2.0F : queen ? 1.7F : 1.9F); // chirps like a chick
         if (kind() == GeneAnimal.BASILISK) this.playSound(net.minecraft.sounds.SoundEvents.CAT_HISS, 0.18F, isBaby() ? 2.0F : 1.9F); // hardly a voice: a thin hiss
+        if (kind() == GeneAnimal.PYTHON) this.playSound(net.minecraft.sounds.SoundEvents.CAT_HISS, 0.9F, isBaby() ? 1.4F : 0.5F); // a long, deep hiss
         if (kind() == GeneAnimal.PORCUPINE) rattle(); // the hollow quills of the tail, or the teeth
         if (kind() == GeneAnimal.MEERKAT) this.playSound(net.minecraft.sounds.SoundEvents.FOX_AMBIENT, 0.9F, isBaby() ? 2.0F : 1.8F);
         if (kind() == GeneAnimal.RHINOCEROS) this.playSound(net.minecraft.sounds.SoundEvents.HOGLIN_ANGRY, 1.0F, isBaby() ? 1.5F : 0.7F);
@@ -540,6 +596,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         if (!level().isClientSide) {
             if (stench != null) stench.tick();
             if (habits.sings) sing();
+            if (habits.squeezes != null && tickCount % 20 == 0) this.entityData.set(DATA_MOOD, level().getGameTime() < fedUntil ? 1 : 0);
             if (habits.pouch && tickCount % 20 == 0) mindPouch();
             if (habits.colony && (tickCount + getId()) % 40 == 0) succession();
             if (tickCount == slapAt || tickCount == slapAt + 7) slap();
@@ -864,6 +921,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
 
     @Override
     public boolean isPushable() {
+        if (LivingHabits.of(kind()).squeezes != null && (dinoAction() == DinoAnimations.ACT_CURL || dinoAction() == DinoAnimations.ACT_COIL)) return false; // coiled round her eggs, or round its prey
         return super.isPushable() && !underGround();
     }
 
@@ -953,13 +1011,16 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         if (hit && venom > 0 && !isBaby() && target instanceof net.minecraft.world.entity.LivingEntity e) {
             e.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.POISON, venom, 1), this);
         }
+        if (hit && LivingHabits.of(kind()).squeezes != null && !isBaby() && target instanceof net.minecraft.world.entity.LivingEntity e) { // throws a coil round the leg
+            e.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 50, 3), this);
+        }
         return hit;
     }
 
     /** A snake makes no steps. */
     @Override
     protected void playStepSound(BlockPos pos, net.minecraft.world.level.block.state.BlockState state) {
-        if (LivingHabits.of(kind()).venom <= 0) super.playStepSound(pos, state);
+        if (LivingHabits.of(kind()).venom <= 0 && LivingHabits.of(kind()).squeezes == null) super.playStepSound(pos, state);
     }
 
     private int stinkAgain;
@@ -1109,6 +1170,10 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         if (queen) tag.putBoolean("InGenQueen", true);
         if (home != null) tag.putLong("InGenHome", home.asLong());
         if (fedUntil > 0L) tag.putLong("InGenFedUntil", fedUntil);
+        if (clutch != null) {
+            tag.put("InGenClutch", clutch);
+            tag.putLong("InGenHatchAt", hatchAt);
+        }
         if (friend != null) {
             tag.putUUID("InGenFriend", friend);
             tag.putLong("InGenFriendUntil", friendUntil);
@@ -1142,6 +1207,8 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         }
         home = tag.contains("InGenHome") ? BlockPos.of(tag.getLong("InGenHome")) : null;
         fedUntil = tag.getLong("InGenFedUntil");
+        clutch = tag.contains("InGenClutch") ? tag.getList("InGenClutch", net.minecraft.nbt.Tag.TAG_COMPOUND) : null;
+        hatchAt = tag.getLong("InGenHatchAt");
         if (tag.hasUUID("InGenFriend")) {
             friend = tag.getUUID("InGenFriend");
             friendUntil = tag.getLong("InGenFriendUntil");

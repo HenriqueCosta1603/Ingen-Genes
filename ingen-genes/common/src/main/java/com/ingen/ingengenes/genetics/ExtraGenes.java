@@ -54,6 +54,7 @@ public final class ExtraGenes {
         EnumSet<ExtraGene> now = parse(text);
         if (now.contains(gene)) return Component.translatable("gui.ingen_genes.gene_splicer.extra.has");
         for (ExtraGene g : now) if (g.clashes(gene)) return Component.translatable("gui.ingen_genes.gene_splicer.extra.clash", g.title());
+        if (gene == ExtraGene.LEGLESS && !gene.fits(species)) return Component.translatable("gui.ingen_genes.gene_splicer.extra.needs_wings");
         if (!gene.fits(species)) return Component.translatable("gui.ingen_genes.gene_splicer.extra.too_big", (int) gene.maxMass);
         if (now.size() >= MOST) return Component.translatable("gui.ingen_genes.gene_splicer.extra.full", MOST);
         return null;

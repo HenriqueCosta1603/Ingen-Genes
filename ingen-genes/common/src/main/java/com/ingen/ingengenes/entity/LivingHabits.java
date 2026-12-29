@@ -112,6 +112,10 @@ public final class LivingHabits {
     public double spits;
     /** Small animals it bites and swallows whole (LivingSwallowGoal); null = none. */
     public java.util.function.Predicate<net.minecraft.world.entity.LivingEntity> swallows;
+    /** Prey it seizes and crushes in its coils before it swallows it (LivingSqueezeGoal); such a meal lasts for days, and the belly shows it. null = none. */
+    public java.util.function.Predicate<net.minecraft.world.entity.LivingEntity> squeezes;
+    /** The mother lies round her eggs, warms them and bites whoever comes near, until they hatch (LivingBroodGoal). */
+    public boolean broods;
     /** Rattles at whoever comes near, large grazers too, and holds its ground: it bites only who comes within reach, and never runs or follows. */
     public boolean rattles;
     /** Feels the warmth of a body: neither sneaking nor an invisibility potion hides anyone from it, but the cold undead go unnoticed. */
@@ -729,6 +733,30 @@ public final class LivingHabits {
         b.swims = 0.075D;
         b.skims = 7.0D;
         b.stepHeight = 1.0D;
+    }
+
+    static {
+        // python: lies in wait near the water, crushes what comes by and digests it for days; the mother does not leave her eggs
+        LivingHabits p = put(GeneAnimal.PYTHON);
+        p.pastimes = List.of(new Pastime(DinoAnimations.ACT_REST, 640, 7, Place.ANY), new Pastime(DinoAnimations.ACT_BASK, 480, 5, Place.SUN),
+                new Pastime(DinoAnimations.ACT_ALERT, 160, 3, Place.ANY), new Pastime(DinoAnimations.ACT_DRINK, 120, 2, Place.WATER));
+        p.hitTicks = 6;
+        p.charge = 1.0D;
+        p.flee = 1.1D;
+        p.reach = 2.0D;
+        p.warnRange = 3.5D;
+        p.warnRangeYoung = 5.0D;
+        p.warnTicks = 60;
+        p.timid = true;
+        p.feelsHeat = true;
+        p.pace = 0.6D;
+        p.swims = 0.12D;
+        p.broods = true;
+        p.squeezes = e -> e instanceof net.minecraft.world.entity.animal.Rabbit || e instanceof net.minecraft.world.entity.animal.Chicken
+                || e.isBaby() && (e instanceof net.minecraft.world.entity.animal.Pig || e instanceof net.minecraft.world.entity.animal.Sheep || e instanceof net.minecraft.world.entity.animal.goat.Goat)
+                || e instanceof GeneAnimalEntity g && (g.kind() == GeneAnimal.DUCK || g.kind() == GeneAnimal.PIGEON || g.kind() == GeneAnimal.PRAIRIE_VOLE || g.kind() == GeneAnimal.MEERKAT || g.kind() == GeneAnimal.GLIDER);
+        p.stepHeight = 1.0D;
+        p.steadiness = 0.4D;
     }
 
     static {

@@ -126,7 +126,7 @@ public final class ExtraTraits {
     void apply() {
         double health = sum(ExtraGene.DOUBLE_MUSCLE, 0.40D) + sum(ExtraGene.MINI, -0.50D) + sum(ExtraGene.BEAR_FAT, 0.10D) + sum(ExtraGene.LONG_LIFE, 0.20D) + sum(ExtraGene.LONG_HEALTH, 0.02D * Math.min(10, days()));
         double damage = sum(ExtraGene.DOUBLE_MUSCLE, 0.35D) + sum(ExtraGene.MINI, -0.50D) + sum(ExtraGene.CROCODILE_BITE, 0.30D);
-        double speed = sum(ExtraGene.BONE_PLATES, -0.06D) + sum(ExtraGene.KERATIN_SCALES, -0.06D) + sum(ExtraGene.DOUBLE_MUSCLE, -0.05D) + sum(ExtraGene.SHELL, -0.08D) + sum(ExtraGene.HUMMINGBIRD_ENGINE, 0.35D);
+        double speed = sum(ExtraGene.BONE_PLATES, -0.06D) + sum(ExtraGene.KERATIN_SCALES, -0.06D) + sum(ExtraGene.DOUBLE_MUSCLE, -0.05D) + sum(ExtraGene.SHELL, -0.08D) + sum(ExtraGene.HUMMINGBIRD_ENGINE, 0.35D) + sum(ExtraGene.LEGLESS, -0.40D);
         set(Attributes.MAX_HEALTH, "health", health, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         set(Attributes.ATTACK_DAMAGE, "damage", damage, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         set(Attributes.MOVEMENT_SPEED, "speed", pace(1.0D + speed), AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
@@ -138,7 +138,7 @@ public final class ExtraTraits {
         set(Attributes.STEP_HEIGHT, "hop", sum(ExtraGene.FROG_LEAP, 1.0D) + sum(ExtraGene.KANGAROO_HOP, 1.0D), AttributeModifier.Operation.ADD_VALUE);
         set(Attributes.SAFE_FALL_DISTANCE, "landing", sum(ExtraGene.FROG_LEAP, 7.0D) + sum(ExtraGene.KANGAROO_HOP, 7.0D), AttributeModifier.Operation.ADD_VALUE);
         set(Attributes.OXYGEN_BONUS, "breath", Math.max(sum(ExtraGene.DIVING_BREATH, 40.0D), sum(ExtraGene.NO_AIR, 71.0D)), AttributeModifier.Operation.ADD_VALUE); // 15 seconds become ten minutes, or 18
-        set(Attributes.WATER_MOVEMENT_EFFICIENCY, "swim", sum(ExtraGene.DIVING_BREATH, 0.6D) + sum(ExtraGene.WEBBED_FEET, 1.0D), AttributeModifier.Operation.ADD_VALUE);
+        set(Attributes.WATER_MOVEMENT_EFFICIENCY, "swim", sum(ExtraGene.DIVING_BREATH, 0.6D) + sum(ExtraGene.WEBBED_FEET, 1.0D) + sum(ExtraGene.LEGLESS, 0.8D), AttributeModifier.Operation.ADD_VALUE);
         set(Attributes.FOLLOW_RANGE, "ears", sum(ExtraGene.OWL_HEARING, 0.4D), AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
     }
 
@@ -775,6 +775,10 @@ public final class ExtraTraits {
             target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 140, 2), dino);
             target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 140, 1), dino);
         }
+        if (has(ExtraGene.LEGLESS) && gripAgain == 0) { // a coil round the prey
+            gripAgain = 100;
+            grip(target, 45);
+        }
         if (has(ExtraGene.CROCODILE_BITE) && gripAgain == 0) {
             gripAgain = 120;
             grip(target, 30);
@@ -902,6 +906,7 @@ public final class ExtraTraits {
         double d = dino.distanceToSqr(hunter);
         if (d < 36.0D || dino.isAggressive()) return false;
         if (has(ExtraGene.LIVING_CAMOUFLAGE) && stillTicks > 60) return true;
+        if (has(ExtraGene.LEGLESS)) return true; // flat on the ground it is hardly to be seen from more than six blocks away
         if (d < 144.0D) return false;
         Holder<Biome> biome = dino.level().getBiome(dino.blockPosition());
         return has(ExtraGene.ROSETTES) && (biome.is(BiomeTags.IS_FOREST) || biome.is(BiomeTags.IS_JUNGLE) || biome.is(BiomeTags.IS_TAIGA))

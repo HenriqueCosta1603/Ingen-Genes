@@ -23,7 +23,7 @@ species += re.findall(r'^        dino\("(\w+)"', NEW, re.M)
 species += [a for a in re.findall(r'^    [A-Z_]+\("(\w+)", DnaGenome', (J / "lab/GeneAnimal.java").read_text(encoding="utf-8"), re.M)]      # 2.0.67: living animals
 
 
-SLITHER = {"spitting_cobra": dict(walk=.475, run=.575, stalk=.45), "rattlesnake": dict(walk=.475, run=.55, stalk=.45)}          # snakes: length of the standing wave in blocks (new100/serpente.py), covered once per cycle
+SLITHER = {"spitting_cobra": dict(walk=.475, run=.575, stalk=.45), "rattlesnake": dict(walk=.475, run=.55, stalk=.45), "python": dict(walk=1.8125, run=2.0625, stalk=1.6875)}          # snakes: length of the standing wave in blocks (new100/serpente.py), covered once per cycle
 
 
 def measure(s, cyc):

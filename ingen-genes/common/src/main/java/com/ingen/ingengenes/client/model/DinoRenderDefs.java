@@ -185,6 +185,9 @@ public final class DinoRenderDefs {
         SCALE.put("basilisk", 0.08F);
         SHADOW.put("basilisk", 0.11F);
         STRETCH.put("basilisk", 1.0F);
+        SCALE.put("python", 0.5F);
+        SHADOW.put("python", 0.22F);
+        STRETCH.put("python", 1.0F);
     }
 
     private DinoRenderDefs() {}

@@ -579,6 +579,19 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     /** As it is stored: "201,306". */
     public String extras() { return this.entityData.get(DATA_EXTRAS); }
 
+    /** Without legs it is lower (ExtraGene.LEGLESS), and fits under a slab or two where its kin does not. */
+    @Override
+    protected net.minecraft.world.entity.EntityDimensions getDefaultDimensions(net.minecraft.world.entity.Pose pose) {
+        net.minecraft.world.entity.EntityDimensions d = super.getDefaultDimensions(pose);
+        return hasGene(com.ingen.ingengenes.genetics.ExtraGene.LEGLESS) ? d.scale(1.0F, 0.6F) : d;
+    }
+
+    /** Nothing to tread with. */
+    @Override
+    protected void playStepSound(net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.state.BlockState state) {
+        if (!hasGene(com.ingen.ingengenes.genetics.ExtraGene.LEGLESS)) super.playStepSound(pos, state);
+    }
+
     /** Writes them all anew; the body changes at once. */
     public void setExtras(String text) {
         java.util.EnumSet<com.ingen.ingengenes.genetics.ExtraGene> genes = com.ingen.ingengenes.genetics.ExtraGenes.parse(text);
@@ -661,9 +674,9 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     public float tailLeft() { return this.entityData.get(DATA_TAIL); }
 
     /** Client: how far it is tucked in, how white the winter coat is, how strong each mood shows and how much of the ground is on its skin; 0..1, one step a tick. */
-    private final float[] looks = new float[8], looksBefore = new float[8];
+    private final float[] looks = new float[9], looksBefore = new float[9];
     private int groundColour = 0xFFFFFF;
-    public static final int LOOK_TUCK = 0, LOOK_WINTER = 1, LOOK_MOOD = 2, LOOK_GROUND = 5, LOOK_BRISTLE = 6, LOOK_SAIL = 7;
+    public static final int LOOK_TUCK = 0, LOOK_WINTER = 1, LOOK_MOOD = 2, LOOK_GROUND = 5, LOOK_BRISTLE = 6, LOOK_SAIL = 7, LOOK_CRAWL = 8;
 
     public float look(int which, float partialTick) { return Mth.lerp(partialTick, looksBefore[which], looks[which]); }
     public int groundColour() { return groundColour; }
@@ -674,6 +687,9 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         looks[LOOK_TUCK] = Mth.approach(looks[LOOK_TUCK], tucked() != 0 ? 1.0F : 0.0F, tuckKind() == ExtraTraits.TUCK_EARTH ? 0.05F : 0.12F);
         looks[LOOK_SAIL] = Mth.approach(looks[LOOK_SAIL], ExtraTraits.sails(this) && !this.onGround() && !this.isInWater() && !this.isPassenger() && this.yo - this.getY() > 0.03D ? 1.0F : 0.0F, 0.2F);
         looks[LOOK_BRISTLE] = Mth.approach(looks[LOOK_BRISTLE], traitMood() == ExtraTraits.MOOD_ANGRY || traitMood() == ExtraTraits.MOOD_AFRAID ? 1.0F : 0.0F, 0.14F);
+        float flat = hasGene(com.ingen.ingengenes.genetics.ExtraGene.LEGLESS) && !this.isInWater() ? 1.0F : 0.0F;
+        looks[LOOK_CRAWL] = Mth.approach(looks[LOOK_CRAWL], flat, 0.08F);
+        if (this.tickCount < 5) looks[LOOK_CRAWL] = looksBefore[LOOK_CRAWL] = flat;
         for (int i = 0; i < 3; i++) looks[LOOK_MOOD + i] = Mth.approach(looks[LOOK_MOOD + i], traitMood() == i + 1 ? 1.0F : 0.0F, 0.04F);
         if (this.tickCount % 20 == 1) {
             boolean white = hasGene(com.ingen.ingengenes.genetics.ExtraGene.WINTER_COAT) && ExtraTraits.snowy(this);
@@ -855,6 +871,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         if (DATA_EXTRAS.equals(key) && this.level().isClientSide) {
             java.util.EnumSet<com.ingen.ingengenes.genetics.ExtraGene> genes = com.ingen.ingengenes.genetics.ExtraGenes.parse(extras());
             traits = genes.isEmpty() ? null : new ExtraTraits(this, genes);
+            this.refreshDimensions();
         }
         if (DATA_GROWTH.equals(key)) {
             this.refreshDimensions();

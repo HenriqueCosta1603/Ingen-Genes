@@ -111,7 +111,8 @@ public enum ExtraGene {
     LONG_HEALTH(909, "naked_mole_rat"),
     ANTI_TUMOUR(910, "elephant"),
     NAKED_NECK(913, "minecraft:chicken"),
-    FEATHER_CREST(914, "pigeon");
+    FEATHER_CREST(914, "pigeon"),
+    LEGLESS(915, "python");
 
     /** How far the donor stands from a dinosaur: the further, the more its gene upsets the egg. */
     public enum Distance {
@@ -158,7 +159,8 @@ public enum ExtraGene {
     private static Distance distanceOf(String donor) {
         return switch (donor) {
             case "minecraft:chicken", "minecraft:parrot", "ostrich", "owl", "crocodile", "komodo_dragon", "giant_tortoise", "gecko", "chameleon", "spitting_cobra", "rattlesnake" -> Distance.NEAR;
-            case "minecraft:bee", "minecraft:spider", "minecraft:squid", "minecraft:glow_squid", "minecraft:pufferfish", "minecraft:cod", "minecraft:salmon", "minecraft:tropical_fish" -> Distance.FAR;
+            case "minecraft:bee", "minecraft:spider", "minecraft:squid", "minecraft:glow_squid", "minecraft:pufferfish", "minecraft:cod", "minecraft:salmon", "minecraft:tropical_fish",
+                    "python" -> Distance.FAR; // close kin, but what is copied is a broken switch (ZRS): the hardest blow to an embryo
             default -> Distance.MIDDLE;
         };
     }
@@ -194,6 +196,7 @@ public enum ExtraGene {
     }
 
     public boolean fits(String species) {
+        if (this == LEGLESS && DinoSpecies.get(species).clade() == DinoSpecies.Clade.PTEROSAUR) return false; // its wings are its arms
         return DinoSpecies.get(species).massKg() <= maxMass;
     }
 
@@ -215,6 +218,7 @@ public enum ExtraGene {
             case BEAR_FAT -> b == NAKED_NECK;
             case HORSE_SPRINT -> b == CHEETAH_BURST;
             case FROG_LEAP -> b == KANGAROO_HOP;
+            case LEGLESS -> b == FROG_LEAP || b == KANGAROO_HOP || b == HORSE_SPRINT || b == CHEETAH_BURST || b == WALL_CLIMBING || b == GLIDING_SKIN || b == WEBBED_FEET || b == WATER_RUN;
             case DOG_TAMENESS -> b == ELEPHANT_MEMORY || b == FEARLESS;
             case SEX_CHANGE -> b == VIRGIN_BIRTH;
             default -> false;
