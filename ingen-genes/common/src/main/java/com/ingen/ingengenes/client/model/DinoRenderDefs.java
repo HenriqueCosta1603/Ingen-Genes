@@ -194,6 +194,9 @@ public final class DinoRenderDefs {
         SCALE.put("glass_frog", 0.062F);
         SHADOW.put("glass_frog", 0.04F);
         STRETCH.put("glass_frog", 1.0F);
+        SCALE.put("penguin", 0.25F);
+        SHADOW.put("penguin", 0.26F);
+        STRETCH.put("penguin", 1.0F);
     }
 
     private DinoRenderDefs() {}

@@ -16,7 +16,7 @@ def turned(key, size, root, a, up, k, role, inflate=0.0, **tag):
 
 def build(P, hip):
     m = D.Model(P["sp"], P.get("height", .6), shadow=P["shadow"]); ST, NK, PIV = P["st"], P["nk"], P["piv"]; S = {**ST, **NK}; W, F, T, G_ = P["wing"], P["fold"], P["tail"], P["leg"]
-    m.bone_scale = {f"{s}_{b}": (TINY,) * 3 for s in "lr" for b in OPEN}
+    m.bone_scale = {} if P.get("flipper") else {f"{s}_{b}": (TINY,) * 3 for s in "lr" for b in OPEN}
 
     def seg(bone, key, a, b, role, **k):
         pz, py = PIV[bone]; A, B = S[a], S[b]; return loft(key, (A[0] - pz, A[1] - py), (B[0] - pz, B[1] - py), A[2:], B[2:], role, **{**dict(wt=.60, wb=.62, hs=.60, diag=3, o=(.5, .5)), **k})
@@ -34,7 +34,7 @@ def build(P, hip):
     for i in range(1, N + 1):
         Li = L - T["short"][i - 1]
         for s, k in (("l", 1), ("r", -1)): m.add(f"tail_f{i}{s}", "tail_1", (k * T["dx"] * i, -T.get("dy", .13) * i, -1), (0, k * T["yaw"] * i, 0), [box(f"rect{i}_{s}", (w, 1, Li), (0, 0, -Li / 2), (0, 0, 0), "rect", T.get("thin", -.32), n=i, L=Li)])
-    for s, k in (("l", 1), ("r", -1)): folded(m, P, s, k); spread(m, P, s, k); leg(m, P, s, k, hip)
+    for s, k in (("l", 1), ("r", -1)): folded(m, P, s, k); P.get("flipper") or spread(m, P, s, k); leg(m, P, s, k, hip)
     return m
 
 
@@ -74,6 +74,7 @@ def fit(P):
         m = build(P, h); d = low(m)
         if abs(d) < .005: break
         h -= d
+    if P.get("flipper"): m = build(P, h); settle(m); m.finalize(); m.scale = P["scale"]; P["hip"] = h; return m, h             # one pair of wings only
     m = build(P, h); m.bone_scale = {f"{s}_fold": (TINY,) * 3 for s in "lr"}; settle(m); m.bone_scale = {f"{s}_{b}": (TINY,) * 3 for s in "lr" for b in OPEN}; settle(m); m.finalize(); m.scale = P["scale"]; P["hip"] = h
     return m, h
 
@@ -89,7 +90,9 @@ def maker(P, extra=None):
 
         # ---- parts
         def fan(self, a=0, lift=0, y=0): return {"tail_1": [lift, y, 0], **{f"tail_f{i}{s}": [0, k * a * i / N, 0] for i in range(1, N + 1) for s, k in (("l", 1), ("r", -1))}}
-        def fold(self, out=0, up=0, l=1, r=1): return {f"{s}_fold": [up * f, 0, k * out * f] for s, k, f in (("l", 1, l), ("r", -1, r))}
+        def fold(self, out=0, up=0, l=1, r=1):
+            if P.get("flipper"): return {f"{s}_fold": [up * f, k * out * f, 0] for s, k, f in (("l", 1, l), ("r", -1, r))}          # swings away from the flank
+            return {f"{s}_fold": [up * f, 0, k * out * f] for s, k, f in (("l", 1, l), ("r", -1, r))}
 
         def wing(self, up=(0, 0, 0), back=(0, 0, 0), tw=(0, 0, 0)):
             """the three parts of both open wings: raised, turned back, leading edge down; degrees"""
@@ -204,7 +207,9 @@ UPSIGN = -1                                                                     
 
 
 def post(mk, P):
-    mk.A.pop("stalk", None); mk.flight()
+    mk.A.pop("stalk", None)
+    if P.get("flipper"): P["more"](mk); return
+    mk.flight()
     if "more" in P: P["more"](mk)
     mk.air_scales()
 
@@ -212,7 +217,7 @@ def post(mk, P):
 def dead(mk, P):
     m = mk.m; pose = {"head": -20, "jaw": 14, "neck_1": -20, "neck_2": -16, "tail_1": 6}
     for s, q in (("l_", 1), ("r_", -1)): pose.update({s + "thigh": 20 * q, s + "shin": 24, s + "foot": 24, s + "toe": 40})
-    return {"animation_length": 1.0, "loop": True, "bones": {**{b: {"rotation": {"0": [v, 0, 0], "1": [v, 0, 0]}} for b, v in pose.items()}, **{f"{s}_{b}": {"scale": {"0": [v] * 3, "1": [v] * 3}} for s in "lr" for b, v in (("w1", TINY), ("w2", TINY), ("w3", TINY), ("fold", 1.0))}}}
+    return {"animation_length": 1.0, "loop": True, "bones": {**{b: {"rotation": {"0": [v, 0, 0], "1": [v, 0, 0]}} for b, v in pose.items()}, **{f"{s}_{b}": {"scale": {"0": [v] * 3, "1": [v] * 3}} for s in "lr" for b, v in (() if P.get("flipper") else (("w1", TINY), ("w2", TINY), ("w3", TINY), ("fold", 1.0)))}}}
 
 
 class Coat(Skin):

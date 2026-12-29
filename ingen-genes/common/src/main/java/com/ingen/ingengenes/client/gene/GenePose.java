@@ -46,6 +46,7 @@ public final class GenePose {
             }
         }
         if (dino.hasGene(ExtraGene.LEGLESS)) crawl(dino, model, partialTick);
+        else if (dino.hasGene(ExtraGene.BELLY_SLIDE)) slide(dino, model, (float) Mth.smoothstep(dino.look(BaseDinoEntity.LOOK_SLIDE, partialTick)), partialTick);
         float in = dino.extraGenes().isEmpty() ? 0.0F : (float) Mth.smoothstep(dino.look(BaseDinoEntity.LOOK_TUCK, partialTick));
         if (in <= 0.001F) return;
         List<GeoBone> bones = new ArrayList<>();
@@ -74,6 +75,32 @@ public final class GenePose {
                 else if (leg || arm) scale(b, 1.0F - 0.62F * in);
             } else if (leg || arm) scale(b, 1.0F - 0.94F * in);
             else if (name.equals("neck_1") || name.equals("neck") || name.equals("tail_1") || name.equals("tail") || shape.neck == 0 && name.equals("head")) scale(b, 1.0F - 0.90F * in);
+        }
+    }
+
+    /** Flat on its belly like a penguin (ExtraGene.BELLY_SLIDE): the legs trail behind, soles up, and paddle a little; arms along the flanks. */
+    private static void slide(BaseDinoEntity dino, BakedGeoModel model, float in, float partialTick) {
+        if (in <= 0.001F) return;
+        GeneShape shape = GeneShape.of(model);
+        GeoBone root = model.getBone("root").orElse(null);
+        if (root != null) {
+            root.setPosY(Mth.lerp(in, root.getPosY(), -shape.bodyBottom * 16.0F * 0.97F));
+            root.resetStateChanges();
+        }
+        model.getBone("body").ifPresent(b -> {
+            b.setRotX(Mth.lerp(in, b.getRotX(), b.getInitialSnapshot().getRotX()));
+            b.resetStateChanges();
+        });
+        float kick = 0.16F * Mth.sin((dino.tickCount + partialTick) * 0.45F);
+        for (String side : new String[]{"l", "r"}) for (String[] limb : LIMBS) {
+            boolean arm = limb[0].endsWith("arm");
+            for (int i = 0; i < limb.length; i++) {
+                GeoBone b = model.getBone(limb[i].replace("*", side)).orElse(null);
+                if (b == null) continue;
+                float to = i == 0 ? arm ? -0.9F : -1.45F + (side.equals("l") ? kick : -kick) : i == limb.length - 1 && !arm ? -1.35F : 0.0F;
+                b.setRotX(Mth.lerp(in, b.getRotX(), to));
+                b.resetStateChanges();
+            }
         }
     }
 

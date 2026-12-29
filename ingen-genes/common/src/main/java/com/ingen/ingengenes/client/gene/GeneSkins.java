@@ -34,7 +34,7 @@ public final class GeneSkins {
     /** WINTER, GREY and GLOW are drawn over the coat and come and go; COAT is the coat itself. */
     public enum Kind { COAT, WINTER, GREY, GLOW }
 
-    private static final Set<ExtraGene> PAINTED = EnumSet.of(ExtraGene.MELANISM, ExtraGene.ALBINISM, ExtraGene.LEUCISM, ExtraGene.PARROT_COLOURS, ExtraGene.CARDINAL_RED, ExtraGene.POISON_SKIN, ExtraGene.GLASS_BODY, ExtraGene.STRIPES, ExtraGene.ROSETTES, ExtraGene.NAKED_NECK, ExtraGene.LONG_HEALTH);
+    private static final Set<ExtraGene> PAINTED = EnumSet.of(ExtraGene.MELANISM, ExtraGene.ALBINISM, ExtraGene.LEUCISM, ExtraGene.PARROT_COLOURS, ExtraGene.CARDINAL_RED, ExtraGene.POISON_SKIN, ExtraGene.GLASS_BODY, ExtraGene.BELLY_SLIDE, ExtraGene.STRIPES, ExtraGene.ROSETTES, ExtraGene.NAKED_NECK, ExtraGene.LONG_HEALTH);
     private static final int KEPT = 96;
 
     private record Skin(BakedGeoModel model, ResourceLocation texture, int tone, boolean made) {}
@@ -257,6 +257,14 @@ public final class GeneSkins {
             else if (part == Part.LIMB) set(rgb, 30, 62, 190, light);
             else if (above) set(rgb, 78, 158, 246, light);
             else set(rgb, 38, 88, 206, light);
+        }
+        if (genes.contains(ExtraGene.BELLY_SLIDE)) { // black back, white front, black head with a white ring round the eye
+            float light = 0.55F + 0.45F * Math.min(1.3F, shade), level = (p.y - shape.bodyBottom) / size + (noise(p.x * 3.0F, p.y * 3.0F, p.z * 3.0F) - 0.5F) * 0.08F;
+            boolean white = part == Part.LID || part == Part.BODY && level < 0.52F || part == Part.TAIL && level < 0.45F; // the throat stays black, as an Adelie has it
+            if (part == Part.LIMB) {
+                if (level < -0.35F || p.y < 0.10F) set(rgb, 226, 164, 150, light);
+                else set(rgb, level < 0.35F ? 236 : 26, level < 0.35F ? 236 : 29, level < 0.35F ? 232 : 38, light);
+            } else set(rgb, white ? 240 : 26, white ? 240 : 29, white ? 236 : 38, light);
         }
         if (genes.contains(ExtraGene.LEUCISM)) set(rgb, 238, 232, 220, 0.70F + 0.28F * Math.min(1.15F, shade));
         if (genes.contains(ExtraGene.ALBINISM)) set(rgb, 250, 232, 224, 0.72F + 0.27F * Math.min(1.1F, shade));

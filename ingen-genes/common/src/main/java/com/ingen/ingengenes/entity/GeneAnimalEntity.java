@@ -107,7 +107,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
                 .add(Attributes.WATER_MOVEMENT_EFFICIENCY, habits.swims > 0.0D ? 1.0D : 0.0D)
                 .add(Attributes.ATTACK_KNOCKBACK, habits.knockback)
                 .add(Attributes.KNOCKBACK_RESISTANCE, habits.steadiness)
-                .add(Attributes.OXYGEN_BONUS, habits.airless ? 71.0D : habits.skims > 0.0D ? 119.0D : 0.0D) // 15 seconds become 18 minutes, or half an hour
+                .add(Attributes.OXYGEN_BONUS, habits.airless ? 71.0D : habits.dive != null ? 23.0D : habits.skims > 0.0D ? 119.0D : 0.0D) // 15 seconds become 18 minutes, or half an hour
                 .add(Attributes.SCALE, 1.0D);
     }
 
@@ -171,6 +171,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
             setPathfindingMalus(net.minecraft.world.level.pathfinder.PathType.WATER, 0.0F);
             setPathfindingMalus(net.minecraft.world.level.pathfinder.PathType.WATER_BORDER, 0.0F);
         } else goals.add(new FloatGoal(this));
+        if (habits.dive != null) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingDiveGoal(this, habits.dive));
         if (habits.hangs) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingLeafGoal(this, habits));
         if (habits.broods) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingBroodGoal(this, habits));
         if (habits.flight != null) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingFlyGoal(this, habits.flight));
@@ -226,6 +227,8 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         if (habits.pairs) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingPairGoal(this, pace));
         if (habits.colony) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingColonyGoal(this, pace));
         if (habits.sleeps) goals.add(new LivingSleepGoal(this));
+        if (habits.pebbles) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingPebbleGoal(this, pace));
+        if (habits.slides > 0.0D) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingSlideGoal(this, habits.slides));
         if (habits.fightsMirror) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingMirrorGoal(this, pace));
         if (habits.courts) goals.add(new com.ingen.ingengenes.entity.ai.living.LivingCourtGoal(this, pace));
         if (habits.spar != LivingHabits.Spar.NONE) goals.add(new LivingSparGoal(this, habits));
@@ -307,7 +310,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
     @Override
     public ResourceLocation getActiveTexture() {
         ResourceLocation skin = getVariant().resolveTexture(speciesId(), isMale());
-        return isBaby() && kind() == GeneAnimal.DUCK ? skin.withPath(p -> p.substring(0, p.lastIndexOf('/')) + "/baby" + p.substring(p.lastIndexOf('/'))) : skin; // yellow down
+        return isBaby() && (kind() == GeneAnimal.DUCK || kind() == GeneAnimal.PENGUIN) ? skin.withPath(p -> p.substring(0, p.lastIndexOf('/')) + "/baby" + p.substring(p.lastIndexOf('/'))) : skin; // yellow down
     }
 
     @Override
@@ -569,6 +572,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
             if (getVariant() == DinoVariant.DESERT_130002 && !isBaby()) this.playSound(net.minecraft.sounds.SoundEvents.CAT_HISS, 0.25F, 0.8F);
             else this.playSound(com.ingen.ingengenes.registry.ModSounds.DUCK.get(), isBaby() ? 0.35F : isMale() ? 0.45F : 0.9F, (isBaby() ? 1.9F : isMale() ? 0.82F : 1.0F) * (0.95F + this.random.nextFloat() * 0.1F));
         }
+        if (kind() == GeneAnimal.PENGUIN) this.playSound(com.ingen.ingengenes.registry.ModSounds.PENGUIN.get(), 0.7F, (isBaby() ? 1.8F : getVariant() == DinoVariant.ARCTIC_130003 ? 1.15F : 0.95F) * (0.94F + this.random.nextFloat() * 0.12F)); // brays
         if (kind() == GeneAnimal.CARDINAL) this.playSound(com.ingen.ingengenes.registry.ModSounds.CARDINAL.get(), 1.0F, (isBaby() ? 1.3F : getVariant() == DinoVariant.DESERT_130002 ? 0.9F : 1.0F) * (0.96F + this.random.nextFloat() * 0.08F));
         if (kind() == GeneAnimal.GLIDER) this.playSound(net.minecraft.sounds.SoundEvents.WOLF_AMBIENT, 0.6F, (isBaby() ? 2.0F : getVariant() == DinoVariant.DESERT_130002 ? 1.6F : 1.9F)); // barks like a tiny dog
         if (kind() == GeneAnimal.STAR_NOSED_MOLE) this.playSound(net.minecraft.sounds.SoundEvents.RABBIT_AMBIENT, 0.35F, isBaby() ? 2.0F : 1.7F); // a thin squeak
@@ -718,12 +722,13 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
     public void tick() {
         super.tick();
         if (level().isClientSide && (LivingHabits.of(kind()).flight != null || LivingHabits.of(kind()).glides > 0.0D)) attitude.tick(this, flight());
+        if (level().isClientSide && LivingHabits.of(kind()).dive != null) attitude.swim(this, dinoAction() == DinoAnimations.ACT_DIVE);
     }
 
     /** In flight only its own speed moves it, not the fall. */
     @Override
     public void travel(net.minecraft.world.phys.Vec3 input) {
-        if ((isDinoFlying() || skimming) && this.isAlive() && this.isControlledByLocalInstance()) {
+        if ((isDinoFlying() || skimming || diving) && this.isAlive() && this.isControlledByLocalInstance()) {
             this.move(net.minecraft.world.entity.MoverType.SELF, this.getDeltaMovement());
             this.calculateEntityAnimation(false);
             return;
@@ -736,10 +741,16 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
 
     /** Upon the water, or lying on the bottom (LivingSkimGoal). */
     public boolean skimming, under;
+    /** Swims under water by its own strength (LivingDiveGoal). */
+    public boolean diving;
+    /** Where the one before it slides to, and when it follows (LivingSlideGoal). */
+    @Nullable
+    public net.minecraft.world.phys.Vec3 slideTo;
+    public int slideAt;
 
     /** Lies in the water at its own depth, without bobbing up and down as others do. */
     private void floatAbout(double deep) {
-        if (isDinoFlying() || skimming || under) return;
+        if (isDinoFlying() || skimming || under || diving || dinoAction() == DinoAnimations.ACT_DIVE) return;
         double depth = getFluidHeight(net.minecraft.tags.FluidTags.WATER), want = deep * getScale() * getAgeScale();
         boolean afloat = isInWater() && depth > want * 0.8D;
         if (afloat && !horizontalCollision) {

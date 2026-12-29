@@ -90,6 +90,7 @@ public enum ExtraGene {
     WEBBED_FEET(709, "duck"),
     WATER_RUN(710, "basilisk"),
     TUNNELLER(711, "star_nosed_mole", 1500),
+    BELLY_SLIDE(712, "penguin"),
     // 800: mind
     DOG_TAMENESS(801, "minecraft:wolf"),
     MIMICRY(802, "minecraft:parrot"),
@@ -211,6 +212,7 @@ public enum ExtraGene {
         return switch (a) {
             case DOUBLE_MUSCLE -> b == MINI;
             case CARDINAL_RED -> b == MELANISM || b == ALBINISM || b == LEUCISM || b == PARROT_COLOURS;
+            case BELLY_SLIDE -> b == MELANISM || b == ALBINISM || b == LEUCISM || b == PARROT_COLOURS || b == CARDINAL_RED || b == POISON_SKIN || b == GLASS_BODY || b == STRIPES || b == ROSETTES; // the coat of a penguin
             case GLASS_BODY -> b == MELANISM || b == ALBINISM || b == LEUCISM || b == PARROT_COLOURS || b == CARDINAL_RED || b == POISON_SKIN || b == WINTER_COAT || b == LIVING_CAMOUFLAGE || b == MOOD_COLOURS || b == STRIPES || b == ROSETTES; // no colour to put on glass
             case POISON_SKIN -> b == MELANISM || b == ALBINISM || b == LEUCISM || b == PARROT_COLOURS || b == CARDINAL_RED || b == LIVING_CAMOUFLAGE || b == MOOD_COLOURS || b == STRIPES || b == ROSETTES; // it lives by being seen
             case MELANISM -> b == ALBINISM || b == LEUCISM || b == PARROT_COLOURS;

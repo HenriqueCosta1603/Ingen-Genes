@@ -138,7 +138,7 @@ public final class ExtraTraits {
         set(Attributes.STEP_HEIGHT, "hop", sum(ExtraGene.FROG_LEAP, 1.0D) + sum(ExtraGene.KANGAROO_HOP, 1.0D), AttributeModifier.Operation.ADD_VALUE);
         set(Attributes.SAFE_FALL_DISTANCE, "landing", sum(ExtraGene.FROG_LEAP, 7.0D) + sum(ExtraGene.KANGAROO_HOP, 7.0D), AttributeModifier.Operation.ADD_VALUE);
         set(Attributes.OXYGEN_BONUS, "breath", Math.max(sum(ExtraGene.DIVING_BREATH, 40.0D), sum(ExtraGene.NO_AIR, 71.0D)), AttributeModifier.Operation.ADD_VALUE); // 15 seconds become ten minutes, or 18
-        set(Attributes.WATER_MOVEMENT_EFFICIENCY, "swim", sum(ExtraGene.DIVING_BREATH, 0.6D) + sum(ExtraGene.WEBBED_FEET, 1.0D) + sum(ExtraGene.LEGLESS, 0.8D), AttributeModifier.Operation.ADD_VALUE);
+        set(Attributes.WATER_MOVEMENT_EFFICIENCY, "swim", sum(ExtraGene.DIVING_BREATH, 0.6D) + sum(ExtraGene.WEBBED_FEET, 1.0D) + sum(ExtraGene.LEGLESS, 0.8D) + sum(ExtraGene.BELLY_SLIDE, 0.8D), AttributeModifier.Operation.ADD_VALUE);
         set(Attributes.FOLLOW_RANGE, "ears", sum(ExtraGene.OWL_HEARING, 0.4D), AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
     }
 
@@ -192,6 +192,34 @@ public final class ExtraTraits {
         dino.setYRot(Mth.rotLerp(0.4F, dino.getYRot(), (float) Math.toDegrees(Math.atan2(-way.x, way.z))));
         dino.yBodyRot = dino.getYRot();
         com.ingen.ingengenes.entity.ai.WaterRun.stride(dino, top, Mth.lerp(0.35D, old.x, way.x), Mth.lerp(0.35D, old.z, way.z));
+    }
+
+    /** On its belly over snow or ice (ExtraGene.BELLY_SLIDE), and since how many looks without either. */
+    private boolean sliding;
+    private int bare;
+
+    /** With some way to go over snow or ice it drops on its belly and is twice as fast; cold water carries it too, where others only paddle. */
+    private void slide(ServerLevel level) {
+        boolean wet = dino.isInWater(), cold = wet && biome().getBaseTemperature() < 0.3F;
+        bare = com.ingen.ingengenes.entity.ai.living.LivingSlideGoal.slick(dino) ? 0 : bare + 1;
+        net.minecraft.world.level.pathfinder.Path path = dino.getNavigation().getPath();
+        boolean far = path != null && !path.isDone() && path.getNodeCount() - path.getNextNodeIndex() > (sliding ? 1 : 4);
+        boolean was = sliding;
+        sliding = far && bare < 4 && !wet && !dino.isDinoSleeping() && !dino.isPassenger() && !dino.isVehicle() && !dino.isHeld() && tuckTicks == 0 && dino.flight() == BaseDinoEntity.FLIGHT_NONE;
+        set(Attributes.MOVEMENT_SPEED, "belly", sliding ? pace(2.0D) : wet ? pace(cold ? 2.0D : 1.25D) : 0.0D, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        if (dino.tickCount % 20 == 0) {
+            float cost = cold || biome().getBaseTemperature() < 0.3F ? 0.0F : 8.0F;
+            if (dino.getPathfindingMalus(net.minecraft.world.level.pathfinder.PathType.WATER) != cost && !has(ExtraGene.WEBBED_FEET) && !has(ExtraGene.WATER_RUN)) {
+                dino.setPathfindingMalus(net.minecraft.world.level.pathfinder.PathType.WATER, cost);
+                dino.setPathfindingMalus(net.minecraft.world.level.pathfinder.PathType.WATER_BORDER, cost);
+            }
+        }
+        if (sliding && !was) dino.playSound(SoundEvents.SNOW_PLACE, 1.0F, 0.6F);
+        if (sliding && dino.getDeltaMovement().horizontalDistanceSqr() > 0.002D) {
+            double w = dino.getBbWidth() * 0.35D;
+            level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.SNOW_BLOCK.defaultBlockState()), dino.getX(), dino.getY() + 0.08D, dino.getZ(), 4 + (int) (w * 10.0D), w, 0.05D, w, 0.05D);
+            if (dino.tickCount % 15 == 0) dino.playSound(SoundEvents.SNOW_STEP, 0.7F, 0.6F);
+        }
     }
 
     /** Webs push against the water, and flap on the ground. */
@@ -307,6 +335,7 @@ public final class ExtraTraits {
         if (!webs.isEmpty()) unravel(level);
         if (has(ExtraGene.WEBBED_FEET) && dino.tickCount % 5 == 0) paddle();
         if (has(ExtraGene.GLIDING_SKIN)) glide();
+        if (has(ExtraGene.BELLY_SLIDE) && dino.tickCount % 5 == 0) slide(level);
         if (has(ExtraGene.WATER_RUN)) overWater();
         if (has(ExtraGene.POISON_SKIN) && dino.tickCount % 10 == 0) SkinPoison.brush(dino, 1, net.minecraft.world.entity.EquipmentSlot.CHEST);
         if (stench != null) stench.tick();
@@ -315,7 +344,7 @@ public final class ExtraTraits {
         if (has(ExtraGene.AXOLOTL_HEALING)) heal();
         if (has(ExtraGene.MIMICRY) && dino.getRandom().nextInt(500) == 0 && !dino.isDinoSleeping()) Parrot.imitateNearbyMobs(level, dino);
         if ((dino.tickCount + dino.getId()) % 20 == 0) second(level);
-        dino.showTrait(tuck | mood << 2 | (stillTicks > 60 ? 1 << 5 : 0));
+        dino.showTrait(tuck | mood << 2 | (stillTicks > 60 ? 1 << 5 : 0) | (sliding ? 1 << 6 : 0));
     }
 
     // ------------------------------------------------------------------ into the ground (ExtraGene.TUNNELLER)

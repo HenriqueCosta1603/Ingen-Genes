@@ -105,7 +105,9 @@ public enum GeneAnimal {
     DART_FROG("dart_frog", DnaGenome.GENE_SKIN, 60, 58, 48, 56, "skin", "insectivore_food", 3, 0, 0.20, 0.3, 0.2, 0.5, -0.10, false, 10, 2, 4,
             List.of(BiomeTags.IS_JUNGLE)),
     GLASS_FROG("glass_frog", DnaGenome.GENE_SKIN, 60, 58, 48, 56, "skin", "insectivore_food", 2, 0, 0.20, 0.26, 0.16, 0.5, -0.06, true, 10, 2, 4,
-            List.of(BiomeTags.IS_JUNGLE));
+            List.of(BiomeTags.IS_JUNGLE)),
+    PENGUIN("penguin", DnaGenome.GENE_SKIN, 76, 54, 44, 74, "feather", "piscivore_food", 8, 2, 0.25, 0.4, 0.7, 0.42, 0.06, true, 9, 3, 6,
+            List.of(tag("cold_shores"), BiomeTags.IS_BEACH));
 
     public final String id;
     public final int gene;
@@ -220,13 +222,15 @@ public enum GeneAnimal {
      *       far more poisonous (golden poison frog, Phyllobates terribilis). Each stretch has its own (GeneAnimalEntity.finalizeSpawn). Drawn four times as large as they are.</li>
      *   <li>Glass frog: FOREST = jungle, lime green with faint yellow dots (northern glass frog, Hyalinobatrachium fleischmanni); DESERT = other stretches of the jungle, large yellow spots in a green net
      *       (reticulated glass frog, H. valerioi). Clear belly, the organs show. Drawn five times as large as they are.</li>
+     *   <li>Penguin: ARCTIC = snow and ice, black and white with a white ring round the eye (Adelie penguin, Pygoscelis adeliae); FOREST = mild shores, two black bands on the breast and a white band
+     *       round the face (Magellanic penguin, Spheniscus magellanicus, which drifts to the beaches of Brazil).</li>
      * </ul>
      */
     public boolean hasRace(DinoVariant race) {
         return switch (this) {
             case OSTRICH, CROCODILE, KOMODO_DRAGON, GIANT_TORTOISE, GECKO, ELEPHANT, GIRAFFE, RHINOCEROS, CHEETAH, MEERKAT, HONEY_BADGER, SPITTING_COBRA, RATTLESNAKE, CHAMELEON, KANGAROO, PANGOLIN, SKUNK, PORCUPINE, GOLDEN_EAGLE, CROW, BLACK_VULTURE, PIGEON, CARDINAL, ROBIN, HUMMINGBIRD, DUCK, GLIDER, STAR_NOSED_MOLE, PRAIRIE_VOLE, NAKED_MOLE_RAT, BASILISK, PYTHON, DART_FROG, GLASS_FROG -> race != DinoVariant.ARCTIC_130003;
             case OWL -> true;
-            case BROWN_BEAR, BEAVER -> race != DinoVariant.DESERT_130002;
+            case BROWN_BEAR, BEAVER, PENGUIN -> race != DinoVariant.DESERT_130002;
         };
     }
 
@@ -262,6 +266,7 @@ public enum GeneAnimal {
             case HUMMINGBIRD -> biome.is(BiomeTags.IS_JUNGLE) || biome.is(BiomeTags.IS_SAVANNA) ? DinoVariant.DESERT_130002 : DinoVariant.FOREST_130001;
             case PIGEON -> biome.is(BiomeTags.IS_SAVANNA) || biome.is(tag("deserts")) ? DinoVariant.DESERT_130002 : DinoVariant.FOREST_130001;
             case BROWN_BEAR -> biome.is(BiomeTags.IS_MOUNTAIN) || biome.value().getBaseTemperature() < 0.15F ? DinoVariant.ARCTIC_130003 : DinoVariant.FOREST_130001;
+            case PENGUIN -> biome.value().getBaseTemperature() < 0.15F ? DinoVariant.ARCTIC_130003 : DinoVariant.FOREST_130001;
             case BEAVER -> biome.is(BiomeTags.IS_TAIGA) || biome.value().getBaseTemperature() < 0.3F ? DinoVariant.ARCTIC_130003 : DinoVariant.FOREST_130001;
             case GIANT_TORTOISE -> biome.is(BiomeTags.IS_BEACH) ? DinoVariant.FOREST_130001
                     : realRace(DinoVariant.fromBiome(biome));

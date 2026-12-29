@@ -88,6 +88,13 @@ def duck(g):
     return song(g, [(.07 if i else 0, 1 - .13 * i, note(g, .22 - .02 * i, [(0, j(360 - 14 * i)), (.2, j(430 - 16 * i)), (1, j(300 - 12 * i))], (.4, .7, 1, .9, .8, 1, .8, .45, .3, .2, .15, .1), .12, (0, 0), (.05, .35), .05)) for i in range(N)])
 
 
+def penguin(g):
+    """brays like a donkey: short breaths drawn in, then one long rough cry"""
+    j = lambda f: f * g.uniform(.95, 1.05); o = (.5, .9, 1, .8, .7, .55, .5, .35, .25, .18, .12, .08)
+    q = [(g.uniform(.05, .09), .45 + .1 * i, note(g, g.uniform(.13, .18), [(0, j(300)), (.5, j(390 + 20 * i)), (1, j(330))], o, .25, (46, .4), (.2, .4), .08)) for i in range(int(g.integers(2, 5)))]
+    return song(g, q + [(.04, 1, note(g, g.uniform(.7, 1.0), [(0, j(360)), (.15, j(520)), (.7, j(480)), (1, j(290))], o, .16, (58, .5), (.08, .35), .07))])
+
+
 def pulses(g, f, rate, T, over, fade=.25, breath=.05, swell=.2):
     """a row of short pulses of one tone: the call of a frog"""
     n = int(HZ * T); t = np.arange(n) / HZ; out = np.zeros(n); k = 0.0
@@ -103,7 +110,7 @@ def frog_peep(g): return pulses(g, 4300, 5, .26, (1, .06), fade=.5, breath=.02, 
 
 
 FROGS = dict(dart_frog=((frog_buzz, "buzz"), (frog_trill, "trill")), glass_frog=((frog_peep, "peep"),))
-BIRDS = dict(golden_eagle=(eagle, "call"), crow=(crow, "call"), black_vulture=(vulture, "hiss"), pigeon=(pigeon, "coo"), cardinal=(cardinal, "song"), robin=(robin, "song"), hummingbird=(hummingbird, "chirp"), duck=(duck, "quack"))
+BIRDS = dict(golden_eagle=(eagle, "call"), crow=(crow, "call"), black_vulture=(vulture, "hiss"), pigeon=(pigeon, "coo"), cardinal=(cardinal, "song"), robin=(robin, "song"), hummingbird=(hummingbird, "chirp"), duck=(duck, "quack"), penguin=(penguin, "bray"))
 
 
 def save(a, path):

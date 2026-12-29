@@ -23,6 +23,7 @@ public final class ModSounds {
     public static final RegistrySupplier<SoundEvent> FROG_TRILL = sound("entity.dart_frog.trill");
     public static final RegistrySupplier<SoundEvent> FROG_PEEP = sound("entity.glass_frog.peep");
     public static final RegistrySupplier<SoundEvent> DUCK = sound("entity.duck.quack");
+    public static final RegistrySupplier<SoundEvent> PENGUIN = sound("entity.penguin.bray");
     public static final RegistrySupplier<SoundEvent> HUM = sound("entity.hummingbird.hum");
 
     private ModSounds() {}

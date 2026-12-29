@@ -674,9 +674,9 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     public float tailLeft() { return this.entityData.get(DATA_TAIL); }
 
     /** Client: how far it is tucked in, how white the winter coat is, how strong each mood shows and how much of the ground is on its skin; 0..1, one step a tick. */
-    private final float[] looks = new float[10], looksBefore = new float[10];
+    private final float[] looks = new float[11], looksBefore = new float[11];
     private int groundColour = 0xFFFFFF;
-    public static final int LOOK_TUCK = 0, LOOK_WINTER = 1, LOOK_MOOD = 2, LOOK_GROUND = 5, LOOK_BRISTLE = 6, LOOK_SAIL = 7, LOOK_CRAWL = 8, LOOK_CLEAR = 9;
+    public static final int LOOK_TUCK = 0, LOOK_WINTER = 1, LOOK_MOOD = 2, LOOK_GROUND = 5, LOOK_BRISTLE = 6, LOOK_SAIL = 7, LOOK_CRAWL = 8, LOOK_CLEAR = 9, LOOK_SLIDE = 10;
 
     public float look(int which, float partialTick) { return Mth.lerp(partialTick, looksBefore[which], looks[which]); }
     public int groundColour() { return groundColour; }
@@ -696,6 +696,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
         looks[LOOK_BRISTLE] = Mth.approach(looks[LOOK_BRISTLE], traitMood() == ExtraTraits.MOOD_ANGRY || traitMood() == ExtraTraits.MOOD_AFRAID ? 1.0F : 0.0F, 0.14F);
         float flat = hasGene(com.ingen.ingengenes.genetics.ExtraGene.LEGLESS) && !this.isInWater() ? 1.0F : 0.0F;
         looks[LOOK_CLEAR] = Mth.approach(looks[LOOK_CLEAR], isDinoSleeping() && this.isAlive() && glassy() ? 1.0F : 0.0F, isDinoSleeping() ? 0.008F : 0.03F);
+        looks[LOOK_SLIDE] = Mth.approach(looks[LOOK_SLIDE], (this.entityData.get(DATA_TRAIT) & 64) != 0 && this.isAlive() ? 1.0F : 0.0F, 0.12F);
         looks[LOOK_CRAWL] = Mth.approach(looks[LOOK_CRAWL], flat, 0.08F);
         if (this.tickCount < 5) looks[LOOK_CRAWL] = looksBefore[LOOK_CRAWL] = flat;
         for (int i = 0; i < 3; i++) looks[LOOK_MOOD + i] = Mth.approach(looks[LOOK_MOOD + i], traitMood() == i + 1 ? 1.0F : 0.0F, 0.04F);
@@ -755,7 +756,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
 
     @Override
     public boolean canFreeze() {
-        return !hasGene(com.ingen.ingengenes.genetics.ExtraGene.ANTIFREEZE) && !hasGene(com.ingen.ingengenes.genetics.ExtraGene.BEAR_FAT) && super.canFreeze();
+        return !hasGene(com.ingen.ingengenes.genetics.ExtraGene.ANTIFREEZE) && !hasGene(com.ingen.ingengenes.genetics.ExtraGene.BELLY_SLIDE) && !hasGene(com.ingen.ingengenes.genetics.ExtraGene.BEAR_FAT) && super.canFreeze();
     }
 
     @Override

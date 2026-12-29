@@ -20,6 +20,20 @@ public final class FlightAttitude {
         roll += (r - roll) * 0.18F;
     }
 
+    /** Under water: the nose follows the way, straight up and down as well. */
+    void swim(LivingEntity e, boolean on) {
+        pitchO = pitch;
+        rollO = roll;
+        float p = 0.0F, r = 0.0F;
+        if (on && e.isAlive()) {
+            double dx = e.getX() - e.xo, dy = e.getY() - e.yo, dz = e.getZ() - e.zo, flat = Math.sqrt(dx * dx + dz * dz);
+            if (flat + Math.abs(dy) > 0.02D) p = Mth.clamp((float) Math.toDegrees(Math.atan2(dy, flat)), -75.0F, 75.0F);
+            r = Mth.clamp(Mth.wrapDegrees(e.yBodyRot - e.yBodyRotO) * 3.0F, -30.0F, 30.0F);
+        }
+        pitch += (p - pitch) * 0.3F;
+        roll += (r - roll) * 0.2F;
+    }
+
     public float pitch(float partial) { return Mth.lerp(partial, pitchO, pitch); }
     public float roll(float partial) { return Mth.lerp(partial, rollO, roll); }
 }

@@ -57,6 +57,23 @@ public final class LivingHabits {
         public float pitch = 1.0F;
     }
 
+    /** 2.0.78: how it moves under water (LivingDiveGoal). Speeds in blocks per tick. */
+    public static final class Dive {
+        public double cruise = 0.1D;
+        public double burst = 0.28D;
+        /** Share of its speed that turns to the new way each tick. */
+        public double turn = 0.14D;
+        /** How far below the surface it goes (blocks), how long it holds its breath, how long it stays in (ticks). */
+        public double deep = 8.0D;
+        public int air = 300;
+        public int stay = 500;
+        /** Leaps out of the water while it swims. */
+        public boolean leaps;
+        public java.util.function.Predicate<net.minecraft.world.entity.LivingEntity> prey;
+        /** Added to the square of the distance at which it bites. */
+        public double bite;
+    }
+
     private static final Map<GeneAnimal, LivingHabits> ALL = new EnumMap<>(GeneAnimal.class);
     private static final LivingHabits PLAIN = new LivingHabits();
 
@@ -195,6 +212,12 @@ public final class LivingHabits {
     public double gnaws;
     /** At home in the water (LivingSwimGoal): how deep it lies in it (blocks, female), and flees into it; 0 = no. */
     public double swims;
+    /** Swims under water (LivingDiveGoal); null = only on the surface. */
+    public Dive dive;
+    /** Slides on its belly over snow and ice, this fast relative to its walk (LivingSlideGoal); 0 = no. */
+    public double slides;
+    /** The male brings a pebble to a female (LivingPebbleGoal). */
+    public boolean pebbles;
     /** Runs upright over the water this far before it sinks (LivingSkimGoal, blocks; the young go much farther), and lies on the bottom while danger is near; 0 = no. */
     public double skims;
     /** Armour points of a thick hide. */
@@ -838,6 +861,25 @@ public final class LivingHabits {
         d.flight.beat = 4;
         d.flight.loud = 0.4F;
         d.flight.pitch = 1.2F;
+    }
+
+    static {
+        // penguin: waddles, slides over the snow in a line, flies under water after fish and leaps out of it; a pebble for the female, a chorus with the bill to the sky
+        LivingHabits p = put(GeneAnimal.PENGUIN);
+        p.pastimes = List.of(new Pastime(DinoAnimations.ACT_ALERT, 64, 3, Place.ANY), new Pastime(DinoAnimations.ACT_DISPLAY, 128, 2, Place.ANY), new Pastime(DinoAnimations.ACT_REST, 480, 2, Place.ANY));
+        p.pace = 0.5D;
+        p.flee = 0.75D;
+        p.sleeps = true;
+        p.pecks = true;
+        p.feedsMate = true;
+        p.sings = true;
+        p.pebbles = true;
+        p.slides = 1.25D;
+        p.swims = 0.16D;
+        p.stepHeight = 1.0D;
+        p.dive = new Dive();
+        p.dive.leaps = true;
+        p.dive.prey = e -> e instanceof net.minecraft.world.entity.animal.AbstractFish && !(e instanceof net.minecraft.world.entity.animal.Pufferfish) || e instanceof net.minecraft.world.entity.animal.Squid && e.isBaby();
     }
 
     static {
