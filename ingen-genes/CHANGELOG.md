@@ -1,5 +1,19 @@
 # Changelog — InGen Genes
 
+## [2.0.81] — O mod em mais 8 idiomas (MC 1.21.1)
+
+- **8 idiomas novos:** espanhol, russo, alemão, francês, chinês simplificado, japonês, polonês e turco. Com o português e o inglês, agora são 10.
+- Tudo foi traduzido: itens, blocos, criaturas, ovos, genes, telas das máquinas, tablet, legendas de som, mensagens e o livro-guia inteiro.
+- Os nomes de blocos, itens, biomas e efeitos do Minecraft seguem a tradução oficial do jogo em cada idioma.
+- O espanhol também aparece para México, Argentina, Chile, Uruguai, Venezuela e Equador, com as palavras que o Minecraft usa em cada um; o alemão, para Áustria e Suíça; o francês, para o Canadá.
+- **Telas:** títulos, botões e linhas do livro, da ficha do dinossauro, do tablet e das máquinas diminuem para caber no espaço, em vez de passar da borda ou ser cortados.
+- **Livro-guia, genes extras:** cada página agora leva só os genes que cabem nela. Antes eram sempre quatro, e os textos longos passavam por cima uns dos outros, também em português e inglês.
+- Em japonês e chinês, as linhas quebram no lugar certo e as letras pequenas ficam nítidas.
+- **Inglês corrigido:** os textos falavam em incubadoras P, M e G, mas os blocos se chamam S, M e L.
+- O nome "DNA Sample" do frasco antigo do extrator agora também muda de idioma.
+- As versões 2.0.79 e 2.0.80, que mudavam os animais do próprio Minecraft, foram descartadas: eles continuam com o visual original do jogo.
+- Versão **2.0.81** em todos os arquivos e no `dev.bat`.
+
 ## [2.0.78] — 11 animais da água e 11 genes (MC 1.21.1)
 
 - **11 animais reais novos**, com ovo de spawn, nascimento natural, filhote, animações próprias e duas raças ou espécies da vida real cada um.

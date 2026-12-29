@@ -65,18 +65,18 @@ public class DinoInfoScreen extends Screen {
         g.fill(x + 3, y + 3, x + W - 3, y + 4, 0x66705532);
 
         Component name = dino.getName();
-        g.drawString(font, name, x + 8, y + 8, INK, false);
         String tag = dino.lineageName();
+        TextFit.line(g, font, name, x + 8, y + 8, W - 22 - font.width(tag), INK);
         g.drawString(font, tag, x + W - 8 - font.width(tag), y + 8, INK_SOFT, false);
 
         int ly = y + 22;
         Component sex = Component.translatable(dino.isMale() ? "gui.ingen_genes.dino_info.male" : "gui.ingen_genes.dino_info.female");
-        g.drawString(font, Component.translatable("gui.ingen_genes.dino_info.sex", sex), x + 8, ly, INK, false);
-        g.drawString(font, Component.translatable("gui.ingen_genes.dino_info.age", Math.round(dino.growth() * 100)),
-                x + 124, ly, INK, false);
+        TextFit.line(g, font, Component.translatable("gui.ingen_genes.dino_info.sex", sex), x + 8, ly, 108, INK);
+        TextFit.line(g, font, Component.translatable("gui.ingen_genes.dino_info.age", Math.round(dino.growth() * 100)),
+                x + 124, ly, W - 132, INK);
         ly += 11;
-        g.drawString(font, Component.translatable("gui.ingen_genes.dino_info.race",
-                Component.translatable("race.ingen_genes." + dino.getVariant().getKey())), x + 8, ly, INK, false);
+        TextFit.line(g, font, Component.translatable("gui.ingen_genes.dino_info.race",
+                Component.translatable("race.ingen_genes." + dino.getVariant().getKey())), x + 8, ly, W - 16, INK);
         ly += 11;
         DinoMutation mutation = dino.getMutation();
         // 2.0.21: with its severity ("Melanistic (mild)")
@@ -86,8 +86,8 @@ public class DinoInfoScreen extends Screen {
             case MODERATE -> 0xFFB06A00;
             case ABERRATION -> 0xFFA01818;
         };
-        g.drawString(font, Component.translatable("gui.ingen_genes.dino_info.mutation",
-                mutation.describe().withStyle(net.minecraft.ChatFormatting.RESET)), x + 8, ly, mutColor, false);
+        TextFit.line(g, font, Component.translatable("gui.ingen_genes.dino_info.mutation",
+                mutation.describe().withStyle(net.minecraft.ChatFormatting.RESET)), x + 8, ly, W - 16, mutColor);
 
         // genes: child / mother / father
         String[] lineage = dino.lineage();
@@ -98,8 +98,8 @@ public class DinoInfoScreen extends Screen {
         g.drawString(font, Component.translatable("gui.ingen_genes.dino_info.genes"), x + 8, ly, GOLD, false);
         ly += 11;
         for (int gene : GENES) {
-            g.drawString(font, Component.literal(gene + " ").append(Component.translatable("gene.ingen_genes." + gene)),
-                    x + 8, ly, INK, false);
+            TextFit.line(g, font, Component.literal(gene + " ").append(Component.translatable("gene.ingen_genes." + gene)),
+                    x + 8, ly, 105, INK);
             int bx = x + 116;
             bar(g, bx, ly, child.readLocusValue(gene), 0xFF2E8B57);
             if (mother != null) bar(g, bx, ly + 3, mother.readLocusValue(gene), 0xFFC0508A);
@@ -108,26 +108,26 @@ public class DinoInfoScreen extends Screen {
             g.drawString(font, v, x + W - 8 - font.width(v), ly, INK_SOFT, false);
             ly += 11;
         }
-        g.drawString(font, Component.translatable("gui.ingen_genes.dino_info.legend"), x + 8, ly, INK_SOFT, false);
+        TextFit.line(g, font, Component.translatable("gui.ingen_genes.dino_info.legend"), x + 8, ly, W - 16, INK_SOFT);
 
         // parents
         ly += 14;
         g.drawString(font, Component.translatable("gui.ingen_genes.dino_info.parents"), x + 8, ly, GOLD, false);
         ly += 11;
         if (lineage[0].isEmpty() && lineage[1].isEmpty()) {
-            g.drawString(font, Component.translatable("gui.ingen_genes.dino_info.wild"), x + 8, ly, INK_SOFT, false);
+            TextFit.line(g, font, Component.translatable("gui.ingen_genes.dino_info.wild"), x + 8, ly, W - 16, INK_SOFT);
         } else {
-            g.drawString(font, Component.translatable("gui.ingen_genes.dino_info.mother", lineage[0]), x + 8, ly, 0xFFC0508A, false);
-            g.drawString(font, Component.translatable("gui.ingen_genes.dino_info.father", lineage[1]), x + 84, ly, 0xFF3A6AC0, false);
-            g.drawString(font, Component.translatable("gui.ingen_genes.dino_info.generation", lineage[4]), x + 162, ly, INK_SOFT, false);
+            TextFit.line(g, font, Component.translatable("gui.ingen_genes.dino_info.mother", lineage[0]), x + 8, ly, 73, 0xFFC0508A);
+            TextFit.line(g, font, Component.translatable("gui.ingen_genes.dino_info.father", lineage[1]), x + 84, ly, 75, 0xFF3A6AC0);
+            TextFit.line(g, font, Component.translatable("gui.ingen_genes.dino_info.generation", lineage[4]), x + 162, ly, W - 170, INK_SOFT);
         }
         if (!dino.extraGenes().isEmpty()) {
             ly += 15;
-            g.drawString(font, Component.translatable("tooltip.ingen_genes.extra_genes", dino.extraGenes().size(), com.ingen.ingengenes.genetics.ExtraGenes.SAFE), x + 8, ly, GOLD, false);
+            TextFit.line(g, font, Component.translatable("tooltip.ingen_genes.extra_genes", dino.extraGenes().size(), com.ingen.ingengenes.genetics.ExtraGenes.SAFE), x + 8, ly, W - 16, GOLD);
             int i = 0;
             for (var gene : dino.extraGenes()) {
                 if (i % 2 == 0) ly += 11;
-                g.drawString(font, font.plainSubstrByWidth(gene.code + " " + gene.title().getString().replaceAll(" \\(.*\\)$", ""), 108), x + 8 + i % 2 * 112, ly, INK, false);
+                TextFit.line(g, font, Component.literal(gene.code + " " + gene.title().getString().replaceAll("\\s*[(\uFF08].*[)\uFF09]$", "")), x + 8 + i % 2 * 112, ly, 106, INK);
                 i++;
             }
         }

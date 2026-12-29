@@ -1,6 +1,11 @@
 package com.ingen.ingengenes.client.gui;
 
+import com.ingen.ingengenes.genetics.ExtraGene;
 import com.ingen.ingengenes.lab.CatalogData;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -13,7 +18,7 @@ import java.util.List;
 public final class GuideContent {
     /** 2.0.13: CATALOG = fossil catalogue page of one species, PARTS = part -> genes table.
      *  2.0.71: PROGRESS = how many species this guide has catalogued.
-     *  2.0.75: GENES = some of the extra genes of one group, "extra_group_<group>.<part>". */
+     *  2.0.75: GENES = some of the extra genes of one group, "extra_group_<group>.<first>.<count>". */
     public enum Kind { COVER, CONTENTS, TEXT, SPECIES, CREDITS, CATALOG, PARTS, PROGRESS, GENES }
 
     /** @param id lang key stem; for SPECIES pages it is also the species id (texture + entity name). */
@@ -79,7 +84,7 @@ public final class GuideContent {
         // 2.0.75: genes of other animals
         List<Page> extra = new ArrayList<>(List.of(new Page(Kind.TEXT, "extra_what"), new Page(Kind.TEXT, "extra_how"), new Page(Kind.TEXT, "extra_limits")));
         for (var group : com.ingen.ingengenes.genetics.ExtraGene.Group.values()) {
-            for (int part = 0; !genes(group, part).isEmpty(); part++) extra.add(new Page(Kind.GENES, "extra_group_" + group.ordinal() + "." + part));
+            addGenes(group, extra);
         }
         chapter("guide.ingen_genes.chapter.extra_genes", extra.toArray(Page[]::new));
         // 2.0.20: genetic engineering machines
@@ -131,16 +136,50 @@ public final class GuideContent {
         }
     }
 
-    private static final int GENES_A_PAGE = 4;
+    /** Height of the gene list on a page. */
+    private static final int GENES_H = 126;
+    /** Width of the gene texts. */
+    private static final int GENES_W = 114;
 
-    private static List<com.ingen.ingengenes.genetics.ExtraGene> genes(com.ingen.ingengenes.genetics.ExtraGene.Group group, int part) {
-        return Arrays.stream(com.ingen.ingengenes.genetics.ExtraGene.values()).filter(g -> g.group() == group).skip((long) part * GENES_A_PAGE).limit(GENES_A_PAGE).toList();
+    private static List<ExtraGene> genes(ExtraGene.Group group) {
+        return Arrays.stream(ExtraGene.values()).filter(g -> g.group() == group).toList();
+    }
+
+    /** 2.0.81: as many genes on a page as fit; it was always four and the long texts ran over each other. */
+    private static void addGenes(ExtraGene.Group group, List<Page> to) {
+        Font font = Minecraft.getInstance().font;
+        List<ExtraGene> all = genes(group);
+        for (int from = 0; from < all.size(); ) {
+            int height = 0, count = 0;
+            while (from + count < all.size() && (count == 0 || height + geneHeight(font, all.get(from + count)) <= GENES_H)) {
+                height += geneHeight(font, all.get(from + count++));
+            }
+            to.add(new Page(Kind.GENES, "extra_group_" + group.ordinal() + "." + from + "." + count));
+            from += count;
+        }
     }
 
     /** The genes on a page of kind GENES. */
-    public static List<com.ingen.ingengenes.genetics.ExtraGene> genesOn(Page page) {
+    public static List<ExtraGene> genesOn(Page page) {
         String[] at = page.id().substring("extra_group_".length()).split("\\.");
-        return genes(com.ingen.ingengenes.genetics.ExtraGene.Group.values()[Integer.parseInt(at[0])], Integer.parseInt(at[1]));
+        return genes(ExtraGene.Group.values()[Integer.parseInt(at[0])]).stream().skip(Integer.parseInt(at[1])).limit(Integer.parseInt(at[2])).toList();
+    }
+
+    private static Component geneText(ExtraGene gene) {
+        return Component.translatable("guide.ingen_genes.extra_gene.line", Component.translatable(gene.donorKey()), gene.description());
+    }
+
+    static float geneScale(ExtraGene gene) {
+        return TextFit.dense(gene.description()) ? TextFit.crisp(0.7F) : 0.62F;
+    }
+
+    static List<FormattedCharSequence> geneLines(Font font, ExtraGene gene) {
+        return TextFit.split(font, geneText(gene), Math.round(GENES_W / geneScale(gene)));
+    }
+
+    /** Title, text and the space below. */
+    static int geneHeight(Font font, ExtraGene gene) {
+        return 11 + Math.round(geneLines(font, gene).size() * 10.3F * geneScale(gene));
     }
 
     private void chapter(String titleKey, Page... pages) {

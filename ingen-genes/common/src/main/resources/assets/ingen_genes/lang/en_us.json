@@ -256,9 +256,9 @@
   "item.ingen_genes.dino_egg_medium": "Medium Dinosaur Egg",
   "item.ingen_genes.dino_egg_large": "Large Dinosaur Egg",
   "item.ingen_genes.dino_egg.of": "%s Egg",
-  "tooltip.ingen_genes.dino_egg.size.p": "Small egg: incubator P, M or G",
-  "tooltip.ingen_genes.dino_egg.size.m": "Medium egg: incubator M or G",
-  "tooltip.ingen_genes.dino_egg.size.g": "Large egg: incubator G only",
+  "tooltip.ingen_genes.dino_egg.size.p": "Small egg: incubator S, M or L",
+  "tooltip.ingen_genes.dino_egg.size.m": "Medium egg: incubator M or L",
+  "tooltip.ingen_genes.dino_egg.size.g": "Large egg: incubator L only",
   "tooltip.ingen_genes.dino_egg.empty": "No embryo. Made in the Embryo Calcifier or laid by a female.",
   "tooltip.ingen_genes.dino_egg.temperature": "Ideal temperature: %s °C",
   "tooltip.ingen_genes.dino_egg.time": "Hatches in about %s min",
@@ -326,8 +326,8 @@
   "guide.ingen_genes.scale2.body": "Stegosaurus 4 / 9\nAnkylosaurus 1.7 / 7\nPteranodon 1.8, 6 m wings\nCarnotaurus 3 / 8\nParasaurolophus 3.6 / 9.5\nPachycephalosaurus 1.8 / 4.5\nCompsognathus 0.3 / 1\nMicroraptor 0.3 / 0.8\n\nHatchlings start at their real hatching size.",
   "guide.ingen_genes.calcifier.title": "Embryo Calcifier",
   "guide.ingen_genes.calcifier.body": "Last lab step. A DNA sample at least 50% readable + a chicken egg = a fertile dinosaur egg.\n\nGaps still open are guessed at random, and every guess is a mutation. Fill them first in the Gene Splicer with animal DNA.",
-  "guide.ingen_genes.incubators.title": "Incubators P, M, G",
-  "guide.ingen_genes.incubators.body": "P is one block, M two wide, G two by two. Three eggs each: click with the egg in hand.\n\nP: small eggs (raptors, compy, microraptor, pteranodon).\nM: up to medium.\nG: any egg (T. rex, sauropods...).\n\nA large egg does not fit a P.",
+  "guide.ingen_genes.incubators.title": "Incubators S, M, L",
+  "guide.ingen_genes.incubators.body": "S is one block, M two wide, L two by two. Three eggs each: click with the egg in hand.\n\nS: small eggs (raptors, compy, microraptor, pteranodon).\nM: up to medium.\nL: any egg (T. rex, sauropods...).\n\nA large egg does not fit an S.",
   "guide.ingen_genes.temperature.title": "Temperature and Sex",
   "guide.ingen_genes.temperature.body": "Set the target with the buttons. Ideal: theropods 36.5 °C, pterosaurs 34, ornithischians 33, sauropods 31.\n\nWithin 1 °C: full speed. Within 3 °C: half. Further: stops.\n\nLike crocodiles, warmer eggs give more males, cooler eggs more females.",
   "guide.ingen_genes.breeding.title": "Courtship and Eggs",
@@ -1813,5 +1813,7 @@
   "guide.ingen_genes.gene_animals_drift.title": "Jellyfish",
   "guide.ingen_genes.gene_animals_drift.body": "Crystal jelly: seas. Flashes when touched and shines green in ultraviolet light.\n\nImmortal jelly: seas. Hurt to death in water, it shrinks, turns into polyps on the bottom and comes back young. It only dies for good if it is eaten, dries out, or its colony is destroyed.",
   "guide.ingen_genes.uv_lamp.title": "Ultraviolet Lamp",
-  "guide.ingen_genes.uv_lamp.body": "Three iron ingots on top, a glass pane between two amethyst shards in the middle, redstone below.\n\nGoes on walls, floors and ceilings, even under water. A click or redstone switches it.\n\nWithin 10 blocks, crystal jellies and dinosaurs with gene 310 shine."
+  "guide.ingen_genes.uv_lamp.body": "Three iron ingots on top, a glass pane between two amethyst shards in the middle, redstone below.\n\nGoes on walls, floors and ceilings, even under water. A click or redstone switches it.\n\nWithin 10 blocks, crystal jellies and dinosaurs with gene 310 shine.",
+  "item.ingen_genes.dna_vial.sample": "DNA Sample [%s]",
+  "guide.ingen_genes.extra_gene.line": "%1$s. %2$s"
 }

@@ -225,7 +225,7 @@ public class FieldGuideScreen extends Screen {
             MutableComponent line = Component.literal(found ? "\u2714 " : "\u00b7 ")
                     .append(Component.translatable(part.translationKey()))
                     .append(" (").append(Component.translatable("rarity.ingen_genes." + entry.rarity(part))).append(")");
-            drawFitted(g, line, x + 2, rowY, PAGE_W - 4, s, found ? INK : INK_SOFT);
+            drawFitted(g, line, x + 2, rowY, PAGE_W - 4, TextFit.dense(line) ? TextFit.crisp(0.85F) : s, found ? INK : INK_SOFT);
             rowY += 9;
         }
     }
@@ -247,16 +247,16 @@ public class FieldGuideScreen extends Screen {
         int rowY = y + 19;
         for (com.ingen.ingengenes.genetics.ExtraGene gene : GuideContent.genesOn(page)) {
             drawFitted(g, Component.literal(gene.code + " ").append(gene.title()), x + 2, rowY, PAGE_W - 4, 0.75F, GOLD);
-            float s = 0.62F;
+            float s = GuideContent.geneScale(gene);
             int line = 0;
-            for (FormattedCharSequence l : this.font.split(Component.translatable(gene.donorKey()).append(". ").append(gene.description()), Math.round((PAGE_W - 4) / s))) {
+            for (FormattedCharSequence l : GuideContent.geneLines(this.font, gene)) {
                 g.pose().pushPose();
-                g.pose().translate(x + 2, rowY + 8 + line++ * 6.4F, 0);
+                g.pose().translate(x + 2, rowY + 8 + line++ * 10.3F * s, 0);
                 g.pose().scale(s, s, 1.0F);
                 g.drawString(this.font, l, 0, 0, INK, false);
                 g.pose().popPose();
             }
-            rowY += 29;
+            rowY += GuideContent.geneHeight(this.font, gene);
         }
     }
 
@@ -268,7 +268,7 @@ public class FieldGuideScreen extends Screen {
         for (BodyPart part : BodyPart.FOSSIL_PARTS) {
             MutableComponent line = Component.translatable(part.translationKey()).withStyle(ChatFormatting.BOLD)
                     .append(Component.literal(": ").withStyle(ChatFormatting.RESET)).append(genesOf(part).withStyle(ChatFormatting.RESET));
-            drawFitted(g, line, x + 2, rowY, PAGE_W - 4, s, INK);
+            drawFitted(g, line, x + 2, rowY, PAGE_W - 4, TextFit.dense(line) ? 0.85F : s, INK);
             rowY += 9;
         }
         drawWrapped(g, Component.translatable("guide.ingen_genes.catalog_parts.note"), x + 2, rowY + 2, PAGE_W - 4, 16, INK_SOFT);
@@ -297,13 +297,17 @@ public class FieldGuideScreen extends Screen {
 
     /** Draws wrapped text, shrinking it step by step until it fits the box; never draws outside it. */
     private void drawWrapped(GuiGraphics g, Component text, int x, int y, int w, int h, int color) {
-        float[] scales = {1.0F, 0.9F, 0.8F, 0.7F, 0.6F, 0.5F};
+        float[] scales = {1.0F, 0.9F, 0.8F, 0.7F, 0.65F, 0.6F, 0.55F, 0.5F};
         int lineStep = this.font.lineHeight + 1;
         for (int i = 0; i < scales.length; i++) {
             float s = scales[i];
-            List<FormattedCharSequence> lines = this.font.split(text, Math.round(w / s));
+            List<FormattedCharSequence> lines = TextFit.split(this.font, text, Math.round(w / s));
             boolean last = i == scales.length - 1;
             if (lines.size() * lineStep * s <= h || last) {
+                if (s < 0.9F && TextFit.dense(text)) { // 2.0.81: sharper glyphs
+                    s = TextFit.crisp(s);
+                    lines = TextFit.split(this.font, text, Math.round(w / s));
+                }
                 int maxLines = Math.max(1, (int) (h / (lineStep * s)));
                 PoseStack pose = g.pose();
                 pose.pushPose();
@@ -325,8 +329,9 @@ public class FieldGuideScreen extends Screen {
     private void drawCenteredScaled(GuiGraphics g, Component text, int cx, int y, float scale, int color) {
         PoseStack pose = g.pose();
         pose.pushPose();
-        pose.translate(cx, y, 0);
-        pose.scale(scale, scale, 1.0F);
+        float fit = Math.min(scale, (PAGE_W + 2) / (float) Math.max(1, this.font.width(text))); // 2.0.81: never wider than the page
+        pose.translate(cx, y + (scale - fit) * 4.0F, 0);
+        pose.scale(fit, fit, 1.0F);
         g.drawString(this.font, text, -this.font.width(text) / 2, 0, color, false);
         pose.popPose();
     }

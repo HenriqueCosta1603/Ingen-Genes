@@ -242,7 +242,8 @@ public class TabletScreen extends Screen {
             if (in(mouseX, mouseY, x, y, 18, 15)) tip = List.of(tr("tab." + t.name().toLowerCase(java.util.Locale.ROOT)));
         }
         Component name = tr("tab." + tab.name().toLowerCase(java.util.Locale.ROOT));
-        g.drawString(font, name, left + COL + COL_W + 4 - font.width(name), top + RIM + 5, TITLE, false);
+        int free = left + COL + COL_W + 4 - tabX(Tab.NEARBY) - 22;
+        TextFit.line(g, font, name, left + COL + COL_W + 4 - Math.min(free, font.width(name)), top + RIM + 5, free, TITLE);
     }
 
     /** The animal, turning slowly, its name, sex and age, what it is doing and its mood. */
@@ -269,14 +270,15 @@ public class TabletScreen extends Screen {
         g.disableScissor();
         boolean lost = sinceAnswer > LOST;
         y += 80;
-        y = wrap(g, species(status.species()), x, y, LEFT_W - 4, TITLE);
+        TextFit.line(g, font, species(status.species()), x, y, LEFT_W - 6, TITLE); // 2.0.81: on one line, long names were broken in the middle
+        y += 10;
         y = wrap(g, Component.literal(status.name() + " " + (status.male() ? "♂" : "♀") + " ").append(age()), x, y, LEFT_W - 4, TEXT);
         y = wrap(g, lost ? tr("lost") : tr("doing." + key(status.doing())), x, y, LEFT_W - 4, lost ? BAD : SOFT);
         // mood, at the bottom
         int by = top + H - RIM - 21;
         int face = status.happiness() >= 75 ? 0 : status.happiness() >= 55 ? 1 : status.happiness() >= 35 ? 2 : 3;
         g.blit(TEX, x, by, 320 + face * 16, 32, 13, 14, 512, 256);
-        g.drawString(font, tr("mood." + face), x + 17, by - 2, moodColor(face), false);
+        TextFit.line(g, font, tr("mood." + face), x + 17, by - 2, LEFT_W - 20, moodColor(face));
         bar(g, x + 17, by + 8, LEFT_W - 22, 5, status.happiness(), moodColor(face));
     }
 
@@ -329,7 +331,7 @@ public class TabletScreen extends Screen {
     /** One bar; colour 0 = by its value. */
     private int need(GuiGraphics g, int icon, String key, int value, String text, int color, int x, int y, int mx, int my) {
         icon(g, icon, x, y);
-        g.drawString(font, tr("bar." + key), x + 12, y + 1, TEXT, false);
+        TextFit.line(g, font, tr("bar." + key), x + 12, y + 1, 68, TEXT);
         int bx = x + 82, bw = COL_W - 82 - 34;
         bar(g, bx, y + 1, bw, 7, value, color != 0 ? color : value >= 60 ? GOOD : value >= 35 ? MID : BAD);
         g.drawString(font, text, x + COL_W - font.width(text), y + 1, SOFT, false);
@@ -415,7 +417,7 @@ public class TabletScreen extends Screen {
     }
 
     private static String space(Component before) {
-        return before.getString().isEmpty() ? "" : " ";
+        return before.getString().isEmpty() || before.getString().endsWith("\u3002") ? "" : " "; // no spaces after a Chinese or Japanese full stop
     }
 
     private static List<Item> food(DinoTemperament.Diet diet) {
@@ -465,7 +467,8 @@ public class TabletScreen extends Screen {
         g.fill(x, y, x + COL_W - 6, y + 14, over ? 0xFFF0C860 : 0xFFB88A34);
         g.fill(x + 1, y + 1, x + COL_W - 7, y + 13, over ? 0xFF6B4A20 : 0xFF4A3418);
         Component label = tr("record.genes");
-        g.drawString(font, label, x + (COL_W - 6 - font.width(label)) / 2, y + 3, TEXT, false);
+        int lw = Math.min(COL_W - 10, font.width(label));
+        TextFit.line(g, font, label, x + (COL_W - 6 - lw) / 2.0F, y + 3, lw, TEXT);
         return y + 16;
     }
 
@@ -536,7 +539,7 @@ public class TabletScreen extends Screen {
 
     /** Draws the text broken into lines and returns the y below it. */
     private int wrap(GuiGraphics g, Component text, int x, int y, int w, int color) {
-        for (FormattedCharSequence line : font.split(text, w)) {
+        for (FormattedCharSequence line : TextFit.split(font, text, w)) {
             g.drawString(font, line, x, y, color, false);
             y += 10;
         }
