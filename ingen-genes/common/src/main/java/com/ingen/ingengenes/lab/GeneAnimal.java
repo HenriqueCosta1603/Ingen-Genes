@@ -121,7 +121,9 @@ public enum GeneAnimal {
     CAVEFISH("cavefish", DnaGenome.GENE_NIGHT_VISION, 60, 58, 52, 60, "skin", "insectivore_food", 4, 1, 0.12, 0.36, 0.32, 0.35, -0.10, true, 9, 3, 6,
             List.of(tag("water_caves"), BiomeTags.IS_RIVER)),
     MANTIS_SHRIMP("mantis_shrimp", DnaGenome.GENE_AGGRESSION, 60, 58, 52, 64, "skin", "piscivore_food", 8, 5, 0.12, 0.42, 0.26, 0.35, 0.05, true, 7, 1, 2,
-            List.of(tag("warm_seas")));
+            List.of(tag("warm_seas"))),
+    SEA_SLUG("sea_slug", DnaGenome.GENE_SKIN, 58, 62, 60, 52, "skin", "sea_slug_food", 4, 0, 0.05, 0.42, 0.2, 0.35, 0.0, true, 7, 1, 3,
+            List.of(tag("swamps"), tag("warm_seas")));
 
     public final String id;
     public final int gene;
@@ -242,6 +244,8 @@ public enum GeneAnimal {
      *       twice as long (tiger shark, Galeocerdo cuvier, just under 4 m).</li>
      *   <li>Electric eel: FOREST = swamps and jungle, nearly black, throat orange (lowland eel, Electrophorus varii, up to 572 volts); DESERT slot = rivers, olive brown with a clear band, a flat broad head
      *       (Volta's eel, E. voltai, 860 volts, hunts in packs).</li>
+     *   <li>Leaf slug: FOREST = swamps, emerald green with pale veins, like a leaf (eastern emerald elysia, Elysia chlorotica); DESERT slot = warm seas, ruffled, blue rim (lettuce sea slug, E. crispata).
+     *       Drawn eight times life size.</li>
      *   <li>Mantis shrimp: FOREST = warm sea with coral reefs, green with orange legs and leopard spots (peacock mantis shrimp, Odontodactylus scyllarus); DESERT slot = lukewarm seas, dark green, a purple spot on
      *       each arm, two thirds of the size (purple spot mantis shrimp, Gonodactylus smithii). Drawn three times life size.</li>
      *   <li>Cavefish: FOREST = blind cavefish (Astyanax mexicanus, Pachon cave); DESERT slot = the same species in the river, silver, with eyes. Drawn four times life size.</li>
@@ -251,12 +255,12 @@ public enum GeneAnimal {
      */
     /** 2.0.78: lives in the water and nowhere else (spawning, breath, movement). */
     public boolean aquatic() {
-        return this == OCTOPUS || this == SHARK || this == ELECTRIC_EEL || this == ZEBRAFISH || this == CAVEFISH || this == MANTIS_SHRIMP;
+        return this == OCTOPUS || this == SHARK || this == ELECTRIC_EEL || this == ZEBRAFISH || this == CAVEFISH || this == MANTIS_SHRIMP || this == SEA_SLUG;
     }
 
     public boolean hasRace(DinoVariant race) {
         return switch (this) {
-            case ELECTRIC_EEL, ZEBRAFISH, CAVEFISH, MANTIS_SHRIMP, OSTRICH, CROCODILE, KOMODO_DRAGON, GIANT_TORTOISE, GECKO, ELEPHANT, GIRAFFE, RHINOCEROS, CHEETAH, MEERKAT, HONEY_BADGER, SPITTING_COBRA, RATTLESNAKE, CHAMELEON, KANGAROO, PANGOLIN, SKUNK, PORCUPINE, GOLDEN_EAGLE, CROW, BLACK_VULTURE, PIGEON, CARDINAL, ROBIN, HUMMINGBIRD, DUCK, GLIDER, STAR_NOSED_MOLE, PRAIRIE_VOLE, NAKED_MOLE_RAT, BASILISK, PYTHON, DART_FROG, GLASS_FROG, PLATYPUS, SHARK -> race != DinoVariant.ARCTIC_130003;
+            case ELECTRIC_EEL, ZEBRAFISH, CAVEFISH, MANTIS_SHRIMP, SEA_SLUG, OSTRICH, CROCODILE, KOMODO_DRAGON, GIANT_TORTOISE, GECKO, ELEPHANT, GIRAFFE, RHINOCEROS, CHEETAH, MEERKAT, HONEY_BADGER, SPITTING_COBRA, RATTLESNAKE, CHAMELEON, KANGAROO, PANGOLIN, SKUNK, PORCUPINE, GOLDEN_EAGLE, CROW, BLACK_VULTURE, PIGEON, CARDINAL, ROBIN, HUMMINGBIRD, DUCK, GLIDER, STAR_NOSED_MOLE, PRAIRIE_VOLE, NAKED_MOLE_RAT, BASILISK, PYTHON, DART_FROG, GLASS_FROG, PLATYPUS, SHARK -> race != DinoVariant.ARCTIC_130003;
             case OWL -> true;
             case BROWN_BEAR, BEAVER, PENGUIN, OCTOPUS -> race != DinoVariant.DESERT_130002;
         };
@@ -295,6 +299,7 @@ public enum GeneAnimal {
             case PIGEON -> biome.is(BiomeTags.IS_SAVANNA) || biome.is(tag("deserts")) ? DinoVariant.DESERT_130002 : DinoVariant.FOREST_130001;
             case BROWN_BEAR -> biome.is(BiomeTags.IS_MOUNTAIN) || biome.value().getBaseTemperature() < 0.15F ? DinoVariant.ARCTIC_130003 : DinoVariant.FOREST_130001;
             case PLATYPUS -> biome.is(BiomeTags.IS_JUNGLE) || biome.value().getBaseTemperature() > 0.85F ? DinoVariant.DESERT_130002 : DinoVariant.FOREST_130001;
+            case SEA_SLUG -> biome.is(tag("swamps")) ? DinoVariant.FOREST_130001 : DinoVariant.DESERT_130002;
             case MANTIS_SHRIMP -> biome.is(Biomes.WARM_OCEAN) ? DinoVariant.FOREST_130001 : DinoVariant.DESERT_130002;
             case CAVEFISH -> biome.is(tag("water_caves")) ? DinoVariant.FOREST_130001 : DinoVariant.DESERT_130002;
             case ZEBRAFISH -> biome.is(BiomeTags.IS_JUNGLE) ? DinoVariant.DESERT_130002 : DinoVariant.FOREST_130001;

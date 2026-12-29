@@ -179,6 +179,7 @@ public final class DinoGait {
         put("zebrafish", 0.35F, 2.08F, 0.19F, 0.24F);
         put("cavefish", 0.52F, 1.92F, 0.19F, 0.28F);
         put("mantis_shrimp", 0.12F, 0.31F, 0.04F, 0.32F);
+        put("sea_slug", 0.15F, 0.30F, 0.07F, 0.24F);
     }
 
     private DinoGait() {}

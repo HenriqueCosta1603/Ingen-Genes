@@ -80,6 +80,7 @@ public enum ExtraGene {
     BAT_IMMUNITY(607, "minecraft:bat"),
     HIBERNATION(608, "brown_bear"),
     VULTURE_STOMACH(609, "black_vulture"),
+    STOLEN_SUN(611, "sea_slug"),
     HUMMINGBIRD_ENGINE(612, "hummingbird"),
     NO_AIR(613, "naked_mole_rat"),
     RNA_EDITING(614, "octopus"),
@@ -170,7 +171,7 @@ public enum ExtraGene {
         return switch (donor) {
             case "minecraft:chicken", "minecraft:parrot", "ostrich", "owl", "crocodile", "komodo_dragon", "giant_tortoise", "gecko", "chameleon", "spitting_cobra", "rattlesnake" -> Distance.NEAR;
             case "minecraft:bee", "minecraft:spider", "minecraft:squid", "minecraft:glow_squid", "minecraft:pufferfish", "minecraft:cod", "minecraft:salmon", "minecraft:tropical_fish",
-                    "python", "octopus", "shark", "electric_eel", "zebrafish", "cavefish", "mantis_shrimp" -> Distance.FAR; // close kin, but what is copied is a broken switch (ZRS): the hardest blow to an embryo
+                    "python", "octopus", "shark", "electric_eel", "zebrafish", "cavefish", "mantis_shrimp", "sea_slug" -> Distance.FAR; // close kin, but what is copied is a broken switch (ZRS): the hardest blow to an embryo
             default -> Distance.MIDDLE;
         };
     }
@@ -221,6 +222,7 @@ public enum ExtraGene {
             case CARDINAL_RED -> b == MELANISM || b == ALBINISM || b == LEUCISM || b == PARROT_COLOURS;
             case BELLY_SLIDE -> b == MELANISM || b == ALBINISM || b == LEUCISM || b == PARROT_COLOURS || b == CARDINAL_RED || b == POISON_SKIN || b == GLASS_BODY || b == STRIPES || b == ROSETTES; // the coat of a penguin
             case ELECTRIC_SHOCK -> b == MELANISM || b == ALBINISM || b == LEUCISM || b == PARROT_COLOURS || b == CARDINAL_RED || b == POISON_SKIN || b == GLASS_BODY || b == BELLY_SLIDE || b == RNA_EDITING || b == STRIPES || b == ROSETTES; // the skin of an electric eel
+            case STOLEN_SUN -> b == MELANISM || b == ALBINISM || b == LEUCISM || b == PARROT_COLOURS || b == CARDINAL_RED || b == POISON_SKIN || b == GLASS_BODY || b == BELLY_SLIDE || b == ELECTRIC_SHOCK || b == HEART_REGROWTH || b == SLEEPLESS || b == CLUB_STRIKE || b == RNA_EDITING || b == LIVING_CAMOUFLAGE || b == MOOD_COLOURS || b == STRIPES || b == ROSETTES; // green skin, or no light
             case CLUB_STRIKE -> b == MELANISM || b == ALBINISM || b == LEUCISM || b == PARROT_COLOURS || b == CARDINAL_RED || b == POISON_SKIN || b == GLASS_BODY || b == BELLY_SLIDE || b == ELECTRIC_SHOCK || b == HEART_REGROWTH || b == SLEEPLESS || b == RNA_EDITING || b == LIVING_CAMOUFLAGE || b == MOOD_COLOURS || b == STRIPES || b == ROSETTES; // the colours of a peacock mantis shrimp
             case SLEEPLESS -> b == HALF_SLEEP || b == HIBERNATION || b == MELANISM || b == ALBINISM || b == LEUCISM || b == PARROT_COLOURS || b == CARDINAL_RED || b == POISON_SKIN || b == GLASS_BODY || b == BELLY_SLIDE || b == ELECTRIC_SHOCK || b == HEART_REGROWTH || b == RNA_EDITING || b == LIVING_CAMOUFLAGE || b == MOOD_COLOURS || b == STRIPES || b == ROSETTES; // no sleep to share out, and the bare skin of a cavefish
             case HEART_REGROWTH -> b == MELANISM || b == ALBINISM || b == LEUCISM || b == PARROT_COLOURS || b == CARDINAL_RED || b == POISON_SKIN || b == GLASS_BODY || b == BELLY_SLIDE || b == ELECTRIC_SHOCK || b == RNA_EDITING || b == LIVING_CAMOUFLAGE || b == MOOD_COLOURS || b == STRIPES || b == ROSETTES; // the stripes of a zebrafish

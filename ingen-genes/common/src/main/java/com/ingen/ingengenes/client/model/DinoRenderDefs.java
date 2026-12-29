@@ -218,6 +218,9 @@ public final class DinoRenderDefs {
         SCALE.put("mantis_shrimp", 0.18F);
         SHADOW.put("mantis_shrimp", 0.13F);
         STRETCH.put("mantis_shrimp", 1.0F);
+        SCALE.put("sea_slug", 0.16F);
+        SHADOW.put("sea_slug", 0.11F);
+        STRETCH.put("sea_slug", 1.0F);
     }
 
     private DinoRenderDefs() {}

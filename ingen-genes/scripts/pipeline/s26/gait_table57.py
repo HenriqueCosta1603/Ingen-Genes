@@ -23,7 +23,7 @@ species += re.findall(r'^        dino\("(\w+)"', NEW, re.M)
 species += [a for a in re.findall(r'^    [A-Z_]+\("(\w+)", DnaGenome', (J / "lab/GeneAnimal.java").read_text(encoding="utf-8"), re.M)]      # 2.0.67: living animals
 
 
-SLITHER = {"zebrafish": dict(walk=.42, run=.5, stalk=.3), "cavefish": dict(walk=.42, run=.5, stalk=.3), "electric_eel": dict(walk=.75, run=1.5, stalk=.55), "spitting_cobra": dict(walk=.475, run=.575, stalk=.45), "rattlesnake": dict(walk=.475, run=.55, stalk=.45), "python": dict(walk=1.8125, run=2.0625, stalk=1.6875), "mantis_shrimp": dict(walk=.0975, run=.131, stalk=.0625), "octopus": dict(walk=.4234, run=.580, stalk=.2257), "shark": dict(walk=2.9, run=5.2, stalk=2.4)}          # snakes: length of the standing wave in blocks (new100/serpente.py), covered once per cycle
+SLITHER = {"zebrafish": dict(walk=.42, run=.5, stalk=.3), "cavefish": dict(walk=.42, run=.5, stalk=.3), "electric_eel": dict(walk=.75, run=1.5, stalk=.55), "spitting_cobra": dict(walk=.475, run=.575, stalk=.45), "rattlesnake": dict(walk=.475, run=.55, stalk=.45), "python": dict(walk=1.8125, run=2.0625, stalk=1.6875), "sea_slug": dict(walk=.36, run=.36, stalk=.3), "mantis_shrimp": dict(walk=.0975, run=.131, stalk=.0625), "octopus": dict(walk=.4234, run=.580, stalk=.2257), "shark": dict(walk=2.9, run=5.2, stalk=2.4)}          # snakes: length of the standing wave in blocks (new100/serpente.py), covered once per cycle
 
 
 def measure(s, cyc):

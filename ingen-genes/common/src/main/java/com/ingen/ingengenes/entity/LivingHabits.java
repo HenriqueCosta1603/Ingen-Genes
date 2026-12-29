@@ -73,6 +73,8 @@ public final class LivingHabits {
         public boolean seabed;
         /** 2.0.78, mantis shrimp: a burrow in loose ground, a club that hits like a bullet (LivingClubGoal). */
         public boolean clubs;
+        /** 2.0.78, leaf slug: lives on light and the green of algae (LivingLeafSlugGoal). */
+        public boolean leaf;
         /** Squirts ink at whoever hurts it. */
         public boolean inks;
         /** Out of the water one unit of its breath lasts this many ticks (300 units; a fish: 1). */
@@ -992,6 +994,16 @@ public final class LivingHabits {
         c.dive.rests = true;
         c.dive.alarm = true;
         c.dive.grazes = true;
+        // leaf slug: brown until its first alga, then green; by day it lies in the sun with open wings, by night folded; hurt it flaps away
+        LivingHabits e1 = put(GeneAnimal.SEA_SLUG);
+        e1.stepHeight = 1.0D;
+        e1.moods = true;
+        e1.dive = new Dive();
+        e1.dive.seabed = true;
+        e1.dive.leaf = true;
+        e1.dive.cruise = 0.008D;
+        e1.dive.burst = 0.05D;
+        e1.dive.dry = 6;
         // mantis shrimp: keeps a burrow in the sand, looks out of it with both eyes, smashes shells, small fish and whoever comes too near; two of them settle a quarrel with blows on the rolled-up tail
         LivingHabits m = put(GeneAnimal.MANTIS_SHRIMP);
         m.hitTicks = 6;

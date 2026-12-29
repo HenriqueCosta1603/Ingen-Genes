@@ -278,11 +278,19 @@ public final class ExtraTraits {
         } else if (old == null || old.amount() != value) instance.addOrReplacePermanentModifier(new AttributeModifier(id, value, how));
     }
 
+    /** ExtraGene.STOLEN_SUN: bright daylight on its wings, which feeds it. */
+    private boolean sunny;
+
+    private boolean inSun() {
+        long t = dino.level().getDayTime() % 24000L;
+        return has(ExtraGene.STOLEN_SUN) && dino.isAlive() && t < 12500L && !dino.level().isRaining() && dino.level().dimensionType().hasSkyLight() && dino.level().canSeeSky(BlockPos.containing(dino.getX(), dino.getY() + dino.getBbHeight() * 0.8D, dino.getZ()));
+    }
+
     double hungerRate() {
         if (winterSleep() && dino.isDinoSleeping()) return 0.0D;
         // burns sugar three times as fast, and lets the fire nearly go out at night, as the bird does (torpor)
         double engine = !has(ExtraGene.HUMMINGBIRD_ENGINE) ? 1.0D : dino.isDinoSleeping() ? 0.1D : 3.0D;
-        return engine * (breathless() ? 0.25D : 1.0D) * (has(ExtraGene.DOUBLE_MUSCLE) ? 1.5D : 1.0D) * (has(ExtraGene.MINI) ? 0.5D : 1.0D) * (has(ExtraGene.BEAR_FAT) ? 0.65D : 1.0D) * (has(ExtraGene.FAST_GROWTH) ? 1.3D : 1.0D);
+        return engine * (sunny ? 0.35D : 1.0D) * (breathless() ? 0.25D : 1.0D) * (has(ExtraGene.DOUBLE_MUSCLE) ? 1.5D : 1.0D) * (has(ExtraGene.MINI) ? 0.5D : 1.0D) * (has(ExtraGene.BEAR_FAT) ? 0.65D : 1.0D) * (has(ExtraGene.FAST_GROWTH) ? 1.3D : 1.0D);
     }
 
     double thirstRate() {
@@ -370,8 +378,11 @@ public final class ExtraTraits {
         if (has(ExtraGene.CROW_WIT)) tricks(level);
         if (has(ExtraGene.AXOLOTL_HEALING)) heal();
         if (has(ExtraGene.MIMICRY) && dino.getRandom().nextInt(500) == 0 && !dino.isDinoSleeping()) Parrot.imitateNearbyMobs(level, dino);
-        if ((dino.tickCount + dino.getId()) % 20 == 0) second(level);
-        dino.showTrait(tuck | mood << 2 | (stillTicks > 60 ? 1 << 5 : 0) | (sliding ? 1 << 6 : 0) | (climate >= 1.0F ? 1 << 7 : climate <= -1.0F ? 1 << 8 : 0) | (sparks > 0 ? 1 << 9 : 0) | (punch > 0 ? 1 << 10 : 0));
+        if ((dino.tickCount + dino.getId()) % 20 == 0) {
+            sunny = inSun();
+            second(level);
+        }
+        dino.showTrait(tuck | mood << 2 | (stillTicks > 60 ? 1 << 5 : 0) | (sliding ? 1 << 6 : 0) | (climate >= 1.0F ? 1 << 7 : climate <= -1.0F ? 1 << 8 : 0) | (sparks > 0 ? 1 << 9 : 0) | (punch > 0 ? 1 << 10 : 0) | (sunny ? 1 << 11 : 0));
     }
 
     // ------------------------------------------------------------------ into the ground (ExtraGene.TUNNELLER)

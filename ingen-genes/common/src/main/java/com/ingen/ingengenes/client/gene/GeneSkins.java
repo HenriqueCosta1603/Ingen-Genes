@@ -34,7 +34,7 @@ public final class GeneSkins {
     /** WINTER, GREY and GLOW are drawn over the coat and come and go; COAT is the coat itself. */
     public enum Kind { COAT, WINTER, GREY, GLOW }
 
-    private static final Set<ExtraGene> PAINTED = EnumSet.of(ExtraGene.MELANISM, ExtraGene.ALBINISM, ExtraGene.LEUCISM, ExtraGene.PARROT_COLOURS, ExtraGene.CARDINAL_RED, ExtraGene.POISON_SKIN, ExtraGene.GLASS_BODY, ExtraGene.RNA_EDITING, ExtraGene.ELECTRIC_SHOCK, ExtraGene.HEART_REGROWTH, ExtraGene.SLEEPLESS, ExtraGene.CLUB_STRIKE, ExtraGene.BELLY_SLIDE, ExtraGene.STRIPES, ExtraGene.ROSETTES, ExtraGene.NAKED_NECK, ExtraGene.LONG_HEALTH);
+    private static final Set<ExtraGene> PAINTED = EnumSet.of(ExtraGene.MELANISM, ExtraGene.ALBINISM, ExtraGene.LEUCISM, ExtraGene.PARROT_COLOURS, ExtraGene.CARDINAL_RED, ExtraGene.POISON_SKIN, ExtraGene.GLASS_BODY, ExtraGene.RNA_EDITING, ExtraGene.ELECTRIC_SHOCK, ExtraGene.HEART_REGROWTH, ExtraGene.SLEEPLESS, ExtraGene.CLUB_STRIKE, ExtraGene.STOLEN_SUN, ExtraGene.BELLY_SLIDE, ExtraGene.STRIPES, ExtraGene.ROSETTES, ExtraGene.NAKED_NECK, ExtraGene.LONG_HEALTH);
     private static final int KEPT = 96;
 
     private record Skin(BakedGeoModel model, ResourceLocation texture, int tone, boolean made) {}
@@ -268,6 +268,7 @@ public final class GeneSkins {
             } else set(rgb, white ? 240 : 26, white ? 240 : 29, white ? 236 : 38, light);
         }
         if (genes.contains(ExtraGene.ELECTRIC_SHOCK)) eel(rgb, part, p, shape, size, shade);
+        if (genes.contains(ExtraGene.STOLEN_SUN)) leaf(rgb, part, p, shape, size, shade);
         if (genes.contains(ExtraGene.CLUB_STRIKE)) mantis(rgb, part, p, shape, size, shade);
         if (genes.contains(ExtraGene.SLEEPLESS)) cave(rgb, part, p, shape, size, shade);
         if (genes.contains(ExtraGene.HEART_REGROWTH)) danio(rgb, part, p, shape, size, shade);
@@ -297,6 +298,27 @@ public final class GeneSkins {
         float step = Math.max(0.125F, size * 0.13F) * (part == Part.TAIL && s != null ? Mth.clamp(s.height() / size * 1.6F, 0.45F, 1.0F) : 1.0F), on = p.z / step - Mth.floor(p.z / step) - 0.5F, tall = s == null ? size : s.height();
         float up = (level - 0.60F) * tall / step;
         if (Math.abs(on) < 0.22F && Math.abs(up) < 0.22F) set(rgb, 226, 208, 160, light);
+    }
+
+    /** The skin of an eastern emerald elysia: green as a leaf with a net of paler veins, specks of white and a few of red, sole and eyelids pale. */
+    private static void leaf(int[] rgb, Part part, Vector3f p, GeneShape shape, float size, float shade) {
+        float light = 0.55F + 0.45F * Math.min(1.35F, shade), level = (p.y - shape.bodyBottom) / size, cell = Math.max(0.22F, size * 0.21F) * (part == Part.LIMB || part == Part.HEAD ? 0.75F : 1.0F);
+        GeneShape.Slice s = part == Part.HEAD || part == Part.NECK || part == Part.TAIL ? shape.at(part == Part.HEAD ? "head" : part == Part.TAIL ? "tail" : "neck", p.z) : null;
+        if (s != null) level = (p.y - s.bottom()) / Math.max(0.01F, s.height());
+        float grain = noise(p.x * 4.0F / size, p.y * 4.0F / size, p.z * 4.0F / size);
+        if (part == Part.LID) set(rgb, 206, 220, 160, light);
+        else if (part != Part.LIMB && level < 0.16F) set(rgb, 150, 196, 104, light);
+        else if (part == Part.LIMB && p.y < size * 0.12F) set(rgb, 128, 182, 92, light);
+        else {
+            float d = cell(p.x / cell, p.y / cell, p.z / cell)[0];
+            boolean vein = d > 0.66F;
+            if (vein) set(rgb, 118, 190, 84, light);
+            else set(rgb, grain > 0.58F ? 40 : 24, grain > 0.58F ? 142 : 116, grain > 0.58F ? 52 : 42, light);
+        }
+        if (part == Part.LID) return;
+        float speck = Math.max(0.0625F, size * 0.045F), h = hash(Mth.floor(p.x / speck), Mth.floor(p.y / speck), Mth.floor(p.z / speck));
+        if (h > 0.985F) set(rgb, 240, 246, 226, light);
+        else if (h < 0.007F) set(rgb, 200, 48, 40, light);
     }
 
     /** The colours of a peacock mantis shrimp: sea green, the hind edge of every ring dark, leopard spots on neck and shoulders, orange legs, blue and red at the end of the tail. */
