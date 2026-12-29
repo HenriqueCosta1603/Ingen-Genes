@@ -98,6 +98,8 @@ public final class ExtraTraits {
     /** Winter sleep (ExtraGene.HIBERNATION): lasts until this game time, and the next one not before the other. */
     private long winterUntil;
     private long winterAgain;
+    /** How far it has got used to the heat (1) or the frost (-1) of the place (ExtraGene.RNA_EDITING); a day from the mild middle to either end. */
+    private float climate;
     private int courting;
     /** Where it hatched, or was given the gene (ExtraGene.INNER_COMPASS). */
     @Nullable
@@ -278,7 +280,7 @@ public final class ExtraTraits {
     double thirstRate() {
         if (winterSleep() && dino.isDinoSleeping()) return 0.0D;
         boolean hot = biome().getBaseTemperature() >= 1.0F;
-        return (has(ExtraGene.WATER_SAVING) ? 0.2D : 1.0D) * (has(ExtraGene.NAKED_NECK) && hot ? 0.5D : 1.0D) * (has(ExtraGene.BEAR_FAT) && hot ? 1.5D : 1.0D);
+        return (has(ExtraGene.WATER_SAVING) ? 0.2D : 1.0D) * (climate >= 1.0F ? 0.5D : 1.0D) * (has(ExtraGene.NAKED_NECK) && hot ? 0.5D : 1.0D) * (has(ExtraGene.BEAR_FAT) && hot ? 1.5D : 1.0D);
     }
 
     private Biome biome() {
@@ -306,6 +308,18 @@ public final class ExtraTraits {
             winterUntil = now + 12000L;
             winterAgain = now + 36000L;
         }
+    }
+
+    /** The nerves are written anew for the place, as an octopus of the polar sea does it: after a day in a desert or in the snow it is at home there, with the colours of the place. */
+    private void acclimatize(ServerLevel level) {
+        Biome here = biome();
+        float to = here.coldEnoughToSnow(dino.blockPosition()) ? -1.0F : here.getBaseTemperature() >= 1.5F ? 1.0F : 0.0F, before = climate;
+        climate = climate < to ? Math.min(to, climate + 20.0F / 24000.0F) : Math.max(to, climate - 20.0F / 24000.0F);
+        if (Math.abs(climate) > 0.9995F) climate = Math.signum(climate);
+        boolean used = Math.abs(climate) >= 1.0F;
+        if (used && Math.abs(before) < 1.0F) level.sendParticles(ParticleTypes.HAPPY_VILLAGER, dino.getX(), dino.getY() + dino.getBbHeight(), dino.getZ(), 10, dino.getBbWidth() * 0.5D, 0.3D, dino.getBbWidth() * 0.5D, 0.0D);
+        set(Attributes.MOVEMENT_SPEED, "climate", used ? pace(1.15D) : 0.0D, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        if (used && dino.tickCount % 200 < 20 && dino.getHealth() < dino.getMaxHealth()) dino.heal(Math.max(1.0F, dino.getMaxHealth() * 0.01F));
     }
 
     /** Rest between two broods, as a share of the usual one. */
@@ -344,7 +358,7 @@ public final class ExtraTraits {
         if (has(ExtraGene.AXOLOTL_HEALING)) heal();
         if (has(ExtraGene.MIMICRY) && dino.getRandom().nextInt(500) == 0 && !dino.isDinoSleeping()) Parrot.imitateNearbyMobs(level, dino);
         if ((dino.tickCount + dino.getId()) % 20 == 0) second(level);
-        dino.showTrait(tuck | mood << 2 | (stillTicks > 60 ? 1 << 5 : 0) | (sliding ? 1 << 6 : 0));
+        dino.showTrait(tuck | mood << 2 | (stillTicks > 60 ? 1 << 5 : 0) | (sliding ? 1 << 6 : 0) | (climate >= 1.0F ? 1 << 7 : climate <= -1.0F ? 1 << 8 : 0));
     }
 
     // ------------------------------------------------------------------ into the ground (ExtraGene.TUNNELLER)
@@ -468,6 +482,7 @@ public final class ExtraTraits {
         if (day && has(ExtraGene.EAGLE_EYE) && dino.tickCount % 40 < 20) farSight(level);
         if (has(ExtraGene.INFRASOUND) && dino.tickCount % 2400 < 20 && dino.temperament().groupLiving() && dino.growth() >= 0.8F && !dino.isDinoSleeping() && DinoSenses.mates(dino, 24.0D).isEmpty()) rumble();
         if (has(ExtraGene.HIBERNATION)) winter();
+        if (has(ExtraGene.RNA_EDITING)) acclimatize(level);
         if (has(ExtraGene.UNBEARABLE_SMELL) && dino.level().getEntitiesOfClass(Mob.class, dino.getBoundingBox().inflate(4.0D, 2.0D, 4.0D), m -> m.getTarget() == dino && m != dino.getTarget()).stream().anyMatch(Stench::smells)) reek();
         if (has(ExtraGene.VIRGIN_BIRTH)) alone(level);
         if (has(ExtraGene.FEATHER_CREST)) charm(level);
@@ -964,6 +979,7 @@ public final class ExtraTraits {
             t.putLong("WinterAgain", winterAgain);
         }
         if (lessons > 0) t.putInt("Lessons", lessons);
+        if (climate != 0.0F) t.putFloat("Climate", climate);
         if (lived > 0) t.putInt("Lived", lived);
         if (nest != null) t.putLong("Nest", nest.asLong());
         if (friend != null) {
@@ -984,6 +1000,7 @@ public final class ExtraTraits {
         tailless = t.getInt("Tailless");
         dino.showTail(1.0F - tailless / (float) TAIL_GROWS);
         lessons = t.getInt("Lessons");
+        climate = t.getFloat("Climate");
         lived = t.getInt("Lived");
         if (lived >= 1200) apply();
         if (t.contains("Nest")) nest = BlockPos.of(t.getLong("Nest"));

@@ -109,7 +109,9 @@ public enum GeneAnimal {
     PENGUIN("penguin", DnaGenome.GENE_SKIN, 76, 54, 44, 74, "feather", "piscivore_food", 8, 2, 0.25, 0.4, 0.7, 0.42, 0.06, true, 9, 3, 6,
             List.of(tag("cold_shores"), BiomeTags.IS_BEACH)),
     PLATYPUS("platypus", DnaGenome.GENE_SKIN, 74, 54, 46, 66, "skin", "mole_food", 8, 2, 0.24, 0.45, 0.28, 0.42, 0.10, true, 9, 1, 2,
-            List.of(BiomeTags.IS_RIVER, tag("swamps"), BiomeTags.IS_JUNGLE));
+            List.of(BiomeTags.IS_RIVER, tag("swamps"), BiomeTags.IS_JUNGLE)),
+    OCTOPUS("octopus", DnaGenome.GENE_REGENERATION, 60, 58, 52, 62, "skin", "piscivore_food", 10, 2, 0.13, 0.6, 0.45, 0.30, -0.08, true, 6, 1, 1,
+            List.of(BiomeTags.IS_OCEAN));
 
     public final String id;
     public final int gene;
@@ -229,11 +231,16 @@ public enum GeneAnimal {
      *   <li>Platypus: FOREST = Tasmania and the south, up to 3 kg, dark; DESERT slot = north Queensland, jungle rivers, males about 1 kg, more reddish. Drawn one and a half times life size.</li>
      * </ul>
      */
+    /** 2.0.78: lives in the water and nowhere else (spawning, breath, movement). */
+    public boolean aquatic() {
+        return this == OCTOPUS;
+    }
+
     public boolean hasRace(DinoVariant race) {
         return switch (this) {
             case OSTRICH, CROCODILE, KOMODO_DRAGON, GIANT_TORTOISE, GECKO, ELEPHANT, GIRAFFE, RHINOCEROS, CHEETAH, MEERKAT, HONEY_BADGER, SPITTING_COBRA, RATTLESNAKE, CHAMELEON, KANGAROO, PANGOLIN, SKUNK, PORCUPINE, GOLDEN_EAGLE, CROW, BLACK_VULTURE, PIGEON, CARDINAL, ROBIN, HUMMINGBIRD, DUCK, GLIDER, STAR_NOSED_MOLE, PRAIRIE_VOLE, NAKED_MOLE_RAT, BASILISK, PYTHON, DART_FROG, GLASS_FROG, PLATYPUS -> race != DinoVariant.ARCTIC_130003;
             case OWL -> true;
-            case BROWN_BEAR, BEAVER, PENGUIN -> race != DinoVariant.DESERT_130002;
+            case BROWN_BEAR, BEAVER, PENGUIN, OCTOPUS -> race != DinoVariant.DESERT_130002;
         };
     }
 
@@ -270,6 +277,7 @@ public enum GeneAnimal {
             case PIGEON -> biome.is(BiomeTags.IS_SAVANNA) || biome.is(tag("deserts")) ? DinoVariant.DESERT_130002 : DinoVariant.FOREST_130001;
             case BROWN_BEAR -> biome.is(BiomeTags.IS_MOUNTAIN) || biome.value().getBaseTemperature() < 0.15F ? DinoVariant.ARCTIC_130003 : DinoVariant.FOREST_130001;
             case PLATYPUS -> biome.is(BiomeTags.IS_JUNGLE) || biome.value().getBaseTemperature() > 0.85F ? DinoVariant.DESERT_130002 : DinoVariant.FOREST_130001;
+            case OCTOPUS -> biome.is(Biomes.FROZEN_OCEAN) || biome.is(Biomes.DEEP_FROZEN_OCEAN) ? DinoVariant.ARCTIC_130003 : DinoVariant.FOREST_130001;
             case PENGUIN -> biome.value().getBaseTemperature() < 0.15F ? DinoVariant.ARCTIC_130003 : DinoVariant.FOREST_130001;
             case BEAVER -> biome.is(BiomeTags.IS_TAIGA) || biome.value().getBaseTemperature() < 0.3F ? DinoVariant.ARCTIC_130003 : DinoVariant.FOREST_130001;
             case GIANT_TORTOISE -> biome.is(BiomeTags.IS_BEACH) ? DinoVariant.FOREST_130001
@@ -299,6 +307,7 @@ public enum GeneAnimal {
         if (this == SKUNK && race == DinoVariant.DESERT_130002) return 0.88D;
         if (this == GOLDEN_EAGLE && race == DinoVariant.DESERT_130002) return 1.08D;
         if (this == PLATYPUS && race == DinoVariant.DESERT_130002) return 0.78D;
+        if (this == OCTOPUS && race == DinoVariant.ARCTIC_130003) return 0.6D; // mantle of 15 cm instead of 25
         if (this == CHEETAH && race == DinoVariant.DESERT_130002) return 0.92D;
         return this == GIANT_TORTOISE && race == DinoVariant.DESERT_130002 ? 0.85D : 1.0D;
     }

@@ -79,6 +79,7 @@ public enum ExtraGene {
     VULTURE_STOMACH(609, "black_vulture"),
     HUMMINGBIRD_ENGINE(612, "hummingbird"),
     NO_AIR(613, "naked_mole_rat"),
+    RNA_EDITING(614, "octopus"),
     // 700: movement
     WALL_CLIMBING(701, "gecko", 60),
     HORSE_SPRINT(702, "minecraft:horse"),
@@ -214,6 +215,7 @@ public enum ExtraGene {
             case DOUBLE_MUSCLE -> b == MINI;
             case CARDINAL_RED -> b == MELANISM || b == ALBINISM || b == LEUCISM || b == PARROT_COLOURS;
             case BELLY_SLIDE -> b == MELANISM || b == ALBINISM || b == LEUCISM || b == PARROT_COLOURS || b == CARDINAL_RED || b == POISON_SKIN || b == GLASS_BODY || b == STRIPES || b == ROSETTES; // the coat of a penguin
+            case RNA_EDITING -> b == MELANISM || b == ALBINISM || b == LEUCISM || b == PARROT_COLOURS || b == CARDINAL_RED || b == POISON_SKIN || b == GLASS_BODY || b == BELLY_SLIDE || b == LIVING_CAMOUFLAGE || b == MOOD_COLOURS || b == STRIPES || b == ROSETTES; // the skin of an octopus
             case GLASS_BODY -> b == MELANISM || b == ALBINISM || b == LEUCISM || b == PARROT_COLOURS || b == CARDINAL_RED || b == POISON_SKIN || b == WINTER_COAT || b == LIVING_CAMOUFLAGE || b == MOOD_COLOURS || b == STRIPES || b == ROSETTES; // no colour to put on glass
             case POISON_SKIN -> b == MELANISM || b == ALBINISM || b == LEUCISM || b == PARROT_COLOURS || b == CARDINAL_RED || b == LIVING_CAMOUFLAGE || b == MOOD_COLOURS || b == STRIPES || b == ROSETTES; // it lives by being seen
             case MELANISM -> b == ALBINISM || b == LEUCISM || b == PARROT_COLOURS;

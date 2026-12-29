@@ -116,6 +116,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
                                           BlockPos pos, RandomSource random) {
         BlockPos below = pos.below();
         GeneAnimal animal = GeneAnimal.byId(BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath());
+        if (animal != null && animal.aquatic()) return level.getFluidState(pos).is(net.minecraft.tags.FluidTags.WATER) && level.getFluidState(pos.above()).is(net.minecraft.tags.FluidTags.WATER) && pos.getY() > level.getSeaLevel() - 45;
         if (animal != null && LivingHabits.of(animal).swims > 0.0D && !waterNear(level, pos)) return false;
         if (animal == GeneAnimal.BASILISK && level.getBiome(pos).value().getBaseTemperature() < 0.4F) return false; // not on a frozen river
         return level.getBlockState(below).isValidSpawn(level, below, type) && level.getRawBrightness(pos, 0) > 8;
@@ -166,6 +167,14 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         double pace = a == GeneAnimal.GECKO ? 0.37D : a == GeneAnimal.OWL ? 0.55D : LivingHabits.of(a).pace;
         LivingHabits habits = LivingHabits.of(a);
         double flee = a == GeneAnimal.GECKO ? 0.85D : a == GeneAnimal.OWL ? 1.1D : habits.flee;
+        if (a.aquatic()) {
+            getNavigation().setCanFloat(true);
+            setPathfindingMalus(net.minecraft.world.level.pathfinder.PathType.WATER, 0.0F);
+            setPathfindingMalus(net.minecraft.world.level.pathfinder.PathType.WATER_BORDER, 0.0F);
+            this.goalSelector.addGoal(0, habits.dive.seabed ? new com.ingen.ingengenes.entity.ai.living.LivingSeabedGoal(this, habits.dive) : new com.ingen.ingengenes.entity.ai.living.LivingDiveGoal(this, habits.dive));
+            if (habits.dive.seabed) this.goalSelector.addGoal(1, new com.ingen.ingengenes.entity.ai.living.LivingBeachedGoal(this, 1.0D));
+            return;
+        }
         if (habits.swims > 0.0D) {
             getNavigation().setCanFloat(true); // it floats by itself (float())
             setPathfindingMalus(net.minecraft.world.level.pathfinder.PathType.WATER, 0.0F);
@@ -271,6 +280,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         DinoVariant race = kind().raceFor(level.getBiome(this.blockPosition()));
         if (kind() == GeneAnimal.DART_FROG || kind() == GeneAnimal.GLASS_FROG) race = regionOf(this.blockPosition()) % 3 == 0 ? DinoVariant.DESERT_130002 : DinoVariant.FOREST_130001;
         setLook(level.getRandom().nextBoolean(), race);
+        wild = kind().aquatic() && (spawnType == MobSpawnType.NATURAL || spawnType == MobSpawnType.CHUNK_GENERATION);
         return super.finalizeSpawn(level, difficulty, spawnType, spawnData);
     }
 
@@ -614,6 +624,12 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
     /** 0 = calm, otherwise 1 + index in MOODS. */
     private int feel() {
         int act = dinoAction();
+        if (kind() == GeneAnimal.OCTOPUS) { // every state has its colours, and asleep they run through all of them
+            if (isDinoSleeping()) return tickCount / 50 % 5 == 0 ? 0 : new java.util.Random(getId() * 31L + tickCount / 50).nextInt(4);
+            if (act == DinoAnimations.ACT_DISPLAY) return 1;
+            if (isInLove() || act == DinoAnimations.ACT_EAT || getLastHurtByMob() != null && tickCount - getLastHurtByMobTimestamp() < 100) return 2;
+            return act != DinoAnimations.ACT_DIVE && (still > 30 || act == DinoAnimations.ACT_STALK) ? 3 : 0;
+        }
         if (isInLove() || act == DinoAnimations.ACT_SPAR || act == DinoAnimations.ACT_DISPLAY) return 1;
         if (tickCount < sulkUntil || getLastHurtByMob() != null && tickCount - getLastHurtByMobTimestamp() < 200) return 2;
         if (isDinoSleeping()) return 0;
@@ -661,7 +677,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         int now = this.entityData.get(DATA_MOOD);
         for (int i = 0; i < mood.length; i++) {
             moodBefore[i] = mood[i];
-            mood[i] = net.minecraft.util.Mth.approach(mood[i], now == i + 1 ? 1.0F : 0.0F, now == 1 ? 0.05F : 0.02F);
+            mood[i] = net.minecraft.util.Mth.approach(mood[i], now == i + 1 ? 1.0F : 0.0F, kind() == GeneAnimal.OCTOPUS ? 0.09F : now == 1 ? 0.05F : 0.02F);
         }
         if (now == 3 && tickCount % 10 == 0) {
             BlockPos on = dinoAction() == DinoAnimations.ACT_CLING ? BlockPos.containing(position().add(net.minecraft.world.phys.Vec3.directionFromRotation(0.0F, this.yBodyRot).scale(0.5D))) : getOnPos();
@@ -730,12 +746,70 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
     /** In flight only its own speed moves it, not the fall. */
     @Override
     public void travel(net.minecraft.world.phys.Vec3 input) {
-        if ((isDinoFlying() || skimming || diving) && this.isAlive() && this.isControlledByLocalInstance()) {
+        if ((isDinoFlying() || skimming || diving || kind().aquatic() && isInWater()) && this.isAlive() && this.isControlledByLocalInstance()) {
             this.move(net.minecraft.world.entity.MoverType.SELF, this.getDeltaMovement());
             this.calculateEntityAnimation(false);
             return;
         }
         super.travel(input);
+    }
+
+    // ---- 2.0.78: in the water and nowhere else (GeneAnimal.aquatic)
+    /** Came with the world and was never fed: goes when nobody is near, as fish do, or the seas would fill up. */
+    private boolean wild;
+    private int dryTicks, inkAgain;
+
+    @Override
+    public boolean removeWhenFarAway(double distance) {
+        return wild && kind().aquatic() && !hasCustomName() && clutch == null;
+    }
+
+    @Override
+    public boolean isPushedByFluid() {
+        return !kind().aquatic() && super.isPushedByFluid();
+    }
+
+    @Override
+    public boolean checkSpawnObstruction(net.minecraft.world.level.LevelReader level) {
+        return kind().aquatic() ? level.isUnobstructed(this) : super.checkSpawnObstruction(level);
+    }
+
+    @Override
+    public float getWalkTargetValue(BlockPos pos, net.minecraft.world.level.LevelReader level) {
+        return kind().aquatic() ? 0.0F : super.getWalkTargetValue(pos, level);
+    }
+
+    /** Out of the water it dries out, sooner or later (LivingHabits.Dive.dry). */
+    @Override
+    public void baseTick() {
+        int air = getAirSupply();
+        super.baseTick();
+        if (level().isClientSide || !kind().aquatic() || !isAlive()) return;
+        if (isInWaterRainOrBubble()) {
+            setAirSupply(getMaxAirSupply());
+            return;
+        }
+        if (++dryTicks % Math.max(1, LivingHabits.of(kind()).dive.dry) == 0) air--;
+        setAirSupply(air);
+        if (air <= -20) {
+            setAirSupply(0);
+            hurt(damageSources().dryOut(), 2.0F);
+        }
+    }
+
+    /** A cloud of ink between itself and whoever hurt it: that one sees nothing for a while, and a hunter loses it. */
+    private void ink(@Nullable Entity by) {
+        if (!(level() instanceof ServerLevel server) || !isInWater()) return;
+        frighten(30);
+        if (tickCount < inkAgain) return;
+        inkAgain = tickCount + 600;
+        server.sendParticles(net.minecraft.core.particles.ParticleTypes.SQUID_INK, getX(), getY() + 0.3D, getZ(), 70, 0.45D, 0.35D, 0.45D, 0.03D);
+        playSound(net.minecraft.sounds.SoundEvents.SQUID_SQUIRT, 0.8F, isBaby() ? 1.5F : 1.0F);
+        for (net.minecraft.world.entity.LivingEntity e : level().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, getBoundingBox().inflate(3.0D), e -> e != this && !(e instanceof GeneAnimalEntity g && g.kind() == kind()))) {
+            if (e instanceof Player p && (p.isCreative() || p.isSpectator())) continue;
+            e.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.BLINDNESS, 100), this);
+            if (e instanceof net.minecraft.world.entity.Mob m) loseInterest(m);
+        }
     }
 
     // ---- in the water (LivingHabits.swims)
@@ -1184,6 +1258,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
             }
         }
         boolean hit = super.hurt(source, amount);
+        if (hit && kind().aquatic() && LivingHabits.of(kind()).dive.inks && source.getEntity() != null) ink(source.getEntity());
         if (hit && !level().isClientSide && venomous() > 0) SkinPoison.struck(this, source, venomous());
         if (hit && !level().isClientSide && LivingHabits.of(kind()).pairs && source.getEntity() != null) frighten(100);
         if (hit && !level().isClientSide && LivingHabits.of(kind()).quills > 0.0D && !isBaby() && source.getDirectEntity() instanceof net.minecraft.world.entity.LivingEntity e && e == source.getEntity() && !source.is(net.minecraft.world.damagesource.DamageTypes.THORNS) && Quills.touches(e)) Quills.prick(this, e, 3.0F);
@@ -1252,6 +1327,10 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
             }
             return net.minecraft.world.InteractionResult.sidedSuccess(level().isClientSide);
         }
+        if (kind().aquatic() && isFood(stack)) {
+            wild = false;
+            trustUntil = level().getGameTime() + 24000L;
+        }
         if (LivingHabits.of(kind()).skinPoison && stack.is(net.minecraft.world.item.Items.ARROW)) {
             dipArrows(player, stack);
             return net.minecraft.world.InteractionResult.sidedSuccess(level().isClientSide);
@@ -1312,6 +1391,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         tag.putBoolean("InGenMale", isMale());
         tag.putInt("InGenVariant", this.entityData.get(DATA_VARIANT));
         if (!toxic) tag.putBoolean("InGenHarmless", true);
+        if (wild) tag.putBoolean("InGenWild", true);
         if (young != null) {
             tag.put("InGenYoung", young);
             tag.putLong("InGenYoungSince", youngSince);
@@ -1348,6 +1428,7 @@ public class GeneAnimalEntity extends Animal implements DinoAnimations.Animated,
         if (tag.contains("InGenMale")) this.entityData.set(DATA_MALE, tag.getBoolean("InGenMale"));
         if (tag.contains("InGenVariant")) this.entityData.set(DATA_VARIANT, tag.getInt("InGenVariant"));
         toxic = !tag.getBoolean("InGenHarmless");
+        wild = tag.getBoolean("InGenWild");
         young = tag.contains("InGenYoung") ? tag.getCompound("InGenYoung") : null;
         youngSince = tag.getLong("InGenYoungSince");
         this.entityData.set(DATA_POUCH, young != null);

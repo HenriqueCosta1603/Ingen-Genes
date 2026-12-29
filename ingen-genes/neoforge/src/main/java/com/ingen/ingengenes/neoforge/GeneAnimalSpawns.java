@@ -34,7 +34,7 @@ public final class GeneAnimalSpawns implements BiomeModifier {
         if (phase != Phase.ADD) return;
         for (GeneAnimal animal : GeneAnimal.values()) {
             if (animal.biomes.stream().anyMatch(biome::is)) {
-                builder.getMobSpawnSettings().addSpawn(MobCategory.CREATURE, new MobSpawnSettings.SpawnerData(
+                builder.getMobSpawnSettings().addSpawn(animal.aquatic() ? MobCategory.WATER_CREATURE : MobCategory.CREATURE, new MobSpawnSettings.SpawnerData(
                         ModRegistries.GENE_ANIMALS.get(animal).get(), animal.spawnWeight, animal.spawnMin, animal.spawnMax));
             }
         }

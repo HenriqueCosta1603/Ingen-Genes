@@ -120,7 +120,7 @@ public final class ModRegistries {
     static {
         for (GeneAnimal animal : GeneAnimal.values()) {
             GENE_ANIMALS.put(animal, ENTITIES.register(animal.id,
-                    () -> EntityType.Builder.<GeneAnimalEntity>of(GeneAnimalEntity::new, MobCategory.CREATURE)
+                    () -> EntityType.Builder.<GeneAnimalEntity>of(GeneAnimalEntity::new, animal.aquatic() ? MobCategory.WATER_CREATURE : MobCategory.CREATURE)
                             .sized(animal.width, animal.height)
                             .eyeHeight(animal.height * 0.85F)
                             .clientTrackingRange(8)
@@ -200,6 +200,7 @@ public final class ModRegistries {
     public static final RegistrySupplier<Item> GLASS_FROG_EGG = egg("glass_frog", GENE_ANIMALS.get(GeneAnimal.GLASS_FROG), 0x9BD44A, 0xF2E45C);
     public static final RegistrySupplier<Item> PENGUIN_EGG = egg("penguin", GENE_ANIMALS.get(GeneAnimal.PENGUIN), 0x1B1D26, 0xF0EFEA);
     public static final RegistrySupplier<Item> PLATYPUS_EGG = egg("platypus", GENE_ANIMALS.get(GeneAnimal.PLATYPUS), 0x5A3B28, 0x4A5566);
+    public static final RegistrySupplier<Item> OCTOPUS_EGG = egg("octopus", GENE_ANIMALS.get(GeneAnimal.OCTOPUS), 0x9A5A38, 0xE2C9A6);
 
     // Creative tab catalog ----------------------------------------------------------------------
     static {
@@ -275,6 +276,7 @@ public final class ModRegistries {
         InGenCatalog.add(InGenCatalog.Category.GENETICS, GLASS_FROG_EGG);
         InGenCatalog.add(InGenCatalog.Category.GENETICS, PENGUIN_EGG);
         InGenCatalog.add(InGenCatalog.Category.GENETICS, PLATYPUS_EGG);
+        InGenCatalog.add(InGenCatalog.Category.GENETICS, OCTOPUS_EGG);
         // 2.0.12: one fertile lab egg per species (wild genome of the forest race), for creative testing
         for (DinoSpecies spec : DinoSpecies.all()) {
             InGenCatalog.addStack(InGenCatalog.Category.DINOSAURS, () -> DinoEggItem.create(new DinoEggData(spec.id(),
@@ -367,13 +369,13 @@ public final class ModRegistries {
         for (GeneAnimal animal : GeneAnimal.values()) {
             RegistrySupplier<EntityType<GeneAnimalEntity>> type = GENE_ANIMALS.get(animal);
             dev.architectury.registry.level.entity.SpawnPlacementsRegistry.register(type,
-                    net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND,
+                    animal.aquatic() ? net.minecraft.world.entity.SpawnPlacementTypes.IN_WATER : net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND,
                     net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                     GeneAnimalEntity::checkSpawnRules);
             if (dev.architectury.platform.Platform.isNeoForge()) continue;
             dev.architectury.registry.level.biome.BiomeModifications.addProperties(
                     ctx -> animal.biomes.stream().anyMatch(ctx::hasTag),
-                    (ctx, props) -> props.getSpawnProperties().addSpawn(MobCategory.CREATURE,
+                    (ctx, props) -> props.getSpawnProperties().addSpawn(animal.aquatic() ? MobCategory.WATER_CREATURE : MobCategory.CREATURE,
                             new net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData(type.get(),
                                     animal.spawnWeight, animal.spawnMin, animal.spawnMax)));
         }

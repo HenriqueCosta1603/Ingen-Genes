@@ -200,6 +200,9 @@ public final class DinoRenderDefs {
         SCALE.put("platypus", 0.235F);
         SHADOW.put("platypus", 0.3F);
         STRETCH.put("platypus", 1.0F);
+        SCALE.put("octopus", 0.2F);
+        SHADOW.put("octopus", 0.34F);
+        STRETCH.put("octopus", 1.0F);
     }
 
     private DinoRenderDefs() {}

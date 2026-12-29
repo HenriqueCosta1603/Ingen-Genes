@@ -32,6 +32,10 @@ public class GeneCoatLayer<T extends LivingEntity & DinoAnimations.Animated> ext
         if (dino.hasGene(ExtraGene.WINTER_COAT)) over(GeneSkins.Kind.WINTER, dino.look(BaseDinoEntity.LOOK_WINTER, partialTick), 0xFFFFFF, pose, animatable, model, buffers, partialTick, packedLight, packedOverlay);
         if (dino.hasGene(ExtraGene.MOOD_COLOURS)) for (int i = 0; i < MOODS.length; i++)
             over(GeneSkins.Kind.GREY, dino.look(BaseDinoEntity.LOOK_MOOD + i, partialTick) * 0.62F, MOODS[i], pose, animatable, model, buffers, partialTick, packedLight, packedOverlay);
+        if (dino.hasGene(ExtraGene.RNA_EDITING)) {
+            over(GeneSkins.Kind.GREY, dino.look(BaseDinoEntity.LOOK_HEAT, partialTick) * 0.62F, 0xF0C274, pose, animatable, model, buffers, partialTick, packedLight, packedOverlay);
+            over(GeneSkins.Kind.GREY, dino.look(BaseDinoEntity.LOOK_FROST, partialTick) * 0.66F, 0xD4E6FA, pose, animatable, model, buffers, partialTick, packedLight, packedOverlay);
+        }
         if (dino.hasGene(ExtraGene.LIVING_CAMOUFLAGE)) over(GeneSkins.Kind.GREY, dino.look(BaseDinoEntity.LOOK_GROUND, partialTick) * 0.88F, dino.groundColour(), pose, animatable, model, buffers, partialTick, packedLight, packedOverlay);
         if (dino.hasGene(ExtraGene.GLOW)) {
             int sky = Math.max(0, LightTexture.sky(packedLight) - dino.level().getSkyDarken()), light = Math.max(LightTexture.block(packedLight), sky);

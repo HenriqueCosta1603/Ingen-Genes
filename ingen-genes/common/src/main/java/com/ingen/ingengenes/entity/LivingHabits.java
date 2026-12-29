@@ -69,6 +69,12 @@ public final class LivingHabits {
         public int stay = 500;
         /** Feels over the bottom with its bill and shovels its food out of the mud. */
         public boolean grubs;
+        /** Never comes up: creeps over the bottom and lives in a den (LivingSeabedGoal). */
+        public boolean seabed;
+        /** Squirts ink at whoever hurts it. */
+        public boolean inks;
+        /** Out of the water one unit of its breath lasts this many ticks (300 units; a fish: 1). */
+        public int dry = 1;
         /** Leaps out of the water while it swims. */
         public boolean leaps;
         public java.util.function.Predicate<net.minecraft.world.entity.LivingEntity> prey;
@@ -890,6 +896,23 @@ public final class LivingHabits {
         o.dive.stay = 700;
         o.dive.grubs = true;
         o.dive.prey = e -> e instanceof net.minecraft.world.entity.animal.frog.Tadpole;
+    }
+
+    static {
+        // octopus: a den by day, the colour of the ground, eight arms for crabs and fish by night; pale and wide when somebody comes near, then ink and jets of water
+        LivingHabits k = put(GeneAnimal.OCTOPUS);
+        k.hitTicks = 8;
+        k.nocturnal = true;
+        k.moods = true;
+        k.broods = true;
+        k.stepHeight = 1.0D;
+        k.dive = new Dive();
+        k.dive.seabed = true;
+        k.dive.inks = true;
+        k.dive.cruise = 0.024D;
+        k.dive.burst = 0.42D;
+        k.dive.dry = 20;
+        k.dive.prey = e -> e instanceof net.minecraft.world.entity.animal.AbstractFish && !(e instanceof net.minecraft.world.entity.animal.Pufferfish) || e instanceof net.minecraft.world.entity.animal.frog.Tadpole;
     }
 
     static {

@@ -34,7 +34,7 @@ public final class GeneSkins {
     /** WINTER, GREY and GLOW are drawn over the coat and come and go; COAT is the coat itself. */
     public enum Kind { COAT, WINTER, GREY, GLOW }
 
-    private static final Set<ExtraGene> PAINTED = EnumSet.of(ExtraGene.MELANISM, ExtraGene.ALBINISM, ExtraGene.LEUCISM, ExtraGene.PARROT_COLOURS, ExtraGene.CARDINAL_RED, ExtraGene.POISON_SKIN, ExtraGene.GLASS_BODY, ExtraGene.BELLY_SLIDE, ExtraGene.STRIPES, ExtraGene.ROSETTES, ExtraGene.NAKED_NECK, ExtraGene.LONG_HEALTH);
+    private static final Set<ExtraGene> PAINTED = EnumSet.of(ExtraGene.MELANISM, ExtraGene.ALBINISM, ExtraGene.LEUCISM, ExtraGene.PARROT_COLOURS, ExtraGene.CARDINAL_RED, ExtraGene.POISON_SKIN, ExtraGene.GLASS_BODY, ExtraGene.RNA_EDITING, ExtraGene.BELLY_SLIDE, ExtraGene.STRIPES, ExtraGene.ROSETTES, ExtraGene.NAKED_NECK, ExtraGene.LONG_HEALTH);
     private static final int KEPT = 96;
 
     private record Skin(BakedGeoModel model, ResourceLocation texture, int tone, boolean made) {}
@@ -266,9 +266,55 @@ public final class GeneSkins {
                 else set(rgb, level < 0.35F ? 236 : 26, level < 0.35F ? 236 : 29, level < 0.35F ? 232 : 38, light);
             } else set(rgb, white ? 240 : 26, white ? 240 : 29, white ? 236 : 38, light);
         }
+        if (genes.contains(ExtraGene.RNA_EDITING)) octopus(rgb, part, p, shape, size, shade);
         if (genes.contains(ExtraGene.LEUCISM)) set(rgb, 238, 232, 220, 0.70F + 0.28F * Math.min(1.15F, shade));
         if (genes.contains(ExtraGene.ALBINISM)) set(rgb, 250, 232, 224, 0.72F + 0.27F * Math.min(1.1F, shade));
         if (genes.contains(ExtraGene.MELANISM)) for (int i = 0; i < 3; i++) rgb[i] = (int) (rgb[i] * 0.13F + (i == 2 ? 30 : 25) * (0.45F + 0.55F * shade));
+    }
+
+    /** The skin of an octopus: russet patches with dark grooves between them, a pale under side, and along its edge, down the tail and the legs, round suckers in rows. */
+    private static void octopus(int[] rgb, Part part, Vector3f p, GeneShape shape, float size, float shade) {
+        float light = 0.55F + 0.45F * Math.min(1.35F, shade), level = (p.y - shape.bodyBottom) / size, cell = Math.max(0.20F, size * 0.20F) * (part == Part.HEAD ? 0.7F : 1.0F);
+        float groove = Math.abs(noise(p.x / cell + 7.0F, p.y / cell, p.z / cell) - 0.5F), patch = noise(p.x / cell * 0.5F + 31.0F, p.y / cell * 0.5F, p.z / cell * 0.5F);
+        boolean pale = part == Part.BODY && level < 0.24F || part == Part.LID;
+        if (pale) set(rgb, 236, 210, 184, light);
+        else if (groove < 0.045F) set(rgb, 92, 40, 26, light);
+        else if (patch > 0.66F) set(rgb, 206, 142, 104, light);
+        else set(rgb, patch < 0.38F ? 136 : 164, patch < 0.38F ? 66 : 88, patch < 0.38F ? 42 : 56, light);
+        if (part == Part.LID || part == Part.HEAD) return;
+        // the suckers: evenly spaced discs with a dark middle, two rows
+        float step = Math.max(0.17F, size * 0.145F), along, across;
+        if (part == Part.LIMB) {
+            along = p.y;
+            across = p.z - Math.round(p.z / 40.0F) * 40.0F;
+            step *= 0.62F;
+            if (level > 0.32F || Math.abs(p.x) < 0.02F) return;
+            float row = across / step - (float) Math.floor(across / step) - 0.5F, on = along / step - (float) Math.floor(along / step) - 0.5F;
+            if ((Mth.floor(across / step) & 3) != 0) return;
+            sucker(rgb, Mth.sqrt(row * row + on * on), light);
+            return;
+        }
+        float middle = part == Part.BODY ? shape.bodyBottom + size * 0.30F : Float.NaN;
+        if (part == Part.TAIL || part == Part.NECK) {
+            GeneShape.Slice s = shape.at(part == Part.TAIL ? "tail" : "neck", p.z);
+            if (s == null) return;
+            middle = s.bottom() + (s.top() - s.bottom()) * 0.34F;
+            step = Math.min(step, Math.max(0.10F, (s.top() - s.bottom()) * 0.24F));
+        }
+        along = p.z / step;
+        across = (p.y - middle) / step;
+        int row = Mth.floor(across + 1.0F); // 0 and 1 are the two rows, shifted against each other
+        if (row != 0 && row != 1) return;
+        float on = along + row * 0.5F;
+        on -= Mth.floor(on) + 0.5F;
+        float up = across + 1.0F - row - 0.5F;
+        sucker(rgb, Mth.sqrt(on * on + up * up), light);
+    }
+
+    private static void sucker(int[] rgb, float r, float light) {
+        if (r < 0.17F) set(rgb, 122, 62, 52, light);
+        else if (r < 0.44F) set(rgb, 250, 232, 208, light);
+        else if (r < 0.52F) set(rgb, 92, 40, 26, light);
     }
 
     /** The coat of a glass frog: lime green above with yellow dots, clear below, where the red heart, the pale liver and the white gut show. Returns how solid the pixel is. */

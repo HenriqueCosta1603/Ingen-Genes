@@ -173,6 +173,7 @@ public final class DinoGait {
         put("glass_frog", 0.19F, 0.88F, 0.13F, 0.22F);
         put("penguin", 0.45F, 0.92F, 0.32F, 0.41F);
         put("platypus", 0.26F, 0.57F, 0.18F, 0.36F);
+        put("octopus", 0.38F, 1.05F, 0.09F, 0.31F);
     }
 
     private DinoGait() {}
