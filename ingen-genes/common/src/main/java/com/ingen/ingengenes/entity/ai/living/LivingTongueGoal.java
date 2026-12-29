@@ -119,8 +119,9 @@ public class LivingTongueGoal extends Goal {
             if (animal.isBaby()) animal.ageUp(net.minecraft.world.entity.AgeableMob.getSpeedUpSecondsWhenFeeding(-animal.getAge()), true);
             else animal.setInLove(p);
         } else {
-            level.sendParticles(ParticleTypes.POOF, prey.getX(), prey.getY() + 0.1D, prey.getZ(), 3, 0.05D, 0.05D, 0.05D, 0.0D);
+            level.sendParticles(ParticleTypes.SMOKE, prey.getX(), prey.getY() + 0.1D, prey.getZ(), 3, 0.05D, 0.05D, 0.05D, 0.0D);
             prey.discard();
+            animal.toxic = true; // wild insects bring the poison back (dart frogs)
         }
         animal.heal(3.0F);
     }

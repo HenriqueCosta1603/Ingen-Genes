@@ -88,6 +88,21 @@ def duck(g):
     return song(g, [(.07 if i else 0, 1 - .13 * i, note(g, .22 - .02 * i, [(0, j(360 - 14 * i)), (.2, j(430 - 16 * i)), (1, j(300 - 12 * i))], (.4, .7, 1, .9, .8, 1, .8, .45, .3, .2, .15, .1), .12, (0, 0), (.05, .35), .05)) for i in range(N)])
 
 
+def pulses(g, f, rate, T, over, fade=.25, breath=.05, swell=.2):
+    """a row of short pulses of one tone: the call of a frog"""
+    n = int(HZ * T); t = np.arange(n) / HZ; out = np.zeros(n); k = 0.0
+    while k < T - .02:
+        w = min(.8 / rate, .09); m = int(HZ * w); i = int(k * HZ); m = min(m, n - i); u = np.arange(m) / m; e = np.minimum(1, u / .12) * (1 - u) ** .8; q = f * g.uniform(.985, 1.015) * (1 + .05 * u)
+        out[i:i + m] += e * sum(a * np.sin(2 * np.pi * q * (h + 1) * np.arange(m) / HZ) for h, a in enumerate(over)) + e * breath * g.normal(0, 1, m); k += g.uniform(.96, 1.04) / rate
+    a = np.minimum(1, t / (swell * T)) * np.minimum(1, (T - t) / (fade * T)); out *= a; return out / np.abs(out).max() * .6
+
+
+def frog_buzz(g): return pulses(g, 3300, 70, 1.7, (1, .35, .12), breath=.12)                                        # soft, hardly heard from afar
+def frog_trill(g): return pulses(g, 1850, 13, 1.9, (1, .22, .08))                                               # even notes, 13 a second
+def frog_peep(g): return pulses(g, 4300, 5, .26, (1, .06), fade=.5, breath=.02, swell=.15)                       # one short high whistle
+
+
+FROGS = dict(dart_frog=((frog_buzz, "buzz"), (frog_trill, "trill")), glass_frog=((frog_peep, "peep"),))
 BIRDS = dict(golden_eagle=(eagle, "call"), crow=(crow, "call"), black_vulture=(vulture, "hiss"), pigeon=(pigeon, "coo"), cardinal=(cardinal, "song"), robin=(robin, "song"), hummingbird=(hummingbird, "chirp"), duck=(duck, "quack"))
 
 
@@ -100,4 +115,6 @@ if __name__ == "__main__":
     if "rattle" in sys.argv: [save(rattle(i), RES / f"entity/rattlesnake/rattle{i}.ogg") for i in (1, 2, 3)]
     for b, (f, n) in BIRDS.items():
         if b in sys.argv: [save(f(np.random.default_rng(100 + i)), RES / f"entity/{b}/{n}{i}.ogg") for i in (1, 2, 3)]
+    for b, V in FROGS.items():
+        if b in sys.argv: [save(f(np.random.default_rng(100 + i)), RES / f"entity/{b}/{n}{i}.ogg") for f, n in V for i in (1, 2, 3)]
     if "hummingbird" in sys.argv: save(hum(np.random.default_rng(1)), RES / "entity/hummingbird/hum1.ogg")

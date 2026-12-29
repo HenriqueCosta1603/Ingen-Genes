@@ -62,6 +62,7 @@ public enum ExtraGene {
     NUMBING_VENOM(505, "spitting_cobra"),
     VENOM_SPIT(506, "spitting_cobra"),
     BLOOD_VENOM(507, "rattlesnake"),
+    POISON_SKIN(508, "dart_frog"),
     UNBEARABLE_SMELL(511, "skunk"),
     IRON_TEETH(513, "beaver"),
     // 600: what the body can stand
@@ -209,6 +210,7 @@ public enum ExtraGene {
         return switch (a) {
             case DOUBLE_MUSCLE -> b == MINI;
             case CARDINAL_RED -> b == MELANISM || b == ALBINISM || b == LEUCISM || b == PARROT_COLOURS;
+            case POISON_SKIN -> b == MELANISM || b == ALBINISM || b == LEUCISM || b == PARROT_COLOURS || b == CARDINAL_RED || b == LIVING_CAMOUFLAGE || b == MOOD_COLOURS || b == STRIPES || b == ROSETTES; // it lives by being seen
             case MELANISM -> b == ALBINISM || b == LEUCISM || b == PARROT_COLOURS;
             case ALBINISM -> b == LEUCISM || b == PARROT_COLOURS || b == STRIPES || b == ROSETTES; // no pigment, no pattern
             case LEUCISM -> b == PARROT_COLOURS || b == STRIPES || b == ROSETTES;

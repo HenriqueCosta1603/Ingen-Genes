@@ -19,6 +19,9 @@ public final class ModSounds {
     public static final RegistrySupplier<SoundEvent> CARDINAL = sound("entity.cardinal.song");
     public static final RegistrySupplier<SoundEvent> ROBIN = sound("entity.robin.song");
     public static final RegistrySupplier<SoundEvent> HUMMINGBIRD = sound("entity.hummingbird.chirp");
+    public static final RegistrySupplier<SoundEvent> FROG_BUZZ = sound("entity.dart_frog.buzz");
+    public static final RegistrySupplier<SoundEvent> FROG_TRILL = sound("entity.dart_frog.trill");
+    public static final RegistrySupplier<SoundEvent> FROG_PEEP = sound("entity.glass_frog.peep");
     public static final RegistrySupplier<SoundEvent> DUCK = sound("entity.duck.quack");
     public static final RegistrySupplier<SoundEvent> HUM = sound("entity.hummingbird.hum");
 

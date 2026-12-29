@@ -1047,7 +1047,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
      * Returns the hunger points it really got.
      */
     public float eatMeat(BaseDinoEntity eater, float points) {
-        if (hasGene(com.ingen.ingengenes.genetics.ExtraGene.TOXIC_FLESH) && !eater.hasGene(com.ingen.ingengenes.genetics.ExtraGene.VULTURE_STOMACH) && !eater.hasEffect(net.minecraft.world.effect.MobEffects.POISON)) ExtraTraits.poison(eater);
+        if ((hasGene(com.ingen.ingengenes.genetics.ExtraGene.TOXIC_FLESH) || hasGene(com.ingen.ingengenes.genetics.ExtraGene.POISON_SKIN)) && !eater.hasGene(com.ingen.ingengenes.genetics.ExtraGene.VULTURE_STOMACH) && !eater.hasEffect(net.minecraft.world.effect.MobEffects.POISON)) ExtraTraits.poison(eater);
         float kgPerPoint = (float) Math.max(0.001D, eater.bodyMass() * 0.2D / 100.0D);
         float kg = Math.min(meat, points * kgPerPoint);
         meat -= kg;
@@ -1203,7 +1203,7 @@ public class BaseDinoEntity extends Animal implements DinoAnimations.Animated, D
     @Override
     public void setTarget(@Nullable LivingEntity target) {
         if (target != null && traits != null && (traits.spares(target) || traits.tucked())) target = null;
-        super.setTarget(expelledTicks > 0 || target != null && (splinter != null && splinter.refuses(target) || carve != null && carve.refuses(this, target)) ? null : target);
+        super.setTarget(expelledTicks > 0 || target != null && (splinter != null && splinter.refuses(target) || carve != null && carve.refuses(this, target) || SkinPoison.refuses(this, target)) ? null : target);
     }
 
     public void expel(net.minecraft.world.phys.Vec3 from, int ticks) {

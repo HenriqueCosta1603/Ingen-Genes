@@ -308,6 +308,7 @@ public final class ExtraTraits {
         if (has(ExtraGene.WEBBED_FEET) && dino.tickCount % 5 == 0) paddle();
         if (has(ExtraGene.GLIDING_SKIN)) glide();
         if (has(ExtraGene.WATER_RUN)) overWater();
+        if (has(ExtraGene.POISON_SKIN) && dino.tickCount % 10 == 0) SkinPoison.brush(dino, 1, net.minecraft.world.entity.EquipmentSlot.CHEST);
         if (stench != null) stench.tick();
         moves();
         if (has(ExtraGene.CROW_WIT)) tricks(level);
@@ -662,6 +663,7 @@ public final class ExtraTraits {
         }
         boolean bitten = source.getDirectEntity() == by && !(by instanceof Player);
         if (bitten && has(ExtraGene.TOXIC_FLESH)) poison(by);
+        if (has(ExtraGene.POISON_SKIN)) SkinPoison.struck(dino, source, 1);
         if (has(ExtraGene.LOOSE_QUILLS) && dino.growth() >= 0.3F && source.getDirectEntity() == by && !source.is(net.minecraft.world.damagesource.DamageTypes.THORNS) && Quills.touches(by)) Quills.prick(dino, by, Mth.clamp(amount * 0.4F, 2.0F, 10.0F));
         boolean chasing = dino.temperament().hunts() && dino.getTarget() == by && left > 0.4F;
         if (tuckAgain == 0 && dino.onGround() && !dino.isHeld()) {

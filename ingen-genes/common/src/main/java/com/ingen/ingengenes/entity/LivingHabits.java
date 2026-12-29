@@ -155,6 +155,12 @@ public final class LivingHabits {
     public boolean collects;
     /** Comes running to food thrown on the ground, the whole flock, and picks it up (LivingCollectGoal). */
     public boolean pecks;
+    /** Poison in its skin (SkinPoison), as long as it finds wild ants to eat; those born in captivity have none. */
+    public boolean skinPoison;
+    /** It is the father who carries the young, and he lets them go at the water. */
+    public boolean fatherCarries;
+    /** Only the males call, in the rain as well (frogs); a nocturnal one does it by night. */
+    public boolean croaks;
     /** The male bows and turns before the females (LivingCourtGoal). */
     public boolean courts;
     /** The male carries some of the food he finds to a female (LivingCollectGoal). */
@@ -733,6 +739,30 @@ public final class LivingHabits {
         b.swims = 0.075D;
         b.skims = 7.0D;
         b.stepHeight = 1.0D;
+    }
+
+    static {
+        // dart frog: out by day in its bright coat, leaps about after ants; the males call, wrestle and carry the tadpoles to the water
+        LivingHabits f = put(GeneAnimal.DART_FROG);
+        f.pastimes = List.of(new Pastime(DinoAnimations.ACT_EAT, 120, 9, Place.ANY), new Pastime(DinoAnimations.ACT_DISPLAY, 144, 3, Place.ANY), new Pastime(DinoAnimations.ACT_ALERT, 160, 3, Place.ANY),
+                new Pastime(DinoAnimations.ACT_DRINK, 160, 3, Place.WATER), new Pastime(DinoAnimations.ACT_REST, 320, 2, Place.ANY));
+        f.pace = 0.38D;
+        f.hops = 0.62D;
+        f.flee = 0.85D;
+        f.sleeps = true;
+        f.climbs = true;
+        f.climber = com.ingen.ingengenes.genetics.DinoVariant.FOREST_130001;
+        f.climbLength = 0.15D;
+        f.tongue = 0.27D;
+        f.spar = Spar.FACE;
+        f.sparGap = 0.17D;
+        f.sings = true;
+        f.croaks = true;
+        f.skinPoison = true;
+        f.pouch = true;
+        f.ridesTail = true;
+        f.fatherCarries = true;
+        f.stepHeight = 1.0D;
     }
 
     static {
