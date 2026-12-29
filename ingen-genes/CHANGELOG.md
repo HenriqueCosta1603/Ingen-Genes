@@ -1,5 +1,18 @@
 # Changelog — InGen Genes
 
+## [2.0.80] — Modelos 3D novos para os animais do Minecraft, primeira parte (MC 1.21.1)
+
+- **Modelo 3D novo** para vaca, vacas-cogumelo, ovelha, lobo, cavalo, burro e mula: focinho, orelhas, pescoço, pernas com joelho, cascos ou patas e rabo articulado. O tamanho e a cara de Minecraft continuam.
+- **Texturas refeitas para o modelo novo**, seguindo as cores e o desenho das originais do jogo. Substituem as da 2.0.79.
+- **Vaca:** úbere, chifres e casco partido. Parada no pasto, abaixa a cabeça de vez em quando. As vacas-cogumelo continuam com os cogumelos nas costas e na cabeça.
+- **Ovelha:** a lã é um modelo por cima do corpo. Sai com a tesoura, volta quando ela come grama, aceita as 16 cores e muda de cor com o nome `jeb_`.
+- **Lobo:** as 9 raças, mansas, selvagens e bravas. Senta sobre as patas de trás, abre a boca e mostra os dentes quando está bravo. Coleira tingida e armadura (com tinta e rachaduras) têm modelo próprio.
+- **Cavalo:** as 7 pelagens e as 4 marcas, sela, arreio, rédeas e as 4 armaduras com modelo próprio. **Burro e mula** têm orelhas compridas, rabo com tufo e baús.
+- **Filhotes** com cabeça maior e pernas compridas.
+- Só o visual muda: vida, sons, comandos, cruzamento e itens são os do jogo.
+- Um pacote de texturas feito para o modelo antigo não aparece mais nesses animais.
+- Versão **2.0.80** em todos os arquivos e no `dev.bat`.
+
 ## [2.0.79] — Animais do Minecraft com a cara do mod, primeira parte (MC 1.21.1)
 
 - **Texturas novas para os animais do próprio jogo**, pintadas do zero no estilo dos bichos do mod e com o dobro da resolução. Só a textura muda: modelo, sons e comportamento são os do jogo.
